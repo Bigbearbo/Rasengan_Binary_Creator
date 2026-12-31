@@ -60,7 +60,7 @@ def 拿走一組(題: str) -> str:
     if 接基本行.中文題(題):
         return 題
     首, *中 = 題文正規.切句(題)
-    m = re.fullmatch('(?:There (?:are|were) (?P<幾>\\d+) (?P<物>[a-z]+)|(?P<幾2>\\d+) (?P<物2>[a-z]+) (?:are|were)(?: put| packed| arranged)?) (?:in|into) (?P<組>[a-z]+) of (?P<每>\\d+)\\.', 首)
+    m = re.fullmatch('(?:There (?:are|were) (?P<幾>\\d+) (?P<物>[a-z]+)|(?P<幾2>\\d+) (?P<物2>[a-z]+)(?: (?:are|were)(?: put| packed| arranged)?)?) (?:in|into) (?P<組>[a-z]+) of (?P<每>\\d+)\\.', 首)
     if not m or len(中) < 2:
         return _拿走幾組(首, 中) or 題
     物, 組 = (m['物'] or m['物2'], m['組'])

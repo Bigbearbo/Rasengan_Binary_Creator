@@ -681,6 +681,8 @@ def _一隻或一群(要, 事們, 看) -> tuple:
         return ('1', '')
     問的 = 多(要[3], 句號(要))
     問的 = 問的 if 問的 is not None or not _問的是他們(要, 看) else 看.提過[要[3]].類 != '組織' if 要[3] in 看.提過 else True
+    if 問的 is None and '沒寫誰做' in 看.__dict__:
+        問的 = any((f[0] == '量' and f[4] == 要[3] for f in 事們)) or None
     說們 = [f for f in 事們 if f[0] in ('做量', '做率') and f[3] == 要[3] and _同動作({f[4].lower()}, {要[4].lower()})]
     率們 = [f for f in 說們 if f[0] == '做率']
     if 問的 is None or not 說們 or {多(f[3], 句號(f)) for f in 說們} <= {問的, None}:
@@ -691,6 +693,7 @@ def _一隻或一群(要, 事們, 看) -> tuple:
     if 問的 and len(率們) == 1 and all((f in 率們 or _單位(f[5])[0] == '時' for f in 說們)) and (len(幾們) == 1) and (not 動過) and (_值(幾們[0][5]) is not None):
         if (份 := next((f for f in 看.帳.事實 if f[0] == '份' and f[4] == 要[3]), None)):
             return (None, 題目沒說(f'{名} 有幾個是 {看.叫(份[5])}，那幾個做不做，沒說'))
+        看.記下(f'{名} 有 {幾們[0][5]} 個一起做', f'算進去 {幾們[0][1]}：一個做的乘上去')
         return (str(幾們[0][5]), '')
     return (None, f"題目說的是{('一個' if 問的 else '好幾個')} {名}，問的是{('好幾個' if 問的 else '一個')}，對不起來")
 
@@ -1698,6 +1701,7 @@ def _接幾隻(事們, 要, 看) -> list:
                     raise 分不清(f'問的是一個 {看.叫(f[3])}，後面的事是一群的還是一個的沒說')
                 f = [*f[:7], str(_值(f[7]) * F(幾們[0][5])), *f[8:]]
                 看.__dict__.setdefault('乘過幾隻', {})[f[1]] = f[3]
+                看.記下(f'{看.叫(f[3])} 有 {幾們[0][5]} 個一起做', f'算進去 {幾們[0][1]}：一個做的乘上去')
         出.append(f)
     return 出
 
@@ -1835,6 +1839,8 @@ class 做率(_做):
         事們 = _幾種合起來(事們, 要, 看)
         事們 = _那趟多久(事實_離.不重算那段路(事們, 看), 要, 看)
         要 = _問每一個做的(事們, 要, 看)
+        from 概念 import 那幾個在做
+        事們 = 那幾個在做.每段幾台(事們, 要, 看)
         return (_過了多久(_不到一天(_同一次買的(_接幾隻(_接每一個(_問哪一件(_接工時(事們, 要, 看), 要, 看), 要, 看), 要, 看), 要), 要, 看), 要, 看), 要)
 
     def 換問句(self, 問句):
@@ -1848,6 +1854,10 @@ class 做率(_做):
             return [句]
         if (m := re.fullmatch('How long (?:does|did|will|would) it take (?P<誰>the [a-z]+ |[A-Z][a-z]+ )?(?P<餘>to (?!spend\\b)[a-z]+ .+)\\?', 問句)) and _單位(self.走的[2])[0] == '時':
             return [f"It takes {m['誰'] or ''}x {self.走的[2].rstrip('s')}s {m['餘']}."]
+        if (m := re.fullmatch('(?:What distance|How (?:many (?P<單>[a-z]+)|far)) (?:per|an?|each|every) (?P<時>[a-z]+)(?: (?:does|did|do) (?P<s>[A-Za-z ]+?) [a-z]+| is (?:that|this|it))?\\?', 問句)) and _單位(m['時'])[0] == '時':
+            名, 單 = (m['s'] or (next(iter(self.走的[0])) if len(self.走的[0]) == 1 else ''), m['單'] or self.走的[1])
+            名 = 名 if not 名 or m['s'] or 名[0].isupper() else f'the {名}'
+            return [f"{名[0].upper()}{名[1:]} travels x {單} per {m['時']}."] if 名 and _單位(單)[0] == '長' else []
         if (m := re.fullmatch("How fast (?P<助>does|did|do) (?P<s>(?:(?:the|his|her|its|[A-Z][a-z]+'s) (?:[a-z]+ ){0,2})?[A-Za-z]+) (?P<v>[a-z]+)\\?", 問句)):
             import 詞形
             變 = 詞形.動詞變化(m['v'])

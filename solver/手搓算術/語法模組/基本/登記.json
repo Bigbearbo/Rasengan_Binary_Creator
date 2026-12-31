@@ -1723,6 +1723,47 @@
   "也拿來量水": [
    "cup"
   ],
+  "不做了": [
+   "leave",
+   "stop",
+   "quit",
+   "break",
+   "fail",
+   "retire",
+   "go home",
+   "go away",
+   "drop out"
+  ],
+  "來幫忙": [
+   "join",
+   "arrive",
+   "come",
+   "add"
+  ],
+  "過了多久": [
+   "after"
+  ],
+  "持續多久": [
+   "last",
+   "run",
+   "take",
+   "go"
+  ],
+  "後面那個": [
+   "next",
+   "second",
+   "other",
+   "following",
+   "later"
+  ],
+  "再一個": [
+   "another"
+  ],
+  "接著做": [
+   "continue",
+   "keep",
+   "remain"
+  ],
   "到一半": [
    "halfway",
    "midway"

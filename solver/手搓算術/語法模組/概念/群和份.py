@@ -447,6 +447,9 @@ def _讀(料們: list) -> list:
     from 常識 import 結果
     if any((結果.原字(d['原字']) in 結果.對錯字() and int(d['位']) > int(群['數位'].split('@')[0]) for d in [*群料.全部('字'), *[{'原字': m['修'], '位': m['位'] or 0} for m in 群料.全部('修')]])):
         raise 不歸我(f"{群['值']} {群['名']} 是做對（做錯）的那些，不是全部")
+    主們 = lambda 料, h: [x for a in 料.事們(h) if 料.類.get(a) == '有' for x in 料.誰(a, '主') if x in 料.卡]
+    if any((料.是代(x) for 料 in [群料] for x in 主們(群料, 群['號@']))) and any((料.型別(x) in ('容器', '地方', '家具') and any((料.名(x) == 前.名(h) and 前.飾(h) and 料.飾(x) and (前.飾(h) != 料.飾(x)) for 前 in 料們[:gk - 1] for h in 前.卡 if 前.型別(h) == 料.型別(x))) for 料, 份 in 份原 if 料.k > gk for n in 料.全部('數') if n['位'] == str(份[0]) for x in 主們(料, n['跟']))):
+        raise 不歸我('另外一個箱子自己有幾個，不是前面那箱裡的一份')
     群意 = 群料.飾(群['號@']).union(*(群料.說(a, 群['號@'])[0] for a in 群料.事們(群['號@'])))
     做什麼 = lambda 料, v: _根(v['原形']) if v['原形'] != 'be' else ' '.join(sorted((料.字(r['誰']).lower() for r in 料.角.get(v['號'], []) if r['角色'] == '樣')))
     那次 = lambda 料, h: {(做什麼(料, v), frozenset((' '.join([*sorted(料.飾(r['誰'])), 料.字(r['誰']).lower()]) for r in 料.角.get(v['號'], []) if r['角色'] == '時'))) for v in 料.動們 if v['號'] in 料.事們(h) and 料.類.get(v['號']) != '有' and 做什麼(料, v)}

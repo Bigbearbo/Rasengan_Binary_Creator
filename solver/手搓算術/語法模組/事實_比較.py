@@ -8,6 +8,19 @@ def _動了沒說幾個(f, 看) -> bool:
     動們 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '移轉' and g[5] == f[5] and {*g[3:5]} & {*f[3:5]}]
     return sum((re.fullmatch('k\\d+', str(g[6])) is not None for g in 動們)) == 1
 
+def _前面裝著的(f, 看) -> list:
+    事們 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1]]
+    是地方 = lambda p: p in 看.帳.提過 and p != f[3] and (看.帳.提過[p].類 not in ('人', '動物'))
+    裝什麼 = {}
+    for g in 事們:
+        if g[0] == '裝載':
+            裝什麼.setdefault(g[3], set()).add(g[4])
+        elif g[0] == '量':
+            for p, o in 看.帳格(g):
+                裝什麼.setdefault(p, set()).add(o)
+    每裡 = {(g[4], g[5]) for g in 事們 if g[0] == '率'}
+    return [p for p, 物們 in 裝什麼.items() if 是地方(p) and p not in {底 for 底, _ in 每裡} and (f[5] in 物們 or any(((o, f[5]) in 每裡 for o in 物們)))]
+
 @登記
 class 比較(一種):
     名, 說有多少 = ('比較', True)
@@ -35,9 +48,12 @@ class 比較(一種):
             return (f[3], '跟自己要的那麼多比')
         if not 動 and (not 看.問) and (空['缺'] == '人') and (not 空['原字']) and (空['代號'] == f[4]) and (f[3] in 看.帳.提過) and (看.帳.提過[f[3]].類 != '人'):
             有 = {p for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1] for p, o in 看.帳格(g) if o == f[5] and p not in ('外', f[3])}
-            if len(有) == 1:
+            裝著的 = _前面裝著的(f, 看)
+            if len({*有, *裝著的}) == 1 and 有:
                 return (*有, '前面只有這裡說過有幾個')
-            if len(有) > 1 or not any((g[0] == '量' for g in 看.帳.事實 if g[1] != f[1])):
+            if len({*有, *裝著的}) == 1:
+                return (裝著的[0], '前面裝著這樣東西的只有它')
+            if len({*有, *裝著的}) > 1 or not any((g[0] == '量' for g in 看.帳.事實 if g[1] != f[1])):
                 return (None, 題目沒說('跟哪裡比'))
         if 動 and '給' in 性質(f) and (not 看.問) and (空['缺'] == '人') and (空['代號'] == f[3]) and (空['原字'].split('@')[0].lower() in ('he', 'she')):
             import 補空格
@@ -47,14 +63,15 @@ class 比較(一種):
                 return (候[0], '不是收的那個人')
         if 動 and (not 看.問) and (空['缺'] == '人') and (空['代號'] == f[4]) and (not 空['原字']):
             他 = 看.換(f[3], 看.帳.填)
-            上次 = next((g for g in (看.換(g, 看.帳.填) for g in reversed(看.帳.事實)) if g[0] == '移轉' and g[1] != f[1] and (看.動詞(g) == 看.原形(動))), None)
-            if 上次 and 他 in 上次[3:5]:
+            前 = _比哪筆(看.換(f, 看.帳.填), 動, 看)
+            if len(前) == 1:
                 return (他, '他自己前面那一次')
+            return (None, 題目沒說('跟自己哪一次比')) if 前 else None
         if not 動 or 空['缺'] != '人' or 空['代號'] != f[4] or (f[3] == f[4]) or (not _說是哪天(空['原字'].rpartition('@')[0])):
             return None
         帳 = 看.帳
         f = 看.換(f, 帳.填)
-        前 = [g for g in (看.換(g, 帳.填) for g in 帳.事實) if g[0] == '移轉' and f[3] in g[3:5] and (看.動詞(g) == 看.原形(動))]
+        前 = _比哪筆(f, 動, 看)
         if len(前) != 1:
             return (None, f"跟{('哪一次' if 前 else '什麼')}比沒說清楚：{空['原字'].rpartition('@')[0]}")
         return (f[3], f'寫了另一天、沒說跟誰比：跟自己 {前[0][1]} 那次比')
@@ -240,10 +257,14 @@ def 化(型, 值) -> tuple:
 
 def 寫的數(字: str) -> F:
     from 數詞 import 整數詞
-    詞們, 塊們 = (整數詞(打=False), 字.strip('"').lstrip('$').replace(',', '').lower().split('-'))
+    詞們 = 整數詞(打=False)
+    值 = 字.strip('"').removeprefix('$').replace(',', '').lower()
+    負 = 值.startswith('-')
+    塊們 = 值.removeprefix('-').removeprefix('$').split('-')
     try:
-        return sum((F(詞們.get(x, x)) for x in 塊們))
-    except ValueError:
+        數 = sum((F(詞們.get(x, x)) for x in 塊們))
+        return -數 if 負 else 數
+    except (ValueError, ZeroDivisionError):
         raise 分不清(f'{字} 是多少，還不會讀') from None
 
 def 從數算(底數: str, 型: str, 值: str) -> str:
@@ -271,6 +292,17 @@ def _後面那次(人, 物, 動, 看, 過):
 
 def 一樣(簿, 甲, 乙) -> None:
     簿.寫('比較', None, 0, 甲, 乙, '公尺', '差', F(0))
+
+def _比哪筆(f, 動, 看) -> list:
+    日 = _哪天(f, 看)
+    出 = []
+    for g in 看.帳.事實:
+        if g[0] != '移轉' or g[1] == f[1]:
+            continue
+        g = 看.換(g, 看.帳.填)
+        if f[3] in g[3:5] and 看.動詞(g) == 看.原形(動) and (f[5] not in 看.提過 or 看.同類(f[5], [g[5]])) and (not 日 or 日 in 看.哪天(g)):
+            出.append(g)
+    return 出
 
 def _說是哪天(字: str) -> bool:
     from 讀者寫行 import 字表

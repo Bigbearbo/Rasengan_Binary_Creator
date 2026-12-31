@@ -91,20 +91,21 @@ def 照中文(題: str) -> str:
 
 def _多少錢(題: str) -> tuple:
     import 題文正規
-    不動 = (題, F(1), F(0))
+    不動 = (題, F(1), F(0), {})
     t = re.sub('(?i)(?<![\\w$])(\\d[\\d.]*) dollars?(?= (?:per|a|for each|for every) square)', '$\\1', 題)
     if not (價 := re.search(f'\\$(\\d[\\d.]*) (?:per|a|for each|for every) square ({_單})\\b', t)):
         return 不動
     t, 有折 = re.subn('(?i)(?:,? and |(?<=[.] ))(?:there is|he gets|she gets|they get) (?:a|an) \\d[\\d.]*% discount\\.?(?=[ .]|$)', '.', t)
-    倍 = F(1)
+    倍 = 折 = F(1)
     if 有折:
         if 有折 != 1 or len(re.findall('\\d%', 題)) != 1:
             return 不動
-        倍 = 1 - F(re.search('(\\d[\\d.]*)% discount', 題)[1]) / 100
+        倍 = 折 = 1 - F(re.search('(\\d[\\d.]*)% discount', 題)[1]) / 100
         t = re.sub('\\s*\\.(?:\\s*\\.)+', '.', t)
     *前, 問 = 題文正規.切句(t)
     前 = [re.sub('^[A-Z][a-z]+ing(?: (?:the )?[a-z]+)? costs (?=\\$)', 'It costs ', s) for s in 前]
     前, 面數, 洞 = _幾面和洞(前)
+    說幾面 = 面數
     價單 = 法._單數(_全寫.get(價[2].lower(), 價[2].lower()))
     量單 = {法._單數(_全寫.get(u.lower(), u.lower())) for s in 前 if '$' not in s for u in re.findall(f'\\d (?:square )?({_單})\\b', s)}
     if len(量單) == 1 and (單 := next(iter(量單))) != 價單:
@@ -137,7 +138,7 @@ def _多少錢(題: str) -> tuple:
             面數 = 1
         elif not re.search('\\b(?:all|total|them|[a-z]+s)\\b(?!\\w)', 問.replace('does', '').replace('is', '').replace('costs', '')):
             raise 不乘('問一面還是全部不清楚')
-    return (' '.join([*前, 'What is the total cost?']), 倍 * 面數, 洞 * F(價[1]) * 倍 * 面數)
+    return (' '.join([*前, 'What is the total cost?']), 倍 * 面數, 洞 * F(價[1]) * 倍 * 面數, {'打折剩': 折, '幾面': F(說幾面), '扣掉多大': 洞})
 _洞字 = {'window', 'windows', 'door', 'doors', 'doorway', 'opening', 'openings'}
 
 def _幾面和洞(前: list) -> tuple:
@@ -818,7 +819,13 @@ def _換成問的單位(v, 什麼: str, 單: str, 問: str):
         raise 不乘('公制英制混用')
     維 = {'一圈': 1, '一邊': 1, '幾條邊': 1, '平行邊': 1, '水深': 1, '體積': 3}.get(什麼, 2)
     return v * (_比[單][1] / _比[問單][1]) ** 維
-數還沒寫全 = True
+
+def _帳上的(帳: dict, 題: str) -> list:
+    import 接基本行
+    出 = [語.行('幾次', '', '', str(v), k, '', '') for k, 格 in 帳.items() for v in (格 if isinstance(格, (tuple, list)) else [格]) if isinstance(v, F) and v not in (0, 1)]
+    行 = 接基本行.基本行(題)
+    邊 = {d['號'] for d in 語.取欄(行, '詞') if d['原形'] == 'side'}
+    return 出 + [語.行('幾次', '', '', 2, '說了哪兩邊', '', '') for d in 語.取欄(行, '數') if d['跟'] in 邊 and d['值'] == '2']
 
 def 自己交代完(行們: list) -> bool:
     return bool(行們)
@@ -832,7 +839,8 @@ def 答(題: str) -> tuple:
         return (None, '好幾塊一樣的，先算一塊再乘', [])
     try:
         from 看前文補問句 import _圓周率放前面
-        題, 折, 扣 = _多少錢(題)
+        原題 = 題
+        題, 折, 扣, 另算 = _多少錢(題)
         題, 放大 = _邊變幾倍(題)
         句 = 題文正規.切句(_整理(_圓周率放前面(題)))
         if (夾 := re.fullmatch('(?i)if (.+?), (what .+|how .+)', 句[-1])):
@@ -855,4 +863,4 @@ def 答(題: str) -> tuple:
     except 不乘 as e:
         return (None, e.args[0] if e.args and isinstance(e.args[0], 題目沒說) else str(e), [])
     行 = [語.行('幾次', k, b.幾, '、'.join((f"{k2}＝{(v2 if not isinstance(v2, list) else ' '.join(map(str, v2)))}" for k2, v2 in b.格.items())), b.形, '', ' '.join(sorted(b.名))) for k, b in enumerate(塊們, 1)]
-    return (str(v), '', [*行, 語.行('幾次', '', '', '', '問的是', '', 什麼)])
+    return (str(v), '', [*行, *_帳上的({**帳, **另算}, 原題), 語.行('幾次', '', '', '', '問的是', '', 什麼)])

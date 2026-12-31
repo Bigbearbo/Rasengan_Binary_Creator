@@ -51,7 +51,8 @@ def 答(文: str, 句: list, 串們: list):
         誰, 自己, _ = next((x for x in 兩 if x[0] == 有[0]))
         新句 = [自己, 問]
         新文 = ' '.join(新句)
-        return 列數._一列(新文, 新句, 列數._串.search(新文))
+        值, 行 = 列數._一列(新文, 新句, 列數._串.search(新文))
+        return (值, [*行, *(列數.語.行('幾次', '', len((數們 := re.findall(列數._值, 串))), ' '.join((str(列數._數(x)) for x in 數們)), '沒問的那一列', 別.replace(' ', '·'), '') for 別, _, 串 in 兩 if 別 != 誰)])
     誰的比 = 'whose' in 字們
     if not 差字 or len(有) == 1 or (not 有 and (not ({'their', 'both'} & {*字們} or 問 != 句[-1] or 字們 != 列數._字們(問) or 誰的比))) or {'who', 'which', 'times', 'percent'} & {*字們} or (誰的比 and 'by how much' not in 問.lower()):
         return None
@@ -68,7 +69,7 @@ def 答(文: str, 句: list, 串們: list):
         列數._一列(新文, [s, 'What is the median?'], 列數._串.search(新文))
         列 = [列數._數(x) for x in re.findall(列數._值, 串)]
         值[誰] = 列數._算(種, 列)
-        行們.append(列數.語.行('幾次', next((k for k, x in enumerate(句, 1) if 串 in x)), '', ' '.join(map(str, 列)), '先變了再問', 誰.replace(' ', '·'), ' '.join(列數._字們(s))))
+        行們.append(列數.語.行('幾次', next((k for k, x in enumerate(句, 1) if 串 in x)), len(列), ' '.join(map(str, 列)), '先變了再問', 誰.replace(' ', '·'), ' '.join(列數._字們(s))))
     甲, 乙 = sorted(值, key=lambda x: 位[x])
     差 = 值[甲] - 值[乙]
     if 'than' in 字們 and (not 誰的比):

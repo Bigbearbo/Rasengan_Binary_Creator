@@ -1019,11 +1019,80 @@ def 平均多一個(題: str) -> str:
         else:
             return 題
     return ' '.join([*出, 問]) if 出 != 前們 else 題
+_格式句 = re.compile('(?i)^(?:Give|Write|Express|State|Report|Round|Show|Enter|Put)\\b[^.?]*\\b(?:answer|result|work|number|percentage|decimal|fraction|percent|digits|steps)\\b[^?]*\\.$')
+_格式尾 = re.compile('(?i),? (?:(?:expressed|written|given|rounded|stated) (?:as|to|in)|as) (?:an? |the )?(?:whole number|decimal|fraction|nearest [a-z]+|simplest form|lowest terms|(?:one|two|three|\\d) decimal places?)(?: (?:rounded )?to (?:the nearest [a-z]+|(?:one|two|three|\\d) decimal places?))?(?=[.?]$)')
+
+def 作答格式(題: str) -> str:
+    *前們, 末 = 題文正規.切句(題) or ['']
+    幾趴 = lambda x: re.search('(?i)\\bpercent', x)
+    while 前們 and 前們[-1].endswith('?') and _格式句.match(末) and (not 幾趴(末) or 幾趴(前們[-1])):
+        末 = 前們.pop()
+    if 前們 and 前們[-1].endswith('?') and _格式句.match(末) and 幾趴(末):
+        末 = 前們.pop()[:-1] + ', expressed as a percentage?'
+    return ' '.join([*前們, _格式尾.sub('', 末)])
+
+def 剩的那幾個是什麼(題: str) -> str:
+    import 詞形
+    *前們, 問 = 題文正規.切句(題) or ['']
+    if (m := re.match("(What (?:percentage|percent|fraction)) (?=(?:do not |did not |don't |didn't )?[a-z]+)(?!of |is |was |are |were |does |did |do (?!not))", 問)) and (們 := re.findall('\\b\\d+ (?:out )?of (?:the )?\\d+ ([a-z]+)\\b', ' '.join(前們))) and (len(們) == 1):
+        return ' '.join([*前們, f'{m[1]} of the {們[0]} {問[m.end():]}'])
+    if len(前們) < 2:
+        return 題
+    首 = re.match('(?:There (?:are|were)|[A-Z][A-Za-z ]*? (?:has|had|have)) (?:\\d[\\d,]*) ([a-z]+s|people|children|fish|sheep)(?: available| in (?:the|a) [a-z]+| (?:for|on) sale)?\\.$', 前們[0])
+    if not 首:
+        return 題
+    物, 份 = (首[1], '(?:[Hh]alf|\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent)|\\d+|(?:[Aa]|[Oo]ne|[Tt]wo|[Tt]hree) (?:thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?))')
+    是動 = lambda w: (d := 詞形.查動詞(w)) and d.get('原形') != w and (w not in ('left',))
+    式 = re.compile(f'(?:(?<=^)|(?<=, and )|(?<= and )|(?<=, ))({份}) ((?:are|were) ([a-z]+))(?= (?:online|at|in|on|by|to|from|during|before|after)\\b)')
+    新 = [前們[0], *(式.sub(lambda m: f'{m[1]} of the {物} {m[2]}' if 是動(m[3]) else m[0], x) for x in 前們[1:])]
+    return ' '.join([*新, 問]) if 新 != 前們 else 題
+_掙 = re.compile(f'^(?P<誰>{_誰}) (?:earns?|makes|is paid|earned) (?P<錢>\\$?\\d[\\d,]*(?:\\.\\d+)?(?: dollars?)?) (?:per|a|an|each|every) (?P<期>hour|day|week|month|year)(?P<又>(?:, and|,| and) (?:then )?.+)?\\.$')
+_調薪 = re.compile('^(?:(?P<誰>[A-Za-z]+(?: [a-z]+)?) )?(?:then )?(?:receives?|received|gets?|got|is given|was given|takes?|took) an? (?P<成>\\d+(?:\\.\\d+)?(?:%| percent)) (?:(?:pay|salary|wage) )?(?P<向>raise|increase|cut|decrease|reduction)\\.$')
+
+def 加薪(題: str) -> str:
+    *前們, 問 = 題文正規.切句(題) or ['']
+    if not 前們 or not (甲 := _掙.match(前們[0])):
+        return 題
+    後們 = [*([re.sub('^(?:, and|,| and) ', '', 甲['又']) + '.'] if 甲['又'] else []), *前們[1:]]
+    if len(後們) != 1 or not (乙 := _調薪.match(後們[0])) or (not re.match(f"(?i)(?:what (?:is|will be|was) (?:(?:the|his|her|their) |the [a-z]+'s |[A-Z][a-z]+'s )new (?:{甲['期']}ly |daily )?(?:salary|pay|wage|earnings|rate)|how much (?:does|will|do) (?:he|she|they|the [a-z]+|[A-Z][a-z]+) (?:now )?(?:earn|make)\\b.*\\b(?:now|after|{甲['期']}))", 問)) or re.search('\\d|\\b(?:more|extra|total)\\b', 問):
+        return 題
+    return f"The salary is {甲['錢']}. The salary {('increases' if 乙['向'] in ('raise', 'increase') else 'decreases')} by {乙['成']}. What is the new salary?"
+
+def 一個多重(題: str) -> str:
+    import 單位換算
+    import 詞形
+    *前們, 問 = 題文正規.切句(題) or ['']
+    m = re.match('How many (?P<幾>\\d+(?:\\.\\d+)?)-(?P<單>[a-z]+) (?P<物>[a-z]+s)\\b(?P<後>.*)$', 問)
+    u = 單位換算.單位(m['單']) if m else None
+    if not u or not u.dim.startswith('重') or re.search(f"\\b(?:each|every) {詞形.幹(m['物']) or m['物']}\\b", ' '.join(前們), re.I):
+        return 題
+    return ' '.join([*前們, f"Each {詞形.幹(m['物']) or m['物']} weighs {m['幾']} {m['單']}s.", f"How many {m['物']}{m['後']}"])
+
+def 剪下一串(題: str) -> str:
+    import 單位換算
+    句們 = 題文正規.切句(題) or ['']
+    量 = '\\d+(?:\\.\\d+)? [a-z]+'
+    出 = []
+    for 句 in 句們:
+        m = re.match(f'(?P<頭>.*?\\b(?:cuts?|saws?|sawed|snips?|snipped|trims?|trimmed) off )(?:(?:lengths|pieces|strips|sections|segments) of )?(?P<列>{量}(?:, {量})*,? and {量})\\.$', 句) or re.match(f'(?P<列>{量}(?:, {量})*,? and {量})(?P<尾> (?:are|were) (?:cut|sawed|snipped|trimmed) off)\\.$', re.sub('^(?:Lengths|Pieces|Strips|Sections|Segments) of ', '', 句))
+        們 = re.findall(量, m['列']) if m else []
+        if not 們 or len({x.split()[1].rstrip('s') for x in 們}) != 1 or (not 單位換算.單位(們[0].split()[1])):
+            出.append(句)
+            continue
+        if (有 := re.match(f'(?P<誰>{_誰}) (?:has|had) an? (?P<長>\\d+(?:\\.\\d+)?)-(?P<單>[a-z]+) (?P<物>[a-z]+) and (?P<剪>[a-z]+ off )$', m['頭'] if '頭' in m.re.groupindex else '')):
+            出.append(f"A {有['物']} is {有['長']} {有['單']}s long.".replace(' foots ', ' feet '))
+            出 += [f"{有['誰']} {有['剪']}{x}." if i == 0 else f"He {有['剪']}{x}." for i, x in enumerate(們)]
+            continue
+        頭, 尾 = (m['頭'], '') if '頭' in m.re.groupindex else ('', m['尾'])
+        後 = re.sub('^.* and (?=[a-z]+ off $)', 'She ' if re.match('She\\b', 頭) else 'He ', 頭) if 頭 else ''
+        出 += [f'{(頭 if i == 0 else 後)}{x}{尾}.' for i, x in enumerate(們)]
+    return ' '.join(出)
 
 def 幾分寫數字(題: str) -> str:
     import 數詞
     子 = {w: n for w, n in 數詞.個.items() if 0 < n < 10}
     式 = f"\\b({'|'.join(子)})[ -]({'|'.join(sorted(數詞.分母字, key=len, reverse=True))})(?= of (?:the|his|her|its|their|them|it|these|those|an?)\\b)"
+    題 = re.sub('(?<![\\d.$])0?\\.(\\d\\d?)(?= of (?:the|his|her|its|their|an?) )', lambda m: f"{int(m[1].ljust(2, '0'))}%", 題)
     return re.sub(式, lambda m: f'{子[m[1].lower()]}/{數詞.分母字[m[2].lower()]}', 題, flags=re.I)
 
 def 找回來(題: str) -> str:
@@ -1034,15 +1103,17 @@ def 找回來(題: str) -> str:
     題 = re.sub('\\b(?:Of|Out of) the (?P<多>\\d+(?: [a-z]+)?) that (?P<怎>(?:are|were|go|went) [a-z]+), (?P<少>\\d+) (?=are|were|have)', '\\g<多> \\g<怎>. \\g<少> of them ', 題)
     *身, 問 = 題文正規.切句(題) or ['']
     出, 丟過 = ([], False)
-    if any((原(w) in 對[0] for w in re.findall('[a-z]+', 問) for 對 in _丟找對())):
+    if any((原(w) in 對[0] for w in re.findall('[a-z]+', 問) for 對 in _丟找對())) or ' missing' in 問:
         return 題
     for 句 in 身:
-        m = re.fullmatch('(?P<前>(?:[A-Z][a-z]+, )?\\d+(?: of (?:them|those|the [a-z]+)| [a-z]+)? (?:are|were|is|was)) (?P<動>[a-z]+)(?: again| later)?\\.', 句)
+        if 丟過:
+            句 = re.sub('(?<=\\d) of (?:the|those|these) (?:lost|missing|stolen|misplaced)(?: [a-z]+)?(?= (?:are|is|was|were|have|has|turn|come|came)\\b)', ' of them', 句)
+        m = re.fullmatch('(?P<前>(?:[A-Z][a-z]+,? )?\\d+(?: of (?:them|those|the [a-z]+)| [a-z]+)? (?:are|were|is|was)) (?P<動>[a-z]+)(?: again| later| and (?:put|brought|given|returned) back)?\\.', 句)
         if m and 丟過 and (原(m['動']) in 字['找到']):
             句 = f"{m['前']} brought back."
-        elif 丟過 and (回 := re.fullmatch('(?P<前>(?:[A-Z][a-z]+, )?\\d+(?: of (?:them|those|the [a-z]+)| [a-z]+)?) (?:have |had )?(?:come|came) back(?: again| later)?\\.', 句)):
+        elif 丟過 and (回 := re.fullmatch('(?P<前>(?:[A-Z][a-z]+,? )?\\d+(?: of (?:them|those|the [a-z]+)| [a-z]+)?) (?:have |had )?(?:come|came) back(?: again| later)?\\.', 句)):
             句 = f"{回['前']} are brought back."
-        丟過 = 丟過 or (bool(m) and any((原(m['動']) in 對[0] for 對 in _丟找對()))) or ' missing' in 句
+        丟過 = 丟過 or (bool(m) and any((原(m['動']) in 對[0] for 對 in _丟找對()))) or bool(re.search('\\b(?:missing|stolen)\\b', 句)) or any((原(w) in 對[0] for w in re.findall('\\b([a-z]+) (?=\\d)', 句) for 對 in _丟找對()))
         出.append(句)
     return ' '.join([*出, 問]) if 出 != 身 else 題
 

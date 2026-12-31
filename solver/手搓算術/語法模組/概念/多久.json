@@ -8,7 +8,11 @@
  "名": {
   "age": "年紀",
   "length": "多久",
-  "duration": "多久"
+  "duration": "多久",
+  "running time": "多久",
+  "run time": "多久",
+  "runtime": "多久",
+  "playing time": "多久"
  },
  "動": {
   "last": "多久"

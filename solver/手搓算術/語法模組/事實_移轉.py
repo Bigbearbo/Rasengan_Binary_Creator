@@ -16,9 +16,13 @@ from 讀者寫行 import 字表
 _收到 = 動作是('收到', 還有=('get',))
 
 def _一起過手(f, 看) -> list:
-    號, 出去 = (f[1][1:].replace('.', '0'), '+' in f[3])
-    出 = [[f[0], f'{f[1]}.{i}', f[2], *((誰, f[4]) if 出去 else (f[3], 誰)), f[5], f'k{號}0{i}'] for i, 誰 in enumerate(f[3 if 出去 else 4].split('+'), 1)]
-    出.append(['加總', f'{f[1]}.9', f[2], f[6], ['部', *(g[6] for g in 出)]])
+    出去 = '+' in f[3]
+    出 = []
+    for i, 誰 in enumerate(f[3 if 出去 else 4].split('+'), 1):
+        子號 = f'{f[1]}.{i}'
+        未知 = 'k' + str(int.from_bytes(子號.encode('utf-8'), 'big'))
+        出.append([f[0], 子號, f[2], *((誰, f[4]) if 出去 else (f[3], 誰)), f[5], 未知])
+    出.append(['加總', f'{f[1]}.0', f[2], f[6], ['部', *(g[6] for g in 出)]])
     for g in 出:
         看.抄來源(f, g, 看.角色(f))
     return 出
@@ -793,6 +797,8 @@ class 移轉(一種):
                 return (None, (題目沒說 if any(天) and (not any((日 <= d for d in 天))) else str)(f"有的沒說是哪一天，不知道算不算 {'、'.join(sorted(日))} 的"))
             if (合 := [f for f, d in zip(中, 天) if 看.只知道一共(日, d)]):
                 return (None, 題目沒說(f"{合[0][6]} 是那幾天一共，{'、'.join(sorted(日))} 幾個沒說"))
+            if 中 and (not any((日 <= d for d in 天))) and any((x.endswith(f' {y}') for d in 天 for x in d for y in 日)):
+                return (None, 題目沒說(f"只說了 {'、'.join(sorted(日))} 前後的，那天幾個沒說"))
             中, 天 = ([f for f, d in zip(中, 天) if 日 <= d], [])
         中, 因 = 看.為了哪個的(要, 中)
         if 因:

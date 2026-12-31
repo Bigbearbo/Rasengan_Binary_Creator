@@ -231,7 +231,7 @@ def 問其中一個(題: str) -> str:
     if 接基本行.中文題(題):
         return 題
     *前們, 問 = 題文正規.切句(題)
-    if (點 := re.search('(?i)\\bthe (?:first|second|third|fourth|last) ([a-z]+)(?=\\?| (?:now|left))', 問)) and (not re.search(f'(?i)\\b{點[0][4:]}\\b', ' '.join(前們))) and re.search(f'(?i)\\beach {點[1]}\\b', 前們[-1] if 前們 else ''):
+    if not __import__('概念.照規律', fromlist=['說一步']).說一步(' '.join(前們)) and (點 := re.search('(?i)\\bthe (?:first|second|third|fourth|last) ([a-z]+)(?=\\?| (?:now|left))', 問)) and (not re.search(f'(?i)\\b{點[0][4:]}\\b', ' '.join(前們))) and re.search(f'(?i)\\beach {點[1]}\\b', 前們[-1] if 前們 else ''):
         問 = f'{問[:點.start()]}one {點[1]}{問[點.end():]}'
     問行 = list(接基本行.基本行(問))
     詞 = {d['號']: d for d in 語.取欄(問行, '詞')}

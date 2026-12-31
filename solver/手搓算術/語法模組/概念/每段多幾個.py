@@ -75,4 +75,4 @@ def _做的快慢(描述們: list, 問: str) -> tuple:
     新 = [_裝得快.sub(lambda m: {'fill': 'make', 'fills': 'makes', 'filled': 'made'}[m[1]], s) for s in 描述們]
     if 新 == 描述們 or any((re.search('\\bfill(?:s|ed)?\\b', s) for s in 新)) or (not re.search('^How many .*\\bfill(?:ed)?\\b', 問)):
         return (描述們, 問)
-    return (新, re.sub('\\bfill(?:ed)?\\b', 'make', 問))
+    return (新, re.sub('\\b(?:(are|were|be) )?fill(?:ed)?\\b', lambda m: f'{m[1]} made' if m[1] else 'make', 問))

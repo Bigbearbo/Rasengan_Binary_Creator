@@ -54,6 +54,9 @@ def 說的物(行們, 種) -> set:
 def _換(x, 表: dict):
     return [_換(y, 表) for y in x] if isinstance(x, list) else re.sub('空\\d+', lambda m: 表.get(m[0], m[0]), str(x))
 
+def 換空格(f, 表: dict):
+    return _換(f, 表)
+
 def _有編號(字: str) -> bool:
     return bool(re.fullmatch('[A-Za-z]+ (?:[A-Z]|\\d+)', 字))
 
@@ -251,7 +254,7 @@ class 看來源:
                     continue
                 在 = [p for p in 起們 if p <= x.位]
                 出 |= 日 if not 在 or 在[-1] == 我 else set()
-        return self.並著的(出, f) | {鐘 for 格, _, 字 in self.文們(f) if 格 == '依' and (鐘 := 鐘點(字))}
+        return self.那天以外(self.並著的(出, f), f) | {鐘 for 格, _, 字 in self.文們(f) if 格 == '依' and (鐘 := 鐘點(字))}
 
     def 並著的(self, 字們: set, f) -> set:
         哪一句 = getattr(self.帳, '哪一句', None)
@@ -264,6 +267,14 @@ class 看來源:
             們 = [d for d in 字們 if re.search(f'\\b{re.escape(d)}\\b', 段)]
             字們 = {*字們} - {*們} | {'＋'.join(sorted(們))}
         return 字們
+
+    def 那天以外(self, 字們: set, f) -> set:
+        哪一句 = getattr(self.帳, '哪一句', None)
+        if not 字們 or 哪一句 is None:
+            return 字們
+        介 = '|'.join(字表()['那天前後'])
+        句 = 哪一句(f).lower()
+        return {f'{m[1]} {d}' if (m := re.search(f'\\b({介}) {re.escape(d)}\\b', 句)) and (not re.search(f'\\b(?:on|in|at|from) {re.escape(d)}\\b', 句)) else d for d in 字們}
 
     @staticmethod
     def 只知道一共(日: set, 天: set) -> bool:

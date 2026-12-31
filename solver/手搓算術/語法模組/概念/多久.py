@@ -118,3 +118,15 @@ def 讀(行們: list) -> list:
     出 += [(n, 誰, 種, _數值(n), _表()['年紀沒寫單位'], 動) for n, 誰, 種, 動 in _光說幾(查) if 1 < (_數值(n) or 0) <= 120 and _數值(n).denominator == 1]
     出 = [(n, _本人(查, 誰), 種, 值, 單位, 動) for n, 誰, 種, 值, 單位, 動 in 出 if _指得清(查, 誰, 動)]
     return _出生(查) + [語.行('大小', 誰, 名稱(查, 誰), 種, 值, 單位, 1, 動, 何時(查, 動), f"{查.字(誰)}@{查.位(誰)}、{n['原字']}@{n['位']}", '多久') for n, 誰, 種, 值, 單位, 動 in 出 if 誰 in 查.卡 and 誰 not in 查.疑 and (not any((查.卡[x].get('原形', '').lower() in _表()['名'] for x in 查.誰(誰, '內')))) and (not _是(('字', '動', '度量', '錢'), 誰)) and (何時(查, 動) != '不知道')]
+
+def 說成持續(題: str) -> str:
+    import re
+    if not re.search('\\b(?:minutes?|hours?|seconds?)\\b', 題):
+        return 題
+    名 = '|'.join((k for k, 種 in _表()['名'].items() if 種 == '多久'))
+    久 = '(?=(?:about |exactly )?(?:\\d[\\d./]*|an?|half an?|[a-z]+(?:-[a-z]+)?)(?: and a half)? (?:minutes?|hours?|seconds?)\\b)'
+    新 = re.sub(f'\\b(has|have|had) an? (?:total )?(?:{名}) of {久}', lambda m: {'has': 'lasts', 'have': 'last', 'had': 'lasted'}[m[1]] + ' ', 題)
+    新 = re.sub(f'(?<=\\band )its (?:total )?(?:{名}) (?:is|was) {久}', 'lasts ', 新)
+    新 = re.sub(f'\\b(?P<代>[Ii]ts) (?:total )?(?:{名}) (?:is|was) {久}', lambda m: ('It' if m['代'][0] == 'I' else 'it') + ' lasts ', 新)
+    新 = re.sub(f"\\b(?P<誰>[Tt]he [a-z]+)'s (?:total )?(?:{名}) (?:is|was) {久}|\\b[Tt]he (?:total )?(?:{名}) of (?P<它>the [a-z]+) (?:is|was) {久}", lambda m: f"{m['誰'] or 'T' + m['它'][1:]} lasts ", 新)
+    return 新

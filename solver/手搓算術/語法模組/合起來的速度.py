@@ -68,6 +68,10 @@ def 合起來的速度(題: str, 問一題=None) -> str:
         率段.append((n[0], x))
     if len(率段) != 2 or re.search('(?i)\\b(?:fewer|less|average|not|difference)\\b', 問) or re.search(字()['放掉'], ' '.join((x for _, x in 率段))):
         return ''
+    from 概念 import 行成事實
+    流出 = {y.endswith(' 外)') for _, x in 率段 for y in 行成事實.讀(x if x.endswith('.') else x + '.') if y.startswith('(做流 ')}
+    if len(流出) > 1:
+        return ''
     動 = set.intersection(*[_原們(x) for _, x in 率段])
     物們, 時們 = ([], [])
     for n, x in 率段:

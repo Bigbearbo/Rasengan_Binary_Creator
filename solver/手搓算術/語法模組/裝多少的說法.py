@@ -48,7 +48,7 @@ def _換成數(文: str) -> str:
     文 = re.sub(f'(?i)\\b({數詞.串(數詞.十)})(?:-({數詞.串(個)}))?\\b(?=[ -](?!of\\b))', lambda m: str(數詞.十[m[1].lower()] + (個[m[2].lower()] if m[2] else 0)), 文)
     整 = {w: n for n, w in enumerate(數詞.一到(20), 1)}
     文 = re.sub('(?i)\\b(an?|one|two|three|four|five|seven)[- ](' + '|'.join(分) + ')s?\\b(?! (?:hour|minute|a))', lambda m: f'{整.get(m[1].lower(), 1)}/{分[m[2].lower()]}', 文)
-    文 = re.sub('(?i)(?<![\\d/])\\bhalf(?= (?:full|empty))', '1/2', 文)
+    文 = re.sub("(?i)(?<![\\d/])\\bhalf(?= (?:full|empty|(?:of )?(?:(?:its|the|their) (?:[a-z']+ )?)?capacity)\\b)", '1/2', 文)
     return re.sub(f"(?i)\\b({'|'.join(sorted(整, key=len, reverse=True))})\\b(?=[ -](?!of\\b))", lambda m: str(整[m[1].lower()]) if m[1].lower() != 'one' else m[0], 文)
 
 def _聽(文: str, 問: str) -> dict:
@@ -82,7 +82,7 @@ def _聽(文: str, 問: str) -> dict:
                 出['成'].append((寫, False, 在問))
             elif _有('水占著', 前) and re.match("(?i) of (?:(?:that|this|its|the)(?: [a-z']+)? capacity\\b|(?:an?|the) (?P<桶>[a-z]+)\\b)", 後):
                 出['成'].append((寫, True, 在問))
-            elif re.match('(?i) (?:of the way |already )?(?:full|filled)\\b', 後) or re.match("(?i) of (?:its|the|their)(?: [a-z']+)? capacity\\b", 後):
+            elif re.match('(?i) (?:of the way |already )?(?:full|filled)\\b', 後) or re.match("(?i) (?:of )?(?:(?:its|the|their)(?: [a-z']+)? )?capacity\\b", 後):
                 出['成'].append((寫, True, 在問))
             elif re.match('(?i) empty\\b', 後):
                 出['成'].append((寫, False, 在問))

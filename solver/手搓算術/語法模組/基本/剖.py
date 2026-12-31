@@ -62,6 +62,7 @@ def _換代號(原):
         字.append(w + t.whitespace_)
     新文 = _剖好(''.join(字))
     return _抄(原, 新文, list(range(len(原)))) if len(新文) == len(原) else None
+_鐘點 = re.compile('\\b\\d{1,2}:\\d\\d(?= [ap]\\.?m\\b)')
 
 def _剖好(句: str):
     import 骨架
@@ -69,6 +70,10 @@ def _剖好(句: str):
     原 = 骨架._剖(re.sub('\\bx\\b', '7', 句))
     if sum((t.dep_ == 'ROOT' for t in 原)) > 1 and re.search(' [ap]\\.m\\. (?=[a-z])', 句):
         新文 = _剖好(re.sub('(?<= )([ap])\\.m\\.(?= [a-z])', lambda m: m[1].upper() + 'M', 原.text))
+        if len(新文) == len(原) and (好 := _抄(原, 新文, list(range(len(原))))):
+            return 好
+    if (同 := _鐘點.sub('9:00', 原.text)) != 原.text:
+        新文 = _剖好(同)
         if len(新文) == len(原) and (好 := _抄(原, 新文, list(range(len(原))))):
             return 好
     if (代 := _換代號(原)) is not None:
@@ -145,6 +150,15 @@ def 單位縮寫字(w: str) -> bool:
     import 尺寸句
     return w in ('kg', 'g', 'lb', 'oz') or bool(尺寸句._單位(w))
 
+def _好幾個東西(t) -> bool:
+    import 詞形
+    from 詞網帳 import wn
+    文, w = (t.doc, t.text)
+    前, 後 = (文[t.i - 1], 文[t.i + 1] if t.i + 1 < len(文) else None)
+    if t.pos_ != 'VERB' or 後 is None or 前.pos_ != 'NUM' or (前.text.lower() in ('1', 'one')) or (詞形.幹(w) in (None, w)) or (not wn.synsets(詞形.幹(w), 'n')):
+        return False
+    return (詞形.查動詞(後.text) or {}).get('形') == '原' and (t.i + 2 >= len(文) or 文[t.i + 2].pos_ != 'VERB')
+
 def _是東西不是動作(t) -> bool:
     import 詞形
     from 詞網帳 import wn
@@ -157,6 +171,8 @@ def _是東西不是動作(t) -> bool:
         return False
     再 = 文[t.i + 2] if t.i + 2 < len(文) else None
     if 後.tag_ == 'NNS' and t.pos_ in ('NOUN', 'ADJ', 'VERB') and ((詞形.查動詞(後.text) or {}).get('形') == '三') and (再 is None or 再.pos_ not in ('NOUN', 'PROPN', 'VERB', 'AUX')):
+        return True
+    if t.pos_ in ('ADV', 'AUX', 'VERB', 'ADJ') and t.tag_ != 'MD' and (後.tag_ in ('VBZ', 'VBD')) and (not wn.synsets(w, 'r')):
         return True
     return w.endswith('ing') and t.pos_ != 'NOUN' and (後.pos_ not in ('NOUN', 'PROPN', 'ADJ', 'NUM', 'DET', 'PRON'))
 
@@ -233,6 +249,9 @@ def _換名字(原):
             continue
         if w == 'leaves' and t.tag_ == 'NNS' and (t.i > 1) and 原[t.i - 1].text.isdigit() and (原[t.i - 2].tag_ in ('NN', 'NNP') or 主型(原[t.i - 2].text.lower()) == '車') and (t.i == 2 or 原[t.i - 3].pos_ == 'DET') and (t.i + 1 < len(原)) and (原[t.i + 1].pos_ in ('ADP', 'ADV', 'DET')):
             換[t.i] = 'goes'
+            continue
+        if t.i and w.islower() and _好幾個東西(t):
+            換[t.i] = 'cups'
             continue
         if t.i and w.islower() and _是東西不是動作(t):
             換[t.i] = 'cup'

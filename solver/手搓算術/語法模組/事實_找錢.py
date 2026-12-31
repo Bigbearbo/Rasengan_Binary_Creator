@@ -36,10 +36,32 @@ class 找錢(一種):
     def 變成(self, f, 看):
         return [self._換成錢(f, 看)]
 
-    def _付找(self, 事們, 人, 看):
+    def _付找(self, 事們, 人, 看, 要=None):
         們 = [self._換成錢(看.換(g, 看.帳.填), 看) for g in 看.帳.事實 if g[0] == self.名]
         們 = [g for g in 們 if g[3] == 人 and 'x' not in g]
-        return ([g[5] for g in 們 if _是數(g[5])], [g[6] for g in 們 if _是數(g[6])])
+        付們 = [g for g in 們 if _是數(g[5])]
+        找們 = [g for g in 們 if _是數(g[6])]
+        if len(付們) == len(找們) == 1 and 付們[0][1] != 找們[0][1]:
+            self._同一筆(付們[0], 找們[0], 看)
+        錢 = 要[5] if 要 and 要[0] == '移轉' else 要[4] if 要 else None
+        if not 錢 and len({g[4] for g in 付們 + 找們}) > 1:
+            raise 分不清('付和找用的錢不同')
+
+        def 金額(g, 格):
+            if not 錢 or g[4] == 錢:
+                return g[格]
+            from 換成元 import 值多少
+            原, 問 = (值多少(看.提過[o].字) if o in 看.提過 else None for o in (g[4], 錢))
+            if not 原 or not 問:
+                raise 分不清('付和找的單位沒法換算')
+            return str(Fraction(str(g[格])) * 原 / 問)
+        return ([金額(g, 5) for g in 付們], [金額(g, 6) for g in 找們])
+
+    @staticmethod
+    def _同一筆(付, 找, 看):
+        前, 後 = (看.哪天(付), 看.哪天(找))
+        if 前 and 後 and (前 != 後):
+            raise 分不清('付和找的時候不同，沒說是同一筆')
 
     def _花(self, 人, 錢, 要, 事們, 看):
         花 = ['移轉', 要[1] + '花', 要[2], 人, '外', 錢, 'x']
@@ -61,7 +83,7 @@ class 找錢(一種):
     def 接手(self, 要, 事們, 看):
         if 要[0] != '移轉' or 要[4] != '外' or 看.提過.get(要[5]) is None or (看.提過[要[5]].類 != '錢'):
             return False
-        付, 找 = self._付找(事們, 要[3], 看)
+        付, 找 = self._付找(事們, 要[3], 看, 要)
         if not 付 and len(找) == 1 and self._付出那筆(要, 事們, 看):
             return True
         return len(付) == len(找) == 1 and (not any((g[0] == '移轉' and g[3] == 要[3] and (g[5] == 要[5]) for g in 事們)))
@@ -69,14 +91,22 @@ class 找錢(一種):
     @staticmethod
     def _付出那筆(要, 事們, 看):
         們 = [g for g in 事們 if g[0] == '移轉' and g[3] == 要[3] and (g[5] == 要[5])]
+        if len(們) == 1 and 看.動詞(們[0]) in ('pay', '付'):
+            for g in 看.帳.事實:
+                if g[0] == '找錢' and 看.帳.填.get(g[3], g[3]) == 要[3] and _是數(g[6]):
+                    找錢._同一筆(們[0], g, 看)
         return 們[0] if len(們) == 1 and _是數(們[0][6]) and (看.動詞(們[0]) in ('pay', '付')) and (看.動詞(要) not in ('pay', '付')) else None
 
     def 找(self, 要, 事們, 看):
         if 要[0] == '移轉':
-            付, 找 = self._付找(事們, 要[3], 看)
-            付 = 付 or [self._付出那筆(要, 事們, 看)[6]]
+            付, 找 = self._付找(事們, 要[3], 看, 要)
+            if not 付:
+                筆 = self._付出那筆(要, 事們, 看)
+                if not 筆:
+                    raise 分不清('沒說是哪筆付款')
+                付 = [筆[6]]
             return (f'{付[0]} - {找[0]}', '')
-        付, _ = self._付找(事們, 要[3], 看)
+        付, _ = self._付找(事們, 要[3], 看, 要)
         if 要[6] == 'x' and (not 付) and (not any((g[0] == '移轉' and g[5] == 要[4] and (g[3] == 要[3] or g[4] == 要[3]) and (not g[1].endswith('錢')) for g in 事們))):
             現 = [str(g[5]) for g in 事們 if g[0] == '量' and g[3] == 要[3] and (g[4] == 要[4]) and _是數(g[5])]
             if len(現) == 1:

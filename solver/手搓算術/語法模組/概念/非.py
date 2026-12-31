@@ -150,6 +150,18 @@ def _那一種的剩(句們: list, 問句: _句, 原: str, 物: str) -> str:
     頭, 詞 = (min((int(d['位']) for d in 問句.修 if d['號'] == 物)), 問句.詞[物])
     return ' '.join([*(句.文 for 句 in 句們), f"How many {問句.文[頭:int(詞['位']) + len(詞['原字'])]} are left?"])
 
+def _幾磅的剩(句們: list, 問句: _句, 原: str, 物: str) -> str:
+    裡 = lambda 句, h: next((句.名(d['誰']) for d in 句.角 if d['號'] == h and d['角色'] == '內'), '')
+    米 = 裡(問句, 物) if 問句.詞.get(物, {}).get('型別') == '度量' else ''
+    做的 = [(句, x) for 句 in 句們 for x in 句.事 if x[0] == 原]
+    整的 = [(句, d) for 句 in 句們 for d in 句.數 if d['怎麼跟'] == '幾個' and 句.名(d['跟']) == 問句.名(物) and (裡(句, d['跟']) == 米)]
+    if not 米 or len(句們) != 2 or len(做的) != 1 or (len(整的) != 1) or (整的[0][0] is not 句們[0]) or (做的[0][0] is not 句們[1]) or 做的[0][1][1] or (len(句們[1].事) != 1):
+        return ''
+    數 = [d for d in 句們[1].數 if d['跟'] in 句們[1].誰(做的[0][1][2]['號'], ('受',)) and 句們[1].名(d['跟']) == 米 and (d['怎麼跟'] == '其中')]
+    if len(數) != 1:
+        return ''
+    return f"{句們[0].文} Tom used {數[0]['原字']} of the {米}. How many {問句.詞[物]['原字']} of {米} are left?"
+
 def _照題(題: str) -> str:
     if not any((w in 題 for w in (' not ', "n't ", ' un', ' fail'))) or not any((c.isdigit() for c in 題)):
         return 題
@@ -166,7 +178,7 @@ def _照題(題: str) -> str:
     if not 物詞:
         return 題
     是錢 = 物詞['型別'] == '錢'
-    if 沒 and (剩 := _那一種的剩(句們, 問句, 原, 物)):
+    if 沒 and (剩 := (_那一種的剩(句們, 問句, 原, 物) or _幾磅的剩(句們, 問句, 原, 物))):
         return 剩
     物名, 物複 = ('dollar', 'dollars') if 是錢 else (物詞['原形'].lower(), 物詞['原字'])
     if any((d['怎麼跟'] == '除了' for 句 in 句們 for d in 句.數)):

@@ -32,6 +32,8 @@ def 說了兩次(看) -> tuple:
     if len(幾成) != 1:
         return ()
     f = 幾成[0]
+    if any((not part.strip('0') for part in str(f[6]).split('/'))):
+        return ()
     if {字.lower() for _, _, 字 in 看.文們(f)} & __import__('基本.查', fromlist=['x']).用處的字('其餘'):
         return ()
     if 事實_份.上一份(f[5], [g for g in 們 if g[0] == '份'], 看.提過):

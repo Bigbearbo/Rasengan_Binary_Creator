@@ -92,8 +92,13 @@ def _問做幾次(要, 看) -> list:
     return [x for 格, _, 字 in 看.文們(要) if 格 == '依' for x in 結果.哪一種(看.原形(字.lower()), 看.叫(看.換(要[4], 看.帳.填))) if x[1] == '全部']
 
 def _不同天(們: list, 看) -> bool:
-    天們 = [frozenset(看.哪天(f)) for f in 們]
-    return all(天們) and len({*天們}) == len(天們)
+    已算 = set()
+    for f in 們:
+        本筆 = {日 for 段 in 看.哪天(f) for 日 in 段.split('＋') if 日}
+        if not 本筆 or 已算 & 本筆:
+            return False
+        已算.update(本筆)
+    return bool(已算)
 
 def _說了沒別的(看) -> bool:
     字們 = {w.lower() for f in 看.帳.事實 for _, _, 字 in 看.文們(f) for w in 字.split()} | {w.lower().strip('.,') for d in 語.取欄(看.帳.行們, '拆') for w in d['原句'].split()}

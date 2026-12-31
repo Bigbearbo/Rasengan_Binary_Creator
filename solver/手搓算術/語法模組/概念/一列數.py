@@ -7,6 +7,7 @@ from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
 import 拔問
+import 文法部件
 import 補空格
 import 數詞
 import 螺旋語 as 語
@@ -45,7 +46,6 @@ def _去序(文: str) -> str:
 
 def _問哪一個(字們: list) -> bool:
     return any((a == 'which' and b not in ('number', 'value', 'amount', 'count') for a, b in zip(字們, 字們[1:])))
-數還沒寫全 = True
 
 def 自己交代完(行們: list) -> bool:
     return any(((d := 語.拆(r)[1])['怎麼說'] == '問的是' and d['寫的'] in ('中位', '全距', '眾數', '最大', '最小') or d['怎麼說'] == '先變了再問' for r in 行們 if 語.拆(r)[0] == '幾次'))
@@ -294,6 +294,10 @@ def _動過(文: str, 句: list, m) -> tuple:
         elif s != (夾 or {'前': ''})['前']:
             留.append(s)
     if 說們:
+        說到 = {w.removesuffix('s') for x in (問, *(x for x, _ in 說們)) for w in _字們(x) if len(w) > 3 and (not _哪種([w])) and (w not in _表()['會變的']) and ('東西' in 文法部件.型別(w.removesuffix('s')))} | {w.removesuffix('s') for w in ('score', 'number', 'value')}
+        if (又 := next((s for s in 留 if 說到 & {w.removesuffix('s') for w in _字們(s)}), '')):
+            raise 不乘(f'「{又}」說到這一列，看不懂')
+    if 說們:
         問 = re.sub('\\b(?:' + '|'.join(sorted(動作._共用()['現在'] | {'remaining', 'updated', 'adjusted', 'corrected', 'trimmed', 'now'})) + ') ', '', 問)
     from . import 一列數第幾個
     還 = 動作.還要(問, 名詞, len(列))
@@ -307,7 +311,7 @@ def _動過(文: str, 句: list, m) -> tuple:
         return ()
     新句 = [*句[:本 + 1], *留, 'What is the median?' if 第 or 門 or 雙 or (還 is not None) else 問]
     新文 = ' '.join(新句)
-    v, _ = _一列(新文, 新句, _串.search(新文), 列)
+    v, 別行 = _一列(新文, 新句, _串.search(新文), 列)
     if 第:
         v, 問的 = 第
     elif 門:
@@ -326,7 +330,10 @@ def _動過(文: str, 句: list, m) -> tuple:
         問的 = '、'.join(雙)
     else:
         問的 = _哪種(_字們(問))
-    行 = [語.行('幾次', 本 + 1, len(_串.findall(句[本])) and '', ' '.join(map(str, 列)), '先變了再問', '', ' '.join(_字們(句[本])))]
+    原列 = [_數(x) for x in re.findall(_值, m[0])]
+    行 = [語.行('幾次', 本 + 1, len(原列), ' '.join(map(str, 列)), '先變了再問', '', ' '.join(_字們(句[本])))]
+    行 += [語.行('幾次', 本 + 1, len(原列), ' '.join(map(str, 原列)), '變之前', '', '')] if 原列 != 列 else []
+    行 += [x for x in 別行 if '｜沒用到｜' in x]
     行 += [語.行('幾次', '', '', '', '動作', 說.replace(' ', '·'), ' '.join(_字們(s))) for s, 說 in 說們]
     return (v, [*行, _問的(問的)])
 

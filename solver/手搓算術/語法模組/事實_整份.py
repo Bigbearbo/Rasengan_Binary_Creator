@@ -64,6 +64,18 @@ def _換了人(甲, 乙, 看) -> bool:
     名 = [next((字 for 格, _, 字 in 看.文們(g) if 格 in ('主', '來')), '') for g in (甲, 乙)]
     return 甲[3] != 乙[3] or (名[0] != 名[1] and all((n[:1].isupper() and n.lower() not in 用處的字('做事的代名詞') for n in 名)))
 
+def _另有一份(g, 看) -> bool:
+    from 基本.共用 import 表 as 登記表
+    if not hasattr(看.帳, '哪一句') or g[1] not in 看.源們:
+        return False
+    句 = 看.帳.哪一句(g)
+    for 格, 位, 字 in 看.文們(g):
+        if 格 != '物' or not 句.startswith(字, 位):
+            continue
+        前 = 句[:位].lower().split()[-1:]
+        return bool(前 and 前[0] in 用處的字('一個') | set(登記表()['他的'].values()))
+    return False
+
 def _份們(物: str, 看, 要) -> list:
     出 = []
     整個 = lambda g: g[5] if g[0] == '取分' else g[4]
@@ -88,6 +100,8 @@ def _份們(物: str, 看, 要) -> list:
             if _叫(東西, 看) != 物 and (not 是片) or ['性質', '非'] in g:
                 raise 分不清('還有別的東西的幾分之幾')
             份 = F(str(g[6])) * (1 - sum((x[3] for x in 出)) if _是其餘的(g, 看) or (g[0] == '取分' and g[7:8] == ['現在'] and 出 and (not _換了人(g, 出[-1][4], 看))) else 1)
+            if _問剩下(看) and 出 and _換了人(g, 出[-1][4], 看) and _另有一份(g, 看):
+                raise 分不清(題目沒說(f'{物}  可能各有一份，沒說問哪一份'))
             出.append((誰, 看.原形(動.split()[0]), {字.lower() for 格, _, 字 in 看.文們(g) if 格 == '依'}, 份, g))
         elif (有 := 裡面有(物, 看, _讀成整份(看))) and (g[0] == '移轉' and g[4] == '外' and (g[5] == 有[0]) and str(g[6]).isdigit() or (g[0] == '做量' and _叫(g[5], 看) == _叫(有[0], 看) and str(g[6]).isdigit())):
             出.append((g[3], 看.原形(看.動詞(g).split('·')[0] if g[0] == '移轉' else str(g[4]).split('·')[0]), {字.lower() for 格, _, 字 in 看.文們(g) if 格 == '依'}, F(int(g[6]), 有[1]), g))

@@ -96,6 +96,8 @@ def _變(字: str, 怎麼: str) -> str:
         return {'him': 'he', 'her': 'she', 'them': 'they'}.get(字.lower(), 字)
     if 怎麼 == '主':
         return {'him': 'He', 'her': 'She', 'them': 'They'}.get(字.lower(), 字[:1].upper() + 字[1:])
+    if not 詞形.查動詞(字.lower()):
+        return ''
     表 = 詞形.動詞變化(詞形.動詞原形(字.lower()) or 字.lower()) or {}
     return str(表.get(怎麼) or '')
 

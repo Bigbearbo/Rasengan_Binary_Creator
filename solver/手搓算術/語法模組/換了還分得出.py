@@ -127,6 +127,8 @@ def 問的哪一種沒提過(題: str, 只看有和進出: bool=True) -> str:
     from 基本.查 import 用處的字
     滿不滿 = {*_滿不滿()}
     修們 = [x for x in 修們 if x[0] not in 滿不滿 and x[0] not in 用處的字('不是在分哪一種')]
+    from 常識.兩半 import 另一半
+    修們 = [x for x in 修們 if x[0] != 'present' or 另一半('present') & {*re.findall('[a-z]+', ' '.join(前).lower())}]
     if not 修們:
         return ''
     幹 = lambda w: 詞形.動詞原形(w) or 詞形.幹(w) or w

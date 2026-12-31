@@ -359,7 +359,8 @@
     "free",
     "available",
     "untaken",
-    "unfilled"
+    "unfilled",
+    "blank"
    ]
   },
   {

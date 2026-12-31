@@ -185,7 +185,7 @@ class 看得到的:
     def _塊(self, 號) -> list:
         表, 卡 = (字表(), self.卡[號])
         原字 = {self.字位[k]: w for k, w in self.字.items()}
-        塊 = [(卡['位'], 卡['字'])] + [(p, 原字.get(p, w)) for a, w, p in self.修 if a == 號 and 0 <= p < 卡['位'] and (w.lower() not in 表['多'] + 表['少'] + 表['同'])]
+        塊 = [(卡['位'], 卡['字'])] + [(p, 原字.get(p, w)) for a, w, p in self.修 if a == 號 and 0 <= p < 卡['位'] and (w.lower() not in 表['多'] + 表['少'] + 表['同']) and (w.lower() == 'same' or w.lower() not in 用處的字('指前面那個'))]
         for k, w in self.字.items():
             if self.字位[k] + len(w) + 4 == min(塊)[0] and w.lower() in 表['成組'] and (not 單位的字(w)):
                 塊.insert(0, (self.字位[k], w))
@@ -646,18 +646,19 @@ def _沒寫跟誰(行, 動, 主們, 受, 樣, 向, 屬, 比字):
     多少 = 'as' in 字們 and (字們 & {'many', 'much'} or 屬們)
     甲, 量們 = (行.端(主們[0], True).誰, [x for x, _ in 行.角們(動, '量') if x in 行.卡])
     物 = 行.名(受) if 受 else None
+    有的數 = [d for d in 行.數 if '一個' not in 字的用處(d['字'].lower()) or d['掛'] != 主們[0]]
     if 多少:
         if 行.段字(動, 全=True).count('as') != 1:
             raise 缺('as 後面跟誰比，基本行沒接上')
         們 = [d for d in 行.數 if d['種'] == '倍' or (d['掛'] == 受 and (d['乘'] or '/' in d['值']))]
-        if len(們) != len(行.數):
+        if len(們) != len(有的數):
             return None
         return 比較(甲, None, '倍', _值(_只一個數(行, 們)) if 們 else _一倍(行), 物, 屬們[0] if 屬們 and (not 物) else 用)
     if 向 and 用 == '有' and 受 and 行.角們(受, '處'):
         raise 缺('另外還有這幾個，還是比誰多這幾個，沒說')
     換時候 = 向 < 0 and 用 not in ('有', '年齡', '重') and bool([x for x, _ in 行.角們(動, '到') if x in 行.卡]) or (向 < 0 and 用 not in ('有', '年齡', '重') and any((對 in 行.卡 and ({*行.名(對).lower().split()} & {*_哪天的字()} or 哪一次(行.名(對))) for 對, _ in 行.角們(動, '時')))) or bool(向 and 屬 in 表['一趟的屬性'] and 量們 and (not 受))
     if 向 and 用 in ('有', '年齡', '重') or 換時候:
-        數們 = [d for d in 行.數 if not 換時候 or '一個' not in 字的用處(d['字'].lower()) or d['掛'] in (受, *量們)]
+        數們 = [d for d in 有的數 if not 換時候 or '一個' not in 字的用處(d['字'].lower()) or d['掛'] in (受, *量們)]
         們 = [d for d in 數們 if d['掛'] in (受, *量們, '') or d['種'] == '省略']
         if len(們) != 1 or len(數們) != 1 or 們[0]['種'] == '倍':
             return None

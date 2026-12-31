@@ -96,12 +96,15 @@ class 表:
             if n['基數'] is None:
                 continue
             子們 = [a for a, r, b, _ in s.關係 if r == '子集' and b == 母]
-            for i, a in enumerate(子們):
-                群 = [a] + [b for b in 子們[i + 1:] if (a, '互斥', b, None) in s.關係 or (b, '互斥', a, None) in s.關係]
-                if len(群) > 1 and all((s.節點[x]['基數'] is not None for x in 群)):
-                    和 = sum((s.節點[x]['基數'] for x in 群))
-                    if 和 > n['基數']:
-                        s.衝突.append(f"互斥子集 {'、'.join(群)} 基數和 {和} > {母} 基數 {n['基數']}")
+            子們 = [a for a in dict.fromkeys(子們) if s.節點[a]['基數'] is not None]
+            群們 = [[a] for a in 子們]
+            while 群們:
+                群 = 群們.pop()
+                和 = sum((s.節點[x]['基數'] for x in 群))
+                if len(群) > 1 and 和 > n['基數']:
+                    s.衝突.append(f"互斥子集 {'、'.join(群)} 基數和 {和} > {母} 基數 {n['基數']}")
+                    break
+                群們 += [[*群, b] for b in 子們[子們.index(群[-1]) + 1:] if all((s.互斥(x, b) for x in 群))]
         return s.衝突
 
     def 輸出(s):

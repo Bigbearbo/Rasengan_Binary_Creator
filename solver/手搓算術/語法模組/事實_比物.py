@@ -16,8 +16,20 @@ class 比物(一種):
 
     @staticmethod
     def _跟哪種(f, 看) -> tuple:
-        數過 = [(int(g[1][1:].split('.')[0]), o) for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1] and 'x' not in g for _, o in 看.帳格(g) if o in 看.提過 and o != 看.換(f[4], 看.帳.填)]
-        們 = {o for n, o in 數過 if n == max((k for k, _ in 數過))}
+        前 = tuple(map(int, re.findall('\\d+', f[1])))
+        甲 = 看.換(f[4], 看.帳.填)
+        最近, 們 = (-1, set())
+        for h in 看.帳.事實:
+            if 'x' in h:
+                continue
+            序 = tuple(map(int, re.findall('\\d+', h[1])))
+            if not 序 or 序 >= 前 or 序[0] < 最近:
+                continue
+            物們 = {o for _, o in 看.帳格(看.換(h, 看.帳.填)) if o in 看.提過 and o != 甲}
+            if 物們:
+                if 序[0] > 最近:
+                    最近, 們 = (序[0], set())
+                們.update(物們)
         return (們.pop(), '前面剛數過的那種') if len(們) == 1 else (None, 題目沒說('跟哪一種比，沒說'))
 
     def 補(self, 空, f, 看):

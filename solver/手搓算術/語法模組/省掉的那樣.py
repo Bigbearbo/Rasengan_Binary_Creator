@@ -283,6 +283,8 @@ def 裝好的(題: str) -> str:
     m = re.search('(?i)(how many [a-z]+(?: [a-z]+)?) (?:are|were) ([a-z]+ed) (in total|in all|altogether)\\?$', 題)
     if not m or not re.search('(?i)\\beach\\b', 題[:m.start()]) or (詞形.動詞原形(m[2]) or m[2]) not in {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', 題[:m.start()])}:
         return 題
+    if re.search(f'(?i)\\b{re.escape(m[1].split()[-1])} (?:per|an?|each|every) {_時}\\b', 題[:m.start()]):
+        return 題
     return f'{題[:m.start()]}{m[1]} are there {m[3]}?'
 
 def 裡面是哪裡(題: str) -> str:

@@ -424,12 +424,22 @@ def _算到(物, 終, 變們, 知, 看) -> F:
         else:
             成 = F(值) * (1 if 型 == '多成' else -1)
             倍, 加 = (倍 + 成, 加) if 性質(f).get('底') == '原' else (倍 * (1 + 成), 加 * (1 + 成))
-        if 倍 <= 0:
-            raise 分不清('打折打到沒有了')
+        if 倍 < 0:
+            raise 分不清('折扣超過了原價')
         時們.append((倍, 加))
-    原們 = {(v - 時們[k][1]) / 時們[k][0] for k, v in 知.items() if 段[k] == 段[終]}
+    原們 = set()
+    for k, v in 知.items():
+        if 段[k] != 段[終]:
+            continue
+        倍, 加 = 時們[k]
+        if 倍:
+            原們.add((v - 加) / 倍)
+        elif v != 加:
+            raise 分不清('折完以後的價錢對不起來')
     if not 原們:
-        raise 分不清('漲跌多少不是一個數')
+        if not 時們[終][0] and all((倍 or 加 >= 0 for (倍, 加), k in zip(時們, 段) if k == 段[終])):
+            return 時們[終][1]
+        raise 分不清('已知的價錢推不回原價')
     if len(原們) > 1:
         raise 分不清(f'{看.叫(物)} 的幾個價錢對不起來')
     原 = 原們.pop()
@@ -475,20 +485,36 @@ def _總價推(全: list, 比們: list, 底) -> dict:
         for g in 比們:
             甲, 乙, (型, 值) = (g[3], g[4], 化(*g[5:7]))
             v = F(值)
+            if 型 == '倍' and (not v):
+                raise 分不清('價錢的倍數為零')
             if 乙 in 式 and 甲 not in 式:
                 倍, 加 = 式[乙]
                 式[甲], 動過 = ((倍, 加 + v) if 型 == '差' else (倍 * v, 加 * v), True)
             elif 甲 in 式 and 乙 not in 式:
                 倍, 加 = 式[甲]
                 式[乙], 動過 = ((倍, 加 - v) if 型 == '差' else (倍 / v, 加 / v), True)
+    解 = {}
     for g in 全:
         if g[0] != '總價' or not _字面(g[5]) or (not all((o in 式 and _字面(n) for n, o in g[3][1:]))):
             continue
         倍, 加 = (sum((F(n) * 式[o][k] for n, o in g[3][1:])) for k in (0, 1))
-        if 倍 > 0:
-            x = (F(g[5]) - 加) / 倍
-            return {o: (甲 * x + 乙, g[4]) for o, (甲, 乙) in 式.items()}
-    return {}
+        if not 倍:
+            if 加 != F(g[5]):
+                raise 分不清('總價對不起來')
+            continue
+        if 解 and 解[底][1] != g[4]:
+            raise 分不清('總價的錢不同')
+        x = (F(g[5]) - 加) / 倍
+        if 解 and 解[底][0] != x:
+            raise 分不清('幾筆總價對不起來')
+        解 = {o: (甲 * x + 乙, g[4]) for o, (甲, 乙) in 式.items()}
+    for g in 比們:
+        if g[3] in 解 and g[4] in 解:
+            型, 值 = 化(*g[5:7])
+            甲, 乙 = (解[g[3]][0], 解[g[4]][0])
+            if 甲 != (乙 + F(值) if 型 == '差' else 乙 * F(值)):
+                raise 分不清('比出的價錢對不起來')
+    return 解
 
 @登記
 class 價比(一種):

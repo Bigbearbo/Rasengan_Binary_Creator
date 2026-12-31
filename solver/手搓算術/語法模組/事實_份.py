@@ -169,6 +169,7 @@ class 份(一種):
             return (事們, 要)
         事們, 要 = _做完的也是一份(事們, 要, 看)
         事們 = _幾種在做就是一份(事們, 要, 看)
+        事們 = _其餘都不是(事們, 看)
         if (數的 := _數出來的那群(事們, 看)):
             那一份另外用(數的, 要, 看)
         elif 要[0] == '量':
@@ -837,6 +838,14 @@ def _另一半裡沒有的(要, 份們, 看):
         if len(有乙) == 1 and (f := 有乙[0])[4] != 要[4] and (f[4] in 看.提過) and (not _非(f)) and (尾(f[4]) == 尾(要[4])) and ((種 := 看.提過[f[4]].字.lower().split()[0]) in 另一半(甲) or un.正面(種) == 甲 or any(({種, 甲} == {*x} for x in 字表()['反面']))):
             return [*要[:4], f[4], f[5], *要[6:]]
     return 要
+
+def _其餘都不是(事們: list, 看) -> list:
+    for 餘 in [f for f in 事們 if f[0] == '份' and f[6] == '其餘' and _非(f)]:
+        做 = [f for f in 事們 if f[0] == '份' and f is not 餘 and (not _非(f)) and (str(f[5]).lower() == str(餘[5]).lower())]
+        if len(做) == 1 and str(做[0][6]).isdigit() and (做[0][4] != 餘[4]) and ({做[0][4], 餘[4]} <= {*看.提過}) and (_單(看.叫(做[0][4]).lower().split()[-1]) == _單(看.叫(餘[4]).lower().split()[-1])):
+            新 = [*做[0][:3], *餘[3:5], *做[0][5:]]
+            事們 = [新 if f is 做[0] else f for f in 事們 if f is not 餘 and (not (f[0] == '做' and f[1].split('.')[0] == 餘[1].split('.')[0]))]
+    return 事們
 
 def _兩種都不是(事們, 份們, 要, 看) -> tuple:
     if 要[0] != '份' or not _非(要) or (not (m := re.fullmatch('(?i)([a-z]+) n?or ([a-z]+)', str(要[5])))):

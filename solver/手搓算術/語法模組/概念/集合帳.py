@@ -51,7 +51,8 @@ def _只是看(動: str) -> bool:
     return bool(動) and 動.isascii() and (基本義(動) in ('verb.perception', 'verb.emotion') or 動 == 'count')
 
 def _哪時(料, a) -> list:
-    return [({料.字(r['誰']).lower(), *(m['修'].lower() for m in 料.修.get(r['誰'], []))}, r['依據'].lower() if {'往前', '往後'} & {*字的用處(r['依據'].lower())} else '') for r in 料.角.get(a, []) if r['角色'] == '時']
+    from 讀者寫行 import 字表
+    return [({料.字(r['誰']).lower(), *(m['修'].lower() for m in 料.修.get(r['誰'], []))}, r['依據'].lower() if {'往前', '往後'} & {*字的用處(r['依據'].lower())} or r['依據'].lower() in 字表()['那天前後'] else '') for r in 料.角.get(a, []) if r['角色'] == '時']
 
 def 自己的字() -> frozenset:
     return 用處的字('自己') | {'own'}

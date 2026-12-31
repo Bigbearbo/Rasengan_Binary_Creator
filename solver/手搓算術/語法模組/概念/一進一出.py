@@ -222,7 +222,7 @@ def _去時候(句: str) -> str:
     return 句[:-len(尾)].rstrip() if 尾.lower() in _表['什麼時候的字'] or (尾 != 'back' and 尾.lower() not in 移轉字.地方字('自己走') and _是時候(尾)) else 句
 
 def 只介紹(尾: str) -> bool:
-    return 尾.split()[:1] != ['into']
+    return 尾.split()[:1] not in (['into'], ['back'], ['away'], ['out'])
 
 def _一件(段: str, 物: str, 處: str, 前誰: str, 前被: bool=False, 資料=None):
     from 大類小類 import 是小的
@@ -280,6 +280,8 @@ def _一件(段: str, 物: str, 處: str, 前誰: str, 前被: bool=False, 資�
         if 片們[-1].startswith('leak') and '度量' not in 型別(_單(物.split()[0])):
             return None
         if 被 and m['其中'] and (_原形(m['動']) not in 移轉字.字['從別人手上']) and 只介紹(尾) and (做出來的(_原形(m['動']), _單(物字)) or 動型(_原形(m['動']))[0] == '做出'):
+            if 資料 is not None:
+                資料.update(製作=True, 其中=True)
             return ('不變', m['n'], 前誰)
         向 = _別人做(片們, 尾, 做的, 處, 物.split()[-1]) if 被 else _自己(片們, 尾, 處) or (_別人做(片們, 尾, '', 處, 物.split()[-1]) if 前被 else '')
         向 = 向 or ('不變' if _原形(m['動']) in 移轉字.地方字('不變') and (not (片們[0].split()[1:2] and 片們[0].split()[1] in (*_表['往外'], *_表['往裡']))) else '')
@@ -386,7 +388,7 @@ def _架上就是店裡(題: str) -> str:
         return 題
     出, 換 = ([首], False)
     for 句 in 後:
-        m = re.search('(?<=[a-z]) from (?:the|its) ([a-z]+)(?=[.,?]| and | to )', 句)
+        m = re.search(f'(?<=[a-z]) from (?:the|its) ([a-z]+)(?=[.,?]| and | to )(?! (?:to|into|onto) (?:the|its) {主[1]}\\b)', 句)
         架 = m and _單(m[1])
         if 架 in _表['屋裡擺東西的'] and _有數(句[:m.start()]) and (not any((re.search(f'\\b(?:{架}|{m[1]})\\b', x) for x in 後 if x is not 句))) and (not re.search(f'\\b(?:{架}|{m[1]})\\b', 主['有']) or re.search(f'\\d+ {m[1]} with \\d+ [a-z]+ each', 主['有'])):
             句, 換 = (f'{句[:m.start()]} from the {主[1]}{句[m.end():]}', True)
@@ -625,12 +627,17 @@ def _只放了一部分(句: str, 物: str, 處: str) -> str:
         return ''
     return 前
 
+def _只是介紹(段: str, 物: str, 處: str) -> bool:
+    資料 = {}
+    件 = _一件(段, 物, 處, '', 資料=資料)
+    return bool(件) and 件[0] == '不變' and bool(資料.get('製作') and 資料.get('其中'))
+
 def _作品的去處(題: str, 句: str) -> str:
     import 題文正規
     句們 = 題文正規.切句(題)
     if len(句們) < 3 or not (起 := _起頭(句們[0], '')):
         return ''
-    if (件 := _一件(句.rstrip('.'), 起[1], 起[3], '')) and 件[0] == '不變':
+    if _只是介紹(句.rstrip('.'), 起[1], 起[3]):
         return '其中幾個只在介紹，已經算在原來的量裡'
     if _只放了一部分(句, 起[1], 起[3]):
         return '做出來的總數在製作者手上，問的地方只收到後來放進的部分'
@@ -676,7 +683,7 @@ def _換(題: str) -> str:
             if not 件:
                 return 題
             向, 幾, 誰 = 件
-            if 向 == '不變':
+            if 向 == '不變' and _只是介紹(段, 物, 處):
                 介紹過 = True
             if 向 == '不變' or 段 == 手上:
                 continue

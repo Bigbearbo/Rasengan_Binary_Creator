@@ -72,7 +72,10 @@ def _子句(問):
             if len(m['述'].split()) >= (3 if 接.startswith('if') and re.search('\\d', m['述']) else 4):
                 出.append((m['述'], m['問']))
                 break
+    if not 出 and (m := _做完以後.match(問)) and _先發生(m['述']):
+        出.append((m['述'], m['問']))
     return [x for x in 出 if not _假設(*x)]
+_做完以後 = re.compile(f'^(?P<問>{_大問頭}\\b.*?),? after (?P<述>[a-z]+ing\\b.*)$')
 
 def _假設(述, 問) -> bool:
     return bool(re.search('\\b(?:would|could|might)\\b', 問) and re.search('\\b(?:had|were)\\b.*\\b(?:more|fewer|less|twice|double|triple|half|times|extra|additional|another|as (?:many|much))\\b', 述))
@@ -172,11 +175,13 @@ def 拆問(問: str, 身們=(), 全搬=False):
     while 待:
         前, 問 = 待.pop(0)
         新們 = [([_句(述) + '.'], 餘) for 述, 餘 in (_名字放前面(a, b, 身們) for a, b in _子句(問) if (_有數(a) or (全搬 and (_一個都沒(a) or _沒別的事(a))) or __import__('兩個在動').拆(_句(a) + '.')) and (全搬 or (not _說過(a, 身們) and (not _換了一天(a, 身們)))))] + _名詞帶描述(問) + _切成(問)
+        後 = bool(_做完以後.match(問))
         for 述們, 餘 in 新們:
-            if (鍵 := (*述們, *前, 餘)) not in 見 and len(見) < 12:
+            全 = 前 + 述們 if 後 else 述們 + 前
+            if (鍵 := (*全, 餘)) not in 見 and len(見) < 12:
                 見.add(鍵)
-                出.append((述們 + 前, 餘))
-                待.append((述們 + 前, 餘))
+                出.append((全, 餘))
+                待.append((全, 餘))
     return 出
 _令 = '(?:calculate|find|determine|compute)'
 _順 = [(re.compile(式), 成) for 式, 成 in (('^(?:So|Then|Now),? (?=how )|^At th(?:is|at) rate, (?=how )', ''), (f'^(?:Can|Could) you (?:please )?(?:{_令}|tell me|work out) (?=(?:the|its|his|her|their)\\b)', 'What is '), ('^Compared (?:to|with) ([A-Z][a-z]+), ([Hh]ow (?:many|much) (?:more|fewer|less)\\b(?!.*\\bthan\\b).*)$', '\\2 than \\1'), ('^(?:In total|Altogether|In all|Overall|Collectively),? ([Hh]ow (?:many|much)\\b(?!.*\\b(?:total|altogether|combined)\\b).*)$', '\\1 in total'), ('^(How many) (?:total|combined) ([a-z].*?)(?: in total| altogether| combined)?$', '\\1 \\2 in total'), ('^((?!.*\\bthan\\b)(?!.*\\b(?:the|in|a) (?:total|combined)$).*?),? (?:total|combined)$', '\\1 in total'), (',? (?:in all|in total),(?= [a-z])', ''), ('( in total| altogether| together) (?:for|over|in|on|during) (?:the|these|those|both|all) (?:(?:two|three|four|five) )?(?:days|weeks|months|years|nights)$', '\\1'), ('\\b(?:the (?:two|three|four|five) of them|all (?:two|three|four|five) of them|all of them)(?= (?:have|had|get|do|make|earn|spend|eat|read|buy|sell|need|pay)\\b)', 'they'), ('(?<= have) left to (?:buy|spend|use|get|give|purchase) (?!.*\\bthan\\b)[^,?]+$', ' left'), ('^(How .*? it take )this (?=[a-z]+ to )', '\\1the '))]
@@ -304,7 +309,7 @@ def 號碼當名字(題: str) -> str:
         行們 = 接基本行.基本行(句) if re.search('[A-Z][a-z]+ \\d', 句) else ()
         詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
         for d in 語.取欄(行們, '數'):
-            if d['怎麼跟'] == '編號' and d['原字'].isdigit() and (w := 詞.get(d['跟'])):
+            if d['怎麼跟'] == '編號' and d['原字'].isdigit() and (w := 詞.get(d['跟'])) and (not re.match('\\d+, \\d', 句[int(d['位']):])):
                 號們.setdefault((w['原字'].lower(), d['原字']), w['型別'])
     物 = {w for w, _ in 號們}
     for m in re.finditer(f"(?i)\\b({'|'.join(sorted(物)) or '(?!)'}) (\\d{{1,3}})\\b(?![.,/]\\d|%)", 題):

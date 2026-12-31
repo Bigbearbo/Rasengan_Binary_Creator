@@ -55,6 +55,9 @@ def _天們(底: list, 文: str='') -> list:
             del 出[k]
         else:
             k += 1
+    from 讀者寫行 import 字表
+    if any((x[3] in 字表()['那天前後'] and x[4] is not None for x in 出)):
+        raise _不會('說的是那天以前、以後，不是那一天')
     return [tuple(x[:3]) for x in 出]
 
 def _併(們: list) -> tuple:

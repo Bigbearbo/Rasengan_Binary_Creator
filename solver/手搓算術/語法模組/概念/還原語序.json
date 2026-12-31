@@ -432,6 +432,38 @@
  ],
  "敘述": [
   [
+   "(?:An?|The|One|Another) (?:recent )?(?:survey|poll|study|report|census|record|chart|count|graph|table|inspection|news report) (?:finds?|found|shows?|showed|reports?|reported|says?|said|states?|stated|indicates?|indicated|reveals?|revealed) that (?P<後>.+)",
+   "{後|大}"
+  ],
+  [
+   "(?:<誰>|There) (?:has|had|starts? with|started with|begins? with|began with|are|were) (?P<幾><數>) (?P<物><詞>)(?: at first)? and (?P<倍>doubles|triples|doubled|tripled)(?: in (?:size|number))? (?P<每>every <詞>)",
+   "There are {幾} {物}. The number {倍} {每}"
+  ],
+  [
+   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of (?:an?|the|his|her|its|their) (?P<幾><數>)-(?P<單>ounce|gallon|liter|cup|pint|quart|pound|gram|kilogram|milliliter) (?:bottle|jar|can|jug|bag|box|carton|sack|barrel|tank|pitcher|package|block|tub|bucket) of (?P<物><詞>)(?P<尾>.*)",
+   "There are {幾} {單}s of {物}. {前} of the {物}{尾}"
+  ],
+  [
+   "(?P<前><誰> (?!needs?\\b)[a-z]+ <份>) of (?P<幾><數>) (?P<物><詞>)(?P<尾>.*)",
+   "There are {幾} {物}. {前} of the {物}{尾}"
+  ],
+  [
+   "(?P<誰><誰>) (?P<動>[a-z]+) (?P<份><份>) of (?:an?|the|his|her|its|their) (?P<幾><數>)-dollar (?:budget|allowance|paycheck|bonus|prize|salary|gift card)(?P<尾>.*)",
+   "{誰} has {幾} dollars. {誰|那} {動} {份} of the money{尾}"
+  ],
+  [
+   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of an? (?:basket|crate|box|bag|jar|carton|bowl|tray|pile|bunch|sack|tub|bucket|batch|collection) of (?P<幾><數>) (?P<物><詞>)(?P<尾>.*)",
+   "There are {幾} {物}. {前} of the {物}{尾}"
+  ],
+  [
+   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of the (?P<物><詞>) (?:from|in) an? (?P<幾><數>)-(?P<單>ounce|gallon|liter|cup|pint|quart|pound|gram|kilogram|milliliter) (?:shipment|load|batch|bag|box|sample|pile|delivery|container)(?P<尾>.*)",
+   "There are {幾} {單}s of {物}. {前} of the {物}{尾}"
+  ],
+  [
+   "(?P<前>(?P<誰><誰>) needs? <份>) of (?P<幾><數>) (?:possible |available |total )?(?P<物><詞>)(?P<尾>.*)",
+   "There are {幾} {物}. {前} of the {物}{尾}"
+  ],
+  [
    "(?:An?|The) (?:regular )?(?P<形>(?:pent|hex|hept|oct)agon)al (?P<物>(?!prism|pyramid|tile|base)<詞>) (?P<後>(?:has|measures) .+)",
    "A {物} is a regular {形}. The {物} {後}"
   ],
@@ -834,6 +866,10 @@
   [
    "(?P<前>.*\\d.*?),+ after which (?P<後>.*\\d.*)",
    "{前}. Then {後}"
+  ],
+  [
+   "(?P<前>.*\\d.*?),* and then only (?P<後>.*\\d.*)",
+   "{前}. Then only {後}"
   ],
   [
    "(?P<前>(?:A|An|The) [a-z]+ .*\\d.*?),? and then (?P<後>it .*\\d.*)",
@@ -1245,6 +1281,10 @@
   ]
  ],
  "問句": [
+  [
+   "How many (?P<物><詞>) (?:are|will be) present (?P<後>(?:after|at) [^?]+)\\?",
+   "How many {物} are there {後}?"
+  ],
   [
    "How many (?P<物><詞>(?: <詞>)?) left(?P<尾> [^?]*?)? are there\\?",
    "How many {物} are left{尾}?"

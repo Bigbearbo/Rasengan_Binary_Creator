@@ -97,6 +97,10 @@ def _一步(段: str):
     差 = _值(數們[0]) * (1 if 漲 else -1)
     return (lambda 前: 前[-1] + 差, f'每次加 {差}', _單(每[1]), 跟前)
 
+def 說一步(文: str) -> bool:
+    import 題文正規
+    return any((_一步(s) for s in 題文正規.切句(文)))
+
 def _名(段: str) -> list:
     出 = [(m.start(), '日', 日.index(m[0])) for m in re.finditer('|'.join(日), 段)]
     出 += [(m.start(), '月', 月.index(m[0])) for m in re.finditer('\\b(?:' + '|'.join(月) + ')\\b', 段)]
@@ -225,7 +229,6 @@ def _問(問: str, 列: list, 變, 頭: tuple, 幾格, 有串: bool):
     if not 格 and (not 比) and 幾格 and (not 有串) and (not 字 & {'each', 'every', 'after', 'last', 'bottom', 'top'}):
         return (sum(排到(幾格)), '合起來')
     raise 不乘('問的是哪一格不清楚')
-數還沒寫全 = True
 
 def 自己交代完(行們: list) -> bool:
     return bool(行們)
@@ -266,7 +269,9 @@ def 答(題: str) -> tuple:
             別 = [_挖掉(s) for i, s in enumerate(前) if i != k]
             if 叫 != 'time':
                 別 = [re.sub(f'\\b\\d+(?: (?:[a-z]+ )??{叫}s|[- ]{叫})\\b', 叫, s.lower()) for s in 別]
+            共 = []
             if len((有 := [i for i, s in enumerate(別) if re.search(f'(?<![\\w.]){_數}(?![\\w])', s)])) == 2 and len((第一 := [i for i in 有 if [x[1:] for x in _名(別[i])] == [('第', 1)]])) == 1 and _說的是總共(別[(全 := next((i for i in 有 if i != 第一[0])))], 叫, None):
+                共 = [_值(x) for x in re.findall(f'(?<![\\w.]){_數}(?![\\w])', 別[全])]
                 別[全] = _挖數(別[全])
             頭們 = [_值(x) for s in 別 for x in re.findall(f'(?<![\\w.]){_數}(?![\\w])', s)]
             if len(頭們) != 1:
@@ -279,12 +284,13 @@ def 答(題: str) -> tuple:
             頭 = (名們[0][1], 名們[0][2]) if 名們 else ('第', 1)
             幾 = _幾格(前, 問, 叫)
             if not 名們 and 規[3] and (not 有規律(文)) and (叫 != 'time') and _說的是總共(next((s for i, s in enumerate(前) if i != k and re.search(f'(?<![\\w.]){_數}(?![\\w])', 別[i - (i > k)]))), 叫, 幾):
+                共 = 頭們[:1]
                 頭們 = [_倒推第一格(頭們[0], 規[0], 幾, 叫, '$' in 文)]
             v, 什麼 = _問(問, 頭們, 規[0], 頭, 幾, False)
-            行 = [語.行('幾次', 1, '', 頭們[0], '排頭', '', '')]
+            行 = [語.行('幾次', 1, '', 頭們[0], '排頭', '', ''), *([語.行('幾次', '', '', 幾, '共幾格', '', '')] if 幾 else []), *(語.行('幾次', '', '', x, '全部', '', '') for x in 共)]
     except 不乘 as e:
         return (None, e.args[0] if e.args and isinstance(e.args[0], 題目沒說) else str(e), [])
-    return (str(v), '', [*行, 語.行('幾次', '', '', '', '一步', '', 規[1].replace(' ', '·')), 語.行('幾次', '', '', '', '問的是', '', 什麼)])
+    return (str(v), '', [*行, 語.行('幾次', '', '', 規[1].split()[-1].lstrip('-'), '一步', '', 規[1].replace(' ', '·')), 語.行('幾次', '', '', '', '問的是', '', 什麼)])
 
 def 照中文(題: str) -> str:
     中 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))['中文']

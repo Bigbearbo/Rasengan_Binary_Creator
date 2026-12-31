@@ -257,6 +257,12 @@ def 讀(句: str, 底=None) -> list:
         import 螺旋語 as 語
         if any((d['怎麼跟'] == '倍' for d in 語.取欄(底 or 接基本行.基本行(句), '數'))):
             return [語.行('不懂', 我, '有一句說幾倍，沒讀進單子', '')]
+        這句 = 底 or 接基本行.基本行(句)
+        if any((d['哪種'] == '又一份' for d in 語.取欄(這句, '用處'))) and any(('沒說幾個' in 字的用處(d['值'].lower()) for d in 語.取欄(這句, '數'))):
+            return [語.行('不懂', 我, '另一個裡面有幾個，沒說', '')]
+    if (打 := (re.search(f'{_元} (?:a|per|each|every|for a|by the) (?:12|dozen)\\b', 數寫) if 行 and (not any(('不懂｜' in x for x in 行))) else None)):
+        import 螺旋語 as 語
+        行 = [*行, 語.行('用到的', f'{_值(打)}、12')]
     return 行
 
 def _讀整句(句: str, 底=None) -> list:

@@ -102,13 +102,16 @@ def 隔幾分的鐘(題: str) -> str:
         if 點.denominator != 1 or not 0 <= 點 < 1440:
             return m[0]
         return f"at {int(點) // 60 % 12 or 12}:{int(點) % 60:02d} {('p' if 點 >= 720 else 'a')}.m."
-    *身, 問 = 題文正規.切句(題) or ['']
+    整 = {'noon': '12:00 p.m.', 'midnight': '12:00 a.m.'}
+    中午 = re.sub('(?i)\\b((?:minutes?|hours?) (?:after|past|before)) (noon|midnight)\\b', lambda m: f'{m[1]} {整[m[2].lower()]}', 題)
+    *身, 問 = 題文正規.切句(中午) or ['']
+    問 = re.sub('(?i)\\bis the (?:end|ending|finish)(?: of (?P<件>the [a-z]+))?\\?$', lambda m: f"does {m['件'] or 'it'} end?", 問)
     新 = [_隔幾分的鐘.sub(換, s) for s in 身]
-    if (m := re.fullmatch('(?i)how many (?P<單>minutes|hours) (?:after|past) (?P<鐘>\\d{1,2}:\\d\\d [ap]\\.m\\.) (?:does|did|will|do) (?P<誰>.+?) (?P<動>[a-z]+)\\?', 問)) and (not re.search('(?i)\\bit is\\b', ' '.join(身))):
+    if (m := re.fullmatch('(?i)how (?P<單>many minutes|many hours|long) (?:after|past) (?P<鐘>\\d{1,2}:\\d\\d [ap]\\.m\\.) (?:does|did|will|do) (?P<誰>.+?) (?P<動>[a-z]+)\\?', 問)) and (not re.search('(?i)\\bit is\\b', ' '.join(身))):
         動 = (詞形.動詞變化(m['動'].lower()) or {}).get('三')
         if 動:
-            新, 問 = ([f"It is {m['鐘']} now.", *新], f"How many {m['單']} until {m['誰']} {動}?")
-    return ' '.join([*新, 問]) if [*新, 問] != 題文正規.切句(題) else 題
+            新, 問 = ([f"It is {m['鐘']} now.", *新], f"How {(m['單'] if m['單'].lower() != 'long' else 'many minutes')} until {m['誰']} {動}?")
+    return ' '.join([*新, 問]) if [*新, 問] != 題文正規.切句(中午) else 題
 
 def _光寫幾點(題: str) -> str:
     import 接基本行

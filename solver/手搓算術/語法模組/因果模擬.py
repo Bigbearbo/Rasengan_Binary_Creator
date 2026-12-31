@@ -662,7 +662,7 @@ def _鏈(方程們, 知, 起點變, 預設們):
     已 = set(預設們)
     步們 = []
     來源 = {v: None for v in 預設們}
-    剩 = [e for e in 方程們 if e.變們 & set(知) or e.變們 & set(起點變)]
+    剩 = list(方程們)
     while True:
         進 = False
         for e in list(剩):
@@ -686,6 +686,18 @@ def _鏈(方程們, 知, 起點變, 預設們):
         for e in 組:
             剩.remove(e)
     要, 待 = (set(), [v for v in 起點變 if v in 來源])
+    相連 = {}
+    for i, e in enumerate(剩):
+        for v in e.變們 - 知.keys():
+            相連.setdefault(v, []).append(i)
+    取用 = set()
+    待查 = list(起點變)
+    while 待查:
+        for i in 相連.pop(待查.pop(), ()):
+            if i not in 取用:
+                取用.add(i)
+                待查.extend(剩[i].變們)
+    待.extend((v for i in 取用 for v in 剩[i].變們 if v in 來源))
     while 待:
         v = 待.pop()
         i = 來源.get(v)
@@ -695,8 +707,8 @@ def _鏈(方程們, 知, 起點變, 預設們):
         for e in 步們[i][0]:
             待 += [u for u in e.變們 if u not in 步們[i][1]]
     out = [f'常識預設（起始0）：{v} = 0【推測：題目沒給起始值】' for v in 預設們]
-    for e in 剩:
-        if e.變們 & set(起點變) and any((v not in 知 for v in e.變們)):
+    for i, e in enumerate(剩):
+        if i in 取用:
             左, 右 = e.左右 if e.左右 else (e.樹, ('數', F(0)))
             out.append(f"行{e.行號}｜{e.原文.split(' #')[0].strip()}｜{_印(左)} = {_印(右)}｜（含未知 {'、'.join(sorted((v for v in e.變們 if v not in 知)))}，代入所求）")
     for i, (組, 新) in enumerate(步們):
@@ -799,12 +811,29 @@ def _問一(表, 問, 方程們, 變資訊, 移轉值們, 檢查們, 起始候�
         樹 = 解樹(子拍 if 子拍 is not None else 讀式(s, 表))
     目標變 = set(_變們(樹))
 
+    def 驗聯立限制(線, 知):
+        for A, B, 向, L in 檢查們:
+            try:
+                差 = _lin(('-', A, B), 知)
+            except 非線性:
+                continue
+            if 帳.是常數(差):
+                continue
+            解差 = 帳.化簡所求(線, 差)
+            if 解差['狀態'] == '唯一':
+                差值 = 解差['式'][None]
+                if 差值 <= 0 if 向 == '大' else 差值 >= 0:
+                    return f'第{L.號}行 比較 {向} 不成立（聯立後差為 {差值}）'
+        return None
+
     def 試(預設):
         加 = [式子(('-', ('變', v), ('數', F(0))), 0, '常識預設 起始0') for v in 預設]
         r = _解(方程們 + 加)
         if r is None:
             return (None, '方程矛盾')
         知, 線 = r
+        if 檢查們 and (衝突 := 驗聯立限制(線, 知)):
+            return (None, 衝突)
 
         def 通用(舊值, 舊因):
             if 不等 or (舊值 is None and 預設):
@@ -838,6 +867,13 @@ def _問一(表, 問, 方程們, 變資訊, 移轉值們, 檢查們, 起始候�
         因 = _守(知, 變資訊, 移轉值們, 檢查們, 表, 目標變)
         if 因:
             return (None, 因)
+        if not 不等 and rr['式'][None].denominator != 1:
+            try:
+                原式 = _lin(樹, {})
+            except 非線性:
+                原式 = {}
+            if 目標變 and 原式 and all((k.denominator == 1 for k in 原式.values())) and all(({'可數', '不可分'} <= 表['名們'].get(變資訊.get(v), {}).get('標', set()) for v in 目標變)):
+                return (None, f"可數不可分的合計或差應是整數，得到 {rr['式'][None]}")
         if 不等:
             try:
                 值 = 不等式模.取邊界(rr['式'][None], 剩[n名], '小' if 取 == '最小整數' else '大', 整=True)
@@ -868,6 +904,29 @@ def _問一(表, 問, 方程們, 變資訊, 移轉值們, 檢查們, 起始候�
     鏈 = _鏈(方程們, 知, 目標變, 預設)
     鏈.append(f"問｜{問['原文']}｜" + (f"{取} {n名}：{_印(樹)} ≥ 0 ⇒ {問.get('_化簡')} ≥ 0 ⇒ {n名} = {值}（比較.不等式.取邊界）" if 不等 else f'{_印(樹)} = {值}'))
     return {'問': 問['原文'], '判': '答', '值': 值, '拒因': None, '鏈': 鏈, '推測': [f'{v} 起始預設 0' for v in 預設]}
+
+def _同拍排法(組, 表):
+    前筆 = {}
+    前序 = {}
+    for i, (行, 甲, 乙, 物, 值, _) in enumerate(組):
+        if 值[0] != '量':
+            continue
+        定值 = 表['量們'].get(值[1], {}).get('值')
+        if 定值 is None:
+            continue
+        鍵 = (行.世界, 甲, 乙, 物, 定值)
+        if 鍵 in 前筆:
+            前序[i] = 前筆[鍵]
+        前筆[鍵] = i
+
+    def 排(剩, 已排):
+        if not 剩:
+            yield 已排
+            return
+        for i in sorted(剩):
+            if 前序.get(i) not in 剩:
+                yield from 排(剩 - {i}, 已排 + (組[i],))
+    yield from 排(set(range(len(組))), ())
 
 def _同拍組(表):
     移們, _ = _展開(表)
@@ -920,7 +979,7 @@ def 模擬(文字或表, 覆寫=None):
         return (x[0].號, x[1], x[2], x[3])
     候選序們 = [dict()]
     if 組們:
-        排們 = [list(itertools.permutations(g)) for g in 組們]
+        排們 = [list(itertools.islice(_同拍排法(g, 表), 25)) for g in 組們]
         候選序們 = []
         for 組合 in itertools.product(*排們):
             d = {}
@@ -928,10 +987,11 @@ def 模擬(文字或表, 覆寫=None):
                 for i, x in enumerate(排):
                     d[鍵(x)] = (0, i)
             候選序們.append(d)
-            if len(候選序們) >= 24:
+            if len(候選序們) > 24:
                 break
+    未驗完 = len(候選序們) > 24
     全部 = []
-    for 序鍵 in 候選序們:
+    for 序鍵 in 候選序們[:24]:
         展, 關 = _展開(表)
         序 = {id(x): 序鍵.get(鍵(x), (x[0].子 or 0, i)) for i, x in enumerate(展)}
         建 = _建(表, 展, 關, 序)
@@ -955,7 +1015,9 @@ def 模擬(文字或表, 覆寫=None):
             r['值'] = None
             r['候選'] = [(描, x['值'], x['判']) for 描, x in 值們]
             r['拒因'] = '同拍事件順序沒指定，順序不同答案不同（補上 t1.1／t1.2 明示順序）'
-        else:
+        elif 未驗完:
+            r.update(判='拒', 值=None, 鏈=[], 推測=[], 拒因='同拍順序未驗完，只試了24種，請明示事件先後')
+        elif r['判'] != '拒':
             r['推測'] = r.get('推測', []) + ['同拍順序不影響答案']
         out.append(r)
     return out

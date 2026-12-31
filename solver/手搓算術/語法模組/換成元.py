@@ -16,6 +16,7 @@ def _值多少(字: str):
         return F(u.factor) if u.dim == 單位換算.單位('cent').dim else None
     from 英文讀解_七六錢幣 import _面額表
     return F(_面額表()[字.lower()]) if 字.lower() in _面額表() else None
+值多少 = _值多少
 
 def 換(事們, 要, 看):
     import 換成問的單位
