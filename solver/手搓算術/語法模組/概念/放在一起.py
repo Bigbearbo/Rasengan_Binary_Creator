@@ -91,6 +91,8 @@ def _關係(料) -> list:
             出 += [(c, m) for c in 主 or 裡(號, '處', '到') for m in 受]
         elif k in ('放', '移動'):
             出 += [(c, m) for c in 裡(號, '處', '到') for m in 受]
+        elif k == '做' and 動.get(號, {}).get('情形') == '發生' and (動[號]['時態'] == '現在') and (not 誰(號, '時')):
+            出 += [(c, m) for c in 裡(號, '處') for m in 誰(號, '主') if m.startswith(('人', '動物')) and any((n['怎麼跟'] == '幾個' for n in 料.數.get(m, [])))]
     帶 = [(d['號'], d['誰']) for d in 角 if d['角色'] in ('帶', '內') and 能裝(d['號'], True) and (d['誰'] in 詞)]
     for d in 角:
         if d['角色'] == '帶' and 料.類.get(d['號']) in ('有', '放') and (d['誰'] in 詞) and (籃 := [m for m in 誰(d['號'], '受') if 能裝(m, True) and int(詞[m]['位']) < int(詞[d['誰']]['位'])]):

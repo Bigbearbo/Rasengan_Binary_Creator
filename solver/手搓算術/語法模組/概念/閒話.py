@@ -69,7 +69,7 @@ def 沒再變(句: str, 底: list) -> bool:
     沒有的 = {n['跟'] for n in 語.取欄(底, '數') if n['值'] == 'no'}
     if len(動們) == 1 and 動們[0]['原形'] in ('make', 'take') and (len(沒有的) == 1) and (not 句.endswith('?')) and any((d['號'] in 沒有的 and 'event' in d['屬於'].split() for d in 語.取欄(底, '詞'))):
         return True
-    if 句.endswith('?') or len(動們) != 1 or any((n['原字'].lower() not in {*冠, 'no', 'any'} for n in 語.取欄(底, '數'))) or {*字} & (_有例外 | {*倍數詞} | {*分母字}) or 用 & {'一半', '每一個'} or ('比多少' in 用 and '又一份' not in 用) or (字 and 字[0] in ('if', 'when')):
+    if 句.endswith('?') or len(動們) != 1 or any((n['原字'].lower() not in {*冠, 'no', 'any'} for n in 語.取欄(底, '數'))) or {*字} & (_有例外 | {*倍數詞} | {*分母字}) or 用 & {'一半', '每一個'} or ('比多少' in 用 and '又一份' not in 用) or (字 and '看情形才算' in 字的用處(字[0])):
         return False
     動 = 動們[0]
     if 動['原形'] in ('have', 'be', 'remain', 'leave', 'need'):
@@ -125,20 +125,45 @@ def 不看名字句(題: str) -> str:
     return ' '.join((s for s in 題文正規.切句(題) if s not in 掉)) if 掉 else 題
 
 def 記放旁邊的(題: str, 果: dict) -> dict:
-    行們 = [記一筆(s, 因名字) for s in 放旁邊的(題)]
+    行們 = [記一筆(s) for s in 放旁邊的(題)]
     return {**果, '行們': [*行們, *(x for x in 果.get('行們') or [] if x not in 行們)]} if 行們 else 果
+
+def _只是背景(底: list, 別的: str) -> bool:
+    from 詞網帳 import wn
+    from 基本.查 import 字的用處, 用處的字
+    動們, 詞們, 修們 = (語.取欄(底, '動'), 語.取欄(底, '詞'), 語.取欄(底, '修'))
+    if len(動們) != 1 or 動們[0]['情形'] != '發生' or 語.取欄(底, '不懂') or any((d['怎麼'] == '另外' for d in 語.取欄(底, '提到'))):
+        return False
+    代主 = bool(語.取欄(底, '代')) and any((r['角色'] == '主' and r['誰'].startswith('代') for r in 語.取欄(底, '角')))
+    天氣 = 代主 and any((s.lexname() == 'verb.weather' for s in wn.synsets(動們[0]['原形'], 'v')[:1]))
+    if not (天氣 or all((d['類'] == '是' for d in 語.取欄(底, '類')))):
+        return False
+    別字 = {詞形.幹(w) for w in re.findall('[a-z]+', 別的.lower())}
+    if 別字 & {詞形.幹(w) for w in 用處的字('看情形才算')}:
+        return False
+    時們 = [d for d in 詞們 if d['型別'] == '時間']
+    樣們 = [*(d['修'].lower() for d in 修們), *(d['原形'].lower() for d in 語.取欄(底, '字'))]
+    if len(時們) > 1 or any((d['單複'] == '多' for d in 時們)) or any((詞形.幹(d['原形'].lower()) in 別字 for d in 詞們 if d not in 時們 or not 代主)):
+        return False
+    指 = 用處的字('指前面那個')
+    return all((w in 指 or (not 字的用處(w) and 詞形.幹(w) not in 別字 and any((s.pos() in 'asr' for s in wn.synsets(w)))) for w in 樣們))
 
 @lru_cache(maxsize=256)
 def 放旁邊的(題: str) -> tuple:
     import 接基本行
     import 題文正規
-    if 接基本行.中文題(題) or not re.search('\\d', 題):
+    if 接基本行.中文題(題):
         return ()
     句們 = 題文正規.切句(題)
     描述, 問底, 留 = (句們[:-1], 接基本行.基本行(句們[-1]) if 句們 else (), [])
     掉 = []
     for i, s in enumerate(描述):
-        if 數都是名字((底 := 接基本行.基本行(s))) and 是(s, 底) and (not _問到名字(s, 問底, 描述)):
+        底 = 接基本行.基本行(s)
+        if all((n['原字'].lower() in __import__('數詞').冠 for n in 語.取欄(底, '數'))) and len(句們) > 2 and _只是背景(底, ' '.join((x for j, x in enumerate(句們) if j != i))):
+            代主 = any((r['角色'] == '主' and r['誰'].startswith('代') for r in 語.取欄(底, '角')))
+            if 代主 or not 語.取欄(接基本行.基本行(句們[i + 1]), '代'):
+                掉.append(s)
+        elif 數都是名字(底) and 是(s, 底) and (not _問到名字(s, 問底, 描述)):
             前字 = {詞形.幹(w) for w in re.findall('[a-z]+', ' '.join(描述[:i]).lower())}
             新的 = any((詞形.幹(d['原形'].lower()) not in 前字 for d in 語.取欄(底, '詞') for r in 語.取欄(底, '角') if r['誰'] == d['號'] and (r['角色'] == '主' or r['依據'] == '被動的主詞')))
             if not (新的 and 語.取欄(接基本行.基本行(句們[i + 1]), '代')):
@@ -179,7 +204,7 @@ def _動到大小(行們: list, 問到: set, 描述: list=(), 現在: bool=False
         return ''
     import 接基本行
     import 事實_尺寸
-    from . import 接和剪
+    from . import 接和剪, 稜架
     from 移轉字 import 得失
     水 = any((isinstance(x, str) and x.startswith('(尺寸') and (' 水深 ' in x) for x in 行們))
     for d in 語.取欄(行們, '丟'):
@@ -195,6 +220,8 @@ def _動到大小(行們: list, 問到: set, 描述: list=(), 現在: bool=False
     弄掉 = lambda v: any((x.lexname() == 'verb.consumption' or 掉 & {y.name() for p in x.hypernym_paths() for y in p} for x in wn.synsets(v, 'v')[:1]))
     for 句 in 描述:
         底 = 接基本行.基本行(句)
+        if 稜架.看(底):
+            continue
         詞, 動 = ({d['號']: d for d in 語.取欄(底, '詞')}, {d['號']: d for d in 語.取欄(底, '動')})
         的 = {r['號']: r['誰'] for r in 語.取欄(底, '角') if r['角色'] == '內' and r['依據'] == 'of' and (r['誰'] in 詞)}
         if any((r['角色'] == '受' and r['號'] in 動 and (r['誰'] in 詞) and (詞形.幹(詞[的.get(r['誰'], r['誰'])]['原形']) in 問到) and (not 單位換算.單位(詞[r['誰']]['原形'])) and 弄掉(動[r['號']]['原形']) for r in 語.取欄(底, '角'))):
@@ -292,6 +319,30 @@ def 人在動沒說幾個(行們: list, 問底: list, 描述: list) -> str:
         if any((r['號'] in 走 and r['角色'] == '主' and (r['誰'] in 人) for r in 語.取欄(底, '角'))):
             return s
     return ''
+
+def 又做一次沒說多少(題: str) -> dict:
+    import 接基本行
+    from 基本.查 import 用處的字
+    from .行成事實 import 是快慢的字
+    字們 = lambda 底: {d['原字'].lower() for 種 in ('字', '詞', '代') for d in 語.取欄(底, 種)} | {m['修'].lower() for m in 語.取欄(底, '修')}
+    動們 = lambda 底: {v['原形'] for v in 語.取欄(底, '動') if v['情形'] == '發生'}
+    有數 = lambda 底: any((n['值'][:1].isdigit() and n['值'] != '1' for n in 語.取欄(底, '數')))
+    import 題文正規
+    if not re.search('(?i)\\bagain\\b', 題):
+        return {}
+    *描述, 問句 = 題文正規.切句(題) or ['']
+    if not {*re.findall('[a-z]+', 問句.lower())} & {*用處的字('合起來'), *用處的字('全部'), 'both'}:
+        return {}
+    底們 = [接基本行.基本行(s) for s in 描述]
+    for i, 底 in enumerate(底們):
+        if not 字們(底) & 用處的字('又做一次') or 有數(底) or len((做 := 動們(底))) != 1:
+            continue
+        詞 = {d['號']: d for d in 語.取欄(底, '詞')}
+        一樣 = any((m['修'].lower() in 用處的字('一模一樣') and (not 是快慢的字(詞[m['號']]['原形'].lower())) for m in 語.取欄(底, '修') if m['號'] in 詞))
+        if any((有數(x) and 動們(x) & 做 for x in 底們[:i])) and (not any((有數(x) for x in 底們[i + 1:]))):
+            因 = f"又做了一次，{('跟前面一樣，還不會算' if 一樣 else '做多少沒說')}：{描述[i][:80]}"
+            return {'因': 因, '說了算': 因, **({} if 一樣 else {'題目沒說': True})}
+    return {}
 
 def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
     行們 = _變完說了(行們)

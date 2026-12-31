@@ -158,6 +158,10 @@ def _擋下的(r: dict) -> bool:
     return '原答' in 因 or r.get('類') in ('規則守門', '新舊不同') or str(r.get('來源') or '').startswith('出口')
 
 def _解一題(q: str) -> dict:
+    from 概念 import 閒話
+    if (少 := 閒話.不看名字句(q)) != q:
+        r = _解一題(少)
+        return dict(r, 過程=閒話.記放旁邊的(q, r.get('過程') or {}))
     q = 文法還原.最多幾個(q)
     q = 文法還原.大小說出來(q)
     看得動 = 七格.讀得動(q)

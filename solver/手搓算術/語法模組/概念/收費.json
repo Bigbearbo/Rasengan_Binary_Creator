@@ -83,6 +83,15 @@
   "instead",
   "or"
  ],
+ "有這一筆": [
+  "(?:also )?(?:has|have|had|pays?|carr(?:y|ies)|comes with|requires?|needs?|gets?)(?: also)?"
+ ],
+ "被收": [
+  "(?:is|are|was|were) (?:also )?charged"
+ ],
+ "那一筆要": [
+  "(?:applies|apply|is charged|are charged|is added|are added) (?:to|for|on)"
+ ],
  "整件都算": [
   "prepare",
   "process",

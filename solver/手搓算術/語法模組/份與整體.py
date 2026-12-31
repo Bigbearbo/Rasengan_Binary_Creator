@@ -35,6 +35,9 @@ class 不懂(Exception):
     pass
 
 @lru_cache(None)
+def 說不在(樣: str) -> bool:
+    return 樣.lower() in _不在了 or 樣.lower() in _詞['不在了的片語']
+
 def 根(w: str) -> str:
     w = re.sub("'s?$", '', w.lower())
     if w == 'ones':

@@ -223,6 +223,8 @@ def _問(行們: list, 問行們: list, 主: str, 箱: str, 物: str, 那裡: st
                 x = f'(移轉 {f[1]} {f[2]} {f[3]} {箱} {物} x)'
             elif f[3] == '外' and 動作類(動) in ('做出', '拿到', '用錢換進來') and (not 別的):
                 x = f'(量 {f[1]} t0 {f[4]} {物} x)'
+        elif f[:1] in (['裝載'], ['做量']) and f[-1] == 'x' and any((y.startswith('(比做量') and _格(y)[3] == 填.get(f[3], f[3]) for y in 行們)):
+            pass
         elif f[:1] in (['裝載'], ['做量']) and f[-1] == 'x' and (f[3] != '外') and ((那樣 := _問哪樣(問行們, f)) in (箱, 物)):
             x = f'(量 {f[1]} {f[2]} {那裡} {箱} x)' if 那樣 == 箱 else f'(移轉 {f[1]} {f[2]} {f[3]} {箱} {物} x)'
         elif f[:1] == ['量'] and f[4:] == [物, 'x'] and 合 and (not 別的) and (填.get(f[3], f[3]) == 主):

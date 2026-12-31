@@ -12,6 +12,8 @@ def 用處(句, 文, 行們):
         種 = '比多少' if 字 in 表()['用處']['比多少'] else '' if 字 == 'the' else next((k for k, 們 in 表()['用處'].items() if k in _寫的 and 字 in 們), '')
         if 字 == 'other' and t.i and (文[t.i - 1].pos_ == 'NUM' or 文[t.i - 1].text.lower() == 'every'):
             種 = '' if 文[t.i - 1].text.lower() == 'every' else '又一份'
+        if 字 == 'whole' and t.i + 1 < len(文) and (文[t.i + 1].text.lower() in ('number', 'numbers')):
+            種 = ''
         if 種 == '比多少':
             種 = _比還是又(文, t)
         elif 字 in ('a', 'an') and 字 in 每的 and t.i and (t.head.pos_ == 'NOUN') and (t.head.dep_ in ('npadvmod', 'pobj', 'dobj')) and (文[t.i - 1].pos_ in ('NOUN', 'NUM', 'SYM')):

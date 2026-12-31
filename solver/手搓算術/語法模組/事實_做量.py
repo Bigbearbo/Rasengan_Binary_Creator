@@ -159,6 +159,9 @@ class 趟:
         self.一起做 = None
         self.合組 = None
         self.段, self.回程, self.接 = (0, False, False)
+        self.接著 = False
+        self.不付薪 = False
+        self.付薪 = False
 
     def 有(self, 種):
         return 種 in self.量 or (種 == self.同長 and 種 == '長')
@@ -411,6 +414,9 @@ def 配趟(事們, 角色) -> list:
             t.量.update(新)
             t.哪幾筆 |= {f[1] for f, _ in 組}
             t.動.add(動.lower())
+            t.接著 = any(('接著' in r for _, r in 組))
+            t.不付薪 = any(('不付薪' in r for _, r in 組))
+            t.付薪 = any(('付薪' in r and '不付薪' not in r for _, r in 組))
             continue
         地 = {x for _, r in 組 for x in r if x[:1] in ('地', '事')}
         短 = any((isinstance(v, F) and v < _一天() for v in [新.get('時'), *(t.量.get('時') for t in 同人 if t.速 is None)]))
@@ -465,11 +471,20 @@ def 配趟(事們, 角色) -> list:
         f = next((f for f in 晚 if _比誰那趟(趟們, f)), 晚[0])
         晚.remove(f)
         _比一趟(趟們, f, 開)
-    for t in 趟們:
+    for t in list(趟們):
         if t.週幾 and isinstance(t.量.get('時'), F):
             if not t.週數 and t.量['時'] > t.週幾 * _一天():
                 raise 分不清('一週只做幾天，這段時間裡做了幾天沒說')
             t.量['時'] = t.週數 * _一天() * t.週幾 if t.週數 else t.量['時']
+        if t.類 in ('走', '做') and t.速 and isinstance(t.量.get('時'), F) and (not any((t is x for g in 趟們 for x in g.加 or ()))):
+            同主 = [o for o in 趟們 if o.主 == t.主 and o.類 in ('走', '做')]
+            不付停 = [s for s in 趟們 if s.類 == '停' and s.不付薪 and (not s.接著) and (s.主 == t.主) and isinstance(s.量.get('時'), F) and (not any((s is x for g in 趟們 for x in g.加 or ())))]
+            if len(同主) == 1 and 不付停:
+                if sum((s.量['時'] for s in 不付停)) > t.量['時']:
+                    raise 分不清(題目沒說('停的時間比這段時間還長'))
+                全 = 開(t.主, '事')
+                全.量['時'] = t.量.pop('時')
+                全.加 = [t, *不付停]
     return 趟們
 
 def _比誰那趟(趟們, f) -> list:
@@ -940,7 +955,9 @@ class 做量(_做):
             return (None, '')
         if not all(天們.values()):
             return (None, f'{看.叫(要[3])} 有一筆沒說是哪一天')
-        那 = {號 for 號, d in 天們.items() if 日 <= d} or {號 for 號, d in 天們.items() if d & 日}
+        那 = {號 for 號, d in 天們.items() if 日 <= d}
+        if not 那 and all(({w} in 天們.values() for w in 日)):
+            那 = {號 for 號, d in 天們.items() if d & 日}
         return (那, '' if 那 else f'{看.叫(要[3])} 那一天做了多少，沒說')
 
     def 接手(self, 要, 事們, 看):
@@ -1001,6 +1018,9 @@ class 做量(_做):
         人們 = 要[3].split('+')
         if 人們 == ['無'] and any((t.段 for t in 趟們)) and (len((有名 := {t.主 for t in 趟們})) == 1):
             人們 = [*有名]
+        if 種 == '時' and (m := re.fullmatch('(?:total )?([a-z]+ing) time', 看.叫(要[3]).lower())) and (len((做的 := {t.主 for t in 趟們 if t.類 in ('走', '做') and _同動作(t.動, {m[1]})})) == 1):
+            要, 角 = ([*要[:3], next(iter(做的)), m[1], *要[5:]], ['做', '合計'])
+            人們 = 要[3].split('+')
         if len(人們) == 1 and (not any((t.主 == 要[3] and t.類 in ('走', '做') for t in 趟們))) and any((t.主 == '無' and t.類 in ('走', '做') for t in 趟們)) and (角[0] in ('走', '做')):
             人們 = ['無']
         if (班 := _上一班多久(要, 趟們, 人們, 種, 倍, 看)):
@@ -1079,6 +1099,9 @@ class 做量(_做):
             return (None, f'題目只說大家加起來多少，{誰} 自己多少沒說')
         if 種 == '時' and 倍 < _一天() and any((t.速 and t.速[0] == '工時' for t in 中)):
             種 = '工時'
+            天天的, 另外的 = ([t for t in 中 if t.速 and t.速[0] == '工時'], [t for t in 中 if not t.速 and set(t.量) == {'時'}])
+            if 另外的 and (not 同問) and (not 那天) and (not 那裡) and (not 看.哪天(要)) and (len(天天的) + len(另外的) == len(中)):
+                return ('(' + ' + '.join([*(_名(t, '工時') for t in 天天的), *(_名(t, '時') for t in 另外的)]) + f') / ({倍})', '')
         if (地 := {x for x in 角 if x[:1] in ('地', '事') and (not (那天 and x[1:] in 看.哪天(要)))}):
             中 = [t for t in 中 if 地 <= t.地]
         elif '花' in 角 and len({(*t.地,) for t in 中}) == len(中) and all((t.花 for t in 中)):
@@ -1112,6 +1135,22 @@ class 做量(_做):
                     另 = 同.pop()
                 if not (中[0].速 and 中[0].速[0] == 另 or {另, '時'} <= set(中[0].量)):
                     return (None, f'{誰} 做這件事的快慢沒說')
+                if k == '時' and '時' not in 中[0].量:
+                    from 概念.一趟 import 是停
+                    停們 = [t for t in 趟們 if t.類 == '停' and (not t.付薪) and (t.主 in 人們) and ('時' in t.量) and (not any((t is x for g in 趟們 for x in g.加 or ())))]
+                    if not 停們 and any((是停(w, 'v') for w in 看.沒說多少的動作())):
+                        return (None, 題目沒說('停了多久，沒說'))
+                    if 停們:
+                        if all((isinstance(t.量['時'], F) for t in 停們)) and isinstance(多, F) and (sum((t.量['時'] for t in 停們)) > 多):
+                            return (None, 題目沒說('停的時間比這段時間還長'))
+                        扣 = ' - '.join((_名(t, '時') for t in 停們))
+                        看.各份 = [*getattr(看, '各份', []), f'{速} * ({多 / 倍})']
+                        return (f'{速} * (({多} - {扣}) / ({倍}))', '')
+                做了 = 中[0].量.get('時')
+                if k == '時' and 種 != '時' and isinstance(做了, F) and isinstance(多, F) and (做了 < 多) and (停們 := [t for t in 趟們 if t.類 == '停' and (not t.付薪) and (t.主 in 人們) and isinstance(t.量.get('時'), F)]):
+                    if 做了 + sum((t.量['時'] for t in 停們)) != 多:
+                        return (None, '這段時間裡有多久在做，湊不起來')
+                    return (f"{速} * ({_名(中[0], '時')} / ({倍}))", '')
                 return (f'{多} / {速} / ({倍})' if 種 == '時' else f'{速} * ({多 / 倍})', '')
             elif 種 == '時' and f[0] == '移轉' and (sum((g[0] not in ('做流', '做量') for g in 同問)) == 1) and (len(中) == 1) and 中[0].速 and (中[0].速[0] == _單位(看.叫(f[5]))[0]) and (看.角色(f) in {看.原形(w) for w in 中[0].動}) and str(f[6]).isdigit():
                 次 = f"{_值(f[6]) * _單位(看.叫(f[5]))[1]} / {_名(中[0], '速')} / ({倍})"
@@ -1967,14 +2006,17 @@ class 做率(_做):
             return (None, 題目沒說(f'{不知.pop()} 了多久，沒說'))
         if any((_有一段沒說多久(t, 事們, 看) for t in 中)):
             return (None, 題目沒說('有一段做多久，沒說'))
-        單們 = [f for f in 事們 if f[0] in ('做量', '做率')]
-        if 段:
-            全 = [t for t in 走 if t.主 in {中[0].主, '無'}]
-            看.各份 = [*getattr(看, '各份', []), *([x[0]] if (x := _整趟平均(全, [*要[:5], next((f[5] for f in 單們 if _單位(f[5])[0] == '長'), 'mile'), next((f[6] for f in 單們 if f[0] == '做率'), 'hour'), *要[7:]], 事們, 看))[0] else [])]
+        用 = {x for t in 走 if t.主 in {*(t.主 for t in 中), '無'} for x in t.哪幾筆}
+        單們 = [f for f in 事們 if f[0] in ('做量', '做率') and f[1] in 用]
         長 = {f[5].lower() for f in 單們 if _單位(f[5])[0] == '長'}
         時 = {f[6].lower() for f in 單們 if f[0] == '做率' and _單位(f[6])[0] == '時'} or {f[5].lower() for f in 單們 if f[0] == '做量' and _單位(f[5])[0] == '時' and (f[1] in {x for t in 中 for x in t.哪幾筆})}
         if len({_單位(w)[1] for w in 長}) != 1 or len({_單位(w)[1] for w in 時}) != 1:
             return (None, '快慢要用哪一種單位，沒說')
+        要 = [*要[:5], next(iter(長)), next(iter(時)), *要[7:]]
+        他的 = [f for f in 事們 if f[3:4] in ([t.主] for t in 中) or f[1] in 用 or f[0] not in ('做量', '做率')]
+        if 段:
+            if (整 := _整趟平均([t for t in 走 if t.主 in {中[0].主, '無'}], 要, 他的, 看))[0]:
+                看.各份 = [*getattr(看, '各份', []), 整[0]]
         if not 段 and len(中) == 1 and (not any((t.類 == '停' for t in 趟們))) and 中[0].速:
             return (f"{_名(中[0], '速')} * ({_單位(next(iter(時)))[1] / _單位(next(iter(長)))[1]})", '')
         if 段:
@@ -1984,7 +2026,7 @@ class 做率(_做):
             if 中[0].速:
                 return (f"{_名(中[0], '速')} * ({_單位(next(iter(時)))[1] / _單位(next(iter(長)))[1]})", '')
             return (f"{_名(中[0], '長')} / {_名(中[0], '時')} * ({_單位(next(iter(時)))[1] / _單位(next(iter(長)))[1]})", '')
-        return _整趟平均(中, [*要[:5], next(iter(長)), next(iter(時)), *要[7:]], 事們, 看)
+        return _整趟平均(中, 要, 他的, 看)
 
     @_看幾隻
     def 找(self, 要, 事們, 看):
@@ -2149,5 +2191,6 @@ class 做流(_做):
             簿.寫('比較', None, 0, 原名, 名, '公尺', '倍', 倍)
         簿.記數(號, 名)
 單位 = _單位
+叫名 = _名
 每幾 = _每幾
 不知進出 = _不知進出

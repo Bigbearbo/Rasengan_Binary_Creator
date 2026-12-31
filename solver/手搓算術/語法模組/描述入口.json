@@ -2533,6 +2533,14 @@
   "by",
   "on"
  ],
+ "時候同義": {
+  "midday": "noon",
+  "sunrise": "dawn",
+  "sunset": "dusk",
+  "lunchtime": "lunch",
+  "supper": "dinner",
+  "fall": "autumn"
+ },
  "就是哪個時候之前": {
   "noon": "afternoon",
   "midday": "afternoon"
@@ -2577,11 +2585,30 @@
    "sunday"
   ],
   [
+   "dawn",
    "morning",
    "noon",
    "afternoon",
+   "dusk",
    "evening",
    "night"
+  ],
+  [
+   "breakfast",
+   "lunch",
+   "dinner"
+  ],
+  [
+   "spring",
+   "summer",
+   "autumn",
+   "winter"
+  ],
+  [
+   "春天",
+   "夏天",
+   "秋天",
+   "冬天"
   ],
   [
    "yesterday",
@@ -2685,9 +2712,18 @@
   "evening",
   "night",
   "noon",
+  "midday",
   "midnight",
   "dawn",
+  "sunrise",
   "dusk",
+  "sunset",
+  "breakfast",
+  "lunch",
+  "lunchtime",
+  "dinner",
+  "supper",
+  "fall",
   "yesterday",
   "today",
   "spring",

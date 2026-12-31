@@ -253,7 +253,7 @@ def _問(料: 看, 行們, 料們) -> str:
     問全 = 料.全字()
     for r in 首料.全部('角'):
         並 = [首料.意(x) for x in 首料.誰(r['號'], r['角色']) if x in 首料.卡 and x != 首號 and (not any((_整數(n['值']) for n in 首料.數.get(x, []))))]
-        if r['角色'] != '主' and len(並) > 1 and (0 < sum((bool(x & 問全) for x in 並)) < len(並)):
+        if r['角色'] != '主' and len(並) > 1 and (0 < sum((bool(x & 問全) for x in 並)) < len(並)) and (not all((any((x & y for _, y, _ in 份.values())) for x in 並))):
             raise 不懂('整群裡有好幾種，只問其中一種')
     if len(中) == 1:
         料2 = 料們[next((int(d['句']) for d in 語.取欄(行們, '份') if d['號'] == 中[0])) - 1]

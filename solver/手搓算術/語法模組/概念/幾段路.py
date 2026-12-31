@@ -46,7 +46,7 @@ def 問哪段多長(要: list, 事們: list, 看):
     from 基本.查 import 字的用處
     物, 單 = (要[3], 要[5]) if 要[0] == '尺寸' else (要[4], next((字 for 格, _, 字 in 看.文們(要) if 格 == '依' and 是哪種單位(字) == '長'), ''))
     字 = 看.叫(物).lower().split() if 物 in 看.提過 else []
-    一段一段 = any((f[0] == '做率' and 第幾(看.角色(f)) for f in 事們))
+    一段一段 = any((f[0] == '做率' and (第幾(看.角色(f)) or 是哪種單位(f[5]) == '長') for f in 事們))
     if 要[0] == '整份' and 字 and ('長度的名字' in 字的用處(字[-1])) and any((f[0] == '做率' and '走' in 看.角色(f).split('·') for f in 事們)) and (len({f[3] for f in 事們 if f[0] in ('做量', '做率')} - {'無'}) < 2):
         return (0, 單 or 'distance')
     if not 一段一段 or not 字 or (not 單) or (要[0] == '尺寸' and 要[4] != '長') or (是哪種單位(單) != '長'):
@@ -63,15 +63,15 @@ def 沒說齊(趟們: list, 看) -> str:
         return ''
     叫 = lambda h: 看.叫(h).lower() if h in 看.提過 else ''
     說 = {int(f[5]) for f in 看.帳.事實 if f[0] == '量' and str(f[5]).isdigit() and 叫(f[4]) and ('一段路' in 字的用處(叫(f[4]).split()[-1])) and ('分幾段' in 看.角色(f).split('·') or 是路(叫(f[3])))}
-    有 = max((t.段 for t in 段們))
-    if any((n > 有 for n in 說)):
-        return 題目沒說(f'分 {max(說)} 段走，只說了 {有} 段')
+    有 = {t.段 for t in 段們}
+    if any((len({k for k in 有 if 1 <= k <= n}) < n for n in 說)):
+        return 題目沒說(f'分 {max(說)} 段走，只說了 {len(有)} 段')
     return ''
 
 def 多長(趟們: list, 段: int, 倍, 名, 看):
-    走 = [t for t in 趟們 if t.類 == '走']
+    走 = [t for t in 趟們 if t.類 == '走' or (t.類 == '做' and t.速 and (t.速[0] == '長'))]
     挑 = [t for t in 走 if t.段 == 段] if 段 else 走
-    if not 挑 or (段 and len(挑) != 1) or len({t.主 for t in 走} - {'無'}) > 1 or any((t.加 or t.類 == '做' for t in 趟們)) or (len(走) < 2) or (not all(('長' in t.量 or (t.速 and '時' in t.量) for t in 挑))):
+    if not 挑 or (段 and len(挑) != 1) or len({t.主 for t in 走} - {'無'}) > 1 or any((t.加 or (t.類 == '做' and t not in 走) for t in 趟們)) or (len(走) < 2 and (not 走[0].速)) or (not all(('長' in t.量 or (t.速 and '時' in t.量) for t in 挑))):
         return (None, '哪一段多長，沒有都說')
     if not 段 and (因 := 沒說齊(趟們, 看)):
         return (None, 因)
@@ -79,7 +79,17 @@ def 多長(趟們: list, 段: int, 倍, 名, 看):
         看.各份 = [*getattr(看, '各份', []), '(' + ' + '.join((名(t, '長') for t in 走)) + f') / ({倍})']
     return ('(' + ' + '.join((名(t, '長') for t in 挑)) + f') / ({倍})', '')
 
+def _從頭到尾(趟們: list, 角: list, 倍, 名):
+    from 概念.一趟 import 是停
+    頭, 尾 = (next((r[1:] for r in 角 if r[:1] == 字), '') for 字 in '從到')
+    對 = lambda t, w: (t.類 == '停') == 是停(w, 'n')
+    if len(趟們) < 2 or len({t.主 for t in 趟們} - {'無'}) > 1 or (not 對(趟們[0], 頭)) or (not 對(趟們[-1], 尾)) or any((t.加 or not ('時' in t.量 or (t.速 and t.速[0] in t.量)) for t in 趟們)):
+        return (None, '從頭到尾每一件多久，沒有都說')
+    return ('(' + ' + '.join((名(t, '時') for t in 趟們)) + f') / ({倍})', '')
+
 def 問多久(趟們: list, 要: list, 角: list, 倍, 事們: list, 看, 名):
+    if any((r[:1] == '從' for r in 角)) and '整趟' in 角:
+        return _從頭到尾(趟們, 角, 倍, 名)
     from 事實_做量 import 是一趟
     from 基本.查 import 字的用處
     字 = 看.叫(要[3]).lower().split() if 要[3] in 看.提過 else []

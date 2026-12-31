@@ -306,7 +306,7 @@ def _讀一句(盤, s, 一句, k) -> None:
         raise 不懂('帶著東西的那一批，跟別的動作混在一起')
     if any((s.誰(動, '變成') and 種 in _走 for 動, 種 in 類.items())):
         raise 不懂('樣子變了，還算不算在裡面，沒說')
-    說的 = [動 for 動, 種 in 類.items() if 種 in ('是', '有') and 情[動] in ('發生', '沒說')]
+    說的 = [動 for 動, 種 in 類.items() if (種 in ('是', '有') or (種 == '做' and 語.取欄(放在一起.讀全([一句]), '集'))) and 情[動] in ('發生', '沒說')]
     做的 = [動 for 動 in 類 if 動 not in 說的]
     if 說的 and 做的 and (list(類).index(說的[-1]) > list(類).index(做的[0])):
         raise 不懂('先做了什麼才說在哪裡')

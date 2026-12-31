@@ -184,8 +184,102 @@ def 照題(題: str) -> str:
     if not _同(誰, 誰二) or not _同(哪, 哪二) or (not _同(手, 手二)) or ((單 := _問的是在裡面(問, 誰, 哪, 頭)) is None):
         return 題
     return f"The event starts at {起} and ends at {止}. How many {(單 + 's' if 單 else _幾分(起, 止))} does the event last?"
+_整點後禁 = re.compile('(?i)\\b(?:every|each|intervals?|gains?|loses?|fast|slow|ahead|behind|not|never|except|delay(?:s|ed)?|cancel(?:s|ed|led)?|percent|twice|half|parallel|simultaneous(?:ly)?|overlap(?:ping)?|at the same time|number \\d+|\\d+(?:st|nd|rd|th))\\b|[%$]')
+
+def _轉分鐘(s: str):
+    lo = s.strip().rstrip('.').lower()
+    if lo == 'noon':
+        return 720
+    if lo == 'midnight':
+        return 0
+    m = re.fullmatch('(\\d{1,2})(?::(\\d\\d))? ?([ap])\\.?m\\.?', lo)
+    if not m:
+        return None
+    h, mn = (int(m[1]), int(m[2] or '0'))
+    if not (1 <= h <= 12 and 0 <= mn <= 59):
+        return None
+    return ((0 if h == 12 else h) + (12 if m[3] == 'p' else 0)) * 60 + mn
+
+def _整點後幾分(題: str, 問一題) -> str:
+    import 標準問 as 標
+    import 題文正規
+    if not 題.isascii():
+        return ''
+    去允許無疊 = re.sub('(?i)\\bwithout overlap\\b', '', 題)
+    if _整點後禁.search(去允許無疊):
+        return ''
+    句們 = [x.strip() for x in 題文正規.切句(題) if x.strip()]
+    if not 2 <= len(句們) <= 5 or any((x.endswith('?') for x in 句們[:-1])):
+        return ''
+    身, 問 = (' '.join(句們[:-1]), 句們[-1])
+    _鐘點 = '(?:\\d{1,2}:\\d\\d(?: ?[ap]\\.?m\\.?)?|\\d{1,2} ?[ap]\\.?m\\.?|noon|midnight)'
+    m問 = re.search(f'(?i)\\bminutes?\\s+(?:after|past|since)\\s+({_鐘點})', 問)
+    if not m問 or re.search('(?i)\\b(?:before|until)\\b', 問):
+        return ''
+    基準 = _轉分鐘(m問[1])
+    if 基準 is None:
+        return ''
+    if any((re.search(_鐘點, x, re.I) and re.search('(?i)\\b(?:land|arrive|end|finish|return)(?:s|es|ed|d)?\\b', x) for x in 句們[:-1])) or re.search('(?i)\\b(?:take off|took off)\\b', 問):
+        return ''
+    去問 = 問[:m問.start(1)] + '◯' + 問[m問.end(1):]
+    if re.search('(?<!\\w)\\d+(?:\\.\\d+)?(?!\\w)', 去問):
+        return ''
+    偏移 = None
+    餘 = 身
+    if (m偏起 := re.search(f'(?i)\\b(?:starts?|started|begins?|began)\\s+(\\d+)\\s+minutes?\\s+(?:after|past)\\s+({_鐘點})', 身)):
+        起鐘 = _轉分鐘(m偏起[2])
+        if 起鐘 is None or 起鐘 != 基準:
+            return ''
+        偏移 = int(m偏起[1])
+        餘 = 身[:m偏起.start()] + '◯' + 身[m偏起.end():]
+    else:
+        身鐘 = list(re.finditer(_鐘點, 身, re.I))
+        if len(身鐘) != 1:
+            return ''
+        起鐘 = _轉分鐘(身鐘[0][0])
+        if 起鐘 is None:
+            return ''
+        差 = 起鐘 - 基準
+        if 差 < 0:
+            差 += 1440
+        if 差 > 720:
+            return ''
+        偏移 = 差
+        餘 = 身[:身鐘[0].start()] + '◯' + 身[身鐘[0].end():]
+    時長們 = []
+    if (m花 := re.search('(?i)\\bspends?\\s+([^.]+)', 餘)):
+        花段 = m花[1]
+        if re.search('(?i)\\bminutes?\\b', 花段):
+            數們 = re.findall('(?<!\\w)(\\d+)(?!\\w)', 花段)
+            if 數們:
+                時長們.extend((int(x) for x in 數們))
+                餘 = 餘[:m花.start()] + '◯' + 餘[m花.end():]
+    for m in re.finditer('(?i)\\b(\\d+)\\s+(minute|hour)s?\\b', 餘):
+        時長們.append(int(m[1]) * (60 if m[2].lower() == 'hour' else 1))
+    餘去時 = re.sub('(?i)\\b\\d+\\s+(?:minute|hour)s?\\b', '◯', 餘)
+    if re.search('(?<!\\w)\\d+(?:\\.\\d+)?(?!\\w)', 餘去時):
+        return ''
+    if not 時長們:
+        return ''
+    總 = str(偏移)
+    if len(時長們) == 1 and 偏移 == 0:
+        return 標.和(str(時長們[0]), '0') if 總 == '0' else ''
+    for d in 時長們:
+        if 總 == '0':
+            總 = str(d)
+        else:
+            總問 = 標.和(總, str(d))
+            if d is 時長們[-1]:
+                return 總問
+            新總 = 標.問數(問一題, 總問)
+            if not 新總:
+                return ''
+            總 = 新總
+    return 總
 
 def 提早結束(題: str, 問一題) -> str:
+    if (整 := _整點後幾分(題, 問一題)):
+        return 整
     if not (兩 := re.fullmatch('(.+[.]) ((?:How|What|When) [^?]*\\?)', re.sub('\\s+', ' ', 題.strip()))):
         return ''
     身, 問 = (兩[1], 兩[2])

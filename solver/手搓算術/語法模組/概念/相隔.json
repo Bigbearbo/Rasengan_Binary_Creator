@@ -145,5 +145,9 @@
   "jog",
   "paddle",
   "fly"
+ ],
+ "騎車說明": "也是車的名字；認出是動詞才算在走（Rosa bikes from the park；two bikes race 的 bikes 是車）",
+ "騎車": [
+  "bike"
  ]
 }

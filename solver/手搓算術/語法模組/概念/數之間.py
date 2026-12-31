@@ -7,11 +7,13 @@ import 數詞
 import 載入
 import 螺旋語 as 語
 from 基本 import 共用
+from 基本.查 import 用處的字
 from 常識 import 問值
 from .傳行 import 清憑
 我 = '數之間'
 _字 = json.loads(載入.檔('概念/字表_數之間.json').read_text(encoding='utf-8'))
-算的動作 = frozenset((k for k in _字['做'] if k not in ('take', 'increase', 'decrease')))
+算的動作 = frozenset((k for k in _字['做'] if k not in ('take', 'increase', 'decrease', 'reduce')))
+_往前 = 用處的字('往前')
 _數名, _是, _做, _幾之, _哪個, _接著算, _過去 = (_字[k] for k in ('數的名字', '是', '做', '幾之', '哪個', '接著算', '過去'))
 _哪個 = {**_哪個, **{問值.第幾的字(k): str(k) for k in range(1, 6)}}
 
@@ -135,12 +137,12 @@ class _讀:
                 self.i += 2
             if self.可吃('plus', '+'):
                 a = self.式('加', a, self.積(停))
-            elif self.是('added') and self.是('to', k=1):
+            elif self.是('added') and self.是('to', 'with', k=1):
                 self.i += 2
-                a = self.式('加', self.積(停), a)
+                a = self.式('加', self.和(停), a)
             elif self.可吃('minus', '-'):
                 a = self.式('減', a, self.積(停))
-            elif self.看() is not None and self.看().字 in _過去 and self.是('by', k=1) and (頓 or self.i > 原 or self.看().字 in ('increased', 'decreased')):
+            elif self.看() is not None and self.看().字 in _過去 and self.是('by', k=1) and (頓 or self.i > 原 or self.看().字 in ('increased', 'decreased', 'reduced')):
                 算 = _過去[self.看().字]
                 self.i += 2
                 a = self.式(算, a, self.積(停))
@@ -214,6 +216,9 @@ class _讀:
             self.i += 1
         if t.原 in (*_數名, *_字['原來的']):
             self.i += 1
+            if self.可吃(*_往前):
+                self.可吃(*_字['這些'])
+                self.吃(*_字['操作'])
             return '那數'
         if t.原 in _哪個 or (t.值 is not None and t.值 == 1 and (self.是(*_數名, k=1) or (self.是('of', k=1) and self.是('the', k=2) and self.是(*_數名, k=3)))):
             哪 = '一' if t.值 is not None else _哪個[t.原]
@@ -340,6 +345,7 @@ class _讀:
                 return a
 
     def 被步(self, a) -> str:
+        始 = a
         while True:
             原 = self.i
             for 字 in (',', 'and', 'then'):
@@ -356,7 +362,7 @@ class _讀:
                 continue
             有 = self.可吃('be')
             t = self.看()
-            if t is not None and (有 or self.i > 原) and (t.字 in _過去) and (_過去[t.字] == '倍' or self.是('by', k=1)):
+            if t is not None and (有 or self.i > 原 or a != 始) and (t.字 in _過去) and (_過去[t.字] == '倍' or self.是('by', k=1)):
                 self.i += 1
                 if _過去[t.字] == '倍':
                     a = self.式('乘', _幾倍(t.原 if t.原 in _做 else t.字[:-1]), a)
@@ -445,7 +451,7 @@ class _讀:
         if self.看().種 == '數' and self.看().值 != 'x' and self.是('be', k=1) and self.是('added', 'subtracted', k=2) and self.是('to', 'from', k=3):
             k, 算 = (str(self.看().值), '加' if self.看(2).字 == 'added' else '減')
             self.i += 4
-            a = self.式(算, self.積(('and',)), k)
+            a = self.式(算, self.和(('and',)), k)
             return self.做完(self.被步(a))
         a = self.和()
         原 = self.i
@@ -526,7 +532,7 @@ def 讀(行們, 前: str='') -> list:
         r.整句()
     except (不懂, IndexError) as e:
         return [語.行('不懂', 我, str(e) or '句子還沒說完', '')]
-    return r.出 + [r for d in 語.取欄(行們, '疑') if d['為什麼'].endswith(('沒有跟到東西', '沒讀到', '沒進任何一件事', '誰對誰不一樣')) for r in 清憑(行們, d, 我)]
+    return r.出 + [r for d in 語.取欄(行們, '疑') if d['為什麼'].endswith(('沒有跟到東西', '沒讀到', '沒進任何一件事', '誰對誰不一樣', '名字前面有數')) or d['為什麼'].startswith('同一樣東西兩個數') for r in 清憑(行們, d, 我)]
 
 def 樣子(行們) -> str:
     表 = {d['代號']: d for d in 語.取欄(行們, '式')}

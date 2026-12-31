@@ -51,8 +51,12 @@ class _句:
         return int(self.料.卡.get(號, {}).get('位') or 0)
 
     def 幾(self, 號, 動=None):
-        值 = [n['值'] for n in self.料.數.get(號, []) if n['怎麼跟'] in ('幾個', '其中', '省略') and re.fullmatch('\\d+(\\.\\d+)?(/\\d+)?', n['值']) and (not 數是(n, '一個')) and ((動, 號, n['位']) not in self.不帶)]
+        值 = [n['值'] for n in self.料.數.get(號, []) if n['怎麼跟'] in ('幾個', '其中', '省略') and re.fullmatch('\\d+(\\.\\d+)?(/\\d+)?', n['值']) and (not 數是(n, '一個') or (n['怎麼跟'] == '幾個' and self.跟有數的並排(號))) and ((動, 號, n['位']) not in self.不帶)]
         return 值[-1] if 值 and (not 是單位的數(self.料, 號, 值[-1])) else None
+
+    def 跟有數的並排(self, 號) -> bool:
+        們 = {x for d in self.料.全部('並列') if 號 in d['號們'].split('、') for x in d['號們'].split('、')} - {號}
+        return any((n['原字'][:1].isdigit() and n['怎麼跟'] == '幾個' for x in 們 for n in self.料.數.get(x, [])))
 
     def 單(self, 號) -> bool:
         return any((數是(n, '一個') and n['怎麼跟'] == '幾個' for n in self.料.數.get(號, [])))

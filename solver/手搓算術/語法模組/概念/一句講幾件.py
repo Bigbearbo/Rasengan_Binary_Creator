@@ -93,6 +93,10 @@ def 下一小時(句: str) -> str:
     幾 = {d['跟'] for d in 語.取欄(行, '數') if d['跟'] in 時}
     修 = {d['號'] for d in 語.取欄(行, '修') if d['修'].lower() in 用處的字('接著那一段')}
     們 = [d for h, d in 時.items() if h in 修 and h not in 幾 and (d['單複'] == '單') and (d['原形'] in 時間單位())]
+    import 單位換算
+    角 = 語.取欄(行, '角')
+    那天做的 = {b['誰'] for a in 角 if a['角色'] == '時' for b in 角 if b['號'] == a['號'] and b['角色'] == '久' and (a['誰'] in 時) and (b['誰'] in 時) and (時[a['誰']]['原形'] in 時間單位()) and ((單位換算.倍(時[a['誰']]['原形'], 時[b['誰']]['原形']) or 0) > 1)}
+    們, 幾 = ([d for d in 們 if not 那天做的], 幾 - 那天做的)
     每 = {d['跟'] for d in 語.取欄(行, '數') if d['原字'].lower() in 用處的字('每一個')}
     if not any((時[x]['原形'] in 時間單位() for x in 幾 - 每)):
         return 句

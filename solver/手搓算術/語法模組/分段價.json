@@ -5,6 +5,9 @@
   "first (?!\\d|come|time|day of|place|one of)([a-z]+)\\b"
  ],
  "再多的": [
+  "(?:each|every) [a-z]+ (?:after|beyond|past) \\d+\\b",
+  "(?:(?:each|every|all|any)(?: [a-z]+){0,2} )?(?:after|beyond|past) the \\d+(?:st|nd|rd|th)\\b",
+  "(?:after|beyond|past) (?:the )?\\d+ [a-z]+(?: (?:meter|metre|foot|feet|yard|inch)[a-z]*)?\\b",
   "(?:each|every|per|an?|any|all) (?:additional|extra|further|other|more) [a-z]+",
   "additional [a-z]+",
   "(?:each|every|all)(?: [a-z]+){0,2} (?:after|beyond|over|past|above) (?:that|the first|those)",
@@ -59,7 +62,7 @@
   "average\\b"
  ],
  "包含": [
-  "(?:includes?|covers?|gives?|comes? with|contains?|offers?) (?:up to )?(\\d+) ([a-z]+)"
+  "(?:includes?|including|covers?|gives?|comes? with|contains?|offers?) (?:up to )?(\\d+) ([a-z]+)"
  ],
  "接著幾個": [
   "next (\\d+) ([a-z]+)"

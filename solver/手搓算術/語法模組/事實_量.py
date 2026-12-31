@@ -19,6 +19,8 @@ class 量(一種):
     def 沒算到(self, f, 要, 看):
         if 看.角色(f) == '最多花' and 要[0] == '移轉' and (要[3] == '外') and any((g[0] == '率' and g[5] in 看.提過 and (看.提過[g[5]].類 == '錢') and (g[4] != 要[5]) for g in (看.換(g, 看.帳.填) for g in 看.帳.事實))):
             return '還有別種也要花錢，各買幾個沒說'
+        if 要[0] == '量' and f[4] in 看.提過 and any((r[0] == '率' and r[5] == 要[4] and (r[4] in 看.提過) and (r[4] != f[4]) and 看.叫(f[4]).lower().endswith(' ' + 看.叫(r[4]).lower()) and any((g[0] == '量' and g[3:5] == [f[3], r[4]] for g in 事們)) for 事們 in [[看.換(g, 看.帳.填) for g in 看.帳.事實]] for r in 事們)):
+            return f'{看.叫(f[4])} 也有，沒算進去'
         return super().沒算到(f, 要, 看)
 
     def 帳格(self, 參):

@@ -680,12 +680,16 @@ def _只被弄了一弄(看) -> bool:
     return bool(丟的) and all(map(一次拿幾成.都還在, 丟的))
 
 def _走的都不在了(事們: list, 份們: list, 走光: set, 要, 看) -> tuple:
-    if 要[0] != '量' or 要[5] != 'x' or '剩下' not in 看.問法 or (len((群 := {(f[3], f[4]) for f in 份們})) != 1):
+    現在 = '剩下' not in 看.問法 and any(({'now', 'still', 'currently', 'present'} & {*re.findall('[a-z]+', (d['原問句'] + ' ' + 看.句).lower())} for d in 語.取欄(看.帳.行們, '問法')))
+    if 要[0] != '量' or 要[5] != 'x' or ('剩下' not in 看.問法 and (not 現在)) or (len((群 := {(f[3], f[4]) for f in 份們})) != 1):
         return (事們, 份們, 要)
     主, 物 = next(iter(群))
     if 要[4] != 物 or 要[3] not in (主, '那裡') or any((f[1] in 走光 or _非(f) or f[5] in ('都', '都不') or (str(f[6]) in ('其餘', 'x')) for f in 份們)) or any((f[0] not in ('份', '量') for f in 事們)) or (sum((f[0] == '量' and f[4] == 物 for f in 事們)) != 1):
         return (事們, 份們, 要)
-    走 = [_說了就不在(看.原形(str(f[5]).split()[0].lower())) for f in 份們]
+    import 份與整體
+    走 = [份與整體.說不在(str(f[5])) or _說了就不在(看.原形(str(f[5]).split()[0].lower())) for f in 份們]
+    if 現在 and (not all(走)):
+        return (事們, 份們, 要)
     if not any(走):
         if all((f[1] in 看.源們 and 看.角色(f) == '佔一份' and (not any((格 == '主' for 格, _, _ in 看.文們(f)))) for f in 份們)):
             if _只被弄了一弄(看):

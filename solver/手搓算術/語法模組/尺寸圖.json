@@ -166,6 +166,16 @@
   "higher": "height",
   "deeper": "depth"
  },
+ "條狀": [
+  "straw",
+  "stick",
+  "rod",
+  "toothpick",
+  "pipe",
+  "wire",
+  "cord",
+  "yarn"
+ ],
  "體": [
   "box",
   "tank",

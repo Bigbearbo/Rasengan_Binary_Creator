@@ -15,9 +15,10 @@ def 看(行們: list) -> tuple | None:
     沒說寬 = next((d for d in 詞.values() if d['原形'] == 'width'), None) if not 數們 else None
     if 沒說寬:
         寬們 = [{'跟': 沒說寬['號']}]
-    if len(寬們) != 1 or 字們 & {'inside', 'long', 'high', 'tall', 'deep', 'half', 'part'} or any((r['依據'].lower() == 'inside' for r in 角)) or any((d['情形'] not in ('發生', '沒說', '不知道') for d in 語.取欄(行們, '動'))):
+    if len(寬們) != 1 or 字們 & {'long', 'high', 'tall', 'deep', 'half', 'part'} or any((d['情形'] not in ('發生', '沒說', '不知道') for d in 語.取欄(行們, '動'))):
         return None
     寬 = 寬們[0]
+    裡面 = bool((字們 | {r['依據'].lower() for r in 角}) & _裡的字) or any((r['依據'] == '在那裡' and r['角色'] == '主' and (r['誰'] in 詞) and (詞[r['誰']]['原形'] not in {*_四周, 'outside'}) for r in 角))
     誰 = lambda 號, *色: [r['誰'] for r in 角 if r['號'] == 號 and r['角色'] in 色]
     帶它的 = lambda 號, *色: [r['號'] for r in 角 if r['誰'] == 號 and r['角色'] in 色]
     if 詞[寬['跟']]['型別'] == '度量':
@@ -35,9 +36,12 @@ def 看(行們: list) -> tuple | None:
     if len(圈們) != 1 or (not 單 and (not 沒說寬)) or 法.是缺口(詞[圈們[0]]['原形']):
         return None
     圈 = 圈們[0]
+    裡面 = 裡面 or (詞[圈]['原形'] == 'margin' and (not 字們 & {*_外的字, 'outward', 'surround', 'surrounds', 'surrounded', 'surrounding'}))
+    if 裡面 and 寬.get('值') is None:
+        return None
     外 = {m['號'] for m in 修 if m['修'].lower() in _外的字}
     幾邊 = {n['跟'] for n in 語.取欄(行們, '數') if n['原字'].lower() in {'all', 'four', *用處的字('每一個')}}
-    是邊 = lambda x: x in 詞 and 詞[x]['原形'] in {*_四周, 'outside', 'perimeter'} and (x != 圈)
+    是邊 = lambda x: x in 詞 and 詞[x]['原形'] in {*_四周, 'outside', 'inside', 'perimeter'} and (x != 圈)
 
     def 哪塊(x) -> str:
         看過 = set()
@@ -47,6 +51,13 @@ def 看(行們: list) -> tuple | None:
         return '' if 是邊(x) or (x in 詞 and 詞[x]['原形'] == 'way') else x
     靠 = {x for x in 詞 if 是邊(x) and (詞[x]['原形'] in ('outside', 'perimeter') or x in 外 | 幾邊)}
     四周 = bool(靠)
+    if 裡面:
+        邊們 = [x for x in 詞 if 是邊(x) and 詞[x]['原形'] in ('side', 'edge')]
+        一圈 = any((x in 幾邊 or (詞[x]['單複'] == '多' and (not any((n['跟'] == x for n in 語.取欄(行們, '數'))))) for x in 邊們)) or 'around' in {r['依據'].lower() for r in 角} | {m['修'].lower() for m in 修} or 'perimeter' in 字們
+        塊們 = {哪塊(x) for x in 詞 if 是邊(x)} | {哪塊(r['誰']) for r in 角 if r['角色'] == '處' and r['依據'].lower() in _裡的字 and (r['誰'] in 詞)} - {圈}
+        塊們 = [x for x in 塊們 if x in 詞 and x != 圈 and (詞[x]['型別'] != '度量')]
+        單格 = 詞.get(單) or next((m for m in 修 if m['修'] == 單 and m['號'] == 寬['跟']))
+        return (詞[圈], 寬, 單格, 詞[塊們[0]] if 塊們 else None, '內') if 一圈 and len(塊們) < 2 else None
     if not 四周 and (not 字們 & {'wide', 'width', 'thick'}) and (詞[圈]['原形'] not in {*法.說尺寸的字('環物')} - {*法.說尺寸的字('塊'), *法.說尺寸的字('線')}):
         return None
     的動 = {v['號'] for v in 語.取欄(行們, '動') if 圈 in 誰(v['號'], '主', '受') or set(誰(v['號'], '主')) & set(帶它的(圈, '帶'))}
@@ -59,19 +70,29 @@ def 看(行們: list) -> tuple | None:
         return None
     內們 = list(內們)
     if 沒說寬:
-        return (詞[圈], None, None, 詞.get(內們[0]) if 內們 else None)
+        return (詞[圈], None, None, 詞.get(內們[0]) if 內們 else None, '外')
     單格 = 詞.get(單) or next((m for m in 修 if m['修'] == 單 and m['號'] == 寬['跟']))
-    return (詞[圈], 寬, 單格, 詞.get(內們[0]) if 內們 else None)
+    return (詞[圈], 寬, 單格, 詞.get(內們[0]) if 內們 else None, '外')
 _外的字 = {'outer', 'outside', 'outermost'}
+_裡的字 = {'inside', 'within'}
 
 def 問(行們: list) -> tuple | None:
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
     角, 動們 = (語.取欄(行們, '角'), 語.取欄(行們, '動'))
     種們 = [(號, 種) for 號, d in 詞.items() if (種 := 法.說尺寸的字('屬').get(d['原形'])) in ('長', '寬', '周長', '面積')]
+    if len(種們) == 2 and len((外層 := [x for x in 種們 if any((r['號'] == x[0] and r['角色'] == '內' and (r['誰'] in dict(種們)) for r in 角))])) == 1:
+        種們 = 外層
+    if _問剩多大(行們):
+        return ('剩面積', [])
     if len(種們) != 1 or [d['值'] for d in 語.取欄(行們, '數') if d['值'][:1].isdigit() or d['值'] == 'x'] != ['x']:
         return None
     號, 種 = 種們[0]
     誰 = lambda 號, *色: [r['誰'] for r in 角 if r['號'] == 號 and r['角色'] in 色]
+    圈名 = {*法.說尺寸的字('環物'), 'margin'}
+    if 種 == '面積' and len((環 := [r['誰'] for r in 角 if r['號'] in [號, *誰(號, '內'), *(q['號'] for q in 角 if q['誰'] == 號 and q['角色'] == '主')] and r['角色'] == '處' and (r['依據'].lower() in _裡的字) and (詞.get(r['誰'], {}).get('原形') in 圈名)])) == 1:
+        return ('內面積', [詞[環[0]]])
+    if 種 != '面積' and len((塊 := [x for x in 誰(號, '內', '屬') if x in 詞])) == 1 and (詞[塊[0]]['原形'] in ('area', 'space', 'part', 'region', 'section') or {m['修'].lower() for m in 語.取欄(行們, '修') if m['號'] == 塊[0]} & {'inner', 'inside', 'remaining'}):
+        return ('內' + 種, [詞[塊[0]]])
     物 = lambda 們: [x for x in dict.fromkeys(們) if x in 詞 and x != 號 and (詞[x]['型別'] != '度量') and (詞[x]['原形'] not in ('side', 'edge', 'outside'))]
     外 = {m['號'] for m in 語.取欄(行們, '修') if m['修'].lower() in _外的字}
     if (含 := [v for v in 動們 if v['原形'] == 'include' and v['情形'] in ('發生', '沒說')]):
@@ -83,7 +104,6 @@ def 問(行們: list) -> tuple | None:
     if 種 != '面積' and 號 in 外:
         圈 = 物(誰(號, '內'))
         return ('外' + 種, [詞[圈[0]]]) if len(圈) == 1 else None
-    圈名 = {*法.說尺寸的字('環物')}
     if 種 == '面積' and (裝 := [x for x in 物(誰(號, '內')) if any((m['號'] == x and m['修'].lower().removesuffix('d') in 圈名 or (m['號'] == x and m['修'].lower().removesuffix('ed') in 圈名) for m in 語.取欄(行們, '修')))]):
         return ('外面積', [詞[裝[0]]])
     蓋 = [v for v in 動們 if v['原形'] == 'cover' and v['情形'] in ('發生', '沒說') and (號 in 誰(v['號'], '主', '受'))]
@@ -92,6 +112,21 @@ def 問(行們: list) -> tuple | None:
         兩 = 物([*誰(號, '內'), *(x for v in 蓋 for x in 誰(v['號'], '處', '帶')), *誰(是[0]['號'], '主')])
         return ('外' + 種 if 種 != '面積' else '合', [詞[x] for x in 兩]) if len(兩) == 2 else None
     return None
+
+def _問剩多大(行們: list) -> bool:
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    角, 修 = (語.取欄(行們, '角'), 語.取欄(行們, '修'))
+    x們 = [n['跟'] for n in 語.取欄(行們, '數') if n['值'] == 'x']
+    剩 = any((r['角色'] == '剩' for r in 角))
+    if len(x們) != 1 or any((n['值'][:1].isdigit() and n['原字'].lower() not in ('a', 'an') for n in 語.取欄(行們, '數'))):
+        return False
+    if 詞.get(x們[0], {}).get('型別') == '度量':
+        return 剩 and any((m['號'] == x們[0] and m['修'].lower() == 'square' for m in 修)) and any((r['角色'] == '為' and r['誰'] in 詞 for r in 角))
+    地 = [x for x, d in 詞.items() if d['原形'] == 'area']
+    if len(地) != 1:
+        return False
+    東西 = [r['誰'] for r in 角 if r['號'] == 地[0] and r['角色'] == '內' and (r['誰'] in 詞)]
+    return 剩 and (not 東西) or (len(東西) == 1 and 詞[東西[0]]['原形'] in ('material', 'part', 'piece', 'portion', 'region') and any((m['號'] == 東西[0] and m['修'].lower() in ('remaining', 'leftover') for m in 修)))
 
 def 繞幾圈(行們: list) -> tuple | None:
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}

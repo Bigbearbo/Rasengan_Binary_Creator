@@ -1960,6 +1960,11 @@ def _比誰() -> str:
     return 比較.字表()['標準'][0]
 
 @lru_cache(1)
+def _一個數() -> str:
+    import 數詞
+    return f"(?:\\d[\\d,]*(?:\\.\\d+)?(?:/\\d+)?|(?i:{'|'.join(sorted(數詞.整數詞(), key=len, reverse=True))})(?:-[a-z]+)?)"
+
+@lru_cache(1)
 def _那是式():
     import 數詞
     from 概念 import 價錢
@@ -1969,17 +1974,30 @@ def _那是式():
     量名 = '|'.join(['number', 'amount', 'age', 'length', 'weight', 'height', *(w for w in 價錢.字表()['價名'] if w.isascii())])
     多少 = 字式('比多少')
     接 = '(?:, (?:which|and that|and this|that) (?:is|was|are|were|makes|made)(?: exactly| just)?|,(?: or)?)'
-    差的 = f'(?:exactly |just )?(?P<差>{n})(?P<差物>(?: (?!{多少}\\b)[a-z]+)?) (?P<比>{多少}|greater|[a-z]+er)(?P<比物>(?: (?!{比誰}\\b)[a-z]+){{0,3}}) {比誰} (?P<乙>[^,.]+)'
+    差的 = f'(?:exactly |just )?(?P<差>{n})(?P<差物>(?: (?!{多少}\\b)[a-z]+(?: of (?!{多少}\\b)[a-z]+)?)?) (?P<比>{多少}|greater|[a-z]+er)(?P<比物>(?: (?!{比誰}\\b)[a-z]+){{0,3}}) {比誰} (?P<乙>[^,.]+)'
     倍的 = f"(?P<倍>{倍}) (?P<倍字>as (?:many|much|old|long|tall|heavy|high|wide|far)(?P<倍物>(?: (?!as\\b)[a-z]+){{0,3}}) as |the (?:{量名}) (?:of |that |in )?|what |(?=(?:[A-Z][a-z]+'s|his|her|their) ))(?P<倍乙>[^,.]+)"
     停 = f"(?:in|on|at|from|for|of|to|with|and|or|this|last|yesterday|today|a|an|{比誰}|{字式('每一個')})"
-    前 = f'(?P<前>[A-Z][^.?!;]*? )(?P<量>{n})(?P<物>(?: (?!{停}\\b)[a-z]+){{0,3}})(?P<尾>(?: (?:in|on|at|this|last|yesterday|today|from)\\b[^,.;]*)?)'
+    前 = f'(?P<前>[A-Z][^.?!;]*? )(?P<量>{n})(?P<物>(?: (?!{停}\\b)[a-z]+){{0,3}}(?:(?<=[a-z]) of [a-z]+)?)(?P<尾>(?: (?:in|on|at|this|last|yesterday|today|from)\\b[^,.;]*)?)'
     return (re.compile(f'^{前}{接} (?:{差的}|{倍的})\\.$'), re.compile(f'^{前}\\.$'), re.compile(f'^(?:That|This) (?:is|was) (?:{差的}|{倍的})\\.$'), re.compile(f"(?i)\\b(?:if|{多少}|{比誰}|{字式('每一個')}|{字式('合起來')})\\b"))
+
+def _數在最前(句: str) -> list:
+    多少, 比誰 = (字式('比多少'), _比誰())
+    m = re.match(f'(?P<量>{_一個數()}) (?P<物>[a-z]+(?: [a-z]+)??) (?P<做>(?P<是>are|were|is|was)(?: [a-z]+)?) (?P<介>in|on|at|by|along) (?P<甲>[^,]+?),(?: (?:which|and that) (?:is|was|are|were))? (?P<差>{_一個數()}) (?P<比>{多少}) {比誰} (?:(?P=做) )?(?P=介) (?P<乙>[^,]+)\\.$', 句)
+    if not m or (not m['量'][:1].isdigit() and (not m['量'][:1].isupper())):
+        return []
+    import 接基本行
+    只在 = m['做'] == m['是'] or (m['是'] in ('are', 'is') and '放' in {d['類'] for d in 語.取欄(接基本行.基本行(f"{m['量']} {m['物']} {m['做']} {m['介']} {m['甲']}."), '類')})
+    後 = f"{m['介']} {m['甲']} {比誰} {m['介']} {m['乙']}."
+    return [f"{m['量']} {m['物']} {(m['是'] if 只在 else m['做'])} {m['介']} {m['甲']}.", f"There {m['是']} {m['差']} {m['比']} {m['物']} {後}" if 只在 else f"{m['差'][0].upper() + m['差'][1:]} {m['比']} {m['物']} {m['做']} {後}"]
 
 def 那是幾多(題: str) -> str:
     import 題文正規
     整, 只前, 那, 別拆 = _那是式()
     句們, 出 = (題文正規.切句(題), [])
     for i, s in enumerate(句們):
+        if (省 := _數在最前(s)):
+            出 += 省
+            continue
         m = d = 整.match(s) if not s.endswith('?') else None
         if m is None and 出 and (d := 那.match(s)):
             m = 只前.match(出[-1])

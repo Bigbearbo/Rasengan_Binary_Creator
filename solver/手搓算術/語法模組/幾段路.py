@@ -301,6 +301,8 @@ def _先算(題: str, 問一題) -> str:
     種 = _問哪種(問)
     if re.search(f"(?i)\\b(?:first|second|third|fourth) (?:{'|'.join(__import__('基本.查', fromlist=['用處的字']).用處的字('一段路'))})\\b", 問):
         return ''
+    if re.search('(?i)\\b(?:early|late)\\b', 問):
+        return ''
     if not 種 or _問別的(問, ' '.join(句)):
         return ''
     import 兩個在動
@@ -490,76 +492,13 @@ def _寫題(表: _表, 種: str, 問: str, 段: list, 新: list) -> str:
         return ''
     return 一共久([*走, *(歇 if _有('算進去', 問) else [])])
 
-def _晚出發相距(題: str, 問一題) -> str:
-    import 兩個在動
-    import 題文正規
-    文 = _清(re.sub('(?i)\\ban? (\\d+)-(minute|hour) head start\\b', '\\1 \\2s head start', 題))
-    文 = re.sub('(?i)\\b(?:one|an|1) (hour|minute) (later|after)\\b', '1 \\1s \\2', 文)
-    if re.search('[\\u4e00-\\u9fff$%:]', 題) or not _有('同一個地方', 文) or (not re.search('(?i)\\blater\\b|\\bhead start\\b', 文)):
-        return ''
-    同向, 反向 = (bool(_有('同方向', 文)), bool(_有('反方向', 文)))
-    if 同向 == 反向:
-        return ''
-    *句, 問 = 題文正規.切句(文)
-    if not 句 or not 問.endswith('?') or _問哪種(問) != '離多遠':
-        return ''
-    身 = ' '.join(句)
-    身數 = 兩個在動.數們(身)
-    問數 = 兩個在動.數們(問)
-    速 = [x for x in 身數 if x[3] == '速']
-    晚時 = [x for x in 身數 if x[3] == '時']
-    問時 = [x for x in 問數 if x[3] == '時']
-    if len(速) != 2 or len(晚時) != 1 or len(身數) != 3 or (len(問時) != 1) or (len(問數) != 1):
-        return ''
-    起, 迄, 晚值, _, 晚單 = 晚時[0]
-    if re.match('(?i) later\\b', 身[迄:]):
-        頭 = 身.rfind('. ', 0, 起) + 1
-        尾 = 身.find('. ', 迄) + 1 or len(身)
-        後們 = [x for x in 速 if 頭 <= x[0] < 尾]
-        後們 = [x for x in 後們 if x[0] > 迄] if len(後們) == 2 else 後們
-    elif (m := re.search('([A-Za-z]+) (?:gets|has|had|got|is given|receives) \\S+ [a-z]+ head start', 身)):
-        先們 = [x for x in 速 if re.search(f'(?i)\\b{m[1]}\\b', 身[身.rfind('. ', 0, x[0]) + 1:x[0]])]
-        後們 = [x for x in 速 if x not in 先們] if len(先們) == 1 else []
-    else:
-        return ''
-    if len(後們) != 1:
-        return ''
-    後速 = 後們[0]
-    先速 = next((x for x in 速 if x is not 後速))
-    先句 = 身[身.rfind('. ', 0, 先速[0]) + 1:身.find('. ', 先速[0]) + 1 or len(身)]
-    後句 = 身[身.rfind('. ', 0, 後速[0]) + 1:身.find('. ', 後速[0]) + 1 or len(身)]
-    表 = _表(問一題)
-    表.定單位([(*x[:2], x[3], x[2], x[4]) for x in [*身數, *問數]], 問)
-    晚 = 表.換('時', F(str(晚值)), 晚單)
-    過 = 表.換('時', F(str(問時[0][2])), 問時[0][4])
-    m = re.search('(?i)\\bafter (?:the )?(?P<名>[a-z]+(?: [a-z]+)?) (?:leaves|left|starts|started|departs|departed)\\b', 問)
-    名 = m['名'].lower() if m else ''
-    算先 = bool(名 and re.search(f'(?i)\\b{re.escape(名)}\\b', 先句) and (not re.search(f'(?i)\\b{re.escape(名)}\\b', 後句)))
-    if 算先:
-        if 過 < 晚:
-            return ''
-        先時, 後時 = (過, 表.差(過, 晚))
-    else:
-        先時, 後時 = (表.和([過, 晚]), 過)
-    先遠 = 表.補({'速': 表.換('速', F(str(先速[2])), 先速[4]), '時': 先時})['長']
-    後遠 = 表.補({'速': 表.換('速', F(str(後速[2])), 後速[4]), '時': 後時})['長']
-    長 = _多(表.長位)
-    if 反向:
-        return f'Tom drives {_寫(先遠)} {長}. Tom drives {_寫(後遠)} {長}. How many {長} does Tom drive in all?'
-    甲, 乙 = sorted((先遠, 後遠), reverse=True)
-    return f'Tom has {_寫(甲)} points. Sam has {_寫(乙)} points. How many more points does Tom have than Sam?'
-
 def 補路程(題: str, 問一題, 原: dict) -> dict:
     import 答案整理
     問 = 題.rsplit('.', 1)[-1]
     if re.search('(?i)\\b(?:apart|separation|between them)\\b', 問) and _有('同一個地方', 題):
-        同向, 反向 = (bool(_有('同方向', 題)), bool(_有('反方向', 題)))
-        晚 = bool(re.search('(?i)\\blater\\b|\\bhead start\\b', 題))
-        if 同向 or (反向 and 晚):
-            try:
-                新 = _晚出發相距(題, 問一題) if 晚 else 先算(題, 問一題)
-            except _聽不懂:
-                新 = ''
+        同向 = bool(_有('同方向', 題))
+        if 同向 and (not re.search('(?i)\\blater\\b|\\bhead start\\b', 題)):
+            新 = 先算(題, 問一題)
             if 新 and (後 := 問一題(新)).get('判') == '答':
                 return 後
     if not _有('一樣遠', 題) or not re.search('(?i)\\b(?:returns?|retraces?|[a-z]+ back|makes? a return)\\b', 題):
@@ -579,59 +518,5 @@ def 補路程(題: str, 問一題, 原: dict) -> dict:
     except Exception:
         return 原
     return 後 if 答案整理.一樣(str(後['答']), str(原數 * 2)) else 原
-
-def 晚出發(題: str, 問一題) -> str:
-    try:
-        return _晚出發(題, 問一題)
-    except _聽不懂:
-        return ''
-
-def _晚出發(題: str, 問一題) -> str:
-    import 兩個在動
-    import 題文正規
-    文 = re.sub('(?i)\\b(?:one|an|1) (hour|minute) later\\b', '1 \\1s later', 題)
-    文 = _清(re.sub('(?i)\\ban? (\\d+)-(minute|hour) head start\\b', '\\1 \\2s head start', 文))
-    if re.search('[\\u4e00-\\u9fff$%:]', 題) or not _有('追', 文) or (not re.search('(?i)\\blater\\b|\\bhead start\\b', 文)) or re.search('(?i)\\b(?:opposite|toward|towards|not|rests?|stops?|apart)\\b', 文):
-        return ''
-    *句, 問 = 題文正規.切句(文)
-    身 = ' '.join(句)
-    數們 = 兩個在動._數們(身)
-    速 = [x for x in 數們 if x[3] == '速']
-    時 = [x for x in 數們 if x[3] == '時']
-    if len(速) != 2 or len(時) != 1 or len(數們) != 3 or re.search('\\d', 問) or (not 問.endswith('?')) or (len({x[4] for x in 速}) != 1):
-        return ''
-    起, 迄, 晚, _, 單 = 時[0]
-    if re.match('(?i) later\\b', 身[迄:]):
-        頭 = 身.rfind('. ', 0, 起) + 1
-        尾 = 身.find('. ', 迄) + 1 or len(身)
-        後 = [x for x in 速 if 頭 <= x[0] < 尾]
-        後 = [x for x in 後 if x[0] > 迄] if len(後) == 2 else 後
-    elif (m := re.search('([A-Za-z]+) (?:gets|has|had|got|is given|receives) \\S+ [a-z]+ head start', 身)):
-        先 = [x for x in 速 if re.search(f'(?i)\\b{m[1]}\\b', 身[身.rfind('. ', 0, x[0]) + 1:x[0]])]
-        後 = [x for x in 速 if x not in 先] if len(先) == 1 else []
-    else:
-        return ''
-    if len(後) != 1:
-        return ''
-    表 = _表(問一題)
-    表.定單位([(*x[:2], x[3], x[2], x[4]) for x in 數們], 問)
-    快 = 表.換('速', F(str(後[0][2])), 後[0][4])
-    慢 = 表.換('速', F(str(next((x for x in 速 if x is not 後[0]))[2])), 後[0][4])
-    if 快 <= 慢:
-        return ''
-    領先 = 表.補({'速': 慢, '時': 表.換('時', F(str(晚)), 單)})['長']
-    每 = 表.差(快, 慢)
-    長, 時名 = (_多(表.長位), _多(表.時位))
-    短 = re.sub('s$', '', 時名)
-    if re.search('(?i)\\bhow (?:far|many (?:miles|kilometers|meters|feet))\\b', 問):
-        追 = 表.補({'長': 領先, '速': 每})['時']
-        return f'Tom drives {_寫(快)} {長} per {短} for {_寫(追)} {時名}. How many {長} does Tom drive?'
-    if not re.search('(?i)\\bhow (?:long|many (?:hours|minutes|seconds)|much time)\\b', 問) or re.search('(?i)\\bafter (?:the )?(?:first|noon)\\b|\\bfirst [a-z]+ (?:left|leaves|starts)\\b', 問):
-        return ''
-    if 表.要時 != 表.時位:
-        追 = 表.補({'長': 領先, '速': 每})['時']
-        要 = _多(表.要時)
-        return f'Tom drives for {_寫(追 * 表.倍(表.時位, 表.要時))} {要}. How many {要} does Tom drive in all?'
-    return f'Tom drives {_寫(領先)} {長} at {_寫(每)} {長} per {短}. How many {時名} does Tom drive?'
 寫數 = _寫
 聽不懂 = _聽不懂

@@ -14,8 +14,13 @@ _還有 = re.compile('\\b(?:are|is|were|was|remains?|remained|left|have|has|had|
 @lru_cache(1)
 def _一天() -> dict:
     表 = json.loads(Path(__file__).with_name('描述入口.json').read_text(encoding='utf-8'))
-    找 = lambda d: d['先後的日子'] if '先後的日子' in d else next((x for v in d.values() if isinstance(v, dict) and (x := 找(v))), None)
-    return {w: (i, j) for i, 排 in enumerate(找(表) or []) for j, w in enumerate(排)}
+    找 = lambda d, k: d[k] if k in d else next((x for v in d.values() if isinstance(v, dict) and (x := 找(v, k))), None)
+    排們 = [*(找(表, '先後的日子') or []), *([月] if (月 := 找(表, '先後的月份')) else [])]
+    出 = {w: (i, j) for i, 排 in enumerate(排們) for j, w in enumerate(排)}
+    for 假, 真 in (找(表, '時候同義') or {}).items():
+        if 真 in 出:
+            出[假] = 出[真]
+    return 出
 
 @lru_cache(1)
 def _時候的字() -> frozenset:
@@ -101,7 +106,7 @@ def _是哪一站(名: str, 站們: list) -> tuple:
         return 第[0] - 1
     return None
 
-def _照時候(名: str, 站們: list) -> int | None:
+def _照時候(名: str, 站們: list, 嚴: bool=False) -> int | None:
     日 = _一天()
     問 = [日[w] for w in _字(名) if w in 日]
     if len(問) != 1:
@@ -115,8 +120,8 @@ def _照時候(名: str, 站們: list) -> int | None:
         們.append(在[0][1] + 前後.get(站.split()[0].lower(), 0))
     if 們 != sorted(們) or not 們:
         return None
-    算 = [i for i, x in enumerate(們) if x <= 問[0][1]]
-    return 算[-1] if 算 else None
+    算 = [i for i, x in enumerate(們) if (x < 問[0][1] if 嚴 else x <= 問[0][1])]
+    return 算[-1] if 算 else -1
 
 def 一天又一天(題: str) -> str:
     式 = re.compile('\\bone (?P<時>day|week|month|year|morning|afternoon|evening|night)\\b(?P<中>[^.?]*?)(?<!in )(?<!during )\\bthe (?:next|following)(?: (?P=時))?(?=[.,?]|$)')
@@ -207,15 +212,18 @@ def 照題(題: str) -> str:
     名們 = [' '.join((f'{站們[i][1]} {段們[i]}' for i in 組)) for 組 in 合]
     時候 = [' '.join((站們[i][1] for i in 組 if 站們[i][1])) for 組 in 合]
     有前後 = any((re.match('(?i) ?(?:before|after)\\b', x) for x in 時候))
-    幾 = _照時候(q['名'], 時候) if 有前後 else None
+    嚴 = q['刻'].lower() == 'before'
+    幾 = _照時候(q['名'], 時候, 嚴) if 有前後 else None
+    照時 = 幾 is not None
     if 幾 is None:
         幾 = _是哪一站(q['名'], 名們)
     if 幾 is None:
-        幾 = _照時候(q['名'], 時候)
+        幾 = _照時候(q['名'], 時候, 嚴)
+        照時 = 幾 is not None
     第 = [_第幾[w] for _, 站, _, _ in 站們 for w in _字(站) if w in _第幾]
     if 幾 is None or 第 != sorted(第):
         return 題
-    留 = [站們[i] for i, h in enumerate(號們) if h < 幾 + (q['刻'].lower() != 'before')]
+    留 = [站們[i] for i, h in enumerate(號們) if h < 幾 + (1 if 照時 else not 嚴)]
     頭 = re.sub('(?<=\\bstarts) (?:on )?[A-Z][a-z]+day(?= with\\b)| (?:at|in|on|from) (?:the )?(?!\\w* ?\\d)(?:[a-z]+|[A-Z][a-z]+)\\.$', lambda m: '.' if m[0].endswith('.') else '', 身[0])
     頭 = 頭 if re.search(_數, 頭) else 身[0]
     問句 = q['問'][:1].upper() + q['問'][1:]

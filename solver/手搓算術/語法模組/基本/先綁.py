@@ -236,6 +236,14 @@ def 除了(原):
     k = next((t.i for t in 原[:-2] if t.text.lower() == 'all' and 原[t.i + 1].text.lower() in ('but', 'except') and (原[t.i + 2].pos_ == 'NUM' or 原[t.i + 2].text == '$')), None)
     return None if k is None else ({j: (j + 1, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})
 
+def 看成什麼(原):
+    k = next((t.i for t in 原[1:-2] if t.tag_ == 'VBN' and t.lemma_.lower() in 表()['看成的動作'] and (原[t.i - 1].text.lower() in ('is', 'are', 'was', 'were')) and (原[t.i + 1].text.lower() == 'as') and (原[t.i + 2].pos_ in ('NOUN', 'ADJ') or 原[t.i + 2].tag_ == 'VBN' or 原[t.i + 2].text.lower() in ('a', 'an'))), None)
+    return None if k is None else ({j: (('動', k + 2) if j == k else k, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})
+
+def 不肯做(原):
+    k = next((t.i for t in 原[1:-2] if t.text.lower() in 表()['就是沒做的動作'] and t.tag_ in ('VBP', 'VBZ', 'VBD', 'VB') and (原[t.i + 1].text.lower() == 'to') and (原[t.i + 2].tag_ == 'VB') and (t.i + 3 == len(原) or 原[t.i + 3].is_punct) and (not any((c.dep_ in ('aux', 'neg') for c in t.children)))), None)
+    return None if k is None else ({}, {k: ({'VBZ': 'does', 'VBD': 'did'}.get(原[k].tag_, 'do'), 'AUX', 原[k].tag_), k + 1: ('not', 'PART', 'RB')})
+
 def 以前(原):
     k = next((t.i for t in 原[1:-2] if t.text.lower() == 'used' and 原[t.i + 1].text.lower() == 'to' and (原[t.i + 2].tag_ == 'VB') and (原[t.i - 1].lemma_ not in ('be', 'get'))), None)
     return None if k is None else ({j: (j + 1, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})

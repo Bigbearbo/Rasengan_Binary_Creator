@@ -92,6 +92,8 @@ class 看趟(查行):
         if len(主) != 1:
             raise _不懂('誰做的' if not 主 else '好幾個人，是各自還是一起')
         if 主[0] == '空':
+            if 動['原形'].lower() in ('close', 'shut', 'pause', 'stop', 'halt', 'suspend') and len((受 := self.誰(動['號'], '受'))) == 1:
+                return 受[0]
             們 = {x for w in self.動們 for 代 in self.誰(w['號'], '主') if self.是代(代) and self.卡[代]['線索'].startswith('東西') and any((self.型別(y) == '時間' for y in self.誰(w['號'], '受') + self.誰(w['號'], '久'))) for x in self.誰(w['號'], '受') + self.誰(w['號'], '到') if self.是人(x)}
             return 們.pop() if len(們) == 1 else '空'
         if self.是代(主[0]) and self.卡[主[0]]['線索'].startswith('東西'):
@@ -115,11 +117,23 @@ def _是停(名: str, 詞性: str) -> bool:
 
 def 是停(字: str, 詞性: str) -> bool:
     return 字 in ('wait', 'pause', 'nap') or _是停(字, 詞性)
+_停樣 = frozenset({'idle', 'off', 'down', 'inactive', 'closed', 'shut', 'broken'})
 
 def 停著(料, 動) -> bool:
-    if 是停(動['原形'].lower(), 'v') or any((是停(料.原形(x).lower(), 'n') for x in 料.誰(動['號'], '受') + 料.誰(動['號'], '主') if x in 料.卡 and (not 料.是人(x)))):
+    原 = 動['原形'].lower()
+    if 是停(原, 'v') or any((是停(料.原形(x).lower(), 'n') for x in 料.誰(動['號'], '受') + 料.誰(動['號'], '主') if x in 料.卡 and (not 料.是人(x)))):
         return True
-    return 動['原形'].lower() == 'spend' and any((w['號'] != 動['號'] and 是停(w['原形'].lower(), 'v') and (料.誰(w['號'], '主') == 料.誰(動['號'], '主')) for w in 料.動們))
+    if 原 in ('skip', 'miss'):
+        return True
+    if 原 == 'break' and any((m['修'].lower() == 'down' for m in 料.修.get(動['號'], []))):
+        return True
+    if 原 in ('take', 'have') and any((m['修'].lower() == 'off' for m in 料.修.get(動['號'], []))):
+        return True
+    if 原 == 'be' and any((料.原形(y).lower() in _停樣 or 料.字(y).lower() in _停樣 for y in 料.誰(動['號'], '樣'))):
+        return True
+    if 原 in ('close', 'shut', 'suspend') and 料.誰(動['號'], '主') == ['空']:
+        return True
+    return 原 == 'spend' and any((w['號'] != 動['號'] and 是停(w['原形'].lower(), 'v') and (料.誰(w['號'], '主') == 料.誰(動['號'], '主')) for w in 料.動們))
 
 def _是數(v) -> bool:
     try:
@@ -251,16 +265,17 @@ def _一件(料, 動) -> list:
         種 = '快' if x in 掛 or 每次 else '次' if x in 次們 else '久' if 料.是(x, '時間') or (d['角色'] == '久' and 料.型別(x) == '時間') else '遠' if 料.是(x, '長度') or _幾個路口(料, 動, x) else ''
         if not 種 or (d['角色'] == '處' and x == d['誰'] and (種 != '快')) or (每一個做 and 種 != '久'):
             continue
-        if 種 != '快' and 料.誰(號, '樣'):
+        if 種 != '快' and 料.誰(號, '樣') and (not (種 == '久' and 停著(料, 動))):
             continue
-        if d['寫的'] == '跟誰比' and d['依據'] not in 次們 and (not {'回來', '回家'} & (字的用處(d['依據']) | 字的用處(料.字(d['依據']) if d['依據'] in 料.卡 else ''))):
-            raise _不懂(f'{料.字(x)} 是在比')
+        if d['寫的'] == '跟誰比' and d['依據'] not in 次們 and (not (種 == '久' and 停著(料, 動))) and (not {'回來', '回家'} & (字的用處(d['依據']) | 字的用處(料.字(d['依據']) if d['依據'] in 料.卡 else ''))):
+            continue
         if 種 == '快' and 料.型別(x) == '人' and any((料.是代(m) and 料.卡[m]['線索'].startswith('東西') for m in 料.誰(號, '主'))):
             raise _不懂(f'{料.字(x)} 是做的人，還是做出來的')
         料.乾淨(x)
         if x != d['誰'] and 種 != '快':
             料.乾淨(d['誰'])
-        if 動['情形'] not in _算數的情形:
+        沒做停 = 種 == '久' and 動['情形'] == '沒做' and (len(物們) == 1) and (not 每) and (not 次們) and (not 料.誰(號, '受'))
+        if 動['情形'] not in _算數的情形 and (not 沒做停):
             raise _不懂(f"{動['原字']} {動['情形']}")
         主 = 料.誰做的(動)
         if 料.型別(主) == '錢':
@@ -278,7 +293,7 @@ def _一件(料, 動) -> list:
         方向 = 種 in ('遠', '久') and (not 每次) and 單趟(料)
         種 = '快' if 方向 else 種
         每幾, 每什麼 = ('1' if 掛[x] in 每一天 else 料.值(掛[x], True), 料.原形(掛[x])) if x in 掛 else ('1', 'time') if 每次 else ('1', 'way') if 方向 else ('', '')
-        情形 = '停著' if 種 == '久' and 動['情形'] in ('發生', '沒說') and 停著(料, 動) else 動['情形']
+        情形 = '停著' if 種 == '久' and (沒做停 or (動['情形'] in ('發生', '沒說') and 停著(料, 動))) else 動['情形']
         件.append((位(料, x), 主, 號, 種, 料.值(x), 'time' if x in 次們 else 料.原形(x), 每幾, 每什麼, 情形))
     for d in 料.角.get(號, []):
         if d['角色'] == '帶' and d['誰'] in 料.卡 and _是停(料.原形(d['誰']).lower(), 'n') and 料.數.get(d['誰']):
@@ -342,7 +357,7 @@ def 前一個數(料, 每) -> str:
 
 def _疑(料, 出) -> None:
     for 號 in 料.數 if 出 else []:
-        if 料.型別(號) == '時間' and (not any((號 in [r['誰'] for r in 組] for 組 in 料.角.values()))):
+        if 料.型別(號) == '時間' and (not any((號 in [r['誰'] for r in 組] for 組 in 料.角.values()))) and (not any((r['角色'] == '內' and 料.型別(r['誰']) == '時間' for r in 料.角.get(號, [])))):
             raise _不懂(f'{料.字(號)} 沒放進去')
     用到 = {y for x in 出 for y in x[1:3]} | {號 for 號 in 料.數 if any((料.數[號][0]['位'] and 位(料, 號) == x[0] for x in 出))}
     for d in 料.全部('疑') if 出 else []:

@@ -242,7 +242,7 @@ def 拿掉時候(句: str) -> str:
     角, 字位 = (語.取欄(行, '角'), {d['原字'].lower(): int(d['位']) for d in 語.取欄(行, '字') if d['位']})
     for r in 角:
         那 = 詞.get(r['誰']) if r['角色'] == '時' else None
-        if not 那 or not 那['位'] or r['誰'] in 數的 or (r['依據'].lower() not in 字位) or (not _前後(r['依據'])) or (r['號'] not in 有 and 那['原形'].lower() in 字表()['哪天的字']):
+        if not 那 or not 那['位'] or r['誰'] in 數的 or (r['依據'].lower() not in 字位) or (not _前後(r['依據'])) or (r['號'] not in 有 and 那['原形'].lower() in 字表()['哪天的字'] and (那['型別'] == '時間')):
             continue
         if not any((x['號'] == r['號'] and x['角色'] == '受' and (數的.get(x['誰'], 'x') not in ('x', '91')) for x in 角)):
             continue
@@ -578,7 +578,7 @@ def 沒說過的時候(問句: str, 描述: list) -> str:
         那 = 詞[r['誰']]
         名 = 那['原形'].lower()
         修 = {m['修'].lower() for m in 語.取欄(行, '修') if m['號'] == r['誰']}
-        if (名 == 'noon' or 鐘點(f'1 {名}')) and any((re.search('\\d ?[ap]\\.?m\\b', 句, re.I) for 句 in 描述)):
+        if (字表().get('時候同義', {}).get(名, 名) == 'noon' or 鐘點(f'1 {名}')) and any((re.search('\\d ?[ap]\\.?m\\b', 句, re.I) for 句 in 描述)):
             continue
         if 名 in 字表()['不用說過的時候'] or 修 & {*字表()['不用說過的時候']} or {名, 那['原字'].lower()} & 前文 or (名 in 天 and 前文 & (天 | {*字表()['不用說過的時候']})):
             continue

@@ -1069,6 +1069,26 @@
    "that",
    "this"
   ],
+  "過了那條線": [
+   "over",
+   "above",
+   "more than"
+  ],
+  "一條線的哪邊": [
+   "under",
+   "below",
+   "less than",
+   "over",
+   "above",
+   "more than",
+   "at least"
+  ],
+  "看情形才算": [
+   "if",
+   "unless",
+   "when",
+   "whenever"
+  ],
   "指前面那個": [
    "the",
    "this",
@@ -1578,6 +1598,10 @@
   "跟前面同一種": [
    "such"
   ],
+  "一樣的一批": [
+   "identical",
+   "similar"
+  ],
   "跟誰一樣": [
    "like"
   ],
@@ -1602,6 +1626,35 @@
    "southward",
    "eastward",
    "westward"
+  ],
+  "一直一樣的": [
+   "steady",
+   "constant",
+   "uniform",
+   "even",
+   "regular"
+  ],
+  "有多久的一段": [
+   "period",
+   "span",
+   "stretch",
+   "course",
+   "duration",
+   "spell",
+   "session",
+   "shift",
+   "journey",
+   "trip",
+   "voyage",
+   "walk",
+   "ride",
+   "drive",
+   "run",
+   "flight",
+   "hike",
+   "swim",
+   "workout",
+   "practice"
   ],
   "一段時間": [
    "second",
@@ -2112,6 +2165,12 @@
   "sec": "second",
   "s": "second"
  },
+ "一個字的地方": [
+  "upstairs",
+  "downstairs",
+  "indoors",
+  "outdoors"
+ ],
  "裝得下的介詞": [
   "in",
   "on",
@@ -2697,7 +2756,39 @@
    "先後": 60,
    "名": "以前",
    "會": "used to cost"
+  },
+  {
+   "先後": 9.8,
+   "名": "不肯做",
+   "會": "8 swimmers refuse to race：8 個沒有比"
+  },
+  {
+   "先後": 9.7,
+   "名": "看成什麼",
+   "會": "39 of them are classified as maple trees：是楓樹"
   }
+ ],
+ "就是沒做的動作": [
+  "refuse",
+  "refuses",
+  "refused",
+  "decline",
+  "declines",
+  "declined",
+  "neglect",
+  "neglects",
+  "neglected"
+ ],
+ "看成的動作": [
+  "classify",
+  "count",
+  "list",
+  "label",
+  "register",
+  "identify",
+  "categorize",
+  "describe",
+  "mark"
  ],
  "理由的字": [
   "as",

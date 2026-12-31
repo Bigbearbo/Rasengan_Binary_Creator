@@ -97,7 +97,7 @@ def 讀(句: str, 底=None) -> list:
     每們 = {每 for _, 段 in 段們 for m in _錢.finditer(段) if (每 := _每什麼(段, m))}
     一個的 = (頭 := re.match('(?i)(?:an?|one|the) ([a-z]+) (?:costs?|sells for|is)\\b', 文)) and _單(頭[1]) in 每們
     都要 = re.match(f"(?i){字式('每一個')} ([a-z]+) (?:also )?(?:needs?|needed|requires?|required|has|had|gets?|got) (?!.*\\bplus\\b)", 文)
-    if not 問 and __import__('概念.收費', fromlist=['每件幾筆']).每件幾筆(文):
+    if not 問 and __import__('概念.收費', fromlist=['每件好幾筆']).每件好幾筆(文):
         return [語.行('不懂', 我, '每一件好幾筆，歸 買單', '')]
     有每 = any((_每什麼(段, m) for _, 段 in 段們 for m in _錢.finditer(段)))
     if not 問 and sum((bool(_每什麼(段, m)) and bool(_自己有主詞.match(段[:m.start()])) for _, 段 in 段們 for m in _錢.finditer(段))) > 1:

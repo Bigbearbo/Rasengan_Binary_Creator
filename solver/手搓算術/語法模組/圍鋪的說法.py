@@ -102,39 +102,6 @@ def 門算在一圈裡(描述們: list, 問句: str):
         return None
     寬 = F(m['寬'])
     return ([f"A square has a perimeter of {m['長']} {m['單']}."], [], ['How long is each side of the square?'], lambda 答: (答[0] + 寬 / 4, f"籬笆加門 {m['長']}＋{m['寬']} 才是一圈，分成四邊"))
-_環 = '(?:path|walkway|sidewalk|border|strip|track|frame|margin|edging)'
-_環說 = re.compile(f'(?i)(?:there is )?(?:an? |the |its |it has an? )?(?:(?P<甲>\\d[\\d.]*)[- ](?P<甲單>[a-z]+)(?:[- ]wide)? (?:[a-z]+ )?(?P<環甲>{_環})|(?:[a-z]+ )?(?P<環乙>{_環}) (?:that is )?(?P<乙>\\d[\\d.]*) (?P<乙單>[a-z]+) wide) (?P<哪>[^.]*)\\.')
-
-def _先說多大(句: str) -> list:
-    m = re.fullmatch(f'((?:A|An|The) (?:[a-z]+ )*?[a-z]+) (?:measuring |that is |is )?(\\d[^,]*? by \\d[^,]*?) (?:and )?has (an? (?:[^ ]+ )*?{_環}(?: \\d[\\d.]* [a-z]+ wide)?) (?:that runs |running |that goes |going )?(.+)\\.', 句)
-    return [f'{m[1]} is {m[2]}.', f'{m[3][0].upper()}{m[3][1:]} {m[4]}.'] if m else [句]
-_整圈 = re.compile('\\b(?:around|(?:all|each|every)(?: of)?(?: the| its)?(?: four| 4)? (?:edges?|sides?)|(?:the|its) (?:four|4|outer|inside|inner) (?:edges|sides)|(?:the|its) edges|(?:entire|whole|full) (?:edge|border|boundary|perimeter)|perimeter)\\b')
-
-def 裡面一圈(描述們: list, 問句: str, 不清):
-    描述們 = [x for s in 描述們 for x in _先說多大(s)]
-    們 = [(i, m) for i, s in enumerate(描述們) if (m := _環說.fullmatch(s)) and re.search('\\b(?:inside|within|interior)\\b', m['哪']) and _整圈.search(m['哪']) and (not re.search('\\b(?:one|two|three|[1-35-9]|half|part|middle|center|across|through|only|not|except|outside|north|south|east|west|top|bottom|left|right|front|back|longer|shorter|long|short)\\b', m['哪']))]
-    if len(們) != 1:
-        return None
-    i, m = 們[0]
-    環, 寬, 單 = (m['環甲'] or m['環乙'], F(m['甲'] or m['乙']), (m['甲單'] or m['乙單']).lower())
-    留 = [s for j, s in enumerate(描述們) if j != i]
-    問環 = re.fullmatch(f'(?:What is the (?:total )?area of the {環}(?: in square [a-z]+)?|How many square [a-z]+ (?:is|are|does|of) ?(?:in )?the {環}(?: cover| take up)?)\\?', 問句)
-    問剩 = re.search(f'\\b(?:not covered by the {環}|inside the {環}|remaining|left for|without the {環}|(?:left )?uncovered)\\b', 問句) and re.search('\\barea\\b|\\bsquare\\b', 問句)
-    if (問 := re.search('\\bsquare ([a-z]+)', 問句)):
-        if not _同單位(單, 問[1]):
-            return None
-    if 問剩 and any((w not in f"{' '.join(描述們).lower().replace('.', '')} area part space region section total rest rectangle square central inner land".split() for w in re.findall('\\b(?:of|for) the (?:[a-z]+ )*?([a-z]+)(?= not | that | inside | is | without |\\?)', 問句))):
-        return None
-    if not (問環 or 問剩) or not any((_同單位(單, w) for s in 留 for w in re.findall('\\d[- ]([a-z]+)', s))):
-        return None
-
-    def 算(答):
-        長, 寬邊 = (答[2], 答[2]) if 答[2] is not None else 答[:2]
-        if 長 is None or 寬邊 is None or min(長, 寬邊) <= 2 * 寬:
-            raise 不清('整塊多長多寬沒說，或步道比整塊還寬')
-        裡 = (長 - 2 * 寬) * (寬邊 - 2 * 寬)
-        return (長 * 寬邊 - 裡, f'整塊 {長}×{寬邊} － 裡面 {長 - 2 * 寬}×{寬邊 - 2 * 寬}') if 問環 else (裡, f'兩頭各少 {寬}：{長 - 2 * 寬}×{寬邊 - 2 * 寬}')
-    return (留, [描述們[i]], [f'What is its {x}?' for x in ('length', 'width', 'side length')], 算)
 _洞 = '(?:door|window|doorway|opening)'
 _長寬 = '\\d[\\d.]*[- ][a-z]+ by \\d[\\d.]*[- ][a-z]+'
 

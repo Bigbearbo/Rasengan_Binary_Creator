@@ -39,6 +39,26 @@ class _帳:
         n = self.值(個) if 個 is not None else F(1)
         self.批.append((n, n * self.值(均) if 均 is not None else self.值(共), 是平均))
 
+def _並列平均(前: str, 後: str, 帳: _帳):
+    m = re.match('(?i)\\b(?:averag(?:e|es|ed|ing)|mean)s?\\b[^<.;]*?(?:of|are|were|:)?\\s*(?:\\$)?(?P<列><\\d+>(?:(?:,\\s*(?:and\\s+)?|\\s+and\\s+)\\$?<\\d+>)+)', 後)
+    if not m:
+        return None
+    均們 = re.findall('<(\\d+)>', m['列'])
+    近 = [k for k in re.findall('<(\\d+)>', 前) if int(k) not in 帳.用]
+    等大 = bool(re.search('(?i)\\b(?:equally|equal(?:-sized)?|identical|same[- ]sized?)\\b', 前))
+    if len(近) == 2 and (等大 or re.search('(?i)\\beach\\b', 前)) and (帳.值(近[0]) == len(均們)) and (帳.值(近[1]) > 0):
+        帳.用.add(int(近[0]))
+        for k in 均們:
+            帳.記(近[1], k, 是平均=True)
+        return m.end()
+    if len(近) == 1 and 等大 and (帳.值(近[0]) == len(均們)):
+        帳.用.add(int(近[0]))
+        for k in 均們:
+            帳.用.add(int(k))
+            帳.批.append((F(1), 帳.值(k), True))
+        return m.end()
+    return False
+
 def _並列的兩批(句, 數們):
     import 基本
     from 基本.查 import 查行, 用處的字
@@ -70,6 +90,12 @@ def _讀平均(空: list, 帳: _帳, 句們=()) -> list:
         位 = 0
         while (m := re.compile(f"(?i){字()['平均']}").search(句, 位)):
             前, 後 = (句[位:m.start()], 句[m.start():])
+            並 = _並列平均(前, 後, 帳)
+            if 並 is False:
+                return None
+            if 並 is not None:
+                位 = m.start() + 並
+                continue
             if (a := re.match(f"(?i){字()['先幾個再平均']}", 後)):
                 帳.記(a['個'], a['均'], 是平均=True)
             elif 前.lower().rstrip().endswith('on') and (a := _有('一般來說', 句[位:])):
@@ -264,6 +290,8 @@ def 答(題: str) -> tuple:
         return (None, '')
     身數, 帳 = (sum((x.句 < 尾 for x in 們)), _帳(們))
     懸 = _讀平均(空[:尾], 帳, 句們)
+    if 懸 is None:
+        return (None, '')
     _讀別批(空[:尾], 帳)
     for 句 in 空[:尾]:
         if (k := re.fullmatch(f"The (?:{'|'.join(_序)}) is <(\\d+)>\\.", 句)) and int(k[1]) not in 帳.用:

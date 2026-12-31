@@ -286,6 +286,8 @@ def _先算(題: str, 問一題) -> str:
     文 = _清(題)
     if (賣 := _剩的賣掉(文, 問一題)):
         return 賣
+    if re.search('(?i)\\d[^.?!]*,? or (?:for |only )?\\$? ?\\d[\\d.]* ?(?:dollars |cents )?(?:per|an?|each|for)\\b[^?]*?\\.', 文):
+        return ''
     *句, 問 = 題文正規.切句(文)
     問 = re.sub(f"(?i)^(?:{'|'.join((re.escape(w) for w in 問句讀法.載()['命令詞']))}) ((?:the|his|her|its|their) [^?]+?)[.?]$", 'What is \\1?', 問)
     if (m := re.match('(?i)(?P<件>if [^?]*?\\d[^?]*?), (?P<問>(?:how|what) [^?]*\\?)$', 問)):

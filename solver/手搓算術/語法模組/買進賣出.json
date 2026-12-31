@@ -10,7 +10,7 @@
   "bu(?:y|ys|ying)",
   "bought",
   "purchas(?:e|es|ed|ing)",
-  "pa(?:y|ys|id|ying)"
+  "(?<!is )(?<!was )(?<!are )(?<!were )(?<!gets )(?<!got )pa(?:y|ys|id|ying)"
  ],
  "賣": [
   "(?:re-?)?sells?",
@@ -19,6 +19,7 @@
   "sale (?:price|proceeds)",
   "br(?:ings?|ought) in",
   "receive[sd]?",
+  "(?:is|was|are|were|gets|got) paid",
   "charge[sd]?",
   "takes? in"
  ],

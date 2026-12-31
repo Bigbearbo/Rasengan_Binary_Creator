@@ -241,6 +241,8 @@
  ],
  "問錢": [
   "revenue",
+  "income",
+  "what (?:amount of )?money",
   "how much (?:money|does|did|will|do)",
   "how many dollars"
  ],

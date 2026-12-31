@@ -6,8 +6,9 @@ import re
 from fractions import Fraction as F
 from functools import lru_cache
 import 題文正規
+from 基本.查 import 字式
 我 = '分段價'
-_錢 = re.compile('\\$ ?(?P<甲>\\d+(?:\\.\\d+)?)|(?P<乙>\\d+(?:\\.\\d+)?) (?:dollars?|bucks)\\b|(?P<分>\\d+(?:\\.\\d+)?) cents?\\b')
+_錢 = re.compile('\\$ ?(?P<甲>\\d+(?:\\.\\d+)?)|(?P<乙>\\d+(?:\\.\\d+)?)[- ](?:dollars?|bucks)\\b|(?P<分>\\d+(?:\\.\\d+)?) cents?\\b')
 _每 = re.compile('(?i)^ ?(?:each|apiece|(?:per|an?|for (?:each|every)|each|every) [a-z]+)\\b')
 _數 = re.compile('(?<![\\w.$])\\d+(?:\\.\\d+)?(?![\\w%]|\\.\\d)')
 
@@ -73,6 +74,7 @@ def 讀(句: str, 底=None) -> list:
     import 螺旋語 as 語
     import 先算再問
     import 單位換算
+    import 大類小類
     from 概念 import 價錢是誰的
     表 = 字表()
     原 = re.sub('(?i)\\bbuy-([a-z\\d]+)-get-([a-z\\d]+)-free\\b', 'buy \\1 get \\2 free', 句)
@@ -118,6 +120,8 @@ def 讀(句: str, 底=None) -> list:
             每什麼 = re.match('(?i) ?(?:per|an?|for (?:each|every)) ([a-z]+)\\b', 段[錢.end():])
             單 = _單(每什麼[1]) if 每什麼 else 價錢是誰的.誰的價(底, int(位們[1].split()[0])) if 位們[1] else ''
         出.append(語.行('段價', 值, 每個, 哪段, 下, 上, 單, *位們))
+        if 錢 and 哪段 in '頭後' and (論 := re.match(f"(?i) ?(?:an?|(?:for )?{字式('每一個')}) ([a-z]+)\\b", 段[錢.end():])) and (not 表['再多的'].match(段[錢.end():].lstrip())) and 大類小類.屬於(_單(論[1]), 'period') and (_單(論[1]) != 單):
+            出.append(語.行('段期', 哪段, _單(論[1])))
         用掉 += [(起 + a, 起 + b) for a, b in 區們]
     for m in _數.finditer(文):
         if any((a <= m.start() < b for a, b in 用掉)) or _錢.match(文, m.start()):
@@ -143,11 +147,14 @@ def _找位(句: str, 底):
     return 找
 
 def _一格(段: str, 錢, 每: bool) -> tuple:
+    import 大類小類
     表 = 字表()
     倍 = '' if 錢 else 表['幾倍價'].search(段)
     值 = _錢的(錢) if 錢 else f'{_幾倍(倍[1])}倍'
     數們, 區們 = ([錢['甲'] or 錢['乙'] or 錢['分']] if 錢 else [], [錢.span()] if 錢 else [倍.span()])
+    論 = re.match(f"(?i) ?(?:an?|(?:for )?{字式('每一個')}) ([a-z]+)\\b", 段[錢.end():]) if 錢 else None
     寫 = '每' if 每 else '整'
+    整的 = lambda 單: '整' if 論 and 單 and (_單(論[1]) != 單) and 大類小類.屬於(_單(論[1]), 'period') else 寫
 
     def 有(m, k):
         數們.append(m[k])
@@ -156,15 +163,20 @@ def _一格(段: str, 錢, 每: bool) -> tuple:
     後 = 表['再多的'].search(段)
     if (m := 表['前幾個'].search(段)) and (not (後 and 後.start() <= m.start() < 後.end())):
         頭 = 有(m, 1) if m[1] else '1'
-        return ((值, 寫, '頭', '', 頭, _單(m[2] or m[3] or ''), 數們, 區們), '')
+        單 = _單(m[2] or m[3] or '')
+        return ((值, 整的(單), '頭', '', 頭, 單, 數們, 區們), '')
     if (m := 表['接著幾個'].search(段)):
         return ((值, 寫, '接', '', 有(m, 1), _單(m[2]), 數們, 區們), '')
     if 後:
+        幾 = _數.search(後[0]) or re.search('\\d+(?=st\\b|nd\\b|rd\\b|th\\b)', 後[0])
+        for m in re.finditer('\\d+(?=st\\b|nd\\b|rd\\b|th\\b)', 後[0]):
+            數們.append(m[0])
+            區們.append((後.start() + m.start(), 後.start() + m.end()))
         for m in _數.finditer(段, 後.start(), 後.end()):
             有(re.compile('(\\d+)').match(段, m.start()), 1)
         if (滿 := 表['不滿一個也算'].search(段)):
             區們.append(滿.span())
-        return ((值, '進' if 滿 else '每', '後', '', '', '', 數們, 區們), '')
+        return ((值, '進' if 滿 else '每', '後', 幾[0] if 幾 else '', '', '', 數們, 區們), '')
     if (m := 表['包含'].search(段)):
         return ((值, '整', '頭', '', 有(m, 1), _單(m[2]), 數們, 區們), '')
     if (條 := _條件(段)):
@@ -173,8 +185,12 @@ def _一格(段: str, 錢, 每: bool) -> tuple:
         if 表['看整筆'].search(段) or re.search('(?i)\\bor (?:more|fewer|less)\\b|\\b(?:fewer|less) than\\b|\\bat least\\b', 段):
             return ((值, 寫, '全', str(下), '' if 上 is None else str(上), '', 數們, 區們), '')
         if not 下:
-            return ((值, 寫, '頭', '', str(上), _單((re.match(' ([a-z]+)', 段[m.end(k):]) or ['', ''])[1]), 數們, 區們), '')
+            單 = _單((re.match(' ([a-z]+)', 段[m.end(k):]) or ['', ''])[1])
+            return ((值, 整的(單), '頭', '', str(上), 單, 數們, 區們), '')
         return ((值, '每', '後', str(下 - 1), '', '', 數們, 區們), '')
+    from 概念 import 收費
+    if 錢 and (not 每) and re.match(f"(?i) ?(?:flat |fixed )?(?:[a-z]+ )?{收費.字表()['費']}\\b", 段[錢.end():]):
+        return ((值, '整', '底', '', '', '', 數們, 區們), '')
     return ((值, 寫, '平', '', '', '', 數們, 區們), '')
 
 class _不會(ValueError):
@@ -192,6 +208,10 @@ def 補(行們: list, 回條們=()) -> list:
         except _不會 as e:
             return [語.行('不懂', 我, str(e), '')]
         return [語.行('補好', '求段價', str(值), 怎, 我)]
+    try:
+        行們, 期數 = _幾期(行們)
+    except _不會 as e:
+        return [語.行('不懂', 我, str(e), '')]
     都分 = 問 != '元' and all((d['值'].endswith('分') or d['值'].endswith('倍') for d in 價們))
     try:
         值, 怎 = _算([{**d, '值': d['值'] if d['值'].endswith('倍') else str(_幾元(d['值'], 都分))} for d in 價們], *(語.取欄(行們, k) for k in ('段送', '段數', '段送物')))
@@ -199,7 +219,23 @@ def 補(行們: list, 回條們=()) -> list:
         return [語.行('不懂', 我, f'題目沒說：{e}' if e.沒說 else str(e), '')]
     if 問 == '分' and (not 都分):
         值 *= 100
-    return [語.行('補好', '求段價', str(值), 怎, 我)]
+    return [語.行('補好', '求段價', str(值 * 期數), f'({怎})×{期數}' if 期數 != 1 else 怎, 我)]
+
+def _幾期(行們: list) -> tuple:
+    import 螺旋語 as 語
+    價們 = 語.取欄(行們, '段價')
+    單們 = {d['單'] for d in 價們 if d['哪段'] == '頭'}
+    期們 = {d['哪段']: d['什麼'] for d in 語.取欄(行們, '段期') if d['什麼'] not in 單們}
+    if not 期們:
+        return (行們, 1)
+    if len({*期們.values()}) > 1:
+        raise _不會('兩段算錢的日子不一樣')
+    期 = next(iter(期們.values()))
+    是期 = lambda x: 語.種類(x) == '段數' and 語.拆(x)[1]['單'] == 期
+    數 = [F(語.拆(x)[1]['幾個']) for x in 行們 if 是期(x)]
+    if len(數) > 1 or (數 and 數[0] != 1 and any((d['哪段'] not in 期們 for d in 價們))):
+        raise _不會(f'幾個 {期}，哪幾筆每 {期} 都要付，看不出來')
+    return ([x for x in 行們 if not 是期(x)], 數[0] if 數 else 1)
 
 def _拿幾個(價們: list, 送們: list, 付們: list) -> tuple:
     if len(送們) != 1 or not 送們[0]['買'] or len(付們) != 1:
@@ -214,8 +250,8 @@ def _拿幾個(價們: list, 送們: list, 付們: list) -> tuple:
 
 def _算(價們: list, 送們: list, 數們: list, 物們: list=()) -> tuple:
     from 概念.價錢是誰的 import 同一樣
-    段 = {k: [d for d in 價們 if d['哪段'] == k] for k in '頭接後全平'}
-    只頭 = len(段['頭']) == len(價們) == len(數們) == 1 and 段['頭'][0]['單'] and (段['頭'][0]['單'].split()[0] in 數們[0]['單'].split())
+    段 = {k: [d for d in 價們 if d['哪段'] == k] for k in '頭接後全平底'}
+    只頭 = len(段['頭']) == len(價們) - len(段['底']) == len(數們) == 1 and 段['頭'][0]['單'] and (段['頭'][0]['單'].split()[0] in 數們[0]['單'].split())
     if not 送們 and (not 段['全']) and (not 只頭) and (not (段['頭'] and (段['後'] or 段['接']))):
         raise _不會('沒有說分段，不歸這裡')
     if not 送們 and len(數們) == 2 and 段['頭'] and (數們[0]['幾個'] == 段['頭'][0]['上']) and (not 數們[0]['單'] or 數們[0]['位'].rpartition('@')[2] == 段['頭'][0]['位'].rpartition('@')[2]):
@@ -255,7 +291,7 @@ def _算(價們: list, 送們: list, 數們: list, 物們: list=()) -> tuple:
     if len(段['頭']) != 1 or len(段['後']) > 1 or 段['平']:
         raise _不會('哪一段一個多少，說得不清楚')
     頭 = 段['頭'][0]
-    共, 到, 式 = (F(0), F(0), [])
+    共, 到, 式 = (sum((F(d['值']) for d in 段['底']), F(0)), F(0), [d['值'] for d in 段['底']])
     for d in (頭, *段['接']):
         多 = min(max(n - 到, F(0)), F(d['上']))
         到 += F(d['上'])

@@ -143,6 +143,8 @@ class 鐘點(str):
         return 我
 
 def _比較早(甲: str, 乙: str) -> bool:
+    同 = 字表().get('時候同義', {})
+    甲, 乙 = (x if isinstance(x, 鐘點) else 同.get(x, x) for x in (甲, 乙))
     if isinstance(甲, 鐘點) != isinstance(乙, 鐘點):
         甲, 乙 = (鐘點('12:00 p.m.') if x == 'noon' else x for x in (甲, 乙))
     if isinstance(甲, 鐘點) and isinstance(乙, 鐘點):

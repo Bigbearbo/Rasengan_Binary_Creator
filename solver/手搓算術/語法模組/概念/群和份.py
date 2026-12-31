@@ -284,6 +284,8 @@ def _份們(料: 看) -> list:
         事 = [a for a in 料.事們(h)]
         if not 事:
             continue
+        if any((u['哪種'] == '比多少' or u['原字'].lower() == 'more' for u in 料.全部('用處'))) and (not any((料.類.get(a) == '是' for a in 事))):
+            continue
         if (大半 := [m['修'] for a in 事 for m in 料.修.get(a, []) if not _說樣子(m['修'].lower())]):
             raise 不懂(f'其餘的 {大半[0]}，不是全部')
         n = next((n['值'] for n in 料.數.get(h, []) if _整數(n['值'])), '其餘')

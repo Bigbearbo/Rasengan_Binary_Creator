@@ -42,6 +42,27 @@ def 一個的價(文: str) -> str:
     文 = re.sub(f'\\bat (?:a|the) (?:total|combined) (?:price|cost) of (?={_元})', 'for a total of ', 文)
     return re.sub(f'\\bat (?:the|an?|its|their|his|her) (?:[a-z]+ )?(?:price|rate) of (?P<錢>{_元})(?! ?(?:each|apiece|per|an?|every|for)\\b)', 'at \\g<錢> each', 文)
 
+def 每個多少幾個(文: str) -> tuple:
+    from 基本.查 import 字式
+    from . import 收費
+    每 = 字式('每一個')
+    for 式 in (f'(?P<頭>[^$\\d]+?) (?P<錢>{_元}) (?:for|on) {收費.那些個裡每一個()}(?P<幾>\\d+) (?P<物們>[a-z]+)', f'(?P<頭>[^$\\d]+?) (?P<錢>{_元}) (?:(?:for )?{每}|an?) (?P<物>[a-z]+) (?:on|for|from|across) (?:all )?(?P<幾>\\d+) (?P<物們>[a-z]+)'):
+        if (m := re.fullmatch('(?i)' + 式, 文.strip().rstrip('. '))) and 收費._單物(m['物們']) == 收費._單物(m.groupdict().get('物') or m['物們']):
+            return (f"{m['頭']} {m['錢']} per {收費._單物(m['物們'])}.", 收費._單物(m['物們']), m['幾'])
+    return ()
+
+def 半價的(文: str) -> tuple:
+    from . import 收費
+    半 = 'half(?: (?:the|that|as))?(?: (?:price|much|amount|fare|rate))?'
+    for 式 in (f'[^$\\d]+? (?P<錢>{_元}) for (?:an? |each |every )?(?P<甲>[a-z]+),? (?:and|but) {半} for (?:an? |each |every )?(?P<乙>[a-z]+)', f'[^$\\d]+? (?P<甲>[a-z]+) (?P<錢>{_元})(?: each)?,? (?:and|but) (?P<乙>[a-z]+) {半}'):
+        if (m := re.fullmatch('(?i)' + 式, 文.strip().rstrip('. '))):
+            return (m['錢'], 收費._單物(m['甲']), 收費._單物(m['乙']))
+    return ()
+
+def 幾筆沒名字的(文: str) -> list:
+    m = re.search(f'(?i)\\b(?:goods|items|things|purchases|products)(?: that)? (?:for|cost|costing|worth|at|are|were) (?P<們>{_元}(?:, {_元})*,? and {_元})(?! (?:each|apiece|per))', 文)
+    return [x[0] for x in re.finditer(_元, m['們'])] if m else []
+
 def 賣一種(文: str) -> bool:
     return bool(re.match(f'[^$\\d]*?\\b(?:sells?|sold) [^$\\d]*?(?:for|at) {_元}', 文))
 

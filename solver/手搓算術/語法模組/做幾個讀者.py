@@ -48,7 +48,7 @@ def 讀(句: str) -> list:
     while (m := re.compile('(?:,? and |, | )(?:only |just |exactly )?').match(句, i)):
         d = 數.get(m.end())
         堆 = d and re.compile(_哪一堆前).match(句, d.位 + len(d.字))
-        物 = d and re.compile('(?: (?!(?:in|on|at|by|to|from|with|for|during|and|yesterday|today|altogether|together|total)\\b)[a-z]+(?:-[a-z]+)*){1,4}').match(句, 堆.end() if 堆 else d.位 + len(d.字))
+        物 = d and re.compile('(?: (?!(?:in|on|at|by|to|from|with|for|during|and|yesterday|today|altogether|together|total|again|later|afterwards)\\b)[a-z]+(?:-[a-z]+)*){1,4}').match(句, 堆.end() if 堆 else d.位 + len(d.字))
         if not 物:
             break
         if 堆:

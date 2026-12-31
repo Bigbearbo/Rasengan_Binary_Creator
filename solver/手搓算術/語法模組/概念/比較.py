@@ -83,12 +83,20 @@ class 看得到的:
         self.比字 = [self.字[k] for k, v in self.級.items() if v == '比較']
         self.個數 = {x for _, _, x in self.量字}
         全, 前 = ({d['號'] for d in 語.取欄(行們, 種) if d[格] == 值} for 種, 格, 值 in (('用處', '哪種', '全部'), ('提到', '怎麼', '前面的')))
-        self.那堆 = {h: next((r[2] for r in self.角 if r[0] == h and r[1] == '屬'), '') for h, c in self.卡.items() if (h in 全 or c['原'] in 字表()['量名'] or c['原'] in 倍再加減.句型字) and (not any((x == h for _, _, x in self.量字))) and (not any((d['掛'] == h and d['種'] != '倍' and (d['字'].lower() not in 倍數詞) for d in self.數)))}
+        self.那堆 = {h: next((r[2] for r in self.角 if r[0] == h and r[1] == '屬'), '') for h, c in self.卡.items() if (h in 全 or c['原'] in 字表()['量名'] or c['原'] in 倍再加減.句型字) and (not any((x == h for _, _, x in self.量字))) and (not any((r[0] == h and r[1] == '內' for r in self.角))) and (not any((d['掛'] == h and d['種'] != '倍' and (d['字'].lower() not in 倍數詞) for d in self.數)))}
         self.那堆 = {h: 屬 for h, 屬 in self.那堆.items() if (h in 前 or 屬) and (not any((x == h and '那個數' not in 字的用處(w.lower()) for x, w, _ in self.修))) and (not any((v['位'] > self.卡[h]['位'] for v in self.動.values())))}
+        for 動, 角, h, _ in list(self.角):
+            if 角 == '共' and h in self.那堆 and (not any((r[0] == 動 and r[1] == '受' for r in self.角))):
+                self.角.append((動, '受', h, '受詞'))
         for h, 屬 in self.那堆.items():
             if 屬 in self.卡 and self.卡[屬]['位'] + len(self.卡[屬]['字']) + 3 == self.卡[h]['位']:
                 self.數 = [{**d, '掛': h} if d['掛'] == 屬 and (d['種'] == '倍' or d['字'].lower() in 倍數詞) else d for d in self.數]
                 self.疑 = [(x, 為) for x, 為 in self.疑 if x not in (h, 屬) or not 為.endswith('誰對誰不一樣')]
+        指 = {d['號']: 位(d) + len(d['憑']) + 1 for d in 語.取欄(行們, '提到') if d['怎麼'] == '前面的' and d['憑'].lower() == 'the'}
+        self.名裡 = {p for h, w, p in self.修 if 指.get(h) == p and h in self.卡 and (p + len(w) + 1 == self.卡[h]['位'])} - {位(d) for d in 語.取欄(行們, '用處') if d['哪種'] == '比多少'}
+        for k in [k for k, p in self.字位.items() if p in self.名裡]:
+            (self.級.pop(k), self.字.pop(k), self.字位.pop(k))
+        self.比字 = [self.字[k] for k, v in self.級.items() if v == '比較']
         self.有底 = False
         self.並列 = [d['號們'].split('、') for d in 語.取欄(行們, '並列') if d['字'] == 'and']
         self.合字 = self._合著比(行們)
@@ -194,7 +202,7 @@ class 看得到的:
     def _塊(self, 號) -> list:
         表, 卡 = (字表(), self.卡[號])
         原字 = {self.字位[k]: w for k, w in self.字.items()}
-        塊 = [(卡['位'], 卡['字'])] + [(p, 原字.get(p, w)) for a, w, p in self.修 if a == 號 and 0 <= p < 卡['位'] and (w.lower() not in 表['多'] + 表['少'] + 表['同']) and (w.lower() == 'same' or w.lower() not in 用處的字('指前面那個'))]
+        塊 = [(卡['位'], 卡['字'])] + [(p, 原字.get(p, w)) for a, w, p in self.修 if a == 號 and 0 <= p < 卡['位'] and (p in self.名裡 or w.lower() not in 表['多'] + 表['少'] + 表['同']) and (w.lower() == 'same' or w.lower() not in 用處的字('指前面那個'))]
         for k, w in self.字.items():
             if self.字位[k] + len(w) + 4 == min(塊)[0] and w.lower() in 表['成組'] and (not 單位的字(w)):
                 塊.insert(0, (self.字位[k], w))
@@ -462,6 +470,9 @@ def _一動(行, 動) -> 比較 | None:
         乙 = 行.端(受)
         餘 = [d for d in 行.數 if d['位'] > max(行.動[動]['位'], 行.卡[受]['位'])]
         d = _只一個數(行, 餘)
+        主 = 行.一個(動, '主')
+        if 主 in 行.卡 and 行.說個數(主) and 行.說個數(受) and (not 行.角們(主, '屬') + 行.角們(受, '屬')) and (not any((x.物 for x in (甲, 乙)))) and (d['掛'] not in 行.卡):
+            return 比較(None, None, '差', _負(_值(d)) if 原 in 表['落後'] else _值(d), 行.名(主), '有', 行.名(受))
         return _成(行, 甲, 乙, '差', _負(_值(d)) if 原 in 表['落後'] else _值(d), 行.名(d['掛']) if d['掛'] in 行.卡 and 行.卡[d['掛']]['位'] > d['位'] else None, 表['屬性動'].get(裡面的, 裡面的 or '有'))
     if 比們 and 原 == 'do' and (not 受):
         raise 缺('as Tom does 那段，比掛在 does 上，沒回到前面的動作')
@@ -561,7 +572,7 @@ def _一動(行, 動) -> 比較 | None:
         if _兩樣(行, 動, 主, 受, 乙號):
             人 = 行.端(主, True).誰 if 主 else None
             return 比較(人, 人, 型, 值, 物, _用(行, 動, 屬), 行.名(乙號) if 行.卡[乙號]['原'] != 'ones' else 名(' '.join([*行.修們(乙號), 行.卡[受]['字']]), 行.名(乙號).位, str(行.名(乙號))))
-        if 主 is None and 受 and 行.那裡有(動) and (len(主們) == 1) and (主們[0] != 乙號) and (行.卡[主們[0]]['型'] == 行.卡[乙號]['型'] or 行.卡[乙號]['型'] == '時間' or (行.中文 and '度量' not in (行.卡[主們[0]]['型'], 行.卡[乙號]['型']))):
+        if 主 is None and 受 and 行.那裡有(動) and (len(主們) == 1) and (主們[0] != 乙號) and (行.卡[主們[0]]['型'] == 行.卡[乙號]['型'] or not any((行.卡[x]['多'] or 行.卡[x]['型'] in ('人', '動物', '度量', '錢') for x in (主們[0], 乙號))) or 行.卡[乙號]['型'] == '時間' or (行.中文 and '度量' not in (行.卡[主們[0]]['型'], 行.卡[乙號]['型']))):
             主 = 主們[0]
         if 主 is None:
             raise 缺('誰在比，沒寫')

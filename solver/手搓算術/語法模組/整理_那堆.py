@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-from fractions import Fraction as F
+import functools
 import re
+from fractions import Fraction as F
 import 事實_做量 as 做
 import 每句出事實
 import 詞形
@@ -57,8 +58,18 @@ def _前面那堆(表: list, 全部: bool, 叫, 物: str) -> tuple:
     if 做們 and len({(g[3], _原(g[4])) for g in 做們}) == 1 and all((g in 做們 or g[0] == '做流' for g in 別)):
         有 = _做的(做們)
     else:
-        有 = _裝的(表, 別[0], False) if len(別) == 1 and _幾個(別[0]) else ()
+        有 = _裝的(表, 別[0], False) if len(別) == 1 and _幾個(別[0]) else _好幾樣(別, 叫) if 全部 else ()
     return 有 if 有 and (全部 or len(有[1]) == 1 or 有[2] == 物) else ()
+
+def _好幾樣(們: list, 叫) -> tuple:
+    from 常識 import 集合
+    誰們 = [_幾個(g) for g in 們]
+    if len(們) < 2 or not all(誰們) or len({(g[0], w[0], g[1].split('.')[0]) for g, w in zip(們, 誰們)}) != 1 or (not all((_數.fullmatch(str(w[2])) for w in 誰們))):
+        return ()
+    名們 = [叫(w[1]).lower() for w in 誰們]
+    尾 = {n.split()[-1] for n in 名們}
+    名 = 尾.pop() if len(尾) == 1 else functools.reduce(lambda a, b: 集合.一起叫什麼(a, b) if a else '', 名們) or 'item'
+    return (sum((F(str(w[2])) for w in 誰們)), [g[1] for g in 們], f'叫 {名}')
 
 def 用來算(看) -> set:
     return {號 for g in 看.帳.事實 if 看.源們[g[1]][4:] and any((isinstance(x, list) and x[:2] == ['性質', '底數'] for x in g)) for 格, 位, 字 in 看.文們(g) if 格 == '依' and str(位) == '0' for 號 in 字.split()}
@@ -82,6 +93,12 @@ def 補(行們: list) -> list:
             continue
         單 = '' if 物 == '同' else 物 if f[0] == '比做量' else 帳.提過[物].字 if 物 in 帳.提過 else ''
         有 = () if '那堆' in 質 and 甲 in {str(x) for g in 前 for x in g} else _前面那堆(前, '那個數' not in 字的用處(質['那堆'].lower()) and (質['那堆'].lower() not in 比較.字表()['量名'] or '全部' in 字的用處(質['那堆'].lower())), lambda 物: 帳.提過[物].字 if 物 in 帳.提過 else '', 物) if '那堆' in 質 else _那個人的(前, 乙, 動, 單, 物) if 甲 != 乙 else ()
+        if 有 and 有[2].startswith('叫 '):
+            號 = next((h for h, x in 帳.提過.items() if x.字.lower().split()[-1:] == 質['那堆'].lower().split()[-1:]), '')
+            if not 號 or f[0] == '比做量':
+                continue
+            出 = [re.sub(f'({號}=[^=]*=)[^@、]*@', f'\\g<1>{有[2][2:]}·多@', x) if x.startswith('句｜') else x for x in 出]
+            有 = (*有[:2], 物 if 物 in 帳.提過 and (not 物.startswith('空')) else 號)
         if 有:
             出 = [_改(x, 帳.事實[i], 有) for x in 出]
     return 出

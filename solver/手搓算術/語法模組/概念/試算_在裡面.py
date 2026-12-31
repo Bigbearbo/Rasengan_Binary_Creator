@@ -36,6 +36,9 @@ def _又多了卻沒說本來有幾個(行們: list, 底們: list) -> str:
             前 = set().union(*(人(x) for x in 底們[:int(d['句']) - 1]))
             if (新 := [v for k, v in 人(底們[int(d['句']) - 1]).items() if k not in 前]):
                 return 新[0]
+            另 = {x['號'] for x in 語.取欄(底們[int(d['句']) - 1], '提到') if x['怎麼'] == '另外'} & {r['誰'] for r in 語.取欄(底們[int(d['句']) - 1], '角') if r['角色'] == '主'}
+            if 另:
+                return next((x['原字'] for x in 語.取欄(底們[int(d['句']) - 1], '詞') if x['號'] in 另))
     return ''
 
 def 說的是旁邊(句: list) -> str:

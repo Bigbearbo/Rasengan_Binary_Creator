@@ -28,7 +28,7 @@ def 認詞(句, 文, 行們):
     import 文法部件
     from 基本.剖 import _代號, _是多數
     沒說 = {t.i for t in 文 if (m := _代號.fullmatch(t.text)) and m[1] != '人物' and (_是多數(t) is None)}
-    return [語.行('詞', 號(t), 號(t).rstrip('0123456789'), '沒說' if t.i in 沒說 else '多' if t.tag_ in ('NNS', 'NNPS') or t.text.lower() in ('people', 'children') or _數得出好幾個(t) or (t.pos_ == 'PROPN' and (not 是專名(t))) else '單', t.text, 'dollar' if t.text == '$' else _原形(t), ' '.join([] if 是專名(t) or t.text == '$' else 文法部件.屬於(_原形(t))), t.idx, '認詞') for t in 文 if 是詞(t)]
+    return [語.行('詞', 號(t), 號(t).rstrip('0123456789'), '沒說' if t.i in 沒說 else '單' if t.text.lower() in 表()['一個字的地方'] and any((c.dep_ == 'det' for c in t.children)) else '多' if t.tag_ in ('NNS', 'NNPS') or t.text.lower() in ('people', 'children') or _數得出好幾個(t) or (t.pos_ == 'PROPN' and (not 是專名(t))) else '單', t.text, 'dollar' if t.text == '$' else _原形(t), ' '.join([] if 是專名(t) or t.text == '$' else 文法部件.屬於(_原形(t))), t.idx, '認詞') for t in 文 if 是詞(t)]
 
 def 團體(句, 文, 行們):
     return [語.行('團體', 號(t), 種, '詞網', '團體') for t in 文 if 是詞(t) and t.pos_ == 'NOUN' and (號(t).rstrip('0123456789') in ('地方', '一群人', '東西', '不明')) and (種 := _哪種團體(t.lemma_.lower()))]

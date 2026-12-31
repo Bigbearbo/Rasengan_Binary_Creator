@@ -311,9 +311,12 @@ def 答(題: str) -> tuple:
         if 主名 and 主名 not in {r.主 for r in t.率們} | {n for r in t.率們 for n, _ in r.每}:
             raise 不乘(f'問的是 {主名}')
         接了 = {句號 for _, 句號, 行 in b.行 if 行 in t.用} | {int(x.split('@')[1]) for 行 in t.用 for x in 行.split('｜') if '@' in x and x.split('@')[1].isdigit()}
+        from .一趟 import 是停
         for i, 料 in enumerate(t.料, 1):
             if i not in 接了 and (料.全部('數') or any((料.型別(x) == '時間' for x in 料.卡))):
                 raise 不乘(f'第 {i} 句有數或時間，沒用到')
+            if i not in 接了 and any((是停(v['原形'].lower(), 'v') for v in 料.動們)):
+                raise 不乘(f'第 {i} 句有停下來，沒用到')
             每的 = {(d['號'], d['誰']) for d in 料.全部('角') if d['角色'] in ('每', '久')}
             if i in 接了 and (每的 or _問別天(題.rstrip().rsplit('. ', 1)[-1])) and any((d['角色'] in ('時', '處') and 料.型別(d['誰']) == '時間' and (料.卡[d['誰']]['原形'] != 'time') and ((d['號'], d['誰']) not in 每的) for d in 料.全部('角'))):
                 raise 不乘(f'第 {i} 句只說了某幾天')

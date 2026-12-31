@@ -302,7 +302,7 @@ def _切(s: str):
             新 = '主動'
         elif _是數(右[0]) and m['接'].strip(' ,') in ('and', 'but', '', 'then', 'and then', 'and later'):
             _, j = _數後(右, 0)
-            號 = [i for i, w in enumerate(左) if _是數(w) and (not (w.lower() == 'one' and i and (左[i - 1] in _介)))]
+            號 = [i for i, w in enumerate(左) if _是數(w) and (not (w.lower() == 'one' and i and (左[i - 1] in _介))) and (not (i + 1 < len(左) and 左[i + 1].lower().replace('.', '') in ('am', 'pm', "o'clock")))]
             if len(號) >= 1 and j < len(右) and (右[j] in _介) and (左[0] != 'There'):
                 _, k = _數後(左, 號[-1])
                 if k < len(左) and 左[k] in _介 and (左[k] == 右[j] or {左[k], 右[j]} <= {'yesterday', 'today', 'last', 'after', 'before', *在的字()['在的介詞']} or (_說哪一次(左[k:]) and _說哪一次(右[j:]))):

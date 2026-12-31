@@ -344,7 +344,7 @@ def _塗幾面(句: str) -> list[str]:
     東西, 幾, 值, 不塗 = 得
     筆 = 一句(句, '幾何量')
     其 = re.search('\\b(?:it|its)\\b', 句, re.I)
-    誰 = 筆.名(int(東西['位']), int(東西['位']) + len(東西['原字'])) if 東西 else 筆.空('東西', 其.start(), 其[0]) if 其 else 筆.空('東西')
+    誰 = 筆.名(int(東西['位']), _詞尾(句, int(東西['位']))) if 東西 else 筆.空('東西', 其.start(), 其[0]) if 其 else 筆.空('東西')
     幾格 = next((d for d in 筆.數 if d.位 == int(幾[0]['位'])), None)
     多 = [d for d in 筆.數 if d is not 幾格 and d.值 is not None and d.字[0].isdigit() and (d.字.lower() not in ('a', 'an', 'one'))]
     單 = re.compile('[ -]([a-z]+)').match(句, 多[0].位 + len(多[0].字)) if len(多) == 1 else None
@@ -355,6 +355,65 @@ def _塗幾面(句: str) -> list[str]:
     if 多:
         單 = 筆.名(*單.span(1))
         筆.寫('尺寸', 誰, '邊', 單.字, 多[0], 角色='尺寸', 依=(單,))
+    return _交代(筆)
+
+def _挖掉(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 挖掉
+    if not (得 := 挖掉.看(接基本行.基本行(句))):
+        return []
+    小, 小邊, 整, 整邊 = 得
+    筆 = 一句(句, '幾何量')
+
+    def 名(d):
+        起 = int(d['位'])
+        前 = re.search('(?:^|(?<=\\s))(interior|inner|smaller|small|larger|large|bigger|big) $', 句[:起])
+        return 筆.名(前.start(1) if 前 else 起, int(d['位']) + len(d['原字']))
+    其 = re.search('\\bits?\\b', 句)
+    塊 = 名(整) if 整 else 筆.空('東西', 其.start(), 其[0]) if 其 else 筆.空('東西')
+    小名 = 名(小)
+    for 物, 邊 in ((塊, 整邊), (小名, 小邊)):
+        if 邊:
+            單 = 筆.名(int(邊[1]['位']), int(邊[1]['位']) + len(邊[1]['原字']))
+            筆.寫('尺寸', 物, '邊', 單.字, next((d for d in 筆.數 if d.位 == int(邊[0]['位']))), 角色='尺寸', 依=(單,))
+    筆.寫('佔', 塊, 小名, '整塊', '1', 角色='挖掉', 依=tuple((d for d in 筆.數 if d.值 is None)))
+    return _交代(筆)
+
+def _稜架(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 圍一圈, 稜架
+    底 = 接基本行.基本行(句)
+    if (說 := 稜架.說稜(底)):
+        筆 = 一句(句, '幾何量')
+        物, 數, 單, 稜 = 說
+        名 = 筆.名(int(物['位']), _詞尾(句, int(物['位'])))
+        數格 = next((d for d in 筆.數 if d.位 == int(數['位'])))
+        if 單:
+            單 = 筆.名(int(單['位']), int(單['位']) + len(單['原字']))
+            筆.寫('尺寸', 名, '一條邊' if 物['原形'] != 'cube' else '邊', 單.字, 數格, 角色='尺寸', 依=(單,))
+        else:
+            筆.寫('量', 名, 筆.名(int(稜['位']), int(稜['位']) + len(稜['原字'])), 數格, 角色='有')
+        return _交代(筆)
+    問的 = 稜架.問(底)
+    得 = None if 問的 else 稜架.看(底)
+    if not 問的 and (not 得):
+        return []
+    筆 = 一句(句, '幾何量')
+    格 = lambda d: 筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    if 問的:
+        單 = 格(問的[0])
+        筆.寫('尺寸', 格(問的[1]) if 問的[1] else 筆.空('東西'), '稜和', 單.字, next((d for d in 筆.數 if d.字 == 'x')), 角色='尺寸', 依=(單, *(d for d in 筆.數 if d.字 != 'x')))
+        return _交代(筆)
+    多 = [d for d in 筆.數 if d.字[0].isdigit()]
+    單 = re.compile('[ -]([a-z]+)').match(句, 多[0].位 + len(多[0].字)) if len(多) == 1 else None
+    if len(多) > 1 or (多 and (not (單 and 圍一圈.是長度(單[1]) and re.search('\\b(?:sides?|edges?)\\b', 句)))):
+        return []
+    筆.寫('尺寸', 格(得[0]), '沿稜', '沒寫', '1', 角色='尺寸', 依=(*([格(得[1])] if 得[1] else []), *(d for d in 筆.數 if d not in 多)))
+    if 多 and (not 得[1]):
+        return []
+    if 多:
+        單 = 筆.名(*單.span(1))
+        筆.寫('尺寸', 格(得[1]), '邊', 單.字, 多[0], 角色='尺寸', 依=(單,))
     return _交代(筆)
 
 def _沿邊放(句: str) -> list[str]:
@@ -413,21 +472,21 @@ def _圍一圈(句: str) -> list[str]:
         if 種 == '合':
             筆.寫('尺寸合', *(格(d, '原字') for d in 們), '面積', 單字, x, 角色='尺寸', 依=依)
         else:
-            筆.寫('尺寸', 格(們[-1], '原字'), 種, 單字, x, 角色='尺寸', 依=依)
+            筆.寫('尺寸', 格(們[-1], '原字') if 們 else 筆.空('東西'), 種, 單字, x, 角色='尺寸', 依=依)
         return _交代(筆)
-    圈, 寬, 單, 內 = 得
+    圈, 寬, 單, 內, 裡外 = 得
     圈 = 格(圈, '原字')
     if 寬:
         單 = 格(單, '原字' if '原字' in 單 else '修')
         數 = next((d for d in 筆.數 if d.位 == int(寬['位'])), None)
         if 數 is None:
             return []
-        筆.寫('尺寸', 圈, '環寬', 單.字, 數, 角色='尺寸', 依=(單, *(d for d in 筆.數 if d != 數)))
+        筆.寫('尺寸', 圈, '環寬' if 裡外 == '外' else '內環寬', 單.字, 數, 角色='尺寸', 依=(單, *(d for d in 筆.數 if d != 數)))
     筆.寫('圍', 圈, 格(內, '原字') if 內 and '原形' in 內 else 筆.空('東西'), 角色='圍起來')
     return _交代(筆)
 
 def 讀(句: str) -> list[str]:
-    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句))):
+    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句) or _稜架(句) or _挖掉(句))):
         return 行們
     if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句) or _少圍的(句))):
         return 說

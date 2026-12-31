@@ -43,8 +43,8 @@ def _讀(句: str, 夾) -> list | None:
     每們 = [d for d in 語.取欄(行們, '用處') if d['哪種'] == '每一個']
     if not 每們:
         return None
-    from . import 沿邊放, 塗幾面
-    if 塗幾面.看(行們) or 沿邊放.看(行們):
+    from . import 圍一圈, 塗幾面, 挖掉, 沿邊放
+    if 塗幾面.看(行們) or 沿邊放.看(行們) or 圍一圈.看(行們) or 挖掉.看(行們):
         return None
     try:
         if (隔 := 每第幾個.找(行們)):

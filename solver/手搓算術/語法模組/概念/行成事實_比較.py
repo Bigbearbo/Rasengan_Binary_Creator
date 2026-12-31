@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import 單位換算
 import 每句出事實
 import 移轉字
 import 移轉部件
@@ -217,10 +218,12 @@ def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
         寫.用過.add(v.位)
         return 數字(v.位, v.字, str(v))
     字 = lambda n: 名字(n.位, n.字)
-    人 = lambda n: 筆.空('人') if n is None else 筆.空('東西' if n.代 and x.用 in _量得到 and (n.字.lower() in ('it', 'its')) else '人', n.位, n.字) if n.代 or (n is x.乙 and (n.lower() in 表['第幾個'] or n.lower().startswith('first '))) or (行.合字 and ' and ' in n) else 字(n)
+    人 = lambda n: 筆.空('人') if n is None else 筆.空('東西' if n.代 and x.用 in (*_量得到, '價錢') and (n.字.lower() in ('it', 'its')) else '人', n.位, n.字) if n.代 or (n is x.乙 and (n.lower() in 表['第幾個'] or n.lower().startswith('first '))) or (行.合字 and ' and ' in n) else 字(n)
     值們 = x.值 if isinstance(x.值, tuple) else (x.值,)
     用們 = [n for n in (x.甲, x.乙, x.物, x.物乙, *值們) if n is not None]
     位們 = {n.位 for n in 用們} | {動卡['位']}
+    if x.用 == '有' and x.型 == '差' and (動卡['原'] in 表['超過']) and (x.物 is not None) and ('人' not in {行.卡.get(k, {}).get('型') for k, _ in 行.角們(動, '主')}) and 單位換算.倍(x.物.字, 'meters'):
+        x = x._replace(用='長')
     時, 天, 後天 = _比的時候(寫, 行, 筆, 動)
     處 = [h for h in dict.fromkeys([*(對 for _, 角, 對, _ in 行.角 if 角 == '處'), *(對 for 對, _ in 行.角們(動, '主'))]) if h in 行.卡 and 行.卡[h]['位'] > x.物乙.位] if x.甲 is None and x.物乙 is not None and (x.用 == '有') and 行.那裡有(動) else []
     甲 = 字(行.名(處[0])) if len(處) == 1 else 人(x.甲)
@@ -292,8 +295,9 @@ def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
     if x.用 == '年齡':
         _歲數比(寫, 行, 動, x, 甲, 人, 數)
         return _比的交代(行, 筆, 動, 用們, 位們, 界)
-    那天 = x.乙 if x.乙 is not None and (not x.乙.代) and any(((c['型'] == '時間' or 比.哪一場(行, k)) and x.乙.位 in (c['位'], 行.名(k).位) for k, c in 行.卡.items())) else 後天 if x.乙 is None else None
-    趟 = _比一趟(行, 動, x) if 那天 is None and (天 is None or x.乙 is not None) else None
+    兩件 = x.甲 is not None and x.乙 is not None and (not x.甲.代) and (x.甲.lower() != x.乙.lower()) and (x.甲.lower().split()[-1:] == x.乙.lower().split()[-1:])
+    那天 = x.乙 if x.乙 is not None and (not x.乙.代) and (not 兩件) and any(((c['型'] == '時間' or 比.哪一場(行, k)) and x.乙.位 in (c['位'], 行.名(k).位) for k, c in 行.卡.items())) else 後天 if x.乙 is None else None
+    趟 = _比一趟(行, 動, x) if 那天 is None and (not (x.用 == '長' and 動卡['原'] in 表['超過'])) and (天 is None or x.乙 is not None) else None
     if 趟:
         x = x._replace(物=趟, 用=動卡['原'])
     elif 天 is not None and x.乙 is None and (x.用 in 表['一趟的屬性']) and (物趟 := _比一趟(行, 動, x)):
@@ -376,9 +380,9 @@ def _比屬性(寫, 行, 動, x, 天):
         def 寫價(甲, 字, 人, 數, 時):
             if x.型 not in ('差', '倍', '多成', '少成'):
                 raise _不懂('價錢比幾倍再多幾元，還不會')
-            if any((行.卡.get(k, {}).get('多') and 行.動[動]['字'].lower() != 'cost' and (not 比.是名目(行.卡[k]['字'])) for k, _ in 行.角們(動, '主'))) or any((n.代 for n in (x.甲, x.乙))):
+            if any((行.卡.get(k, {}).get('多') and 行.動[動]['字'].lower() != 'cost' and (not 比.是名目(行.卡[k]['字'])) for k, _ in 行.角們(動, '主'))) or any((n.代 and n.lower() != 'it' for n in (x.甲, x.乙))):
                 raise _不懂('比價錢的是哪一樣東西，沒說清楚')
-            寫.筆.寫('價比', 字(x.甲), 字(x.乙), x.型, 數(x.值), 角色='價錢比', 依=(字(x.物),) if x.物 is not None else ())
+            寫.筆.寫('價比', 甲 if x.甲.代 else 字(x.甲), 人(x.乙) if x.乙.代 else 字(x.乙), x.型, 數(x.值), 角色='價錢比', 依=(字(x.物),) if x.物 is not None else ())
             for r in 寫.料.角 if 比.是名目(x.乙) else ():
                 if r['角色'] == '屬' and r['誰'] in 寫.料.詞:
                     寫.筆.用到('誰的', *寫.料.起迄(r['誰']))
@@ -430,7 +434,7 @@ def _比的時候(寫, 行, 筆, 動) -> tuple:
     for p, w in sorted(set(們)):
         if w.lower() in 表['現在字']:
             時 = '現在'
-        elif w.lower() not in 表['先後字']:
+        elif w.lower() not in 表['先後字'] and (not (w.lower() in 查.用處的字('今天') and len({p for p, _ in 們}) == 1 and any((角 == '比' for _, 角, _, _ in 行.角)))):
             日們.append(比.名(w, p))
             continue
         筆.行們.append(語.行('用', '時候', f'{w}@{p}', 我))

@@ -75,7 +75,7 @@ def 認(文: str, 問: bool=False, 平分: bool=False):
         文 = 文[開.end():]
     文 = re.sub('(?i)\\b(\\d+) (?:dozen|12)(?: of)?(?= [a-z])(?! (?:and|for|at|to|with|from|when|but|then)\\b)', lambda m: str(12 * int(m[1])), 文)
     文 = re.sub('(?i)\\b(\\d+) (?:dozen|12)\\b', lambda m: f'{12 * int(m[1])} thereof', 文)
-    文 = re.sub('(?i)\\b(?:an?|per|each|every|by the) (?:12|dozen)\\b(?! [a-z]+s\\b)', 'per dozen', 文)
+    文 = re.sub('(?i)\\b(?:an?|per|each|every|by the) (?:12|dozen)\\b(?!-)(?! [a-z]+s\\b)', 'per dozen', 文)
     看 = re.sub(f"(?i)\\b{表['不算數']} [a-z]+" + ('|\\b(?:splits?|splitting|shares?|sharing|pools?)\\b' if 平分 else ''), '', 文)
     if _元.search(文):
         看 = re.sub('(?i)\\b(?:has|have|had|sells?|sold) (?=\\d)', '', 看)

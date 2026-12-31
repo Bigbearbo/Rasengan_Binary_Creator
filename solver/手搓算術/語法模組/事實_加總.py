@@ -40,7 +40,7 @@ class 加總(一種):
         人們, 物們 = ({p for p, _ in 格}, {o for _, o in 格})
         if len(人們) < 2 or len(物們) != 1 or '+' in (物 := [*物們][0]):
             return f
-        有 = {看.帳.填.get(o, o): 1 for g in 看.帳.事實 if g[0] == '量' and 'x' not in g for p, o in 看.帳格(g) if 看.帳.填.get(p, p) in 人們}
+        有 = {看.帳.填.get(o, o): 1 for g in 看.帳.事實 if (g[0] == '量' or ['性質', '底數'] in [x[:2] for x in g if isinstance(x, list)]) and 'x' not in g for p, o in 看.帳格(g) if 看.帳.填.get(p, p) in 人們}
         小 = [o for o in 有 if o != 物 and o in 看.提過 and 看.算是(物, o)]
         return f if 物 in 有 or len(小) < 2 else [*f[:4], ['部', *(x.replace(f'.{物}@', f".{'+'.join(小)}@") for x in f[4][1:])], *f[5:]]
 

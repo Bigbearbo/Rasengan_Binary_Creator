@@ -254,6 +254,7 @@ def _哪種不同(身, 問, 表, r) -> str:
         if (x := re.match('non-?([a-z]+)$', 物[0])) and re.search(f'\\b\\d+ (?:of (?:them|these|those|which) )?(?:[a-z]+ )?{x[1][:4]}', 文) and (not re.search('non|not|other|rest|別的|餘', 表)):
             return f'問的是不要 {x[1]} 的，算的沒有分開'
         from 基本.並排的 import _能當樣子
+        from 基本.查 import 用處的字
         種們 = {}
         for x in re.finditer('(?i)(?<![\\w.])(\\d+)((?: [a-z]+){2,5})', 文):
             們 = x[2].lower().split()
@@ -261,7 +262,7 @@ def _哪種不同(身, 問, 表, r) -> str:
             樣們 = 們[:尾] if 尾 and all((_能當樣子(w) for w in 們[:尾])) else 們[尾 - 1:尾] if 0 < 尾 < 3 else []
             for w in 樣們:
                 種們.setdefault(w, set()).add(_值(x[1]))
-        別 = {k: v for k, v in 種們.items() if k not in 問.lower().split() and k not in 份與整體._詞['名停'] + ['of', 'the', 'more', 'other', 'new', 'total', 'additional', 'extra']}
+        別 = {k: v for k, v in 種們.items() if k not in 問.lower().split() and k not in 份與整體._詞['名停'] + ['of', 'the', 'more', 'other', 'new', 'total', 'additional', 'extra', *用處的字('不是在分哪一種')]}
         名表 = dict(re.findall('(?m)^名 (\\S+) = ([^;\\n]+?) ;', 表.lower()))
         加的 = [名表.get(x.rsplit('.', 1)[-1].strip(), '').split() for l in re.findall('加總\\([^,]+, ([^)]+)\\)', 表.lower()) for x in l.split(',')]
         混 = any((n and 根(n[-1]) == 頭 and (修 not in n) for n in 加的))

@@ -28,8 +28,11 @@ def _打算(料, 問物) -> bool:
     return bool(動們) and all((v['情形'] == '打算' for v in 動們)) and (幾個數 == 1) and all((料.動[k]['情形'] == '打算' or v['原形'] in _登記('只是想的動作') for k, v in 料.動.items())) and (not 語.取(料.行, '連'))
 
 def _時候(料, 問物) -> bool:
+    from . import 升降 as 升降的
     時們 = {d['跟'] for d in _時間數(料)}
     if any((r['角色'] == '內' and r['號'] in 時們 for r in 料.角)):
+        return False
+    if any((升降的.幾倍(v['原字']) or 升降的._往哪(v['原形'], '') for v in 料.動.values())) or any((料.桌.取(種) for 種 in ('成', '升降', '變倍', '比較', '變價'))) or 料.只說變了():
         return False
     return bool(料.動) and len(料.數) == len(_時間數(料)) == 1 and (not 料.桌.取('進出')) and (not _算快慢(料)) and all((v['情形'] in _算數的 and 料.類.get(k) in ('做', '移動') for k, v in 料.動.items())) and (not any((_同樣(料, r['誰'], 問物) or '沒說幾個' in 查.字的用處(料.字.get(r['誰'], {}).get('原字', '')) for r in 料.角 if r['角色'] == '受')))
 

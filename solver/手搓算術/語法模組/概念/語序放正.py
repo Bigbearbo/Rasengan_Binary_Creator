@@ -89,7 +89,7 @@ def _一段(詞: list) -> list:
         頭 = 前[0].lower()
         滿 = _幾個塊(後, 0) == len(後) or _誰塊(後, 0) == len(後) or (len(後) == 1 and _數(後[0])) or (len(後) == 3 and _數(後[0]) and (後[1:] == ['of', 'them']))
         多 = _幹(前[-1]) != 前[-1].lower() or (len(前) > 1 and _數(前[-2]) and (前[-2] not in ('1', 'one')))
-        樣 = _動形(頭) in ('過', '分') and (len(前) == 1 or not (len(前) == 2 and 多)) or 頭 in ('absent', 'present', 'missing', 'put') or (_動形(頭) == '進' and len(前) > 1 and (後[0] == 'how' or 多 != (詞[是] in ('are', 'were'))))
+        樣 = _動形(頭) in ('過', '分') and (len(前) == 1 or not (len(前) == 2 and 多)) or 頭 in ('absent', 'present', 'missing', 'put') or (_動形(頭) == '進' and (len(前) > 1 and (後[0] == 'how' or 多 != (詞[是] in ('are', 'were'))) or (len(前) == len(後) == 1 and 詞[是] in ('are', 'were') and _數(後[0]))))
         if 頭 in ('holding', 'containing', 'weighing', 'costing') and len(前) > 1 and _數(前[1]) and 滿:
             return [*後, 詞形.動詞變化(詞形.動詞原形(頭))['三' if 詞[是] in ('is', 'was') else '原'], *前[1:]]
         if 樣 and 滿 and (not any((w in _代主 for w in 後))):
@@ -139,7 +139,85 @@ def _子句(身: str) -> str:
             return ' '.join(詞[:k])
     return 身
 
+def 補省的(句: str) -> str:
+    if (m := re.fullmatch('(?:What (?:is|was)|Find|Give|Calculate) (the total [a-z]+ing time) in ([a-z]+)[?.]', 句)):
+        return f'How many {m[2]} is {m[1]}?'
+    if (m := re.match('Assuming ([^,]+), ((?:what|how) [^?]+\\?)$', 句)):
+        return f"{_大(補省的(m[1] + '.'))} {_大(m[2])}"
+    if (m := re.match('(From|At|In|On) ((?:an?|the) (?:[a-z]+ ){0,2}[a-z]+) (?=\\w+ [a-z]+s [a-z]+)', 句)) and _數((後 := 句[m.end():].rstrip('.').split())[0]) and _動形(後[2]) and 句.endswith('.'):
+        句 = f"{_大(' '.join(後))} {m[1].lower()} {m[2]}."
+    if (m := re.fullmatch('There (are|were) (\\d+ [a-z ]+?) ((?:in|on|at) (?:an?|the) [a-z]+),? (?:along with|together with|and) (\\d+ [a-z ]+)\\.', 句)):
+        if not {*m[4].split()} & {*_介}:
+            句 = f'There {m[1]} {m[2]} and {m[4]} {m[3]}.'
+    if (m := re.fullmatch('(\\d+) ([a-z]+(?: [a-z]+)?) (?:are|were) (?:[a-z]+ )?(in|on|at) (.+?), (\\d+) (more|fewer) than (?:in|on|at) (.+)\\.', 句)):
+        return f'There are {m[1]} {m[2]} {m[3]} {m[4]}. {_大(m[4])} has {m[5]} {m[6]} {m[2]} than {m[7]}.'
+    if (m := re.fullmatch('(.+?) (\\w+) by (\\S+(?: percent)?)( in [^,]+?)?,? and (?:then )?(?:by )?(?:another )?(\\S+(?: percent)?)( again)?( in .+)?\\.', 句)):
+        if all((x.endswith(('%', ' percent')) for x in (m[3], m[5]))) and _動形(m[2]) in ('三', '過'):
+            return f"{m[1]} {m[2]} by {m[3]}{m[4] or ''}. Then {m[1][0].lower()}{m[1][1:]} {m[2]} by {m[5]}{m[7] or ''}."
+    句 = re.sub('\\b(every|each) ([a-z]+) except (?:for )?(\\d+)\\b', lambda n: f'all but {n[3]} {n[2]}s', 句)
+    if (m := re.fullmatch('All (\\d+) ([a-z]+(?: [a-z]+ [a-z]+ [a-z]+)?) (were|are) ([a-z]+),? except (?:for )?(\\d+)(?: [a-z]+(?: .+)?)?\\.', 句)):
+        return f'All but {m[5]} of the {m[1]} {m[2]} {m[3]} {m[4]}.'
+    句 = re.sub('\\b(?:double|twice) the number of ([a-z]+)(?= plus\\b)', 'twice as many \\1', 句)
+    句 = re.sub('^Exactly (?=\\w+ )', '', 句) if 句.endswith('.') else 句
+    句 = _大(re.sub('\\b(are|is) currently (?=(?:on|in|at|away|absent|out)\\b)', '\\1 ', 句))
+    if (m := re.search(' at (\\S+) ([a-z]+ (?:per|an?|each) [a-z]+)\\b', 句)):
+        後 = re.sub(' at (\\S+?)(?=[.,?]|$| and | from )', lambda n: f'{n[0]} {m[2]}' if _數(n[1]) else n[0], 句[m.end():])
+        句 = 句[:m.end()] + 後
+    句 = re.sub('\\bthe (largest|smallest|greatest|least|biggest) of (?:the|these|those) (?:[a-z]+ |\\d+ )?(?:[a-z]+ )??(number|integer)s\\b', 'the \\1 \\2', 句)
+    句 = re.sub('\\b([Tt]he (?:actual |straight |straight-line |total )?(?:distance|gap)) between them\\b', '\\1', 句)
+    句 = re.sub('\\bapiece\\b', 'each', 句)
+    return re.sub('\\b(doubles|triples|halves) with each (?=[a-z]+[.,?])', '\\1 each ', 句)
+_括號 = re.compile('(?<!-)\\b([a-z]+s) \\((\\$?\\d[\\d,.]*)((?: [a-z]+){0,2}?)( each)?\\)')
+
+def 括號裡的(句: str) -> str:
+    說 = []
+
+    def 換(m):
+        名, 幾, 什麼 = (_幹(m[1]), m[2], m[3].strip())
+        if 名 == m[1] or (not 什麼 and (not 幾.startswith('$'))) or (什麼 and _幹(什麼.split()[-1]) == 什麼.split()[-1] and (幾 not in ('1', 'one')) and ('cent' not in 什麼)):
+            return m[0]
+        說.append(f'Each {名} is worth {幾} {什麼}'.strip() + '.' if 幾.startswith('$') or 'cent' in 什麼 else f'Each {名} has {幾} {什麼}.')
+        return m[1]
+    新 = _括號.sub(換, 句)
+    if not 說:
+        return 句
+    return f"{' '.join(說)} {新}" if 新.endswith('?') else f"{新} {' '.join(說)}"
+
+def 補介詞(句: str) -> str:
+    from 基本.共用 import 表
+    from 基本.查 import 動作類
+    們 = [*re.finditer(f"(?i)\\b(?:{'|'.join(表()['一個字的地方'])}|inside|outside)\\b", 句)]
+    if not 們:
+        return 句
+    import 詞形
+    類 = lambda w: 動作類(詞形.動詞原形(w) or w) if _動形(w) else ''
+    字們, 介 = (句[:們[-1].start()].split(), 'in')
+    if (字們 or [''])[-1] not in _是 and any((類(w) in ('移動', '放', '拿到', '交出去') and (not (i and (字們[i - 1].lower() in (*_冠, 'many', 'more') or _數(字們[i - 1])))) for i, w in enumerate(字們))):
+        介 = 'to'
+    for m in 們[::-1]:
+        前, 後 = ((句[:m.start()].split() or [''])[-1].lower(), re.match(' ([\\w$]+)', 句[m.end():]))
+        if 前 in (*_冠, *_介) or (後 and (not (後[1] in (*_是, 'and', 'or', 'than', 'there', 'in', 'all', 'altogether', 'together', 'now', 'today') or _動形(後[1]) in ('三', '過')))):
+            continue
+        if m[0].lower() in ('inside', 'outside') and (not (介 == 'in' and _動形(前) in ('原', '三') and (類(前) == '做'))):
+            continue
+        句 = f"{句[:m.start()]}{(介 if m.start() else 'In')} the {m[0].lower()}{句[m.end():]}"
+    return 句
+
+def 先補好(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    if 接基本行.中文題(題):
+        return 題
+    句們 = 題文正規.切句(題)
+    新 = [補省的(括號裡的(x)) if 括號裡的(x) == x else ' '.join((補省的(y) for y in 題文正規.切句(括號裡的(x)))) for x in 句們]
+    return ' '.join(新) if 新 != 句們 else 題
+
 def 放正(句: str) -> str:
+    if (拿 := 括號裡的(句)) != 句:
+        return 拿
+    句 = 補介詞(補省的(句))
+    if re.match('Each (?:[a-z]+|of (?:the |his |her )?\\S+ [a-z]+) [a-z]+ ', 句):
+        句 = re.sub('\\b(?:its|his|her|their) own (?=([a-z]+))', lambda m: '1 ' if _幹(m[1]) == m[1] else m[0], 句)
     尾 = 句[-1:] if 句[-1:] in '.?' else ''
     身 = 句[:-1] if 尾 else 句
     if 尾 == '?':
@@ -164,9 +242,13 @@ def 放正(句: str) -> str:
             出.append(段)
             continue
         先, 主 = ('', 段)
-        if (m := re.fullmatch('((?:[A-Z][a-z]+|For|for|In|in|At|at|Then|then|Altogether)[^,]*), ([^,]+)', 段)):
+        if (m := re.fullmatch('((?:[A-Z][a-z]+|for|in|at|of|then)[^,]*), ([^,]+)', 段)):
             先, 主 = (m[1], m[2])
         換 = _一段(主.split())
+        if (m := re.fullmatch('[Oo]f ((?:her|his|their|its|the) \\S+ ([a-z]+(?: [a-z]+)?))', 先)) and _數(m[1].split()[1]) and (詞 := 主.split()) and (0 < (k := _誰塊(詞, 0)) < len(詞) - 1) and (_動形(詞[k]) in ('原', '三', '過')) and _數(詞[k + 1]):
+            後 = ' '.join(詞[k + 2:])
+            後 = 後.removeprefix('of them').removeprefix(m[2]).strip()
+            換, 先 = ([*詞[:k + 2], 'of', *m[1].split(), *後.split()], '')
         if not 換 and (m := re.fullmatch('([Aa]t) (\\$?\\d[\\d.]*(?: dollars| cents)?) (cost|costs) ([a-z]+(?: [a-z]+)?)', 主)):
             換 = [*m[4].split(), m[3], *m[2].split()]
         if 換:

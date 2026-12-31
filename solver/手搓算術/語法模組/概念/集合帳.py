@@ -116,6 +116,8 @@ class 記:
                     合.append((v['原形'], 物, 名))
 
     def _只記做過(self, 料: 查行, k: int):
+        if any((n['值'].isdigit() and n['原字'].lower() in 數詞.倍數詞 for n in 料.全部('數'))):
+            raise 不懂('是前面那堆的幾倍，不是這裡的事')
         if 料.全部('沒讀') or not 料.動們 or self.每們[k] or any((v['情形'] != '發生' for v in 料.動們)) or 料.有字 & (_比的字 | {'more', 'fewer', 'less', 'than', 'each', 'every', 'not'}):
             raise 不懂('不只是誰做了幾個')
         受們 = {h for v in 料.動們 for h in 料.誰(v['號'], '受')}
@@ -138,7 +140,7 @@ class 記:
         取得了 = len(幾成們) == 1 and 幾成們[0]['怎麼跟'] == '其中' and (len(料.動們) == 1) and (幾成們[0]['跟'] in 料.誰(料.動們[0]['號'], '受')) and (料.類.get(料.動們[0]['號']) in ('移動', '放', '拿到', '交出去', '用掉', '用錢換出去'))
         是樣的 = {h for v in 料.動們 if 料.類.get(v['號']) == '是' and {r['角色'] for r in 料.角.get(v['號'], [])} == {'主', '樣'} for h in 料.誰(v['號'], '主')}
         說幾成 = bool(幾成們) and all((n['怎麼跟'] == '其中' and n['乘'] and (n['跟'] in 是樣的) for n in 幾成們))
-        if 幾成們 and (not 取得了) and (not 說幾成) or any((n['怎麼跟'] in ('倍', '除了') for n in 料.全部('數'))):
+        if 幾成們 and (not 取得了) and (not 說幾成) or any((n['怎麼跟'] in ('倍', '除了') or (n['值'].isdigit() and n['原字'].lower() in 數詞.倍數詞) for n in 料.全部('數'))):
             raise 不懂('有幾分之幾、幾倍或除了，不是這裡的事')
         每 = self.每們[k] = [d for d in self.每們[k] if not (d['怎麼'] == '沒說' and (not d['值']) and self._先放著(k, d)) and (not (d['怎麼'] == '分成' and any((n['值'] == '1' for n in 料.數.get(d['底號'].split('@')[0], [])))))]
         代受 = [h for v in 料.動們 for h in 料.誰(v['號'], '受') if 料.是代(h)]
@@ -589,6 +591,8 @@ class 記:
             return None
         if 誰.句 == k and (not 誰.人名) and any((c is not 誰 and c.原 == 誰.原 and (c.數 != 1) and (not c.走了) for c in self.本.卡們)):
             raise 不懂(f'{誰.原} 是那一群裡的一個嗎，沒說')
+        if any(('又一份' in 料.用處(h) for h in 受們)) and any((d['哪種'] in ('其餘', '又一份') for d in 料.全部('用處', 號=主們[0]))) or (主們[0] in {d['號'] for d in 料.全部('提到', 怎麼='另外')} and any(('又一份' in 料.用處(h) for h in 受們))):
+            raise 不懂('比前面那個多幾個，歸 比較')
         誰.說了有幾個 = True
         self._像泛指(料, k, 主們[0], 誰)
         處 = [h for h in 料.誰(a, '處') + 料.誰(a, '內') if h in 料.卡]

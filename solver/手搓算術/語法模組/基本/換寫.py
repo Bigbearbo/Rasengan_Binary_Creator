@@ -97,6 +97,10 @@ def 又一半(句) -> list:
         n = 數.取值(m[1], 相對=True)
         if n is not None and n.denominator == 1:
             出.append((m.start(), m.end(), [(f'{int(n)}.5', m.start())]))
+    for m in re.finditer('(?i)\\b(\\d+|[a-z]+) and (a|one|three)[ -]quarters?(?= ([a-z]+))', 句):
+        n = 數.取值(m[1], 相對=True)
+        if n is not None and n.denominator == 1 and (文法部件.主型(m[3].lower()) in ('時間', '度量')):
+            出.append((m.start(), m.end(), [(f"{int(n)}.{('75' if m[2].lower() == 'three' else '25')}", m.start())]))
     for m in re.finditer('(?i)\\b(an?|one|\\d+|two|three|four|five|six) ([a-z]+) and a half\\b(?! [a-z]*(?:dozen|of)\\b)', 句):
         n = Fraction(1) if m[1].lower() in ('a', 'an') else 數.取值(m[1], 相對=True)
         if n is not None and 文法部件.主型(m[2].lower()) in ('時間', '度量'):

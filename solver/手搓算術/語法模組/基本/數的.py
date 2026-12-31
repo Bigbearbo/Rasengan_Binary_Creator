@@ -3,7 +3,7 @@ import re
 from fractions import Fraction
 import 數詞
 import 螺旋語 as 語
-from 基本.共用 import 叫幾號, 主型, 是詞, 是次數, 實, 開頭那群, 號, 先行, 是份, 每一組的, 表, 成組物, 說別的, 又的字
+from 基本.共用 import 那段多久, 叫幾號, 主型, 是詞, 是次數, 實, 開頭那群, 號, 先行, 是份, 每一組的, 表, 成組物, 說別的, 又的字
 from 常識 import 問值
 _幾倍 = '(?i) (?:times )?as (?:many|much)\\b| times\\b| the (?:number|amount) of\\b'
 
@@ -213,7 +213,7 @@ def 認數(句, 文, 行們):
                 但 = t.i > 1 and 文[t.i - 1].text.lower() in ('but', 'except') and (文[t.i - 2].text.lower() == 'all')
                 出.append(語.行('數', 1, t.text, t.idx, 號(先行(t)), '除了' if 但 else '其中', '認數'))
     for t in 文:
-        if t.text.lower() in ('a', 'an') and t.dep_ == 'det' and (號(t.head) in 有) and (not any((d['跟'] == 號(t.head) and d['怎麼跟'] != '修' for d in 語.取欄(出, '數')))) and (not any((a <= t.idx < b for a, b in 蓋))):
+        if t.text.lower() in ('a', 'an') and t.dep_ == 'det' and (號(t.head) in 有) and (not 那段多久(t.head)) and (not any((d['跟'] == 號(t.head) and d['怎麼跟'] != '修' for d in 語.取欄(出, '數')))) and (not any((a <= t.idx < b for a, b in 蓋))):
             出.append(語.行('數', 1, t.text, t.idx, 號(t.head), '幾個', '認數'))
     for t in 文:
         if 號(t) in 有 and 問值.問(t.text, '一組幾個') and (成組物(t) is None) and (t.head.text.lower() == 'per' or t.dep_ == 'npadvmod' or any((c.text.lower() in ('each', 'every') for c in t.children))):
@@ -293,7 +293,7 @@ def 問數(句, 文, 行們):
         出.append(語.行('數', 'x', m[0], m.start(), 跟, 怎, '問數'))
         名 = next((t for t in 文 if 跟 and 號(t) == 跟), None)
         動 = next((a for a in (名.ancestors if 名 is not None else ()) if a.pos_ in ('VERB', 'AUX')), None)
-        if 名 is not None and (any((c.text.lower() in 表()['整組的字'] for c in 名.children)) or (動 is not None and 動.lemma_ == 'fill' and any((c.text.lower() in ('can', 'could') for c in 動.children)))):
+        if 名 is not None and (名.lemma_.lower() != 'number' and any((c.text.lower() in 表()['整組的字'] for c in 名.children)) or (動 is not None and 動.lemma_ == 'fill' and any((c.text.lower() in ('can', 'could') for c in 動.children)))):
             出.append(語.行('要', '裝滿幾組', '', 句[m.start():名.idx + len(名.text)], m.start(), '問數'))
         elif 名 is not None and (any((c.text.lower() in 表()['剩零頭的字'] for c in 名.children)) or (動 is not None and re.match('[\\w ]*\\b(?:left ?over|leftover)\\b', 句[名.idx:]))):
             出.append(語.行('要', '剩幾個', '', 句[m.start():名.idx + len(名.text)], m.start(), '問數'))

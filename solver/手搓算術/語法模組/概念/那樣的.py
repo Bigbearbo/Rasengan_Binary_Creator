@@ -18,7 +18,7 @@ def _那種(行: list, 句: str) -> list:
     for 號, d in 詞.items():
         位, 尾, 拿 = (int(d['位']), _尾(d), [])
         for m in 修:
-            if m['號'] == 號 and _用(m['修'], '跟前面同一種'):
+            if m['號'] == 號 and _用(m['修'], '跟前面同一種', '一樣的一批'):
                 起 = int(m['位'])
                 拿.append((起, 起 + len(m['修']) + 1))
         for r in 角:
@@ -35,7 +35,7 @@ def _那種(行: list, 句: str) -> list:
                     拿.append((頭 + 1, 位))
         幾 = any((n['跟'] == 號 and n['怎麼跟'] in ('幾個', '其中') and re.fullmatch('\\d+', n['值']) for n in 取('數')))
         if 拿 and (幾 or d['單複'] == '多'):
-            樣 = {m['修'].lower() for m in 修 if m['號'] == 號 and m['位'] != '' and (not _用(m['修'], '跟前面同一種', '指前面那個'))}
+            樣 = {m['修'].lower() for m in 修 if m['號'] == 號 and m['位'] != '' and (not _用(m['修'], '跟前面同一種', '一樣的一批', '指前面那個'))}
             出.append((單(d['原形'].lower()), 拿, 尾, 位, 幾, 樣))
     return 出
 
@@ -83,7 +83,7 @@ def 照題(題: str) -> str:
     import 接基本行
     import 題文正規
     from 形狀的邊 import 是形狀
-    if 接基本行.中文題(題) or not re.search('\\b(?:such|like th(?:at|is)|of th(?:is|at|ese|ose))\\b', 題):
+    if 接基本行.中文題(題) or not re.search('\\b(?:such|identical|similar|like th(?:at|is)|of th(?:is|at|ese|ose))\\b', 題):
         return 題
     句們 = 題文正規.切句(題)
     行 = [list(接基本行.基本行(s)) for s in 句們]

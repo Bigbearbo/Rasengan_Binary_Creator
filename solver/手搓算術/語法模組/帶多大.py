@@ -20,7 +20,7 @@ _每字 = '|'.join(sorted(查.用處的字('每一個')))
 _帶邊 = re.compile(f'(?<![\\w-]){_冠}{_名},? (?:with|(?:which|that) has) (?P<邊>(?:sides?|a side|a side length|side lengths) of {_數} {_長}(?: (?:{_每字}))?)(?=[,.]| (?:in|on|is|inside|at|near)\\b|$)')
 _前掛 = re.compile(f'(?<![\\w-]){_冠}(?:(?P<形>small|large|square|rectangular|big) )?(?P<多>{_幾乘}|{_數}[ -]square[ -][a-z]+) {_名}(?= (?:for|on|in|with|made|to|of his|of her|and)\\b|[,.]|$)')
 _形詞 = '|'.join(sorted(法.說尺寸的字('形'), key=len, reverse=True))
-_後掛 = re.compile(f'(?<![\\w-])(?P<冠>(?i:an?|the)) {_名},? (?:measuring )?(?P<多>{_幾乘}|{_數}[ -]{_長} (?:{_形詞})(?:(?:, and|,| and) {_數}[ -]{_長} (?:{_形詞}))+)(?=$| (?:is|was|are|were) )')
+_後掛 = re.compile(f'(?<![\\w-])(?P<冠>(?i:an?|the)) {_名},? (?:measuring )?(?P<多>{_幾乘}|{_數}[ -]{_長} (?:{_形詞})(?:(?:, and|,| and) {_數}[ -]{_長} (?:{_形詞}))+)(?=$| (?:is|was|are|were|has|had) )')
 _不拆 = re.compile("(?i)\\b(?:not|never|no|if|unless|without|instead|or|than|cuts?|cutting|removes?d?|digs?|dug|tears?|carves?d?|except|worth|increases?d?|reduces?d?)\\b|n't\\b")
 _剪掉一段 = re.compile(f'(?:[A-Z][a-z]+|[A-Z][a-z]* [a-z]+) cuts? {_數} {_長} (?:off|from) $')
 

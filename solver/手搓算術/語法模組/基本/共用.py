@@ -77,6 +77,8 @@ def 主型(t) -> str:
         return '時間'
     if 單位縮寫(t):
         return '度量'
+    if t.text.lower() in 表()['一個字的地方'] and any((c.dep_ == 'det' for c in t.children)):
+        return '地方'
     if t.pos_ == 'PROPN' and 叫幾號(t):
         return 文法部件.主型(t.text.lower())
     if t.pos_ == 'PROPN':
@@ -299,3 +301,14 @@ def 鋪在哪(介) -> bool:
     動 = 介.head
     後 = [c for c in 介.children if c.dep_ == 'pobj' and c.pos_ == 'NOUN']
     return 介.dep_ == 'prep' and 動.pos_ == 'VERB' and any((c.dep_ in ('dobj', 'nsubjpass') for c in 動.children)) and bool(後) and all((主型(x) not in ('時間', '度量', '錢') for x in 後))
+
+def 有幾(x) -> bool:
+    return any((c.dep_ == 'nummod' or (c.dep_ in ('predet', 'det', 'nmod') and c.text.lower() in ('half', 'quarter')) for c in x.children))
+
+def 做了那麼久(介, x) -> bool:
+    return 介.text.lower() in ('during', 'throughout') and 是時間(x) and 有幾(x) and (not any((c.dep_ in ('amod', 'advmod') for c in x.children)))
+
+def 那段多久(x) -> list:
+    if x.lemma_.lower() not in 表()['用處']['有多久的一段'] or 有幾(x):
+        return []
+    return [k for c in x.children if c.dep_ == 'prep' and c.text.lower() == 'of' for k in c.children if k.dep_ == 'pobj' and 是時間(k) and 有幾(k)]

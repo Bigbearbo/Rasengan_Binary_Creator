@@ -24,7 +24,8 @@
   "decrease": "減",
   "take": "減",
   "double": "倍",
-  "triple": "倍"
+  "triple": "倍",
+  "reduce": "減"
  },
  "幾之": {
   "sum": "加",
@@ -59,7 +60,8 @@
   "multiplied",
   "divided",
   "added",
-  "subtracted"
+  "subtracted",
+  "reduced"
  ],
  "過去": {
   "increased": "加",
@@ -67,7 +69,8 @@
   "multiplied": "乘",
   "divided": "除",
   "doubled": "倍",
-  "tripled": "倍"
+  "tripled": "倍",
+  "reduced": "減"
  },
  "得": [
   "give",
@@ -143,7 +146,9 @@
   "starting",
   "unknown",
   "secret",
-  "mystery"
+  "mystery",
+  "same",
+  "certain"
  ],
  "一開始": [
   "start",
@@ -185,5 +190,10 @@
   "choose",
   "pick",
   "have"
+ ],
+ "操作": [
+  "operation",
+  "step",
+  "change"
  ]
 }

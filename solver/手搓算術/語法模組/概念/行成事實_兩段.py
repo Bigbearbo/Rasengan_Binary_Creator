@@ -76,7 +76,7 @@ def _每段多長(句: _一句):
         return any((段(c) and _有(c['原形'], '單趟', '去向') for c in 句.詞.values()))
     if not 兩 and 回 and any((w.lower() in ('away', 'there') for w in 字)):
         return True
-    return False if 兩 and (not 兩[0]) or any((w.lower() == 'twice' for w in 字)) else None
+    return False if 兩 and (not 兩[0]) or (any((w.lower() == 'twice' for w in 字)) and any((__import__('文法部件').走動(v['原形']) for v in 句.動.values()))) else None
 
 def _快配哪段(句: _一句) -> list | None:
     段們 = [段 for _, 段 in 句.記號()]
@@ -187,7 +187,7 @@ def 一起說(句: str) -> bool:
 
 def 讀(寫, 誰或什麼) -> bool:
     if any((n['值'] == 'x' for n in 寫.料.數)):
-        return _問整趟(寫)
+        return _問整趟(寫) or _問從頭到尾(寫)
     句 = _一句(寫)
     名 = lambda d: 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
     動們 = [v for v in 句.動.values() if v['位'] and v['情形'] == '發生']
@@ -281,4 +281,28 @@ def _問平均多快(寫, 頭, 動, 幾) -> bool:
         寫.筆.用到('哪一段路', int(d['位']), int(d['位']) + len(d['原字']))
     for m in 料.修:
         寫.筆.用到('哪一段路', int(m['位']), int(m['位']) + len(m['修']))
+    return True
+
+def _問從頭到尾(寫) -> bool:
+    料 = 寫.料
+    幾 = [n for n in 料.數 if n['值'] != '1']
+    if len(幾) != 1 or 幾[0]['值'] != 'x' or len(料.動) != 1:
+        return False
+    (號, 動), = 料.動.items()
+    主, 從, 到 = (料.誰(號, 格) for 格 in ('主', '從', '到'))
+    if 動['原形'] not in ('pass', 'elapse') or not len(主) == len(從) == len(到) == 1 or 主[0] != 幾[0]['跟'] or (料.詞.get(主[0], {}).get('型別') != '時間'):
+        return False
+    頭, 尾 = (料.詞.get(從[0], {}), 料.詞.get(到[0], {}))
+    if 頭.get('原形') not in ('start', 'beginning') or 尾.get('原形') not in ('end', 'finish'):
+        return False
+    事們 = [料.誰(x, '內') for x in (從[0], 到[0])]
+    if any((len(x) != 1 or x[0] not in 料.詞 for x in 事們)) or len(料.詞) != 5 or 料.修:
+        return False
+    名 = lambda d: 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    甲, 乙 = (料.詞[x[0]] for x in 事們)
+    單 = 料.詞[主[0]]
+    寫.筆.寫('做量', '無', 動['原字'], 單['原字'], 寫.數(幾[0]), 角色=f"走·整趟·從{甲['原形']}·到{乙['原形']}", 依=(名(動), 名(單)))
+    for d in (*料.詞.values(), *料.字.values()):
+        寫.筆.用到('從頭到尾', int(d['位']), int(d['位']) + len(d['原字']))
+    寫.用字(('from', 'to', 'the', 'of'), '從頭到尾')
     return True

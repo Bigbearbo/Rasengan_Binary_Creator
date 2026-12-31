@@ -105,3 +105,31 @@ def 問碰面(問句: str) -> str:
     if len(幾) != 1 or 幾[0]['型別'] != '時間' or 幾[0]['原形'] == 'time' or (not {d['原形'] for d in 語.取欄(行, '動')} & {*字('碰面')}):
         return 問句
     return f"How many {幾[0]['原字']} does it take for them to meet?"
+
+def 從先走的算(問句: str, 前: str, 後: str):
+    import re
+    字們 = re.findall('[a-z0-9]+', 問句.lower())
+    if 'after' not in 字們:
+        迄 = next((i for i, w in enumerate(字們) if w in ('before', 'when', 'until')), 0)
+        前段 = {*字們[:迄]}
+        return bool(前段 & {*前.lower().split()} - {*後.lower().split()} or 'first' in 前段)
+    後段 = 字們[字們.index('after') + 1:]
+    走 = lambda w: any((w.startswith(x) for x in (*字('出發'), 'leav', 'left')))
+    k = next((i for i, w in enumerate(後段) if 走(w)), None)
+    if k is None:
+        return False
+    誰 = {w for w in 後段[:k] if w not in ('the', 'a', 'an', 's', 'has', 'have')}
+    頭, 尾 = ({*前.lower().split()} - {*後.lower().split()}, {*後.lower().split()} - {*前.lower().split()})
+    if not 誰:
+        次 = next((w for w in 後段[k + 1:] if w in 頭 | 尾), '')
+        return 次 in 頭
+    if 誰 & 頭 or 'first' in 誰 or 誰 & {'earlier', 'slower'}:
+        return True
+    return False if 誰 & 尾 or 誰 & {'second', 'later', 'it', 'faster', 'other'} else None
+
+def 從出發的地方(問句: str, 地: set) -> bool:
+    import re
+    if not re.search('\\bfrom\\b', 問句.lower()):
+        return True
+    m = re.search('\\bfrom (?:(?:the|their|its|his|her|same|where) )*([a-z]+)(?: ([a-z]+))?', 問句.lower())
+    return bool(m) and (m[1].startswith('start') or (m[1] in ('beginning', 'origin', 'home', 'they') and (m[1] != 'home' or 'home' in 地)) or bool({m[1], m[2]} & 地))

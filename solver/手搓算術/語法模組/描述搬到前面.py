@@ -549,7 +549,7 @@ def 休息說成停(句: str) -> list:
     if (m := re.fullmatch(f"(?P<誰>[A-Z][a-z]+|{字式('做事的代名詞')}|(?i:the|{字式('一個')}) [a-z]+) (?:takes?|took|has|have|had) (?P<每>an?|some|one) {停}(?: (?:for lunch|at noon))?\\.", 句)):
         return [(f"{_句(m['誰'])} {('rested' if ' took ' in 句 or ' had ' in 句 else 'rests')}.", [])]
     m = re.match(f"^(?P<前>(?P<誰>[A-Z][a-z]+|{字式('做事的代名詞')}|(?i:the|{字式('一個')}) [a-z]+)(?: [^,]*? from \\d[^,]*? to \\d[^, ]*(?: [ap]\\.?m\\.?)?(?:,? (?:and|but) (?:takes|took|has|had)|,? (?:with|including))| (?:takes?|took|has|have|had|gets?|got))) (?:{久})(?P<尾>(?: for lunch| at noon)?)\\.$", 句)
-    if not m or m['數'] == 'half':
+    if not m or m['數'] == 'half' or re.search('(?i)\\b(?:paid|unpaid)\\b', 句):
         return []
     數, 單 = (m['數'] or m['數二'], m['單'] or m['單二'])
     數 = '1' if 數 in ('one', 'an') else 數

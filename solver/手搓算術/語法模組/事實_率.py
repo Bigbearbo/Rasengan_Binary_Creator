@@ -287,6 +287,8 @@ class 率(一種):
     一個配幾個 = True
 
     def 補(self, 空, f, 看):
+        if 空['代號'] == f[6] and 空['缺'] == '數' and (空['原字'].split('@')[0].lower() in ('a', 'an')):
+            return ('1', 'a 就是一個')
         if 空['代號'] == f[4] and 空['缺'] == '誰或什麼':
             人們 = {x.號: x.多 for _, 們 in 看.帳.提到們 for x in 們 if x.類 in ('人', '動物')}
             if len(人們) > 1 or any(人們.values()):
