@@ -5,6 +5,7 @@ import os
 import re
 from fractions import Fraction as F
 from functools import lru_cache
+from 基本.查 import 字式
 _錢 = re.compile('\\$ ?(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?) (?:dollars?|bucks)\\b')
 _每個 = re.compile('(?i)^,? ?(?:each|apiece|(?:per|an?|for (?:each|every|one)|for an?|each|every) (?!loss|profit|gain|total|discount)(?:unit|(?:[a-z]+ )?[a-z]+))\\b')
 
@@ -63,7 +64,10 @@ def 讀(句: str, 底=None) -> list:
     成們, 句 = ([x[0] for x in 成們], ' '.join(先算再問.句們(句)))
     句 = re.sub('(?i)\\b(\\d+) (?:dozen|12)(?: of)? (?=[a-z])', lambda m: f'{int(m[1]) * 12} ', 句)
     if not re.search('\\d', 句) and (not any((字表()[k].search(句) for k in ('進', '賣', '差')))) and (not 成們):
-        return 不懂('少掉幾個沒說') if 字表()['壞了'].search(句) else []
+        return [語.行('買賣話', '少了沒說', '', '', '')] if 字表()['壞了'].search(句) else []
+    付了 = __import__('概念.收費', fromlist=['字表']).字表()['付了']
+    if re.search(f'(?i)\\b(?:more|less) than (?-i:[A-Z][a-z]+|(?:his|her|the|their|an?) [a-z]+) (?:did|does|{付了})\\b', 句):
+        return 不懂('跟別人付的比，不是賺賠')
     出 = []
     寫錢 = lambda 格, 值, 每: 出.append(語.行('買賣錢', 格, str(值), '每' if 每 else '整', *找(值)))
     話 = lambda 哪種, 什麼: 出.append(語.行('買賣話', 哪種, 什麼, '', ''))
@@ -85,6 +89,8 @@ def 讀(句: str, 底=None) -> list:
         句 = 句[:m.start()] + 'the rest' + 句[m.end():]
     if 字表()['其餘'].search(句):
         話('其餘', '')
+    if re.search('(?i)\\b\\d+ pairs? of ', 句):
+        句 = re.sub(f"(?i)\\b(?:an?|{字式('每一個')}) pair\\b(?! of)", 'each', 句)
     句 = re.sub('(?i)\\bpairs? of ', '', 句.strip().rstrip('.'))
     句 = re.sub('(?i)\\b(per|an?|each|every|all \\d+|\\d+) pairs?\\b', '\\1 pair', 句)
     for w in {w for m in re.finditer('\\b([A-Z][a-z]+) (?:[a-z]+ )?([a-z]+)\\b|\\bby ([A-Z][a-z]+)\\b', 句) for w in _人(m)}:
@@ -101,6 +107,8 @@ def 讀(句: str, 底=None) -> list:
     句 = re.sub('(?i)\\b(each|every) (?:1|one)\\b|^1 (?=(?:is |was )?(?:sells?|sold)\\b)', lambda m: m[1] or '', 句)
     if (m := re.match('([A-Z][a-z]+) ', 句)) and 句子成分.是人名(m[1]):
         話('人' if 字表()['賣'].search(句) and (not 字表()['進'].search(句)) else '原主', m[1])
+    if any((字表()['壞了'].search(x) and re.search(f"(?i)^(?:and |but )?{字式('沒說幾個')}\\b", x.strip()) and (not re.search('\\d|⟨', x)) for x in re.split('[,;] (?:and |but )?| and ', 句))):
+        話('少了沒說', '')
     for 段 in _段們(句):
         這段的 = [成們.pop(0) for _ in re.findall(塗掉幾成.記號, 段)]
         if (因 := _讀段(段, 這段的, 都每, 寫錢, 話, lambda 格, 值, 名: 出.append(語.行('買賣數', 格, str(值), 名, *找(值))))):
@@ -159,7 +167,7 @@ def _讀段(段: str, 成們: list, 都每: bool, 寫錢, 話, 寫數) -> str:
         格 = _哪格(段, m.start(), m.end())
         if not 格:
             return '一筆錢看不出是買的還是賣的'
-        if (單 := re.match('(?i),? ?(?:per|an?|for (?:each|every)|each|every) ([a-z]+)\\b', 段[m.end():])):
+        if (單 := re.match('(?i),? ?(?:per|an?|for (?:each|every)|each|every) (?!sold\\b)([a-z]+)\\b', 段[m.end():])):
             話('每單位', _單位名(單[1])) if _單位名(單[1]) else 話('每物', _幹(單[1]))
         elif (頭 := re.match('(?i)(?:each|every) ([a-z]+)\\b(?= (?:is |was )?(?:sells?|sold|costs?|goes|brings)\\b)', 段)):
             話('每物', _幹(頭[1]))
@@ -256,7 +264,7 @@ def _幾成(求: dict, 三: list, 要賺: list) -> tuple:
             raise
         底 = 們[0] * (幾.pop() if 每 else 1)
     return (差 / 底 * 100, f'{差} ÷ {底}')
-_泛稱 = ('item', 'piece', 'one', 'unit', 'copy', 'pair', 'thing')
+_泛稱 = ('item', 'piece', 'one', 'unit', 'copy', 'thing')
 
 class _不會(ValueError):
 
@@ -285,6 +293,8 @@ def _算(求: dict, 錢們: list, 數們: list, 話們: list) -> tuple:
             if not 說('單位') and (全們[0] * 數[f'{k}成']).denominator != 1:
                 raise _不會('幾成算出來不是整個的')
     失 = 數.get('失', F(0))
+    if 說('少了沒說') and (not {'失', '賣幾'} & {*數}) and any((每 for _, 每 in 帳['賣'])):
+        raise _不會('壞掉、沒了的有幾個', True)
     if len({*說('單位'), *說('每單位')}) > 1 or (說('每單位') and (not 說('單位'))) or (說('單位') and 說('每物')):
         raise _不會('說的不是同一種單位')
     if 要 == '問利' and (not 說死) and (not 帳['進']) and (not 帳['差']) and 帳['賣']:

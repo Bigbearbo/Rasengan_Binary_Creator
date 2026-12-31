@@ -1,6 +1,7 @@
 {
  "說明": "概念/符合條件的數.py 的說法表（視窗opus4號 2026-12-28）。句子先照基本行把數換成 #，再拿這裡的說法一段一段配；[項, 說法]，# 照出現的順序就是 甲、乙，@ 是哪一位。「誰」是後面的條件在說誰（和、積、大的那個）。加說法＝加一行。配完剩下的字只能是「可有可無」，不然整句不讀。",
  "就是它": [
+  "(?:the|that|its|his|her|their) (?:exact|actual|original|real|true|unrounded) (?:whole )?(?:price|cost|weight|mass|length|height|distance|attendance|population|count|total|amount|value|score|number)(?: of (?!(?:its|the) digits)(?:the |a |an )?(?!dollars|pounds|people)[a-z]+(?= is | are | in | has | be | could | ends |$))?",
   "(?:the |that |this |his |her |their |my |its |your )?(?:[a-z]+'s )?(?:mr\\.? |mrs\\.? |ms\\.? )?(?:[a-z]+'s )?(?:house|page|room|locker|jersey|bus|ticket|apartment|door|seat|player|key|route|bus route|quiz|test) (?:number|score)",
   "(?:the|that|this|his|her|my|your) (?!(?:[a-z]+(?:er|est)|least|most|first|last|middle|second|prime|even|odd|whole|square|total|same|two|three)\\b)[a-z]+ number(?! of)",
   "(?:his|her|its|my|your|[a-z]+'s) (?:age|number|count|total|score)",
@@ -186,6 +187,52 @@
   [
    "多幾",
    "# more than a multiple of #"
+  ]
+ ],
+ "捨": [
+  [
+   "末幾位",
+   "(?:the |its )?last # digits (?:of (?:it|the number|this number) )?(?:are|is) #"
+  ],
+  [
+   "位同",
+   "(?:all )?(?:# )?(?:of )?(?:(?:its|the) )?digits (?:of (?:it|the number) )?are (?:all )?(?:the same|identical|equal)"
+  ],
+  [
+   "捨到反",
+   "(?:(?:is |was |are |were |has been |have been |been |gets |being )?(?:correctly )?rounded|rounds?|rounding(?: it)?)(?: off)? (up |down )?to (?:about |exactly )?#(?: [a-z]+)?,? (?:when |if |after )?(?:it is |it's |they are |you are |being )?(?:rounded |rounding )?(?:off )?to the nearest #"
+  ],
+  [
+   "捨到反",
+   "# (?:[a-z'-]+,? ){0,6}?(?:when |if |after |once )?(?:it is |it was |it's |they are )?(?:rounded|rounding)(?: off)? to the nearest #"
+  ],
+  [
+   "捨到",
+   "(?:(?:is |was |are |were |has been |have been |been |gets |being )?(?:correctly )?rounded|rounds?|rounding(?: it)?)(?: off)?(?: [a-z]+){0,5}? (up |down )?to the nearest #(?: [a-z]+)?,? (?:[a-z'-]+ ){0,9}?#"
+  ],
+  [
+   "捨到",
+   "to the nearest #(?: [a-z]+)?,? (?:[a-z'-]+ ){0,9}?#"
+  ],
+  [
+   "捨位",
+   "(?:(?:is |was |are |were |has been |have been |been |gets |being )?(?:correctly )?rounded|rounds?|rounding(?: it)?)(?: off)?(?: [a-z]+){0,5}? to the nearest #"
+  ],
+  [
+   "捨位",
+   "to the nearest #"
+  ],
+  [
+   "捨果",
+   "(?:the |her |his |their |my )?(?:result|answer|rounded (?:number|value|amount|answer|count|total|result|weight|price)) (?:is|was|equals) #"
+  ],
+  [
+   "捨果",
+   "(?:rounds?|rounded) to #(?: this way)?"
+  ],
+  [
+   "捨果",
+   "(?:you|he|she|they|we|i) (?:get|gets|got) #"
   ]
  ],
  "樣": [
@@ -598,6 +645,16 @@
   "plant",
   "walk",
   "march"
+ ],
+ "量名": [
+  "cost",
+  "price",
+  "costs",
+  "weight",
+  "length",
+  "height",
+  "width",
+  "speed"
  ],
  "問最大": [
   "largest",

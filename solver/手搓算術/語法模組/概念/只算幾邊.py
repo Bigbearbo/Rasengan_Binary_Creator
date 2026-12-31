@@ -101,7 +101,10 @@ def 各多長(句: str, 是那種) -> list:
 
 def 圍了誰(句: str):
     _, 東西, 分 = _讀(句)
-    動們 = 分.get('動', [])
+    動們 = [v for v in 分.get('動', []) if v['原形'] not in ('want', 'plan', 'need', 'decide', 'hope')] or 分.get('動', [])
+    if len(動們) == 2 and 法.是圍物(動們[1]['原字'].lower()) and (int(動們[1]['位']) == int(動們[0]['位']) + len(動們[0]['原字']) + 1) and (not any((g['值'] not in ('1', *_說['全部']) for g in 分.get('數', [])))):
+        圈 = [w for g in 分.get('角', []) if g['號'] in (動們[0]['號'], 動們[1]['號']) and g['角色'] == '處' and (g['依據'] == 'around') for w in 分.get('詞', []) if w['號'] == g['誰']]
+        return (int(動們[1]['位']), int(圈[0]['位']), '') if len(圈) == 1 and 圈[0]['單複'] == '單' and (圈[0]['原形'] not in _說['邊']) and (動們[0]['情形'] not in ('沒做', '不能')) else None
     if len(動們) != 1 or 動們[0]['情形'] in ('沒做', '不能') or any((g['值'] not in ('1', *_說['全部']) and g['怎麼跟'] != '編號' and (g['值'] != '4') for g in 分.get('數', []))):
         return None
     詞 = {w['號']: w for w in 分.get('詞', [])}

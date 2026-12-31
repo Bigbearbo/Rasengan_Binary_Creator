@@ -168,7 +168,7 @@ def 補省的(句: str) -> str:
         後 = re.sub(' at (\\S+?)(?=[.,?]|$| and | from )', lambda n: f'{n[0]} {m[2]}' if _數(n[1]) else n[0], 句[m.end():])
         句 = 句[:m.end()] + 後
     句 = re.sub('\\bthe (largest|smallest|greatest|least|biggest) of (?:the|these|those) (?:[a-z]+ |\\d+ )?(?:[a-z]+ )??(number|integer)s\\b', 'the \\1 \\2', 句)
-    句 = re.sub('\\b([Tt]he (?:actual |straight |straight-line |total )?(?:distance|gap)) between them\\b', '\\1', 句)
+    句 = re.sub('\\b([Tt]he (?:actual |straight |straight-line |total )?(?:distance|gap)) between them\\b', '\\1', 句) if not {'after', 'later', 'hours', 'minutes', 'seconds'} & {*句.rstrip('?.').split()} else 句
     句 = re.sub('\\bapiece\\b', 'each', 句)
     return re.sub('\\b(doubles|triples|halves) with each (?=[a-z]+[.,?])', '\\1 each ', 句)
 
@@ -189,13 +189,88 @@ def 一群幾個人(句: str, 問: str='') -> str:
     頭 = re.fullmatch(f'(An?|The) ((?:[a-z]+ )?(?P<群>{群})) of (\\w+) ([a-z]+) ([a-z]+) (.+)\\.', 句)
     if 頭 and _數(頭[4]) and (m := re.fullmatch('joined by (\\w+) (?:more |new |other )?([a-z]+)', 頭[7])) and (頭[6] in ('is', 'was')) and _數(m[1]):
         return f"{頭[1]} {頭[2]} has {頭[4]} {頭[5]}. {_大(m[1])} more {m[2]} join the {頭['群']}."
+    if 頭 and _數(頭[4]) and (頭[6] in ('includes', 'included', 'has', 'had')) and (m := re.fullmatch('(\\w+) (?:[a-z]+ )?who ([^,]+)', 頭[7])) and _數(m[1]):
+        return f'{頭[1]} {頭[2]} has {頭[4]} {頭[5]}. {_大(m[1])} of them {m[2]}.'
     if 頭 and _數(頭[4]) and (_動形(頭[6]) in ('三', '過')) and (_動類(頭[6]) != '平分') and (not 頭[7].endswith(' each')) and any(map(_數, 頭[7].split())) and re.search(f"\\bthe {頭['群']}\\b", 問) and (not re.search(f'\\b(?:each|every|per|one|member|person|people|{_一個(頭[5])}|{頭[5]}|of \\d+)\\b', 問)) and (not _同類人(頭[5], 頭[7])):
         return f'{頭[1]} {頭[2]} has {頭[4]} {頭[5]}. The {頭[2]} {頭[6]} {頭[7]}.'
-    if (m := re.fullmatch(f'(An?|The) ((?:[a-z]+ )?(?:{群})) of (\\w+) ([a-z]+) ([a-z]+) (.+) (?:each|(?:per|for each|for every) (?:person|member))\\.', 句)) and _數(m[3]) and (_動形(m[5]) in ('三', '過')) and any(map(_數, m[6].split())):
+    說東西 = lambda 中: 句.endswith(' each.') and (len(re.findall('\\d+(?:\\.\\d+)?', 中)) > 1 or bool(re.search('\\b(?:at|for) (?:\\$ ?)?\\d', 中)))
+    if (m := re.fullmatch(f'(An?|The) ((?:[a-z]+ )?(?:{群})) of (\\w+) ([a-z]+) ([a-z]+) (.+) (?:each|(?:per|for each|for every) (?:person|member))\\.', 句)) and _數(m[3]) and (_動形(m[5]) in ('三', '過')) and any(map(_數, m[6].split())) and (not 說東西(m[6])):
         return f'{m[1]} {m[2]} has {m[3]} {m[4]}. Each {_一個(m[4])} {m[5]} {m[6]}.'
     if (m := re.fullmatch(f'Each ([a-z]+) (?:in|of|on) (an?|the) ((?:[a-z]+ )?(?:{群})) of (\\w+) ([a-z]+) (.+)', 句)) and _數(m[4]) and (_一個(m[5]) in (m[1], 'person')):
         return f'{_大(m[2])} {m[3]} has {m[4]} {(m[5] if _一個(m[5]) == m[1] else _多個(m[1]))}. Each {m[1]} {m[6]}'
     return 句
+_總量 = '(?:number|count)'
+_在哪 = '(?: (?:in|on|at|of) [^,]+?)?'
+
+def 說有幾個(句: str) -> str:
+    if (m := re.fullmatch(f'The {_總量} of ([a-z]+(?: [a-z]+)??)((?: (?:in|on|at) .+?)?) exceed(?:s|ed) the {_總量} of ([a-z]+(?: [a-z]+)?) by (\\w+)\\.', 句)):
+        if _數(m[4]):
+            return f'There are {m[4]} more {m[1]} than {m[3]}{m[2]}.'
+    塊 = [x for x in re.split(',? (?:and|while) (?=the (?:number|count) of )', 句.rstrip('.')) if x] if 句.endswith('.') else []
+    們 = [re.fullmatch(f'[Tt]he {_總量} of ([a-z]+(?: [a-z]+)??)((?: (?:in|on|at) .+?)?) (is|was) (\\w+)', x) for x in 塊]
+    if 們 and all((m and _數(m[4]) for m in 們)):
+        處 = re.sub('\\b(?:an?) ', 'the ', 們[0][2])
+        句 = ' '.join((f"There {('are' if m[3] == 'is' else 'were')} {m[4]} {m[1]}{m[2] or (處 if i else '')}." for i, m in enumerate(們)))
+    句 = re.sub('\\b(has|had|have|with|holds|owns|owned) an? (?:collection|set|supply|total) of (\\w+)(?= [a-z]+)', lambda m: f'{m[1]} {m[2]}' if _數(m[2]) else m[0], 句)
+    句 = re.sub("\\b([Nn]ow |[Tt]hen )?([A-Z][a-z]+)'s collection (?:totals|has|contains) (?=\\w+ [a-z]+)", '\\1\\2 has ', 句)
+    句 = re.sub('\\bconsist(s|ed)? of (\\w+)(?= [a-z]+)', lambda m: f"{ {'s': 'has', 'ed': 'had'}.get(m[1], 'have')} {m[2]}" if _數(m[2]) else m[0], 句)
+    句 = re.sub('\\b(\\w+) ([a-z]+s) (daily|weekly|monthly|hourly|a day|a week) and ([a-z]+) (\\w+) \\3(?=[.,])', lambda m: f'{m[1]} {m[2]} {m[3]} and {m[4]} {m[5]} {m[2]} {m[3]}' if _數(m[1]) and _數(m[5]) else m[0], 句)
+    句 = re.sub('\\b(every|each) single (?=[a-z]+)', '\\1 ', 句)
+    句 = re.sub('\\b(\\w+ [a-z]+) in addition to (?=(\\w+) [a-z]+)', lambda m: f'{m[1]} and ' if _數(m[2]) and _數(m[1].split()[0]) else m[0], 句)
+    if (m := re.fullmatch('(.+ (\\w+) (?:[a-z]+ )?([a-z]+)), each ([a-z]+ing) ([^,]+)\\.', 句)) and _數(m[2]) and (m[2] not in ('1', 'one')) and any(map(_數, m[5].split())):
+        import 詞形
+        if (原 := 詞形.動詞原形(m[4])) and (三 := (詞形.動詞變化(原) or {}).get('三')):
+            return f'{m[1]}. Each {_一個(m[3])} {三} {m[5]}.'
+    return 句
+
+def 兩個裡比較的(句: str) -> str:
+    m = re.fullmatch('The ([a-z]+er) of (?:the )?two ([a-z]+) ([a-z]+) (\\S+)( [a-z]+)?((?: [a-z]+)*?)(?:[;,]| and| while|, and|, while) (?:and |while )?the ([a-z]+er)(?: one)?(?: \\3)? (\\S+?)(?: [a-z]+)?((?: [a-z]+)*?)\\.', 句)
+    if not m or not _數(m[4]) or (not _數(m[8])) or (not m[5]):
+        return 句
+    return f'The {m[1]} {_一個(m[2])} {m[3]} {m[4]}{m[5]}{m[6]}. The {m[7]} {_一個(m[2])} {m[3]} {m[8]}{m[5]}{m[6]}.'
+
+def 問句放正(問: str, 前們: list) -> str:
+    誰 = {'her': 'she', 'his': 'he', 'their': 'they', 'its': 'it'}
+    做 = lambda w: 'do' if w.lower() in ('they', 'you', 'we') else 'does'
+    if (m := (re.fullmatch('(?:In|On) all (?:of )?the ([a-z]+)(?: together| combined)?, how many ([a-z ]+?) (?:are|were) there\\?', 問) or re.fullmatch('(?P<b>)How many ([a-z ]+?) (?:are|were)(?: there)? (?:in|on) all (?:of )?the ([a-z]+)\\?', 問))):
+        在, 什麼 = (m[3], m[2]) if m.re.groups == 3 else (m[1], m[2])
+        if 前們 and all((re.search(f'\\b{re.escape(_一個(在))}', x) for x in 前們 if any(map(_數, x.rstrip('.').split())))):
+            return f'How many {什麼} are there in all?'
+    if (m := re.fullmatch('Left with how many ([a-z ]+?) (?:is|was) ([A-Z][a-z]+|the [a-z]+)\\?', 問)):
+        return f'How many {m[1]} does {m[2]} have left?'
+    if (m := re.fullmatch("What (?:is|was) ([Hh]er|[Hh]is|[Tt]heir|[Ii]ts|[A-Z][a-z]+'s|the [a-z]+'s|the) (?:total )?((?:[a-z]+ )?[a-z]+) count( now| at this point| at the end)?\\?", 問)):
+        誰的 = 誰.get(m[1].lower()) or m[1].removesuffix("'s")
+        尾 = ' now' if m[3] else ''
+        return f'How many {_多個(m[2])} are there{尾}?' if 誰的 == 'the' else f'How many {_多個(m[2])} {做(誰的)} {誰的} have{尾}?'
+    if (m := re.fullmatch('What (?:is|was) the (?:total )?(?:number|count) of ([a-z]+(?: [a-z]+)?) (she|he|they|it|[A-Z][a-z]+) (?:has|have|had)( .+)?\\?', 問)):
+        return f"How many {m[1]} {做(m[2])} {m[2]} have{m[3] or ''}?"
+    if (m := re.fullmatch("(?:What (?:is|was) the (?:total )?(?:number|count) of ([a-z]+(?: [a-z]+)?)|How many ([a-z]+(?: [a-z]+)?) are(?: there)?) in ([A-Z][a-z]+)'s collection( now| at this point)?\\?", 問)):
+        return f"How many {m[1] or m[2]} does {m[3]} have{(' now' if m[4] else '')}?"
+    if (m := re.fullmatch('What (?:is|was) the (?:(?:combined|total|overall) count|combined number) of ([a-z]+(?: [a-z]+)?)((?: (?:in|on|at) .+)?)\\?', 問)):
+        return f'How many {m[1]} are there{m[2]} in all?'
+    問 = re.sub('^What (is|was) the count of ', 'What \\1 the number of ', 問)
+    if (m := (re.fullmatch('(?:Not counting|Excluding|Not including|Apart from|Other than) (?:the )?([a-z]+), how many (?:pieces of )?([a-z]+) (.+)\\?', 問) or re.fullmatch('(?P<a>)How many (?:pieces of )?([a-z]+) ([^,]+),? (?:not counting|excluding|not including) (?:the )?([a-z]+)\\?', 問))):
+        除, 什麼, 後 = (m[4], m[2], m[3]) if m.re.groups == 4 else (m[1], m[2], m[3])
+        return f"How many {('fruits' if 什麼 == 'fruit' else 什麼)} other than {除} {後}?"
+    if (m := re.fullmatch('(.+, )?[Cc]ount (?:every|each) ([a-z]+(?: [a-z]+)?)(?:, .+)?\\.', 問)):
+        return f"{m[1] or ''}{('how' if m[1] else 'How')} many {_多個(m[2])} are there in all?"
+    if (m := re.fullmatch('(.+, )?[Cc]ount both ([a-z]+ and [a-z]+)(?: together)?\\.', 問)):
+        return f"{m[1] or ''}{('how' if m[1] else 'How')} many {m[2]} are there in all?"
+    if (m := re.fullmatch('(If .+, )count the ([a-z]+)\\.', 問)):
+        return f'{m[1]}how many {m[2]} are there?'
+    問 = re.sub('^In how many (different )?orders can ', 'How many \\1orders can ', 問)
+    問 = re.sub('^How much money remains\\?$', 'How much money is left?', 問)
+    if (m := re.fullmatch('Of ([a-z]+ing [^,]+), what is the (probability|chance)\\?', 問)):
+        return f'What is the {m[2]} of {m[1]}?'
+    if (m := re.fullmatch('After how many ([a-z]+s) will (?:it|he|she|they|the [a-z]+) (?:hold|have|contain|own|reach) (\\w+ [a-z]+)( left| remaining)?\\?', 問)):
+        return f"How many {m[1]} will it take to have {m[2]}{(' left' if m[3] else '')}?"
+    if (m := re.fullmatch('How few ([a-z]+) can ((?:the )?[A-Za-z]+) use and still .+\\?', 問)):
+        return f'What is the least number of {m[1]} {m[2]} needs?'
+    if (m := re.fullmatch('(?:Express|Give|Find|What is) the total ([a-z]+) time in ([a-z]+)[.?]', 問)):
+        if m[1] not in ('working', 'elapsed', 'travel', 'driving') and (not m[1].endswith('ing')):
+            return f'How many {m[2]} do the {_多個(m[1])} last in all?'
+    from 基本.共用 import 表
+    return re.sub(f"\\b(?:{'|'.join(表()['一群人的字'])}) members\\b", 'people', 問)
 
 def 變了幾個(句: str) -> str:
     m = re.fullmatch('(There (?:are|were)|.+ (?:has|have)|.+ now (?:has|have)) (now )?(\\w+) (more|fewer) ([a-z]+(?: [a-z]+)??)( now)?( than (?:it did |there were )?(?:before|earlier))?\\.', 句)
@@ -270,6 +345,7 @@ def 先補好(題: str) -> str:
     if 接基本行.中文題(題):
         return 題
     句們 = 題文正規.切句(題)
+    句們 = [y for x in [*句們[:-1], *(問句放正(x, 句們[:-1]) for x in 句們[-1:])] for y in 題文正規.切句(兩個裡比較的(說有幾個(x)))]
     句們 = [哪一種幾個(前, s) for 前, s in zip(['', *句們], map(變了幾個, 句們))]
     新 = [補省的(括號裡的(x)) if 括號裡的(x) == x else ' '.join((補省的(y) for y in 題文正規.切句(括號裡的(x)))) for x in (一群幾個人(s, 句們[-1]) for s in 句們)]
     return ' '.join(新) if 新 != 題文正規.切句(題) else 題

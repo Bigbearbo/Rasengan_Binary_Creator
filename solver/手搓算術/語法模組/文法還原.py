@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 import 問句讀法
+import 答案規格
 import 題文正規
 _表 = json.loads((Path(__file__).resolve().parent / '文法還原.json').read_text(encoding='utf-8'))
 _或 = lambda k: '(?:' + '|'.join(sorted(_表[k], key=len, reverse=True)) + ')'
@@ -1031,7 +1032,10 @@ def 作答格式(題: str) -> str:
         末 = 前們.pop()
     if 前們 and 前們[-1].endswith('?') and _格式句.match(末) and 幾趴(末):
         末 = 前們.pop()[:-1] + ', expressed as a percentage?'
-    return ' '.join([*前們, _格式尾.sub('', 末)])
+    去尾 = _格式尾.sub('', 末)
+    if 去尾 != 末 and (答案規格.反推取捨(末) or re.fullmatch('(?i)what (?:is|are) (?:\\$?\\d[\\d,.]*|(?:this|that|the) number)\\?', 去尾)):
+        return ' '.join([*前們, 末])
+    return ' '.join([*前們, 去尾])
 
 def 剩的那幾個是什麼(題: str) -> str:
     import 詞形

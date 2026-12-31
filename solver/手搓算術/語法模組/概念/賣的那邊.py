@@ -25,7 +25,7 @@ def 拆花掉(文: str) -> tuple:
     return (m['賣'], m['花']) if m else ()
 
 def 問淨(文: str) -> bool:
-    return bool(re.match('(?i)(?:how much|how many dollars|what)\\b.*\\b(?:profit|left|remains?|remaining|after (?:paying|expenses|costs|the fee|fees))\\b', 文))
+    return bool(re.match('(?i)(?:how much|how many dollars|what)\\b.*\\b(?:profit|left|remains?|remaining|after (?:paying|expenses|costs|the fee|fees))\\b|[A-Za-z]+ .*\\b(?:earnings|income|revenue) after (?:subtracting|paying|deducting)\\b|by how (?:much|many dollars)\\b.*\\b(?:revenue|sales|income) exceeds?\\b', 文))
 
 def 做了什麼(文: str) -> list:
     m = re.fullmatch("(?:[A-Za-z']+ ){1,3}(?:also |then )?(?:makes?|made|bakes?|baked|draws?|drew|grows?|grew|sells?|sold|builds?|built|knits?|knitted|sews?|sewed|paints?|painted)(?: a total of)? (?P<樣>(?:\\d+|some|several) [^$]+)", 文.rstrip('. '))
@@ -59,6 +59,12 @@ def 半價的(文: str) -> tuple:
             return (m['錢'], 收費._單物(m['甲']), 收費._單物(m['乙']))
     return ()
 
+def 只說第幾個(文: str) -> tuple:
+    import 數詞
+    m = re.fullmatch('(?i)(?:an? |the )?(?:promotion|sale|offer|deal|coupon|store|shop) (?:gives?|makes?|sells?|offers?) (?P<每>the|every) (?P<第>[a-z]+)(?: (?:one|item))? (?:at |for )?(?P<價>half(?:[- ]price| off)|free)', 文.strip().rstrip('. '))
+    第 = m and 數詞.第幾.get(m['第'].lower())
+    return (第, '1/2' if m['價'].lower().startswith('half') else '0', m['每'].lower() == 'every') if 第 and 第 > 1 else ()
+
 def 第幾個的價(文: str) -> tuple:
     import 數詞
     m = re.fullmatch(f'(?i)(?P<前>.+?{_元}.*?),? (?:with|and|but) (?P<每>the|every) (?P<第>[a-z]+|\\d+(?:st|nd|rd|th))(?: [a-z]+)? (?:is |costs? |at |for )?(?:only )?(?P<價>half(?:[- ]price| off| the price)?|free|{_元})', 文.strip().rstrip('. '))
@@ -67,6 +73,15 @@ def 第幾個的價(文: str) -> tuple:
         return ()
     前 = re.search(f'(?i)\\b(?P<物>[a-z]+) (?:at|for) (?P<錢>{_元}) (?:each|apiece)$', m['前'])
     return (f"{前['物'].capitalize()} cost {前['錢']} each." if 前 else m['前'] + '.', 第, m['價'].lower(), m['每'].lower() == 'every')
+
+def 花在幾樣(文: str) -> tuple:
+    from . import 收費
+    筆 = f'{_元} (?:on|for) (?:an? |the |some |his |her |their )?[a-z]+(?: [a-z]+)?'
+    m = re.fullmatch(f"(?P<誰>(?:[A-Z][a-z]+|(?:The|An?) [a-z]+)) {收費.字表()['付了']} (?P<們>{筆}(?:, {筆})*,? and {筆})", 文.strip().rstrip('. '))
+    from 基本.查 import 字式, 用處的字
+    if not m or re.search(f"(?i)\\b(?:{字式('每一個')}|an? (?:{'|'.join(用處的字('一段時間'))}))\\b", m['們']):
+        return ()
+    return (m['誰'], [(x['錢'], x['名']) for x in re.finditer(f'(?P<錢>{_元}) (?:on|for) (?:an? |the |some |his |her |their )?(?P<名>[a-z]+(?: (?!and\\b)[a-z]+)?)', m['們'])])
 
 def 幾筆沒名字的(文: str) -> list:
     m = re.search(f'(?i)\\b(?:goods|items|things|purchases|products)(?: that)? (?:for|cost|costing|worth|at|are|were) (?P<們>{_元}(?:, {_元})*,? and {_元})(?! (?:each|apiece|per))', 文)

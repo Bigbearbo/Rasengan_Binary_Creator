@@ -28,7 +28,7 @@ def _換成串(句: str, 底: list) -> tuple:
     for 起, 字, v in 數們:
         if 起 < 尾:
             continue
-        串, 尾 = (串 + 句[尾:起] + '#', 起 + len(字))
+        串, 尾 = (串 + 句[尾:起] + '#' + (' dollars' if 字[:1] == '$' and 'nearest' in 句 else ''), 起 + len(字))
         值.append(v)
         位.append(起)
     串 = (串 + 句[尾:]).replace('"', '').replace('“', '').replace('”', '')
@@ -39,6 +39,7 @@ def _換成串(句: str, 底: list) -> tuple:
     串 = re.sub("(?i)\\b(the (?:[a-z]{3,}er|[a-z]{3,}est|first|last|middle)) (?:[a-z]+'s age|[a-z]+ number)\\b", '\\1 number', 串)
     for 式 in 字表()['就是它']:
         串 = re.sub(f'(?i)(?<!\\bone )(?<!\\btwo )(?<!# )\\b{式}\\b', 'it', 串)
+    串 = re.sub('(?i)\\b(digits?) of (?:the|this|that|my|his|her) (?:original |exact )?number(?= is | are )', '\\1', 串)
     return (' '.join(串.lower().rstrip('.?!').replace(',', ' , ').split()).replace(' ,', ','), 值, 位)
 
 class _讀者:
@@ -49,7 +50,7 @@ class _讀者:
         self.行, self.誰們, self.組名 = ([], [], '')
 
     def 分開問句(self) -> tuple:
-        m = re.search('(?:^|, |; |: )(?:so )?(?:what|which|how|find)\\b.*$', self.串)
+        m = re.search('(?:^|, |; |: )(?:so )?(?:at (?:least|most) )?(?:what|which|how|find)\\b.*$', self.串)
         起 = m.start() if m else 0 if self.串.split(' ', 1)[0] in _命令() else len(self.串)
         return (self.串[:起], re.sub('^(?:so )', '', self.串[起:].lstrip(',;: ')))
 
@@ -161,7 +162,20 @@ def _配全部(r: _讀者) -> None:
     def 誰(項, m, v, 用):
         r.誰們.append((m.start(), m.end(), 項))
         return True
-    for 類, 做 in (('位', 位), ('餘', 餘), ('分組', 分組), ('群', 群), ('兩數', 兩數), ('整除', 整除), ('範圍', 範圍), ('樣', 樣), ('誰', 誰)):
+
+    def 捨(項, m, v, 用):
+        if 項 == '位同':
+            for x, i in zip(v, 用):
+                r.寫('幾位', x, 用=[i], 起=m.start())
+            r.寫(項, 起=m.start())
+        elif 項 in ('捨位', '捨果', '末幾位'):
+            r.寫(項, *v, 用=用, 起=m.start())
+        else:
+            位, 成 = 用[::-1] if 項 == '捨到反' else 用
+            名 = re.match('# ((?!when|if|to|after|once|on|in|at|for)[a-z]+)', r.原串[r.號[成]:])
+            r.寫('捨到', r.值[位], r.值[成], next((g.strip() for g in m.groups() if g), ''), 名=名[1] if 名 else '', 用=用, 起=m.start())
+        return True
+    for 類, 做 in (('位', 位), ('餘', 餘), ('分組', 分組), ('群', 群), ('兩數', 兩數), ('捨', 捨), ('整除', 整除), ('範圍', 範圍), ('樣', 樣), ('誰', 誰)):
         r.配(類, 做)
     if r.號 and r.串[r.號[0]] == '#' and (r.值[0] == 2) and {'和', '積', '差'} & {x[2] for x in r.誰們} and (not any(('｜有幾個｜' in 行 for _, 行 in r.行))) and all((r.號[0] < x[0] for x in r.誰們)):
         r.寫('有幾個', 2, '幾個', 用=[0], 起=r.號[0])
@@ -191,7 +205,7 @@ def 讀(句: str, 底: list) -> list:
         return 沒讀
     剩字 = _字們(r.串[:len(前)] if 問 else r.串)
     行們 = r.寫好(len(前) if 問 else None)
-    if {*剩字} & {*字表()['危險']}:
+    if {*剩字} & {*字表()['危險']} - ({*字表()['量名']} if any(('｜捨到｜' in x for x in 行們)) else set()):
         return 沒讀 if r.行 else []
     名 = ''
     if not 行們 and (not 問) and (not 要哪個):
@@ -264,6 +278,8 @@ def _讀問(剩字: list, 問串: str, 何: str, 緊接條件: bool) -> str:
         何 = '都'
     if 何 == '那個' and (奇偶 := re.search('\\bthe (even|odd) (?:one|number|integer)\\b', 問串)):
         何 = {'even': '偶的', 'odd': '奇的'}[奇偶[1]]
+    if 何 in ('最大', '最小') and (m := re.search('\\b(?:whole |possible |exact |actual )*number of ([a-z]+(?: [a-z]+)??)(?= (?:that|it|he|she|they|you|the|who|which|could|can|there|in|at|on)\\b|$)', 問串)):
+        return 語.行('求符合', 何, m[1], '', '') if not {*剩字} & {*表['危險']} - {*表['問最大'], *表['問最小'], *表['量名']} else ''
     險 = {*表['危險']} - {*表['問最大'], *表['問最小'], *表['問合起來']}
     if {*剩字} & 險:
         return ''
@@ -271,7 +287,11 @@ def _讀問(剩字: list, 問串: str, 何: str, 緊接條件: bool) -> str:
         何 = '都'
     if 原字[:2] == ['how', 'old']:
         return 語.行('求符合', 何, '', '', '')
+    if (m := re.search('^at (least|most) how many (?:whole )?([a-z]+)', 問串)):
+        return 語.行('求符合', {'least': '最小', 'most': '最大'}[m[1]], m[2], '', '')
     if 原字[:2] == ['how', 'many']:
+        if any((w.startswith('whole-') for w in 原字[2:])):
+            return 語.行('求符合', '幾個', '', '', '')
         後 = [w for w in 原字[2:] if w not in ('even', 'odd', 'whole', 'positive', 'prime', 'different')]
         名 = 後[0] if 後 else ''
         段 = []
@@ -312,6 +332,12 @@ def _合(d: dict, n, 含頭尾: bool) -> bool:
     n = int(n)
     位 = lambda k: n // 10 ** int(k) % 10
     match 項:
+        case '捨到':
+            return (n + 甲 / 2) // 甲 * 甲 == 乙 and {'up': n < 乙, 'down': n > 乙}.get(d['丙'], True)
+        case '末幾位':
+            return n % 10 ** int(甲) == 乙
+        case '位同':
+            return len({*str(n)}) == 1
         case '倍數':
             return n % 甲 == 0
         case '因數':
@@ -359,6 +385,8 @@ def _到頂(d: dict) -> F | None:
         return F(d['甲'])
     if d['項'] in ('介', '到'):
         return F(d['乙'])
+    if d['項'] == '捨到':
+        return F(d['乙']) + F(d['甲'])
     return F(10 ** int(d['甲']) - 1) if d['項'] == '幾位' else None
 
 def _量(組: tuple, 誰: str) -> list:
@@ -427,8 +455,17 @@ def _算(求: dict, 們: list) -> tuple:
     們 = [d for d in 們 if d['項'] not in ('有幾個', '閒話', '要的是', '說的是')]
     if not 們:
         raise ValueError(題目沒說('這個數有什麼條件，沒說'))
+    捨位, 捨果 = ([d for d in 們 if d['項'] == 項] for 項 in ('捨位', '捨果'))
+    if 捨果 and (not 捨位) and (到 := {d['乙'] for d in 們 if d['項'] == '捨到'}) and ({d['甲'] for d in 捨果} <= 到):
+        們, 捨果 = ([d for d in 們 if d not in 捨果], [])
+    if 捨位 or 捨果:
+        if len({d['甲'] for d in 捨位}) != 1 or len({d['甲'] for d in 捨果}) != 1:
+            raise ValueError(題目沒說('四捨五入到哪一位、變成多少，沒說全'))
+        們 = [d for d in 們 if d not in 捨位 and d not in 捨果] + [{**捨位[0], '項': '捨到', '乙': 捨果[0]['甲']}]
+    if any((d['項'] == '捨到' and F(d['乙']) % F(d['甲']) for d in 們)):
+        raise ValueError('四捨五入以後不會是這個數')
     連著的 = any((d['乙'] == '連續' for d in 群))
-    名們 = {d['名'] for d in 們 if d['名'] and d['名'][0] != '~'} if not 群 or 連著的 else set()
+    名們 = {d['名'] for d in 們 if d['名'] and d['名'][0] != '~' and (d['項'] != '捨到' or 求['名'])} if not 群 or 連著的 else set()
     if len(名們) > 1 or (not 連著的 and bool(名們) != bool(求['名'])) or (求['名'] and (not all((_同(x, 求['名']) for x in 名們)))):
         raise ValueError('問的和前面說的不是同一種東西')
     if 求['名'] and any((_同(w, 求['名']) for d in 們 if d['名'][:1] == '~' for w in d['名'][1:].split())):

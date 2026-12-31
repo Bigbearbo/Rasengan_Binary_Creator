@@ -183,6 +183,8 @@ def 拆(句: str) -> list:
     同時 = re.search('\\bsame time\\b', 文)
     出發 = '|'.join((f'{x}s?' for x in (*字('出發'), 'leave', 'take off', 'set (?:out|off)')))
     地 = re.search(f"\\b(?:from|at|leaves?|{_走掉了()}|(?:{出發})(?: [a-z]+ing)? in|out of) the same (?!(?:{'|'.join(字('不是地方'))})\\b)[a-z]+", 文) or _找(文, {'同處': 字('同處')}) or ((向 or 同時 or (not re.search('\\b(?:leave|take|set|depart)', 文))) and re.search(f'\\b(?:{出發})\\b(?: [a-z]+ing)?(?: (?:at|from|in))? (?:the|an?) (?!same|opposite)[a-z]+', 文))
+    if not 向 and 地 and _找(文, {'同': 字('同一條路')}):
+        向 = '同向'
     if 向 == '靠近' or (any(誰們) and (not re.search('\\bsame\\b', 文))):
         地 = None
     if len(速) == 2 and all(誰們) and (not (向 or 隔 or 地)) and (_正名(誰們[0]) != _正名(誰們[1])):

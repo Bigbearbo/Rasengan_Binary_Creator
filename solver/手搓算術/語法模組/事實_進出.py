@@ -126,7 +126,11 @@ def 算(要, 事們, 看) -> tuple | None:
     久 = _多久(要, 事們, 看, {f[3] for f, _ in 流們})
     if 久 is None:
         return (None, '進出了多久，沒說清楚')
-    倍們 = [F(1) if _單位(f[5]) == _單位(要[5]) else 單位換算.倍(_單位(f[5])[0], _單位(要[5])[0]) for f in 算的]
+    裡面 = {x.partition('·of·')[2] for x in (*(str(f[5]) for f in 算的), str(要[5]))} - {''}
+    只看單位 = lambda x: str(x)
+    if len(裡面) == 1:
+        只看單位 = lambda x: str(x).partition('·of·')[0]
+    倍們 = [F(1) if _單位(只看單位(f[5])) == _單位(只看單位(要[5])) else 單位換算.倍(_單位(只看單位(f[5]))[0], _單位(只看單位(要[5]))[0]) for f in 算的]
     if None in 倍們:
         return (None, '進出的單位跟問的對不起來')
     每分 = [(1 if f in 進 or 哪邊 == '流出' else -1, F(str(f[7])) * 倍 / (_單位(f[6])[1] * _每幾(f))) for f, 倍 in zip(算的, 倍們)]

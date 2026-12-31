@@ -248,6 +248,7 @@ def 讀(句: str, 底=None) -> list:
         文 = f"{m['東'] or 'It'} has a ⟨0⟩ {m['名']}" + f", then a ⟨0⟩ {m['名']}" * (1 if m['幾'].lower() in ('two', '2') else 2) + '.'
     if (m := re.match(f"(?i)^(?P<東>.+? (?:gets?|has|receives?|is given)) (?P<幾>two|2|three|3) (?:successive|consecutive|separate|back-to-back) (?P<名>{字表()['降的名字']}|{字表()['升的名字']})s of ⟨0⟩(?: each)?\\.$", 文)):
         文 = f"{m['東']} a ⟨0⟩ {m['名']}" + f", then a ⟨0⟩ {m['名']}" * (1 if m['幾'].lower() in ('two', '2') else 2) + '.'
+    文 = re.sub('(?i) in (?:the (?:first|second|third|fourth)(?: (?:year|month|week))?|(?:year|month|week) \\d+)(?=[ ,.])', '', 文)
     出, 段們 = ([], [])
     if any((_有('又變未定', 段) and (not _數.search(段)) and (not _有('不碰', 段)) for 段 in _段們(文))):
         return [語.行('不懂', 我, '又變一次，沒說變多少', '')]
@@ -463,7 +464,8 @@ def _一次(段: str, m, 成們: list, 找) -> tuple:
     後二 = re.sub('(?i) (?:from|on) the [a-z-]+ (?:price|cost|value|bill|amount)\\b', '', 後二)
     if _有('比的是別樣', 後, '^[^;]*?') or (元 and _有('比的是別樣', 前)):
         return ('', '比的是另一樣東西的價錢')
-    往 = '降' if _有('扣掉', 段) else '升' if _說的是稅(前) else _往(前二 + 段[m.start():m.end()] + 後二, len(前二), len(前二) + m.end() - m.start())
+    接著 = not _數.search(前) and re.match('(?i) on (?:the|its|that) (?:new|resulting|increased|higher|larger|updated) (?:balance|amount|total|value)\\b', 後)
+    往 = '同' if 接著 else '降' if _有('扣掉', 段) else '升' if _說的是稅(前) else _往(前二 + 段[m.start():m.end()] + 後二, len(前二), len(前二) + m.end() - m.start())
     if not 往 and re.match('(?i)^(?:then |again )?by\\b', 段.strip()) or re.match('(?i)^(?:then |again )?by (?:another |a further |an additional )?(?:⟨\\d+⟩|\\$ ?\\d+(?:\\.\\d+)?) (?:more|further|again)\\b', 段.strip()):
         往 = '同'
     if not 往:

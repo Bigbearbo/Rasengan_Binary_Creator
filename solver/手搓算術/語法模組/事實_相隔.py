@@ -49,6 +49,43 @@ def _走向彼此(事們: list, 甲, 乙) -> list:
         return 事們
     return [[*f[:6], '靠近', *f[7:]] if f[0] == '相隔' and f[6] == '走向' else f for f in 事們]
 
+def _各朝一邊(事們: list, 甲, 乙) -> list:
+    from 概念.相隔 import 字
+    朝 = {f[3]: str(f[4]).lower().removesuffix('ward') for f in 事們 if f[0] == '相隔' and f[6] == '朝'}
+    別的 = [f for f in 事們 if f[0] != '相隔' or f[6] != '朝']
+    if {*朝} != {甲, 乙}:
+        return 別的
+    向 = '同向' if 朝[甲] == 朝[乙] else '離開' if 字('對面')[朝[甲]] == 朝[乙] else ''
+    樣 = next((f for f in 事們 if f[0] == '相隔' and f[6] == '朝'))
+    return [*別的, [*樣[:4], '互相', 樣[5], 向, '無', '無']] if 向 else 別的
+
+def _落在後面(事們: list, 兩趟, 看) -> list:
+    出 = []
+    for f in 事們:
+        別 = [t.主 for t in 兩趟 if t.主 != f[3]]
+        出.append([*f[:3], 別[0], '無', f[5], '領先', *f[7:]] if f[0] == '相隔' and f[6] == '落後' and (f[8] not in ('無', 'x', '同處')) and (len(別) == 1) else f)
+    return 出
+
+def _第幾次(看) -> int:
+    import 數詞
+    問 = next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '').lower().rstrip('?').split()
+    if 'again' in 問:
+        return 0
+    return next((數詞.第幾[a] for a, b in zip(問, 問[1:]) if b == 'time' and a in 數詞.第幾), 1)
+
+def _繞圈(要, 向: set, 事們: list, 甲, 乙, 看) -> tuple:
+    from 事實_做量 import 叫名, 單位
+    from 概念.相隔 import 字
+    圈 = [f for f in 事們 if f[0] == '尺寸' and f[4] == '長' and (f[6] != 'x') and (f[3] in 看.提過) and {*看.提過[f[3]].字.lower().split()} & {*字('繞圈')}]
+    同處 = any((f[0] == '相隔' and f[8] == '同處' for f in 事們))
+    if len(圈) != 1 or 向 not in ({'離開'}, {'同向'}) or 看.同問 or (not 同處) or (not (次 := _第幾次(看))):
+        return ()
+    if 向 == {'同向'} and 甲.速[1] == 乙.速[1]:
+        return (None, 題目沒說('一樣快，不會再碰面'))
+    快, 慢 = (叫名(t, '速') for t in sorted((甲, 乙), key=lambda t: -t.速[1]))
+    一時 = f"({快} {('+' if 向 == {'離開'} else '-')} {慢})"
+    return (f'{次} * {F(str(圈[0][6])) * 單位(圈[0][5])[1]} / {一時} / ({單位(要[-2])[1]})', '')
+
 def _早走的(f, 兩趟):
     from 事實_做量 import 換成
     if f[0] != '相隔' or f[6] != '領先' or f[8] in ('無', 'x', '同處') or (not (時 := 換成(str(f[7]).rstrip('s')))) or (時[0] != '時'):
@@ -63,7 +100,7 @@ class 相隔(一種):
     名, 看同問, 分單複, 整句歸我, 重播欄 = ('相隔', True, False, True, ('甲', '乙', '動', '方向', '單位', '值'))
 
     def 可寫(self, 文們):
-        return {'無', '互相', '另一個', '走向', '從', '同處', '靠近', '離開', '同向', *_問的, *(字.replace(' ', '·') for 格, _, 字 in 文們 if 格 == '依')}
+        return {'無', '互相', '另一個', '走向', '從', '朝', '同處', '靠近', '離開', '同向', *_問的, *(字.replace(' ', '·') for 格, _, 字 in 文們 if 格 == '依')}
 
     def 旁邊的人(self, 參, 代):
         return [p for p in 參[:2] if p != 代] if 代 in 參 else None
@@ -106,10 +143,15 @@ class 相隔(一種):
         if 因:
             return (None, 因)
         從 = {f[3]: (f[4], f[8]) for f in 事們 if f[0] == '相隔' and f[6] == '從'}
-        事們 = _走向彼此([f for f in 事們 if f[0] != '相隔' or f[6] != '從'], 甲.主, 乙.主)
+        事們 = _走向彼此([f for f in _各朝一邊(事們, 甲.主, 乙.主) if f[0] != '相隔' or f[6] != '從'], 甲.主, 乙.主)
         if (晚們 := [f for f in 事們 if f[0] == '相隔' and f[6] == '落後' and (_單位(f[7])[0] == '時') and (f[8] not in ('無', 'x'))]):
             return self._晚出發的(要, 晚們, 甲, 乙, 事們, 從, 看)
+        事們 = _落在後面(事們, (甲, 乙), 看)
         向 = {f[6] for f in 事們 if f[0] == '相隔'} - {'無'}
+        if '碰面' in 要 and (繞 := _繞圈(要, 向, 事們, 甲, 乙, 看)):
+            return 繞
+        if '碰面' in 要 and _第幾次(看) != 1:
+            return (None, '碰面以後又怎麼走，沒說清楚')
         事們 = [_早走的(f, (甲, 乙)) for f in 事們]
         起, 因 = _起點(事們, 看)
         前們 = {f[3] for f in 事們 if f[0] == '相隔' and f[6] == '領先'}
@@ -233,7 +275,7 @@ class 相隔(一種):
         快們 = [f for f in 事 if f[0] == '做率']
         self.長單, self.時單 = ({幾個的(f[格]) for f in 快們} for 格 in (5, 6))
         self.一先一後 = any((f[0] == '相隔' and f[6] == '落後' and 是時間(幾個的(f[7])) for f in 事))
-        return any((f[0] == '相隔' and f[6] != '從' for f in 事))
+        return any((f[0] == '相隔' and f[6] not in ('從', '朝') for f in 事))
 
     def 換問句(self, 問句):
         import 兩個在動 as 概

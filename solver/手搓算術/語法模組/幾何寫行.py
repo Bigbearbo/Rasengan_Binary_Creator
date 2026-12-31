@@ -10,6 +10,7 @@ import 占位讀者
 import 切成幾份
 import 形狀的邊
 import 面和底
+import 螺旋語
 from 基本 import 查
 from 讀者寫行 import 一句
 _性 = {'長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '剩面積', '稜和', '空', '底周', '用量'}
@@ -379,6 +380,45 @@ def _挖掉(句: str) -> list[str]:
     筆.寫('佔', 塊, 小名, '整塊', '1', 角色='挖掉', 依=tuple((d for d in 筆.數 if d.值 is None)))
     return _交代(筆)
 
+def _鋪滿(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 鋪滿
+    if not (得 := 鋪滿.看(接基本行.基本行(句))):
+        return []
+    地, 地邊, 片, 片邊 = 得
+    筆 = 一句(句, '幾何量')
+    格 = lambda d: 筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    數 = lambda n: next((d for d in 筆.數 if d.位 == int(n['位'])))
+    其 = re.search('\\bit\\b', 句, re.I)
+    塊 = 格(地) if 地 else 筆.空('東西', 其.start(), 其[0]) if 其 else 筆.空('東西')
+    if 地邊:
+        單 = 格(地邊[1])
+        筆.寫('尺寸', 塊, '邊', 單.字, 數(地邊[0]), 角色='尺寸', 依=(單,))
+    單 = 格(片邊[1])
+    筆.寫('切', 塊, 格(片), 單.字, 數(片邊[0]), 角色='鋪滿', 依=(單, *(d for d in 筆.數 if d.值 is None)))
+    return _交代(筆)
+
+def _幾塊合問(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 幾塊合問
+    if not (得 := 幾塊合問.問(接基本行.基本行(句))):
+        return []
+    種, 們, 幾, 單, 圍 = 得
+    if not 圍 and any((x.startswith('(尺寸合 ') for x in _通用(句))):
+        return []
+    筆 = 一句(句, '幾何量')
+    格 = lambda d: 筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    x, 物 = (next((d for d in 筆.數 if d.字 == 'x')), 格(們))
+    m = re.search(f'\\bx (square [a-z]+)|\\bin (square [a-z]+)', 句)
+    單 = 筆.名(*m.span(1 if m[1] else 2)) if m and 種 == '面積' else 格(單) if 單 else None
+    依 = (*((單,) if 單 else ()), *(d for d in 筆.數 if d is not x))
+    if 圍:
+        筆.寫('圍', 格(圍), 物, 角色='圍起來')
+        筆.寫('尺寸', 格(圍), '圍長', 單.字 if 單 else '沒寫', x, 角色='尺寸', 依=依)
+    else:
+        筆.寫('尺寸', 物, 種, 單.字.replace(' ', '_') if 單 else '沒寫', x, 角色='尺寸', 依=依)
+    return _交代(筆)
+
 def _稜架(句: str) -> list[str]:
     import 接基本行
     from 概念 import 圍一圈, 稜架
@@ -414,6 +454,8 @@ def _稜架(句: str) -> list[str]:
     if 多:
         單 = 筆.名(*單.span(1))
         筆.寫('尺寸', 格(得[1]), '邊', 單.字, 多[0], 角色='尺寸', 依=(單,))
+        if 得[0] is 得[1] and any((m['號'] == 得[1]['號'] and 法.圖形是哪種(m['修'].lower()) == '正方體' for m in 螺旋語.取欄(底, '修'))):
+            筆.寫('尺寸', 格(得[1]), '形正方體', '沒寫', '1', 角色='尺寸')
     return _交代(筆)
 
 def _沿邊放(句: str) -> list[str]:
@@ -436,7 +478,7 @@ def _沿邊放(句: str) -> list[str]:
         return []
     別的 = tuple((d for d in 筆.數 if d.位 not in 有數))
     for n, 幾邊 in 們:
-        筆.寫('沿邊', 格(物), 格(地) if 地 else 筆.空('東西'), 數[int(n['位'])] if n else '沒寫', str(幾邊) if 幾邊 else '沒寫', '算' if 角上 else '沒寫', 角色='有', 依=別的)
+        筆.寫('沿邊', 格(物), 格(地) if 地 else 筆.空('東西'), 數[int(n['位'])] if n else '沒寫', str(幾邊) if 幾邊 else '沒寫', 角上 if isinstance(角上, str) else '算' if 角上 else '沒寫', 角色='有', 依=別的)
         別的 = ()
     return _交代(筆)
 
@@ -486,7 +528,7 @@ def _圍一圈(句: str) -> list[str]:
     return _交代(筆)
 
 def 讀(句: str) -> list[str]:
-    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句) or _稜架(句) or _挖掉(句))):
+    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句) or _稜架(句) or _挖掉(句) or _鋪滿(句) or _幾塊合問(句))):
         return 行們
     if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句) or _少圍的(句))):
         return 說

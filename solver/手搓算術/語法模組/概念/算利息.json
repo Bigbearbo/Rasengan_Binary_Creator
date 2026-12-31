@@ -52,6 +52,7 @@
   "repay",
   "owe",
   "in (?:the )?bank",
+  "in the club",
   "worth",
   "total amount(?! of interest)",
   "final amount",
@@ -64,7 +65,7 @@
   "its value"
  ],
  "連本帶利": [
-  "(?:with|including|plus|and) (?:the |all )?interest"
+  "(?:\\(?principal )?(?:with|including|plus|and) (?:the |all )?interest"
  ],
  "問別的": [
   "rate",
@@ -77,18 +78,6 @@
   "each",
   "per (?:year|month)",
   "every"
- ],
- "一直長": [
-  "grows?(?: by)?",
-  "increases?(?: by)?",
-  "rises?(?: by)?"
- ],
- "一直少": [
-  "shrinks?(?: by)?",
-  "decreases?(?: by)?",
-  "declines?(?: by)?",
-  "falls?(?: by)?",
-  "drops?(?: by)?"
  ],
  "每期": {
   "yr": "year",

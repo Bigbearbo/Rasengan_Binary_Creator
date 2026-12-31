@@ -90,9 +90,11 @@ def _換便宜(文: str, 找) -> list:
     import 螺旋語 as 語
     from 基本.查 import 字式
     們 = list(_數.finditer(文))
-    if len(們) != 3 or not all((m['甲'] or m['乙'] for m in 們)) or (not _有('本錢', 文[:們[0].start()])) or (not re.fullmatch(f"(?i).*\\b{字表()['換便宜']} (?:the (?:cost|price|fare) of )?{字式('每一個')} [a-z]+(?: (?:cost|price|fare))? from ", 文[們[0].end():們[1].start()])) or (文[們[1].end():們[2].start()].strip() != 'to'):
+    if len(們) != 3 or not all((m['甲'] or m['乙'] for m in 們)) or (not _有('本錢', 文[:們[0].start()])) or (not re.fullmatch(f"(?i).*\\b[a-z]+(?: down)? (?:the (?:cost|price|fare) of )?{字式('每一個')} [a-z]+(?: (?:cost|price|fare))? from ", 文[們[0].end():們[1].start()])) or (文[們[1].end():們[2].start()].strip() != 'to'):
         return []
     本, 高, 低 = (m['甲'] or m['乙'] for m in 們)
+    if F(高) <= F(低):
+        return []
     return [語.行('本錢', 本, *找(本)), 語.行('一個', '賣', 高, '', *找(高)), 語.行('一個', '做', 低, '', *找(低))]
 
 def _賣(文: str, 找) -> list:

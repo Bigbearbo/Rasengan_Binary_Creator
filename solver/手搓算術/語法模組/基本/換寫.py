@@ -88,23 +88,88 @@ def 長乘寬的東西(句) -> list:
 
 def 比的空格(句) -> list:
     return [(m.start(1), m.end(1), []) for m in re.finditer('(?<=\\d)( )(?=: \\d)', 句)] + [(m.start(1), m.end(1), []) for m in re.finditer('(?<=\\d :)( )(?=\\d)', 句)]
+_幾分 = f'(?:(an?|one|\\d+|[a-z]+)[ -]({_或(list(數詞.分母值))})s?|(\\d+)/(\\d+))'
+_幾個 = '(an?|one|\\d+|two|three|four|five|six|seven|eight|nine|ten)'
+
+def _一又幾分(n, 幾, 母字, 上, 下):
+    import 數
+    if 上:
+        分 = Fraction(int(上), int(下)) if int(下) else None
+    else:
+        幾 = Fraction(1) if 幾.lower() in ('a', 'an') else 數.取值(幾, 相對=True)
+        分 = 幾 / 數詞.分母值[母字.lower()] if 幾 is not None and 幾.denominator == 1 else None
+    if n is None or n.denominator != 1 or 分 is None or (not 0 < 分 < 1):
+        return None
+    return _寫數(n + 分)
+
+def _寫數(f) -> str:
+    return f'{f.numerator}/{f.denominator}' if (10 ** 3 * f).denominator != 1 else f'{float(f):g}'
+
+def _是量(字: str) -> bool:
+    import 文法部件
+    return 文法部件.主型(字.lower()) in ('時間', '度量')
+
+def _多個(字: str) -> str:
+    return 字 if 字.endswith('s') else 字 + 's'
 
 def 又一半(句) -> list:
     import 數
-    import 文法部件
     出 = []
     for m in re.finditer('(?i)\\b(\\d+|[a-z]+) and a half\\b(?! dozen)', 句):
         n = 數.取值(m[1], 相對=True)
         if n is not None and n.denominator == 1:
             出.append((m.start(), m.end(), [(f'{int(n)}.5', m.start())]))
-    for m in re.finditer('(?i)\\b(\\d+|[a-z]+) and (a|one|three)[ -]quarters?(?= ([a-z]+))', 句):
-        n = 數.取值(m[1], 相對=True)
-        if n is not None and n.denominator == 1 and (文法部件.主型(m[3].lower()) in ('時間', '度量')):
-            出.append((m.start(), m.end(), [(f"{int(n)}.{('75' if m[2].lower() == 'three' else '25')}", m.start())]))
-    for m in re.finditer('(?i)\\b(an?|one|\\d+|two|three|four|five|six) ([a-z]+) and a half\\b(?! [a-z]*(?:dozen|of)\\b)', 句):
+    for m in re.finditer(f'(?i)\\b(\\d+|[a-z]+) and {_幾分}(?= ([a-z]+))', 句):
+        寫成 = _是量(m[6]) and (m[3] or '').lower() != 'half' and _一又幾分(數.取值(m[1], 相對=True), *m.group(2, 3, 4, 5))
+        if 寫成:
+            出.append((m.start(), m.end(), [(寫成, m.start())]))
+    for m in re.finditer(f'(?i)\\b{_幾個} ([a-z]+) and {_幾分}\\b(?! [a-z]*(?:dozen|of)\\b)', 句):
         n = Fraction(1) if m[1].lower() in ('a', 'an') else 數.取值(m[1], 相對=True)
-        if n is not None and 文法部件.主型(m[2].lower()) in ('時間', '度量'):
-            出.append((m.start(), m.end(), [(f'{int(n)}.5', m.start()), (' ', None), (m[2] + ('' if m[2].endswith('s') else 's'), m.start(2))]))
+        寫成 = _是量(m[2]) and _一又幾分(n, *m.group(3, 4, 5, 6))
+        if 寫成:
+            出.append((m.start(), m.end(), [(寫成, m.start()), (' ', None), (_多個(m[2]), m.start(2))]))
+    return 出
+
+def 幾個半單位(句) -> list:
+    import 數
+    出 = []
+    for m in re.finditer('(?i)\\b(\\d+|[a-z]+)(?: (half|quarter)[ -]| (0\\.5|0\\.25) )([a-z]+)\\b', 句):
+        n = 數.取值(m[1], 相對=True)
+        if n is not None and n.denominator == 1 and (n > 1) and _是量(m[4]):
+            f = n * (Fraction(1, 數詞.分母值[m[2].lower()]) if m[2] else Fraction(m[3]))
+            出.append((m.start(), m.end(), [(f'{_寫數(f)} {_多個(m[4])}', m.start())]))
+    return 出
+_每什麼 = {'hourly': 'hour', 'daily': 'day', 'weekly': 'week', 'monthly': 'month', 'yearly': 'year'}
+
+def 幾次每(句) -> list:
+    次 = _或([k for k, v in 數詞.次數詞.items() if v >= 2])
+    出 = []
+    for m in re.finditer(f'(?i)\\b({次}) (?:(a|an|per|every|each) ([a-z]+)|({_或(list(_每什麼))}))\\b', 句):
+        幾次 = f'{數詞.次數詞[m[1].lower()]} times'
+        if m[4]:
+            出.append((m.start(), m.end(), [(f'{幾次} a {_每什麼[m[4].lower()]}', m.start())]))
+        elif _是量(m[3]):
+            出.append((m.start(1), m.end(1), [(幾次, m.start(1))]))
+    return 出
+_成堆 = {k: 數詞.單位型[k] for k in ('dozen', 'score')}
+
+def 說是幾個(句) -> list:
+    import 數
+    出 = []
+    for m in re.finditer(f"(?i)\\b{_幾個} baker['’]s dozens?(?: of)?\\b", 句):
+        n = Fraction(1) if m[1].lower() in ('a', 'an') else 數.取值(m[1], 相對=True)
+        if n is not None:
+            出.append((m.start(), m.end(), [(str(int(n * 13)), m.start())]))
+    for m in re.finditer('(?i)\\ba (?:couple|pair)(?: of(?= dozen\\b)|(?= ([a-z]+)\\b))', 句):
+        if not m[1] or _是量(m[1]):
+            出.append((m.start(), m.end(), [('2', m.start())]))
+    for m in re.finditer(f'(?i)\\b(?:(?:a )?(half)(?: of)?(?: a)?|(0\\.5)|{_幾分} of a) ({_或(list(_成堆))})\\b(?: of(?= [a-z]))?', 句):
+        if m[4]:
+            幾 = Fraction(1) if m[3].lower() in ('a', 'an') else 數.取值(m[3], 相對=True)
+        分 = Fraction(1, 2) if m[1] or m[2] else 幾 and 幾 / 數詞.分母值[m[4].lower()] if m[4] else Fraction(int(m[5]), int(m[6]) or 1)
+        個 = 分 and 分 * _成堆[m[7].lower()]
+        if 個 and 分 < 1 and (個.denominator == 1):
+            出.append((m.start(), m.end(), [(str(個), m.start())]))
     return 出
 
 def 一半的(句) -> list:

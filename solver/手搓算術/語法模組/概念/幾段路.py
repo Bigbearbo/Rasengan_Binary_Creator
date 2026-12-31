@@ -82,10 +82,16 @@ def 多長(趟們: list, 段: int, 倍, 名, 看):
 def _從頭到尾(趟們: list, 角: list, 倍, 名):
     from 概念.一趟 import 是停
     頭, 尾 = (next((r[1:] for r in 角 if r[:1] == 字), '') for 字 in '從到')
-    對 = lambda t, w: (t.類 == '停') == 是停(w, 'n')
-    if len(趟們) < 2 or len({t.主 for t in 趟們} - {'無'}) > 1 or (not 對(趟們[0], 頭)) or (not 對(趟們[-1], 尾)) or any((t.加 or not ('時' in t.量 or (t.速 and t.速[0] in t.量)) for t in 趟們)):
+    if 頭 == 尾 and [t.類 for t in 趟們] == ['起', '止'] and (len({t.主 for t in 趟們} - {'無'}) < 2) and (趟們[0].量['鐘'] < 趟們[1].量['鐘']):
+        return (f"({名(趟們[1], '鐘')} - {名(趟們[0], '鐘')}) / ({倍})", '')
+    像 = lambda w: [i for i, t in enumerate(趟們) if (t.類 == '停') == 是停(w, 'n')]
+    頭們, 尾們 = (像(頭), 像(尾))
+    if not 頭們 or not 尾們 or (len(頭們) > 1 and 頭們[0]) or (len(尾們) > 1 and 尾們[-1] != len(趟們) - 1) or (頭們[0] > 尾們[-1]):
+        return (None, '從哪一件到哪一件，分不出來')
+    中 = 趟們[頭們[0]:尾們[-1] + 1]
+    if len({t.主 for t in 趟們} - {'無'}) > 1 or any((t.加 or not ('時' in t.量 or (t.速 and t.速[0] in t.量)) for t in 中)):
         return (None, '從頭到尾每一件多久，沒有都說')
-    return ('(' + ' + '.join((名(t, '時') for t in 趟們)) + f') / ({倍})', '')
+    return ('(' + ' + '.join((名(t, '時') for t in 中)) + f') / ({倍})', '')
 
 def 問多久(趟們: list, 要: list, 角: list, 倍, 事們: list, 看, 名):
     if any((r[:1] == '從' for r in 角)) and '整趟' in 角:

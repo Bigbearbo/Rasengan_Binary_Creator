@@ -233,6 +233,22 @@
    "How many {多物} are there?"
   ],
   [
+   "^How (?P<問>far|many (?!seconds?\\b|minutes?\\b|hours?\\b|days?\\b)[a-z]+) (?P<中>[^?]+?) from (?:the )?(?:beginning|start) to (?:the )?(?:end|finish)\\?$",
+   "How {問} {中} in total?"
+  ],
+  [
+   "^What (?:is|was) (?:the (?:speed|rate) of the (?P<水>current|stream|river|wind)|the (?P<水二>current|stream|river|wind)'s speed)(?P<尾> in [a-z]+ per [a-z]+)?\\?$",
+   "How fast is the {水}{水二}{尾}?"
+  ],
+  [
+   "^What (?:is|was) (?P<誰的>his|her|their|its) (?:speed|rate) (?P<向>upstream|downstream|in still water)\\?$",
+   "How fast {助誰} go {向}?"
+  ],
+  [
+   "^What (?:is|was) (?P<誰的>his|her|their|its) (?P<向>upstream|downstream) (?:speed|rate)\\?$",
+   "How fast {助誰} go {向}?"
+  ],
+  [
    "^What (?:is|was) (?P<誰的>his|her|their|its) (?:total |combined |overall )distance(?P<尾>[^?]*)\\?$",
    "How far {去誰} go{尾} in total?"
   ],

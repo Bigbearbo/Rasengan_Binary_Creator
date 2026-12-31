@@ -51,7 +51,8 @@ def _起點(查, 動們, 說了方向: bool) -> tuple:
 
 def _不相干(查, 號) -> bool:
     們 = [r for 組 in 查.角.values() for r in 組 if r['誰'] == 號]
-    路 = {'way', 'path', 'road', 'line'} & {*查.卡[號].get('屬於', '').split(), 查.卡[號].get('原形')}
+    from 基本.查 import 用處的字
+    路 = {'way', 'path', 'road', 'line'} & {*查.卡[號].get('屬於', '').split(), 查.卡[號].get('原形')} or 查.卡[號].get('原形') in 用處的字('繞著走的地方')
     return bool(們) and all((r['角色'] in ('處', '時') and (路 or (_是(('時間',), 號) and _修(查, 號) & {'same'})) for r in 們))
 
 def 讀(行們: list) -> list:
@@ -98,6 +99,10 @@ def 讀(行們: list) -> list:
     return [語.行('相隔', *兩, 走[-1], 方向, *(起 or ('空', '')), 依, '相隔')]
 
 def 問碰面(問句: str) -> str:
+    import 數詞
+    字們 = 問句.lower().rstrip('?').split()
+    if 'again' in 字們 or any((b == 'time' and a in 數詞.第幾 and (a != 'first') for a, b in zip(字們, 字們[1:]))):
+        return 問句
     import 基本
     行 = 基本.讀(問句) if 問句.isascii() and (not any((c.isdigit() for c in 問句))) else []
     詞 = {d['號']: d for d in 語.取欄(行, '詞')}

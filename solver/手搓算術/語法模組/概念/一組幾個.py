@@ -215,6 +215,8 @@ def _認(題: str) -> tuple:
         if '組數' in 格 and '物' in m.groupdict() and ('度量' in _型({問名})) and ('度量' not in _型({組})):
             return (格, '', f'題目沒說每個 {組} 有多少 {問名}')
         if 問格 == '一共' and '每' in 格:
+            if 組 in ('side', 'edge') and __import__('概念.沿邊放', fromlist=['整題幾邊']).整題幾邊(文):
+                return 沒有
             return (格, '', f'題目沒說有幾個 {組}')
         if 問格 == '一共' and '組數' in 格 and ('物' in m.groupdict()):
             return (格, '', f'題目沒說每個 {組} 有幾個 {物}')

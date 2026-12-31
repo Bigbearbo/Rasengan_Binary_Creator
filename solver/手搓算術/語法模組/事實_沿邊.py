@@ -9,7 +9,7 @@ class 沿邊(一種):
     名, 整句歸我, 重播欄 = ('沿邊', True, ('物', '地', '每邊', '幾邊', '角上'))
 
     def 可寫(self, 文們):
-        return {*(str(i) for i in range(3, 9)), '2', '算', _無}
+        return {*(str(i) for i in range(3, 9)), '2', '算', '有', _無}
 
     def 旁邊的人(self, 參, 代):
         return [p for p in 參[:2] if p != 代] if 代 in 參[:2] else None
@@ -21,13 +21,17 @@ class 沿邊(一種):
         全 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
         們 = [g for g in 全 if g[0] == '沿邊' and self._頭(g[3], 看) == self._頭(物, 看)]
         有數 = [g for g in 們 if g[5] != _無]
+        if any((g[7] == '有' for g in 們)) and (not any((g[7] == '算' for g in 們))):
+            return (None, '角上那一個算不算在每一邊裡，沒說', 有數)
         少 = 1 if any((g[7] == '算' for g in 們)) else 0
         if not 有數:
             return (None, '每一邊放幾個，沒讀到', 有數)
         邊們 = {g[6] for g in 們 if g[6] != _無} or {{'形正方': '4', '形長方': '4'}.get(g[4], _無) for g in 全 if g[0] == '尺寸' and g[4].startswith('形')}
+        if [str(g[6]) for g in 有數] == ['2']:
+            return (None, '另外那兩邊放幾個，沒說', 有數)
         if any((g[6] == _無 for g in 有數)) and (len(邊們) != 1 or _無 in 邊們):
             return (None, '那塊地有幾條邊，沒說', 有數)
-        if len(有數) > 1 and len({g[1].split('.')[0] for g in 有數}) > 1:
+        if len(有數) > 1 and len({g[1].split('.')[0] for g in 有數}) > 1 and ([str(g[6]) for g in 有數] != ['2', '2']):
             return (None, '每一邊放幾個說了兩次，不知道是不是同一塊地', 有數)
         return (sum((F(next(iter(邊們)) if g[6] == _無 else g[6]) * (F(str(g[5])) - 少) for g in 有數)), '', 有數)
 

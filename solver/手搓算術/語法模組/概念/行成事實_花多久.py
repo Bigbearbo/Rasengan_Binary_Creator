@@ -112,8 +112,62 @@ def _早晚結束(寫, 誰或什麼) -> bool:
         寫.筆.不懂(剩[0])
     return True
 
+def _月號(字: str) -> int:
+    import calendar
+    w = str(字).strip().lower()
+    return next((i for i in range(1, 13) if calendar.month_name[i].lower() == w), 0)
+
+def _日期起迄(寫, 誰或什麼) -> bool:
+    from 概念.從到 import 字 as 從到字
+    料 = 寫.料
+    if len(料.動) != 1 or any((r['角色'] in ('比', '剩') for r in 料.角)):
+        return False
+    k = next(iter(料.動))
+    起角 = [r for r in 料.角 if r['號'] == k and r['角色'] == '時' and (r['依據'] == 'from') and (r['誰'] in 料.詞) and _月號(料.詞[r['誰']]['原形'])]
+    止角 = [r for r in 料.角 if r['號'] == k and r['角色'] == '時' and (r['依據'] in ('through', 'to')) and (r['誰'] in 料.詞) and _月號(料.詞[r['誰']]['原形'])]
+    if len(起角) != 1 or len(止角) != 1:
+        return False
+    t1, t2 = (起角[0]['誰'], 止角[0]['誰'])
+    n1 = [n for n in 料.數 if n['跟'] == t1 and n['怎麼跟'] == '編號' and n['值'].isdigit()]
+    n2 = [n for n in 料.數 if n['跟'] == t2 and n['怎麼跟'] == '編號' and n['值'].isdigit()]
+    if len(n1) != 1 or len(n2) != 1:
+        return False
+    if [n for n in 料.數 if n not in (n1[0], n2[0]) and (not 查.數是(n, '一個'))]:
+        return False
+    含頭尾 = 止角[0]['依據'] == 'through' or any((w in 料.句.lower() for w in 從到字()['頭尾都算']))
+    if not 含頭尾:
+        寫.筆.不懂(n2[0]['原字'])
+        return True
+    受 = [x for x in 料.誰(k, '受') if x in 料.詞]
+    主 = [x for x in 料.誰(k, '主') if x in 料.詞]
+    物 = 受[0] if len(受) == 1 else 主[0] if len(主) == 1 else None
+    if 物 is None:
+        return False
+    誰, 動名 = (誰或什麼(寫, 物), _名(寫, 料.動[k]))
+    寫.筆.寫('事刻', 誰, 動名.字, '起', 寫.數(n1[0]), 料.詞[t1]['原字'], 角色='日期起', 依=(動名, _名(寫, 料.詞[t1]), _名(寫, n1[0])))
+    寫.筆.寫('事刻', 誰, 動名.字, '止', 寫.數(n2[0]), 料.詞[t2]['原字'], 角色='日期止·含頭尾', 依=(動名, _名(寫, 料.詞[t2]), _名(寫, n2[0])))
+    寫.筆.用到('動作', int(料.動[k]['位']), int(料.動[k]['位']) + len(料.動[k]['原字']))
+    for x in 主:
+        if x != 物:
+            寫.筆.用到('誰', *料.起迄(x))
+    寫.用字(('from', 'through', 'to'), '時間')
+    for x in (t1, t2):
+        寫.筆.用到('時間', *料.起迄(x))
+    for n in (n1[0], n2[0]):
+        寫.用過.add(int(n['位']))
+        寫.筆.用到('時間', int(n['位']), int(n['位']) + len(n['原字']))
+    for n in 料.數:
+        if 查.數是(n, '一個'):
+            寫.用過.add(int(n['位']))
+    for z in 料.字.values():
+        if z['原形'].lower() in 從到字()['頭尾都算']:
+            寫.筆.用到('含頭尾', int(z['位']), int(z['位']) + len(z['原字']))
+    return True
+
 def 讀(寫, 誰或什麼) -> bool:
     料 = 寫.料
+    if _日期起迄(寫, 誰或什麼):
+        return True
     if _一共花多久(寫):
         return True
     if _早晚結束(寫, 誰或什麼):

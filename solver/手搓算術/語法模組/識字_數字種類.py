@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 import 數詞
+import 答案規格
 import 題文正規
 _編號前 = '(?:floor|room|bus|gate|route|platform|lane|aisle|row|seat|level|apartment|apt\\.?|no\\.|(?<![a-z]s )(?<!together )(?<!sheep )(?<!fish )number|jersey|locker|page|chapter|exit|track|grade)'
 _距單 = '(?:miles?|feet|foot|blocks?|meters?|metres?|kilometers?|km|yards?|inches?)'
@@ -110,9 +111,9 @@ _位 = 數詞.位詞()
 _位值 = f'\\d+ {數詞.串(_位)}s?'
 _位值列 = re.compile(f'\\b{_位值}(?:, {_位值})*,? and {_位值}\\b(?! of\\b)')
 _問幾位 = re.compile(f'(?i)^how many (?P<位>{數詞.串(_位)})s (?:are|is) (?:there )?(?:in |equal to |the same as )?(?:the number )?(?P<數>\\d[^?]*)\\?$')
-_到哪位 = '(?:rounded )?(?:off )?to the nearest (?:whole number|(?:one|ten|hundred|thousand|tenth|hundredth|thousandth)\\b(?! of)|\\d+\\b)'
-_取這個 = re.compile(f'(?i)^(?:please )?(?:round|rounding) (?P<哪>this number|the number|that number|it|\\d[\\d,]*(?:\\.\\d+)?) {_到哪位}[.?]$')
-_問取好的 = re.compile(f'(?i)^(?:what (?:is|do you get for|would be) )(?:the rounded (?:number|value|answer)|(?P<數>\\d[\\d,]*(?:\\.\\d+)?),? (?:when )?{_到哪位})\\?$')
+_到哪位 = '(?:rounded )?(?:off )?to the nearest (?:whole number|(?:one|ten|hundred|thousand|tenth|hundredth|thousandth)\\b(?! of)|\\d+\\b)(?: (?:[a-z]+s|cent|whole number))?(?=[,.?])'
+_取這個 = re.compile(f'(?i)^(?:please )?(?:round|rounding) (?P<哪>this number|the number|that number|the (?:number|total|amount) of [a-z ]+?|it|\\d[\\d,]*(?:\\.\\d+)?) {_到哪位}[.?]$')
+_問取好的 = re.compile(f'(?i)^(?:what (?:is|do you get for|would be) )(?:the rounded (?:number|value|answer)|(?:this|that|the) number,? (?:when )?{_到哪位}|(?P<數>\\d[\\d,]*(?:\\.\\d+)?),? (?:when )?{_到哪位})\\?$')
 
 def 位值合起來(題: str) -> str:
 
@@ -129,7 +130,7 @@ def 位值合起來(題: str) -> str:
     return re.sub('\\b([Aa]|[Tt]he|[Ww]hat) number (?:has|contains|is made (?:up )?of|consists of) (?=\\d+[.?])', '\\1 number is ', 新) if 新 != 題 else 題
 
 def 取到哪位先不看(題: str) -> str:
-    if 'nearest' not in 題:
+    if 'nearest' not in 題 or 答案規格.反推取捨(題文正規.切句(題)[-1]):
         return 題
     交 = re.compile(f'(?i)^(?:please )?(?:round|give|express) (?:your|the|each) (?:final )?answers? {_到哪位}\\.$')
     句們 = [s for s in 題文正規.切句(題) if not 交.match(s)]
@@ -139,17 +140,20 @@ def 取到哪位先不看(題: str) -> str:
     取 = _取這個.match(問) or next((m for s in 前[::-1] if (m := _取這個.match(s))), None)
     if (m := _問取好的.match(問)) or (取 and _取這個.match(問)):
         哪 = m and m['數'] or (取['哪'] if 取 else '')
-        if 取 and (not (m and m['數'])) and (not 哪[:1].isdigit()):
+        if (取 or (m and 'nearest' in 問)) and (not (m and m['數'])) and (not 哪[:1].isdigit()):
             數們 = re.findall('(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?(?![\\w%])', ' '.join((s for s in 前 if not _取這個.match(s))))
             哪 = 數們[0] if len(數們) == 1 else ''
         return f'The number is {哪}. What is the number?' if 哪 else 題
     新問 = re.sub(f'(?i),? {_到哪位}(?=[,?])|^{_到哪位}, ', '', 問)
+    新問 = re.sub('(?i)^(?:about|approximately) (?=how )', '', 新問) if 新問 != 問 else 新問
     新問 = 新問[:1].upper() + 新問[1:]
     return ' '.join([*前, 新問]) if 新問 != 問 or len(句們) != len(題文正規.切句(題)) else 題
 
 def _問的就是那個數(題: str, 句: str) -> str:
     末 = (題文正規.切句(題) or [''])[-1]
     m = _問取好的.match(末) or _取這個.match(末)
+    if not m and re.search(f'(?i)^{_到哪位}, |,? {_到哪位}(?=[,?])', 句) and (len(re.findall('\\d+', 句)) == 1):
+        return '取到哪一位'
     數 = m and next((m.groupdict().get(k) for k in ('數', '哪') if m.groupdict().get(k)), '')
     return f'問的就是 {數}' if 數 and re.search(f'(?<![\\w.]){re.escape(數)}(?![\\w])', 句) else ''
 取到哪位先不看.說得出 = _問的就是那個數

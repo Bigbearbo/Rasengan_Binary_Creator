@@ -28,6 +28,9 @@ def 看(行們: list) -> tuple | None:
         料 = [詞[x] for x in 詞 if x not in 體 and _一條條(詞[x]['原形'])] or [{'原字': m['修'], '位': m['位']} for x in 誰(v['號'], '主') for m in 修 if m['號'] == x and _一條條(m['修'].lower())]
         if len({*體}) == 1 and len(料) == 1 and (v['原形'] not in ('have', 'hold', 'wrap', 'tie', 'cover', 'put', 'place')):
             return (料[0], 詞[體[0]])
+        方 = [x for x in 誰(v['號'], '受') if x in 詞 and 詞[x]['原形'] in _稜 - {'edge'} and any((m['號'] == x and _是體({'原形': m['修'].lower()}) for m in 修))]
+        if not 料 and len(方) == 1 and (v['原形'] in ('make', 'build', 'construct', 'form')):
+            return (詞[方[0]], 詞[方[0]])
     return None
 
 def _沿著每條稜(v, 行們, 詞, 修, 動們, 誰) -> tuple | None:
@@ -59,14 +62,14 @@ def 問(行們: list) -> tuple | None:
 
 def 說稜(行們: list) -> tuple | None:
     詞, _, 修, 動們, 誰 = _格(行們)
-    if len(動們) != 1 or 動們[0]['原形'] != 'have' or 動們[0]['情形'] == '沒做':
+    if not 動們 or 動們[0]['原形'] != 'have' or 動們[0]['情形'] == '沒做' or any((v['原形'] != 'measure' for v in 動們[1:])):
         return None
     主, 受 = (誰(動們[0]['號'], '主'), [x for x in 詞 if 詞[x]['原形'] in ('edge', 'side')])
     數 = [n for n in 語.取欄(行們, '數') if n['值'][:1].isdigit() and n['原字'].lower() not in ('a', 'an', 'one')]
     if len(主) != 1 or 主[0] not in 詞 or len(受) != 1 or (len(數) != 1):
         return None
     單 = next((w for w in [*(詞[x] for x in 詞 if x == 數[0]['跟'] and x != 受[0]), *({'原字': m['修'], '位': m['位']} for m in 修 if m['號'] == 受[0])] if 是長度(w['原字'].lower())), None)
-    if 單 and int(數[0]['位']) < int(單['位']) and (int(單['位']) < int(詞[受[0]]['位']) or (詞[受[0]]['單複'] == '多' and 法.圖形是哪種(詞[主[0]]['原形']))):
+    if 單 and int(數[0]['位']) < int(單['位']) and (int(單['位']) < int(詞[受[0]]['位']) or (詞[受[0]]['單複'] == '多' and 法.圖形是哪種(詞[主[0]]['原形'])) or len(動們) > 1):
         return (詞[主[0]], 數[0], 單, 詞[受[0]])
     前面有字 = min((int(d['位']) for k in ('字', '詞', '動', '數', '代', '提到') for d in 語.取欄(行們, k) if str(d.get('位', '')).isdigit())) > 0
     return (詞[主[0]], 數[0], None, 詞[受[0]]) if 前面有字 and 數[0]['值'] == '12' and (數[0]['跟'] == 受[0]) and (詞[受[0]]['原形'] == 'edge') and _是體(詞[主[0]]) else None

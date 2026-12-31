@@ -19,6 +19,7 @@
   "sale (?:price|proceeds)",
   "br(?:ings?|ought) in",
   "receive[sd]?",
+  "revenue",
   "(?:is|was|are|were|gets|got) paid",
   "charge[sd]?",
   "takes? in"
@@ -87,6 +88,7 @@
  ],
  "問利": [
   "profit",
+  "net (?:earnings|income|gain)",
   "gain(?:s|ed)?",
   "earnings after",
   "after (?:subtracting|paying|deducting|covering|taking out) (?:the |all |its )?(?:costs?|expenses)",

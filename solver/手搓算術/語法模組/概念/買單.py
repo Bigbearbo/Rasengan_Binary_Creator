@@ -272,6 +272,12 @@ def 讀(句: str, 底=None) -> list:
         import 螺旋語 as 語
         那個 = F(價[0]['多少']) / 2 if 第[2].startswith('half') else F(0) if 第[2] == 'free' else _值(re.match(_元, 第[2]))
         return [*前, 語.行('第幾個', 價[0]['物'], str(第[1]), str(那個), '每' if 第[3] else '')]
+    elif (只 := 賣的那邊.只說第幾個(句)):
+        import 螺旋語 as 語
+        return [語.行('第幾個', '', str(只[0]), f'原價×{只[1]}', '每' if 只[2] else '')]
+    elif (加 := re.fullmatch(f'(?P<前>.+?),? (?:plus|and) an? (?:1-time|one-time|flat|single|extra) (?P<錢>{_元}) (?:bonus|fee|charge|tip)\\.?', 數寫)) and (前 := 讀(加['前'] + '.')) and (not any(('不懂｜' in x for x in 前))):
+        import 螺旋語 as 語
+        return [*前, 語.行('單費', str(_值(re.match(_元, 加['錢']))))]
     elif (半 := 賣的那邊.半價的(數寫)):
         import 螺旋語 as 語
         值 = _值(re.match(_元, 半[0]))
@@ -301,6 +307,10 @@ def 讀(句: str, 底=None) -> list:
     if 行 and (not 句.rstrip().endswith('?')) and re.search('(?i)\\b(?:must|ha(?:s|ve) to|needs? to)(?: also)? (?:pay|spend)\\b', 數寫) and ('不懂｜' not in ''.join(行)):
         import 螺旋語 as 語
         return [*(x for x in 行 if 語.種類(x) != '買的價'), *(語.行('跟著付', d['物']) for d in 語.取欄(行, '單價'))]
+    if 行 and '不懂｜' in 行[0] and (not 句.rstrip().endswith('?')) and (花 := 賣的那邊.花在幾樣(數寫)) and (len({x[1] for x in 花[1]}) == len(花[1])):
+        import 螺旋語 as 語
+        誰 = '接' if 花[0] in ('He', 'She', 'They', 'It') else 花[0] if _是人(花[0]) or (花[0][:1].isupper() and ' ' not in 花[0]) else ''
+        return [語.行('買的價', ''), *([語.行('誰買', 誰)] if 誰 not in ('', '接') else []), *(x for 錢, 名 in 花[1] for x in (語.行('單價', _品(名), str(_值(re.match(_元, 錢))), '1', ''), 語.行('單上', _品(名), '1', '', 誰)))]
     if 行 and '不懂｜' in 行[0] and (那裡 := re.fullmatch('(?:There (?:are|were)|(?:The |An? )?[A-Za-z]+(?: [a-z]+)? (?:has|have|had)) (?P<幾>\\d+) (?P<物>[a-z]+)\\.?', 數寫)):
         import 螺旋語 as 語
         return [語.行('那裡有', _名(那裡['物'])[0], 那裡['幾'])]
@@ -608,10 +618,10 @@ def _沒寫幾個的(句: str, 底) -> list:
 
 def _只問那樣(行們: list, 文: str) -> list:
     import 螺旋語 as 語
-    m = re.search('(?i)\\b(?:spen[dt]|pa(?:y|id)) (?:on|for) (?:the |her |his |their )?(?P<物>[a-z]+(?: [a-z]+){0,2}?)(?: in all| in total| altogether| alone| only)?\\??$', 文.strip())
+    m = re.search('(?i)\\b(?:spen[dt]|pa(?:y|id)) (?:on|for) (?:the |her |his |their )?(?P<物>[a-z]+(?: [a-z]+){0,2}?(?: and (?:the |an? |her |his |their )?[a-z]+(?: [a-z]+)?)?)(?: in all| in total| altogether| alone| only)?\\??$', 文.strip())
     if not m:
         return 行們
-    名 = '、'.join((_品(x) for x in m['物'].split(' and ')))
+    名 = '、'.join((_品(x) for x in re.split(' and (?:the |an? |her |his |their )?', m['物'])))
     return [語.改(x, 物=名) if 名 and 語.種類(x) == '求單' and ((d := 語.取欄([x], '求單')[0])['問'] == '共') and (not d['物']) else x for x in 行們]
 
 def _問身上(文: str) -> bool:
@@ -1087,6 +1097,11 @@ def _第幾個不一樣(行們: list) -> list:
     import 螺旋語 as 語
     特 = 語.取欄(行們, '第幾個')
     餘 = [x for x in 行們 if 語.種類(x) != '第幾個']
+    價 = 語.取欄(餘, '單價')
+    if not 特[0]['物']:
+        if len(價) != 1:
+            raise _不會('第幾個另一個價，說的是哪一樣看不出來')
+        特 = [{**特[0], '物': 價[0]['物'], '多少': str(F(價[0]['多少']) * F(特[0]['多少'].removeprefix('原價×')))}, *特[1:]]
     物, 第 = (特[0]['物'], int(特[0]['第幾']))
     單 = [d for d in 語.取欄(餘, '單上') if d['物'] == 物]
     if len(特) != 1 or len(單) != 1 or (not 單[0]['幾個']) or (語.取欄(餘, '求單')[0]['問'] != '共'):
@@ -1138,6 +1153,8 @@ def 補(行們: list, 回條們=()) -> list:
         行們 = 賣的那邊.材料是花掉的(行們)
     花 = [F(d['多少']) for d in 語.取欄(行們, '花掉的')]
     if 語.取(行們, '求淨'):
+        if not 花 and (not 語.取(行們, '收錢')) and ('them' in {d['物'] for d in 語.取欄(行們, '單價')}):
+            return [語.行('不懂', 我, '買進又賣出，歸 買賣', '')]
         if 花 and (語.取(行們, '收錢') or 語.取(行們, '做出幾個')):
             淨 = 補([*(x for x in 行們 if 語.種類(x) not in ('求單', '求淨', '花掉的', '問拿回')), 語.行('求單', '共', '', '', '元', ''), 語.行('求收', '')])
             if not (好 := 語.取欄(淨, '補好')):
@@ -1192,6 +1209,8 @@ def _補(行們: list) -> list:
                 行們 = [*行們, 語.行('單上', 取('單價')[0]['物'], '1', 取('單價')[0]['論'], '')]
         if (樣 := _只問其中一樣(行們, 求)):
             return [語.行('補好', '求單', str(樣[0]), 樣[1], 我)]
+        if '、' in 求['物'] and {*求['物'].split('、')} == {d['物'] for d in 取('單上')} == {d['物'] for d in 取('單價')} and (求['問'] == '共') and (not any((取(k) for k in ('單共', '單費', '加工', '要加', '單減', '滿減', '單退')))):
+            求 = {**求, '物': ''}
         if '、' in 求['物']:
             raise _不會('只問其中兩樣，還有別的事，還不會')
         if (折們 := 取('單折')):

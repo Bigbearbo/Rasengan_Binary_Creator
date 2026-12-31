@@ -84,7 +84,7 @@
   "or"
  ],
  "有這一筆": [
-  "(?:also )?(?:has|have|had|pays?|carr(?:y|ies)|comes with|requires?|needs?|gets?)(?: also)?"
+  "(?:also )?(?:has|have|had|pays?|carr(?:y|ies)|comes with|requires?|needs?|gets?|uses?)(?: also)?"
  ],
  "被收": [
   "(?:is|are|was|were) (?:also )?charged"

@@ -17,6 +17,8 @@
  ],
  "降在後": [
   "gift certificate",
+  "gift card",
+  "store credit",
   "off",
   "less",
   "lower",
@@ -137,7 +139,7 @@
   "added"
  ],
  "變這麼多在後": [
-  "(?:[a-z-]+ )?(?:service charge|surcharge|discount|coupon|rebate|voucher|markdown|certificate)",
+  "(?:[a-z-]+ )?(?:service charge|surcharge|gift card|store credit|discount|coupon|rebate|voucher|markdown|certificate)",
   "(?:is|are|was|were) (?:taken|knocked) off",
   "comes? off",
   "off",
@@ -316,6 +318,9 @@
   "change"
  ],
  "問後": [
+  "(?:final|new|grand) (?:[a-z]+ )?total",
+  "remains? to be paid",
+  "remained",
   "spends?",
   "spent",
   "(?:final|new|updated|(?:re)?sale|selling|resulting|current|discounted|reduced|full|total) (?:price|value|cost|amount|bill|fee|charge|balance|payment|repayment)",
@@ -368,7 +373,7 @@
   "or more",
   "(?!\\A)first(?! ?(?:$|[,.]|and\\b))",
   "second",
-  "(?<!⟩ of the )(?:remainder|rest|remaining)",
+  "(?<!⟩ of the )(?<!\\bon the )(?:remainder|rest|remaining)",
   "splits?",
   "shares?"
  ],

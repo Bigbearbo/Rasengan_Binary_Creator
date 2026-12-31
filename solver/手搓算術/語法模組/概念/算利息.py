@@ -29,7 +29,7 @@ def 讀(句: str, 底=None) -> list:
     型 = '單' if 表['單利'].search(文) else '複' if 表['複利'].search(文) else ''
     if 問:
         息 = bool(表['問息'].search(表['連本帶利'].sub('', 文)))
-        if not 息 and (not 表['問全'].search(文)) or 表['問別的'].search(文):
+        if not 息 and (not 表['問全'].search(文)) or 表['問別的'].search(表['連本帶利'].sub('', 文)):
             return []
         出.append(語.行('求利息', '息' if 息 else '全', 型, '', ''))
     有息 = 'interest' in 句.lower()
@@ -42,12 +42,14 @@ def 讀(句: str, 底=None) -> list:
         elif not re.search('(?i)dollars? of interest\\b', 文):
             return []
     if not 問 and (not 有息) and (not 出) and (len(們) == 1) and _每什麼(底):
-        前 = 文[:文.find('⟨成')].rstrip()
-        向 = next((k for k in ('一直長', '一直少') if (m := list(表[k].finditer(前))) and m[-1].end() == len(前)), '')
+        import 詞形
+        from 基本.查 import 變哪邊
+        字 = re.search('([a-z]+)(?: by)? ?$', 文[:文.find('⟨成')])
+        向 = 變哪邊(詞形.動詞原形(字[1]) or 字[1]) if 字 else ''
         原 = [d for d in 語.取欄(底, '數') if re.fullmatch('\\d+(?:\\.\\d+)?', d['值']) and d['位'] != str(們[0][2]) and re.match('[\\d$]', d['原字'])]
         if 向 and len(原) == 1:
             值, 字, 起 = 們[0]
-            return [語.行('本金', 原[0]['值'], 原[0]['原字'], 原[0]['位']), 語.行('利率', str(值 if 向 == '一直長' else -值), _每什麼(底), '複', 字.replace(' ', ''), str(起))]
+            return [語.行('本金', 原[0]['值'], 原[0]['原字'], 原[0]['位']), 語.行('利率', str(值 if 向 == '變多' else -值), _每什麼(底), '複', 字.replace(' ', ''), str(起))]
     型別 = {d['號']: (d['型別'], d['原形'].lower()) for d in 語.取欄(底, '詞')}
     幾歲 = {int(d['位']) for d in 語.取欄(底, '字') if d['原形'].lower() == 'old'}
     修們 = 語.取欄(底, '修')

@@ -19,6 +19,19 @@
    "rac(?:e|es|ing)"
   ]
  },
+ "同一條路說明": "走的是同一條；一起出發才能當成同一個方向，寫了 opposite directions 的先聽方向",
+ "同一條路": [
+  "(?:along|on|follow|take|down|up) the same (?:[a-z]+ )?(?:route|road|path|trail|street|highway|track)"
+ ],
+ "繞圈說明": "名字裡有這些字，就是繞一圈會回到原點",
+ "繞圈": [
+  "circular",
+  "oval",
+  "loop",
+  "round",
+  "ring",
+  "circuit"
+ ],
  "對面說明": "一個往這邊、一個往那邊就是反方向；north 和 east 不在這裡，不會算",
  "對面": {
   "north": "south",

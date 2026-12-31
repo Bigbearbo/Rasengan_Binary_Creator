@@ -673,7 +673,7 @@ class 刻差(一種):
 def _接前一件(刻們: list) -> list:
     出 = []
     for f in 刻們:
-        if _是時間(f[7]):
+        if _是時間(f[7]) and (not _月號(f[7])):
             if not 出 or 出[-1][3] != f[3] or 出[-1][7] == '年' or ('x' in (出[-1][6], f[6])):
                 raise 分不清('過了多久，從哪一件事算起，沒說')
             幾 = _從零點(出[-1]) + F(f[6]) * _幾分鐘(f[7])
@@ -709,7 +709,28 @@ def _隔幾天(甲, 乙):
         return (_表['星期'].index(乙天) - _表['星期'].index(甲天)) % 7
     raise 分不清('是不是同一天，看不出來')
 
+def _月號(字: str) -> int:
+    import calendar
+    w = str(字).strip('"').strip().lower()
+    return next((i for i in range(1, 13) if calendar.month_name[i].lower() == w), 0)
+
 def _相減(甲, 乙, 隔天=None) -> tuple:
+    m1, m2 = (_月號(甲[7]), _月號(乙[7]))
+    if m1 or m2:
+        import calendar
+        from datetime import date
+        if not (m1 and m2) or not str(甲[6]).isdigit() or (not str(乙[6]).isdigit()):
+            raise 分不清('日期起迄不完整')
+        d1, d2 = (int(甲[6]), int(乙[6]))
+        if not 1 <= d1 <= calendar.monthrange(2023, m1)[1] or not 1 <= d2 <= calendar.monthrange(2023, m2)[1]:
+            raise 分不清('日期超出該月天數或未給年份無法判定閏日')
+        y2 = 2024 if m1 == 12 and m2 == 1 else 2023
+        dt1, dt2 = (date(2023, m1, d1), date(y2, m2, d2))
+        if dt2 < dt1:
+            raise 分不清('結束日期比開始日期早')
+        if dt1 <= date(2023, 2, 28) and dt2 >= date(2023, 3, 1):
+            raise 分不清('跨過二月底未給年份，無法判定是否閏年')
+        return ('days', str((dt2 - dt1).days + 1))
     if '年' in (甲[7], 乙[7]):
         if 甲[7] != 乙[7]:
             raise 分不清('一頭是哪一年，一頭是幾點')

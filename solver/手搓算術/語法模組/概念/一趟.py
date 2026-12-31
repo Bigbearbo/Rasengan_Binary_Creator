@@ -137,7 +137,7 @@ def 停著(料, 動) -> bool:
         return True
     if 料.類.get(動['號']) == '是' and any((_是停樣(w) or w in _停樣 for w in [料.原形(x).lower() for x in 料.誰(動['號'], '樣')] + [料.字(x).lower() for x in 料.誰(動['號'], '樣')] + [m['修'].lower() for m in 料.修.get(動['號'], [])])):
         return True
-    if '去的那趟' in 字的用處(動['原形']) and any(('流出來' in 字的用處(m['修'].lower()) for m in 料.修.get(動['號'], []))):
+    if '去的那趟' in 字的用處(動['原形']) and any(('流出來' in 字的用處(m['修'].lower()) for m in 料.修.get(動['號'], []))) and (not any((料.是人(x) for x in 料.誰(動['號'], '主')))):
         return True
     if 原 in ('close', 'shut', 'suspend') and 料.誰(動['號'], '主') == ['空']:
         return True

@@ -250,7 +250,9 @@ def 補去處(題: str) -> str:
 def _差多少(文: str, 前: _前面) -> str:
     if not re.search('\\b(?:differ|difference|apart)\\b', 文) or re.search('\\b(?:between (?!their|the two|them)|hours?|minutes?|days?)\\b', 文) or re.search('\\d', 文):
         return ''
-    段們 = [y.strip(' .') for x in 前.身 for y in re.split(',? (?:and|while|but) (?=(?:the |an? )?[A-Za-z ]+? [a-z]+ \\d)', x)]
+    字 = {w: v for w, v in 數詞.一到(99).items() if v > 1}
+    身 = [re.sub('\\b[a-z]+(?:-[a-z]+)?\\b', lambda k: str(字.get(k[0], k[0])), x) for x in 前.身]
+    段們 = [y.strip(' .') for x in 身 for y in re.split(',? (?:and|while|but) (?=(?:the |an? )?[A-Za-z ]+? [a-z]+ \\d)', x)]
     式 = re.compile('(?P<誰>(?:(?:The|An?|the|an?) )?[A-Za-z][a-z]*(?: [a-z]+){0,2}?) (?P<動>[a-z]+) (?P<數>\\d+(?:\\.\\d+)?) (?P<單>[a-z]+)(?: (?P<樣>long|tall|high|wide|deep|old|heavy|thick))?$')
     們 = [式.match(x) for x in 段們]
     if len(們) != 2 or not all(們) or 們[0]['誰'].lower() == 們[1]['誰'].lower() or (_幹(們[0]['單']) != _幹(們[1]['單'])) or ((們[0]['樣'] or '') != (們[1]['樣'] or '')) or (們[0]['動'] != 們[1]['動']) or (not 詞形.查動詞(們[0]['動'])):

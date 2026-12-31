@@ -53,6 +53,8 @@ def 數都是名字(底: list) -> bool:
         物, 接 = (詞.get(n['跟'], {}), {字.get(r['依據'], 字.get(r['誰'], {})).get('原形', r['依據']) for r in 角 if n['跟'] in (r['誰'], r['號'])})
         return n['怎麼跟'] == '編號' or (n['怎麼跟'] == '第幾' and 物.get('型別') == '時間') or 物.get('原形') == "o'clock" or (n['怎麼跟'] == '省略' and re.fullmatch('1\\d{3}|20\\d\\d', n['值']) and any((r['誰'] == n['跟'] and r['角色'] == '時' for r in 角))) or (物.get('型別') == '時間' and {'ago', 'old'} & 接) or (物.get('型別') == '度量' and 動 == {'live'})
     from 基本.查 import 動作類
+    if any((r['角色'] == '時' and r['依據'] == 'from' and (詞.get(r['誰'], {}).get('型別') == '時間') for r in 角)) and any((r['角色'] == '時' and r['依據'] in ('through', 'to') and (詞.get(r['誰'], {}).get('型別') == '時間') for r in 角)):
+        return False
     return bool(數們) and all((只是名字(n) for n in 數們)) and (not {動作類(v) for v in 動} & {'交出去', '用掉'})
 因沒再變 = '說的是沒有再做別的，帳不變'
 _有例外 = frozenset('but except besides until unless only than'.split())
@@ -320,26 +322,37 @@ def 人在動沒說幾個(行們: list, 問底: list, 描述: list) -> str:
             return s
     return ''
 
+def _問整件(問底: list, 動們) -> set:
+    if 語.取欄(問底, '修') or 語.取欄(問底, '沒讀') or len(語.取欄(問底, '動')) != 1 or {r['角色'] for r in 語.取欄(問底, '角')} - {'主', '受', '量'}:
+        return set()
+    幾 = [n for n in 語.取欄(問底, '數') if n['值'] == 'x']
+    return 動們(問底) if [n['原字'].lower() for n in 幾] in (['how many'], ['how far']) else set()
+
 def 又做一次沒說多少(題: str) -> dict:
     import 接基本行
-    from 基本.查 import 用處的字
+    from 基本.查 import 是一個字, 用處的字
     from .行成事實 import 是快慢的字
     字們 = lambda 底: {d['原字'].lower() for 種 in ('字', '詞', '代') for d in 語.取欄(底, 種)} | {m['修'].lower() for m in 語.取欄(底, '修')}
     動們 = lambda 底: {v['原形'] for v in 語.取欄(底, '動') if v['情形'] == '發生'}
-    有數 = lambda 底: any((n['值'][:1].isdigit() and n['值'] != '1' for n in 語.取欄(底, '數')))
+    有數 = lambda 底: any((n['值'][:1].isdigit() and n['原字'].lower() not in ('a', 'an') for n in 語.取欄(底, '數')))
     import 題文正規
     if not re.search('(?i)\\bagain\\b', 題):
         return {}
     *描述, 問句 = 題文正規.切句(題) or ['']
-    if not {*re.findall('[a-z]+', 問句.lower())} & {*用處的字('合起來'), *用處的字('全部'), 'both'}:
+    合 = bool({*re.findall('[a-z]+', 問句.lower())} & {*用處的字('合起來'), *用處的字('全部'), 'both'})
+    問做 = set() if 合 else _問整件(接基本行.基本行(問句), 動們)
+    if not 合 and (not 問做):
         return {}
+    開著 = {'work', *__import__('字義')._詞['整段期間']['機器']}
     底們 = [接基本行.基本行(s) for s in 描述]
     for i, 底 in enumerate(底們):
         if not 字們(底) & 用處的字('又做一次') or 有數(底) or len((做 := 動們(底))) != 1:
             continue
         詞 = {d['號']: d for d in 語.取欄(底, '詞')}
         一樣 = any((m['修'].lower() in 用處的字('一模一樣') and (not 是快慢的字(詞[m['號']]['原形'].lower())) for m in 語.取欄(底, '修') if m['號'] in 詞))
-        if any((有數(x) and 動們(x) & 做 for x in 底們[:i])) and (not any((有數(x) for x in 底們[i + 1:]))):
+        前 = [動們(x) for x in 底們[:i] if 有數(x)]
+        開了 = 做 & 開著 and (not any((d.get('型別', d.get('線索', '')).startswith('人') for d in [*語.取欄(底, '詞'), *語.取欄(底, '代')] if any((r['誰'] == d['號'] and r['角色'] == '主' for r in 語.取欄(底, '角'))))))
+        if any(((v & 做 or 開了) and (合 or v & 問做) for v in 前)) and (not any((有數(x) for x in 底們[i + 1:]))):
             因 = f"又做了一次，{('跟前面一樣，還不會算' if 一樣 else '做多少沒說')}：{描述[i][:80]}"
             return {'因': 因, '說了算': 因, **({} if 一樣 else {'題目沒說': True})}
     return {}

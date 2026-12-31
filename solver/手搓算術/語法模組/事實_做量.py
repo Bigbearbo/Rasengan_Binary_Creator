@@ -186,6 +186,13 @@ def _有一段沒說多久(t, 事們, 看) -> bool:
     串 = ''.join(('久' if k == '久' else '幾' for _, k in sorted(排)))
     return bool(re.search('久久*幾(?!久)', 串) if 串[0] == '幾' else re.search('幾幾', 串))
 
+def _同一種做(甲, 乙, 主: str, 看) -> bool:
+    甲, 乙 = ({看.原形(w.split('·')[0]) for w in x} for x in (甲, 乙))
+    if (x := 看.提過.get(主)) and x.類 in ('人', '一群人', '動物'):
+        return 甲 == 乙 or {'work'} in (甲, 乙)
+    from 時間速度讀者 import _表
+    return 甲 == 乙 or (not {'use', 'spend', 'take', *_表['持續']} & (甲 | 乙) and _同動作(甲, 乙))
+
 def _問最後一段(看) -> bool:
     import 螺旋語 as 語
     from 基本.查 import 字的用處
@@ -276,9 +283,9 @@ def _是運動(w: str) -> bool:
 
 def _在上班(快, 甲, 乙) -> bool:
     import 詞形
-    from 時間速度讀者 import _表
+    from 時間速度讀者 import 是在做工
     甲, 乙 = ({詞形.動詞原形(w) or w for w in x} for x in (甲, 乙))
-    return bool(快) and 快[0] == '長' and any((工 and 工 <= {*_表['在做工']} and any(map(_是運動, 動)) for 工, 動 in ((甲, 乙), (乙, 甲))))
+    return bool(快) and 快[0] == '長' and any((是在做工(工) and any(map(_是運動, 動)) for 工, 動 in ((甲, 乙), (乙, 甲))))
 
 def _同一件(甲, 乙) -> bool:
     import 詞形
@@ -720,6 +727,33 @@ def _問的是他們(要, 看) -> bool:
     空 = next((g[3] for g in 看.帳.事實 if g[1] == 要[1]), None)
     return any((d['代號'] == 空 and d['原字'].rpartition('@')[0].lower() in ('they', 'them') for d in 語.取欄(看.帳.行們, '空')))
 
+def _多少的單位(要, 事們, 看) -> list:
+    if 要[0] != '做量' or str(要[5]).lower() not in ('dollars', 'dollar'):
+        return 要
+    問 = ' '.join((d['原問句'] for d in 語.取欄(看.帳.行們, '問法'))).lower()
+    做的 = {str(f[5]) for f in 事們 if f[0] in ('做量', '做率') and f[3] == 要[3] and (f[1] != 要[1]) and _同動作({f[4].lower()}, {要[4].lower()}) and (_單位(f[5])[0] != '時')}
+    if 'how much' not in 問 or {'dollar', 'dollars', 'money', 'cost', '$'} & {*問.rstrip('?').split()} or len(做的) != 1 or (not __import__('事實_進出').是容量(_單位((單 := 做的.pop()))[0])):
+        return 要
+    return [*要[:5], 單, *要[6:]]
+
+def _問那幾個(要, 事們, 看) -> list:
+    import 接基本行
+    import 同名
+    多們 = lambda 號, 句: {x.多 for n, 們 in 看.帳.提到們 if n == 句 for x in 們 if x.號 == 號}
+    句號 = lambda f: int(f[1][1:].split('.')[0])
+    p = 要[3]
+    if p not in 看.提過 or True not in 多們(p, 句號(要)) or _單位(要[5])[0] == '時':
+        return 要
+    做的 = [f for f in 事們 if f[0] in ('做量', '做率', '比做量') and f[3] in 看.提過 and _同動作({f[4].lower()}, {要[4].lower()})]
+    底 = 同名.底名(看.提過[p].字)
+    們 = [x for x in 看.提過.values() if 同名.底名(x.字) == 底 and (x.號 != p or any((f[3] == p for f in 做的)))]
+    if len(們) < 2 or any((True in 多們(f[3], 句號(f)) for f in 做的 if f[3] == p)) or (not all((any((f[3] == x.號 for f in 做的)) for x in 們))):
+        return 要
+    行 = 接基本行.基本行(next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), ''))
+    詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+    幾 = {{'both': '2'}.get(n['值'], n['值']) for n in 語.取欄(行, '數') if n['跟'] in 詞 and 同名.底名(詞[n['跟']]['原形']) == 底 and (n['值'] != 'x')}
+    return [*要[:3], '+'.join((x.號 for x in 們)), *要[4:]] if 幾 <= {str(len(們))} else 要
+
 def _一隻或一群(要, 事們, 看) -> tuple:
 
     def 多(號, 句號):
@@ -897,6 +931,13 @@ def 一圈多長(要, 同: list, 看):
     單 = lambda w: 詞形.幹(str(w).lower()) or str(w).lower()
     率們 = [(單(看.叫(底).split()[-1]), 單(看.叫(f[5])), f[6]) for f in (看.換(g, 看.帳.填) for g in 看.帳.事實) if f[0] == '率' and f[4] in 看.提過 and (f[5] in 看.提過) and re.fullmatch('[\\d./]+', str(f[6])) for 底 in [f[4]]]
     做 = [f for f in 同 if f[0] == '做量' and re.fullmatch('[\\d./]+', str(f[-1]))]
+    if not 率們 and (種 := _單位(要[5]))[0] == '長':
+        全 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+        道 = [f for f in 全 if f[0] == '尺寸' and f[4] == '長' and (f[3] in 看.提過) and {*看.提過[f[3]].字.lower().split()} & 用處的字('繞著走的地方') and re.fullmatch('[\\d./]+', str(f[6]))]
+        池 = any((f[0] == '尺寸' and f[4] == '長' and (f[3] in 看.提過) and (看.提過[f[3]].字.lower().split()[-1] == 'pool') for f in 全))
+        圈們 = [] if 池 else [f for f in 全 if f[0] == '做量' and f[3] == 要[3] and (單(f[5]) in 用處的字('走一圈的圈')) and (str(f[6]) != 'x')]
+        if len(道) == len(圈們) == 1 and re.fullmatch('[\\d./]+', str(圈們[0][6])):
+            return (f'{圈們[0][6]} * {F(str(道[0][6])) * _單位(道[0][5])[1] / 種[1]}', '')
     if len(率們) != 1 or len(做) != 1:
         return None
     圈, 長, 每 = 率們[0]
@@ -941,6 +982,7 @@ class 做量(_做):
 
     def 整理(self, 事們, 要, 看):
         import 事實_目標
+        要 = _問那幾個(_多少的單位(要, 事們, 看), 事們, 看)
         事們, 要 = __import__('事實_水流').換(事們, 要, 看)
         事們 = __import__('事實_進出').歸到桶(事們, 看)
         事們, 要 = 弄完的樣子.弄過的不算剩(整列通過.補路(事們, 要, 看), 要, 看)
@@ -1103,7 +1145,7 @@ class 做量(_做):
             if 問動 == 'work' and 種 == '時' and any(('work' in 原(t.動) for t in 中)):
                 中 = [t for t in 中 if not t.動 or 'work' in 原(t.動)]
             if (正 := [t for t in 中 if 問動 in 原(t.動)]):
-                中 = [t for t in 中 if any((t is x for x in 正)) or not t.動 or t.同長 or any((_怎麼做都算(w) and (not _是運動(w)) or 七格.也算(問動, w) for w in 原(t.動)))]
+                中 = [t for t in 中 if any((t is x for x in 正)) or not t.動 or t.同長 or _同一種做(t.動, {要[4]}, t.主, 看) or any((_怎麼做都算(w) and (not _是運動(w)) or 七格.也算(問動, w) for w in 原(t.動)))]
                 合 = 合 or (len(中) > 1 and len(正) == len(中) and (種 != '時') and all((種 in t.量 for t in 中)))
             鐘 = [t for t in 趟們 if t.類 in ('起', '止')]
             if not 中 and (not 同問) and (種 == '時') and 要[4].startswith('mov') and ([t.類 for t in 鐘] == ['起', '止']) and all((t.主 in 人們 for t in 鐘)):
@@ -1201,7 +1243,7 @@ class 做量(_做):
             合 = True
         if len(中) > 1 and (not 合) and (種 == '時') and all((x.endswith('久') for t in 中 for x in t.哪幾筆)):
             合 = True
-        if len(中) > 1 and (not 合) and (種 != '時') and all((t.速 and t.速[0] == 種 and ('時' in t.量) for t in 中)) and (len({frozenset((看.原形(w) for w in t.動)) for t in 中}) == 1) and (len({t.主 for t in 中}) == 1):
+        if len(中) > 1 and (not 合) and (種 != '時') and all((t.速 and t.速[0] == 種 and ('時' in t.量) for t in 中)) and (len({t.主 for t in 中}) == 1) and all((_同一種做(中[0].動, t.動, t.主, 看) for t in 中)):
             合 = True
         if len(中) == 2 and (not 合) and (種 in ('長', '時')) and any((x.endswith('路') for x in 中[1].哪幾筆)):
             合 = True
@@ -1702,6 +1744,7 @@ def _問哪一件(事們, 要, 看) -> list:
     原 = lambda f: 看.原形(f[4].split('·')[0])
     準 = [f for f in 同種 if 原(f) == 原(要)]
     if 準:
+        準 += [f for f in 同種 if f not in 準 and _同一種做({f[4]}, {要[4]}, f[3], 看)]
         return _拿掉(事們, [f for f in 同種 if f not in 準])
     if not 同種 or 文法部件.動型(原(要))[0] != '有':
         return 事們

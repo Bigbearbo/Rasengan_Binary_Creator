@@ -7,6 +7,9 @@ import 詞形
 from 讀者寫行 import 一句
 _表 = json.loads(Path(__file__).with_name('時間速度讀者.json').read_text(encoding='utf-8'))
 
+def 是在做工(動們) -> bool:
+    return bool(動們) and set(動們) <= {*_表['在做工']}
+
 def 做出通稱(動: str) -> bool:
     return 動 in _表['做出東西的通稱']
 
@@ -51,6 +54,12 @@ def _找動(遮, 起, 迄, 類們):
             if any((m[0].lower() in _形(w) for w in _表[類])):
                 return (起 + m.start(), 起 + m.end(), 類)
     return None
+
+def 熄了(句, 主) -> bool:
+    import 文法部件
+    字 = re.findall('[A-Za-z]+', getattr(主, '字', '') or ' '.join(句.split()[:2]))
+    人稱 = 文法部件.字表()['格']['主']
+    return bool(字) and (not 字[-1][0].isupper()) and (字[0].lower() not in 人稱) and ('人' not in (文法部件.型別(字[-1].lower()) or ()))
 
 class _讀:
 
@@ -148,6 +157,9 @@ def _一件(r, 起, 迄, 上主):
     if 件['距'] and (not 件['時']) and (not 件['速']) and (not 件['鐘']) and (not 走 or 形狀) or (形狀 and (not (件['速'] or 件['時'] or 件['鐘']))):
         return (主, False)
     停 = _找動(r.遮, 起, 迄, ['停'])
+    if not 停 and (熄 := re.search('(?i)\\b(?:go|goes|went) out\\b', 遮)) and 熄了(r.句, 主):
+        停 = (起 + 熄.start(), 起 + 熄.end(), '停')
+        走 = None if 走 and 走[0] == 停[0] else 走
     if (m := re.search('(?i)(?:including|includes|with)(?: an?)? (?P<t>\\ue004+)[ -](?:[a-z]+ )?(?P<w>[a-z]+)', 遮)) and _找動(r.遮, 起 + m.start('w'), 起 + m.end('w'), ['停']) and (len(件['時']) + len(件['鐘']) // 2 == 2):
         動 = _找動(r.遮, 起, 起 + m.start(), ['走', '做', '持續'])
         事 = (主 or r.空('人'), r.詞(動[:2] if 動 else (起 + m.start('w'), 起 + m.end('w'))))

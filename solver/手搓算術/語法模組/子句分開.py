@@ -596,7 +596,7 @@ def 前面沒有數(句: str, 題: str='') -> list:
     if 句.rstrip().endswith('?') or not (1 if 字[0].lower().endswith('ing') else 2) <= k <= 10 or any((c.isdigit() for c in ''.join(字[:k + 1]))) or any(map(_是幾個, 字[:k + 1])) or (not any(map(_是幾個, 字[k + 1:]))):
         return []
     頭 = 字[0].lower()
-    if 頭 in ('counting', 'including', 'excluding'):
+    if 頭 in 用處的字('算在裡面') or 頭 == 'excluding':
         return []
     用剩的 = 頭 == _表['用那些'][0] and any((w in 用處的字('指前面那個', '其餘') for w in 字[1:4]))
     if not (用剩的 or 頭 in _同時 - _原因 | {'as', 'once'} or (頭.endswith('ing') and _過去式(頭))) or (not 用剩的 and _會動到幾個(字[1:k + 1])):

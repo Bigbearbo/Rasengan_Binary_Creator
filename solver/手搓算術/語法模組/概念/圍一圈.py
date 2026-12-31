@@ -32,6 +32,9 @@ def 看(行們: list) -> tuple | None:
     else:
         單 = next((m['修'] for m in 修 if m['號'] == 寬['跟'] and 是長度(m['修'])), '')
         圈們 = [寬['跟']]
+    if 'wide' in 字們 and (跑們 := [x for x, d in 詞.items() if d['原字'].lower() == 'runs' and d['型別'] == '不明']):
+        前 = lambda x: ([y for v in 語.取欄(行們, '動') if v['位'] == 詞[x]['位'] for y in 誰(v['號'], '主') if y in 詞] or [y for y, d in 詞.items() if d['型別'] != '度量' and int(d['位']) < int(詞[x]['位'])])[-1:]
+        圈們 = [y for x in 圈們 or [m['號'] for m in 修 if m['修'].lower() == 'wide'] for y in (前(x) if x in 跑們 else [x])]
     圈們 = [x for x in dict.fromkeys(圈們) if 詞[x]['型別'] != '度量']
     if len(圈們) != 1 or (not 單 and (not 沒說寬)) or 法.是缺口(詞[圈們[0]]['原形']):
         return None
@@ -98,6 +101,9 @@ def 問(行們: list) -> tuple | None:
     if (含 := [v for v in 動們 if v['原形'] == 'include' and v['情形'] in ('發生', '沒說')]):
         圈 = 物(誰(含[0]['號'], '受'))
         return ('外' + 種, [詞[圈[0]]]) if len(圈) == 1 else None
+    連著 = [r['誰'] for r in 角 if r['號'] in [號, *誰(號, '內')] and r['角色'] == '帶' and (r['依據'].lower() == 'with') and (詞.get(r['誰'], {}).get('原形') in 圈名)]
+    if len(連著) == 1:
+        return ('外' + 種, [詞[連著[0]]])
     if 種 == '周長' and (號 in 外 or any((x in 外 and 詞[x]['原形'] in _四周 for x in 誰(號, '內') if x in 詞))):
         圈 = 物([y for x in [號, *誰(號, '內')] for y in 誰(x, '內')])
         return ('外' + 種, [詞[圈[0]]]) if len(圈) == 1 else None
@@ -126,7 +132,7 @@ def _問剩多大(行們: list) -> bool:
     if len(地) != 1:
         return False
     東西 = [r['誰'] for r in 角 if r['號'] == 地[0] and r['角色'] == '內' and (r['誰'] in 詞)]
-    return 剩 and (not 東西) or (len(東西) == 1 and 詞[東西[0]]['原形'] in ('material', 'part', 'piece', 'portion', 'region') and any((m['號'] == 東西[0] and m['修'].lower() in ('remaining', 'leftover') for m in 修)))
+    return 剩 and (not 東西 or any((m['修'].lower() == 'over' for m in 修)) or any((d['原字'].lower() == 'over' for d in 語.取欄(行們, '字')))) or (len(東西) == 1 and 詞[東西[0]]['原形'] in ('material', 'part', 'piece', 'portion', 'region') and any((m['號'] == 東西[0] and m['修'].lower() in ('remaining', 'leftover') for m in 修)))
 
 def 繞幾圈(行們: list) -> tuple | None:
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}

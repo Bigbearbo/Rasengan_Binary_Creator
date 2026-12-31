@@ -90,6 +90,19 @@ def 還有多久(題: str) -> str:
     else:
         return 題
     return ' '.join([*身, f"How many {m['單']} until {件}?"])
+
+def 問隔多久(題: str) -> str:
+    if not re.search('(?i)\\b(?:how long (?:is|was) it|how much time) ', 題):
+        return 題
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    m = re.fullmatch('(?i)(?:how long (?:is|was) it|how much time (?:(?:is|was) there|pass(?:es|ed)|elapse[sd]|goes by|went by)) (?:from (?P<從>.+?) (?:to|until|till) (?P<到>.+)|between (?P<甲>.+) and (?P<乙>.+))\\?', 問)
+    前 = ' '.join(身)
+    if not m or re.search('(?i)\\bwhen\\b', 問) or re.search('(?i)\\d [a-z]+ long\\b', 前) or (not re.search('\\d:\\d\\d', 前) and (not re.match('(?i)the (?:start|beginning|end) of ', m['從'] or m['甲']))):
+        return 題
+    import 單位換算
+    單們 = {w.lower().rstrip('s') + 's' for w in re.findall('(?i)\\b(?:\\d+|an?)[ -]([a-z]+)\\b', 前) if 單位換算.倍(w.lower().rstrip('s'), 'minute')}
+    return ' '.join([*身, f"How many {(單們.pop() if len(單們) == 1 else 'minutes')} pass from {m['從'] or m['甲']} to {m['到'] or m['乙']}?"])
 _隔幾分的鐘 = re.compile('(?i)\\b(?P<幾>\\d+|an?|half an?) (?P<單>minutes?|hours?) (?P<向>after|past|before) (?P<時>\\d{1,2}):(?P<分>\\d\\d) (?P<午>[ap])\\.m\\.')
 
 def 隔幾分的鐘(題: str) -> str:

@@ -31,6 +31,11 @@ def _讀位(片):
 _指令句頭 = re.compile('^[\\s(\\[]*(?:please\\s+)?(?:round|give|express|write|answer|report|state|find|calculate|compute|determine|estimate|show|leave|keep|use)\\b', re.I)
 _有答案詞 = re.compile('\\b(?:your|the|final|each)\\s+(?:final\\s+)?answers?\\b', re.I)
 _敘事取捨 = re.compile(f'(?<!\\byou\\s)\\b{_取捨動}\\s+(?:(?:the|his|her|their|its|a|an)\\s+)?(?:[a-z]+\\s+){{0,2}}?\\$?\\d[\\d,.]*\\s+(?:up|down|off|(?:to|at)\\s+(?:the\\s+)?(?:nearest\\s+[a-z0-9.%]+(?:\\s+(?:of\\s+a\\s+percent|number|dollar|cent|percent|place))?|(?:one|two|three|four|five|[1-5])\\s+decimal\\s+places?))', re.I)
+_反推取捨 = re.compile("(?:\\bround(?:s|ed|ing)?\\s+(?:up\\s+|down\\s+|off\\s+)?to\\s+(?:exactly\\s+|about\\s+)?|\\b(?:that|which|it|number)\\s+(?:is|becomes|gives|equals)\\s+)\\$?\\d[\\d,]*,?\\s+(?:[a-z']+\\s+){0,5}?to\\s+the\\s+nearest\\s+[a-z0-9.%]+", re.I)
+
+def 反推取捨(句: str) -> str:
+    m = _反推取捨.search(句)
+    return m[0] if m else ''
 
 def 交付句(全文):
     出 = []
@@ -38,6 +43,7 @@ def 交付句(全文):
         if not ('?' in s or _指令句頭.match(s) or _有答案詞.search(s)):
             continue
         頭 = _指令句頭.match(s)
+        s = _反推取捨.sub(' ', s)
         出.append(_敘事取捨.sub(lambda m: m.group(0) if 頭 and m.start() < 頭.end() else ' ', s))
     return ' '.join(出)
 

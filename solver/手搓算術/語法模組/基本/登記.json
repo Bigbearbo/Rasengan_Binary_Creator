@@ -1026,6 +1026,13 @@
    "question",
    "number"
   ],
+  "算在裡面": [
+   "including",
+   "include",
+   "included",
+   "counting",
+   "counted"
+  ],
   "每一個": [
    "each",
    "every",
@@ -1405,7 +1412,10 @@
    "pours",
    "poured",
    "runs",
-   "enters"
+   "enters",
+   "spray",
+   "sprays",
+   "sprayed"
   ],
   "通過": [
    "cross",
@@ -1580,6 +1590,18 @@
   "自己就是回來": [
    "return"
   ],
+  "繞著走的地方": [
+   "track",
+   "loop",
+   "circuit",
+   "oval",
+   "rink",
+   "course"
+  ],
+  "走一圈的圈": [
+   "lap",
+   "circuit"
+  ],
   "走的路": [
    "way",
    "route",
@@ -1688,6 +1710,17 @@
    "she",
    "it",
    "they"
+  ],
+  "跟誰比": [
+   "than"
+  ],
+  "人付錢的動作": [
+   "pay",
+   "pays",
+   "paid",
+   "spend",
+   "spends",
+   "spent"
   ],
   "在跟別的比": [
    "than",
