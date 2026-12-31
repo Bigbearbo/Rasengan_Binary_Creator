@@ -211,6 +211,10 @@ def 量後面的方向(原):
             return ({}, {t.i: ('away', 'ADV', 'RB')})
     return None
 
+def 幾號(原):
+    k = next((t.i for t in 原[1:-1] if t.text.lower() == 'number' and t.text.islower() and _是數(原[t.i + 1]) and 原[t.i + 1].text.isdigit() and 原[t.i - 1].text.isalpha() and 原[t.i - 1].text.islower() and (原[t.i - 1].pos_ == 'NOUN')), None)
+    return None if k is None else ({k: (k - 1, 'appos', 'NOUN', 'NN')}, {})
+
 def 漲跌的動詞(原):
     import 詞形
     from 概念.升降 import _往哪

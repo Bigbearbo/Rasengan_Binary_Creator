@@ -259,8 +259,8 @@ def _整天的鐘(事們: list) -> list:
 def _從零點(f):
     if f[7] in ('分', '整天的分'):
         return F(f[6])
-    if f[7].lower() in ('noon', 'midnight'):
-        return F(720 if f[7].lower() == 'noon' else 0)
+    if f[7].lower() in ('noon', 'midday', 'midnight'):
+        return F(__import__('事實表句型').時刻分(f[7]))
     值, 午 = (F(f[6]), f[7].lower().replace('.', '')[:1])
     if not 0 <= 值 < 13 or 午 not in ('a', 'p', _無):
         raise 分不清('幾點，沒說是上午還是下午')

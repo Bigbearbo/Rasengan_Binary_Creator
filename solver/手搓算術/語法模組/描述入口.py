@@ -2070,8 +2070,8 @@ def 零件們答(題: str, 用=None) -> list:
     return 們
 
 def _先放旁邊(題: str) -> str:
-    from 概念 import 跟帳無關
-    return 跟帳無關.只留選的價(題)
+    from 概念 import 跟帳無關, 閒話
+    return 閒話.不看名字句(跟帳無關.只留選的價(題))
 
 @_數次數
 def _先問的那支(名: str):
@@ -2118,7 +2118,7 @@ def 解(題: str, 用=None) -> dict:
     if 用 is not None:
         return _解本(題, 用)
     import 一題內記住
-    果 = 一題內記住.取('描述入口.解', (題, _先不換.get(), _先問的.get(), _再試中.get()), lambda: _解本(題))
+    果 = 一題內記住.取('描述入口.解', (題, _先不換.get(), _先問的.get(), _再試中.get()), lambda: __import__('概念.閒話', fromlist=['記放旁邊的']).記放旁邊的(題, _解本(題)))
     return {k: list(v) if isinstance(v, list) else v for k, v in 果.items()}
 
 def _解本(題: str, 用=None) -> dict:
@@ -2310,7 +2310,7 @@ def 讀者自己(題: str) -> dict:
     import 答案規格
     記 = _先問的.set(True)
     try:
-        return 答案規格.照題目取(題, 交卷看餘數(題, _照原句(_先放旁邊(題), None)))
+        return __import__('概念.閒話', fromlist=['記放旁邊的']).記放旁邊的(題, 答案規格.照題目取(題, 交卷看餘數(題, _照原句(_先放旁邊(題), None))))
     except Exception as e:
         return {'判': '拒', '答': None, '因': f'當掉：{type(e).__name__}'}
     finally:

@@ -110,6 +110,7 @@ def 認數(句, 文, 行們):
     有 = {d['號'] for d in 語.取欄(行們, '詞')}
     import 句子成分
     import 編號
+    有號的 = {*編號._詞['東西'], *編號._詞['有次序']}
     們 = 數.吃數(句)
     出, 蓋 = _成比(句, 文, 有)
     們 = [n for n in 們 if not any((a <= n.起 < b for a, b in 蓋))]
@@ -180,7 +181,13 @@ def 認數(句, 文, 行們):
             出.append(語.行('數', 第, 句[n.起:n.迄], n.起, 跟, '第幾', '認數'))
             continue
         前 = next((t for t in reversed(文) if t.idx + len(t.text) <= n.起), None)
-        if 跟 and 怎 == '幾個' and (前 is not None) and (號(前) == 跟) and (前.tag_ in ('NN', 'NNP')) and (句[前.idx + len(前.text):n.起] == ' ') and (n.種類 == '整數') and (前.text.lower() in {*編號._詞['東西'], *編號._詞['有次序']} or 叫幾號(前) or 前.text in 表()['後面接號碼的'] or (not 句子成分.是人名(前.text))) and (not re.match(' ?:', 句[n.迄:])):
+        if 怎 == '其中' and n.種類 == '整數' and 句[n.起].isdigit() and (前 is not None) and (號(前) in 有) and (前.tag_ in ('NN', 'NNP')) and (句[前.idx + len(前.text):n.起] == ' ') and (前.text.lower() in 有號的 or 前.text in 表()['後面接號碼的']):
+            跟, 怎 = (號(前), '編號')
+        if 跟 and 怎 == '幾個' and (前 is not None) and (前.text == 'number') and 前.i and (號(文[前.i - 1]) == 跟) and (n.種類 == '整數') and 句[n.起].isdigit():
+            怎 = '編號'
+        if 怎 == '省略' and n.種類 == '整數' and ((碼 := next((t for t in 文 if t.text.lower() == 'number' and t.dep_ == 'nsubj' and (t.head.lemma_ == 'be') and any((c.dep_ == 'compound' and c.pos_ == 'NOUN' for c in t.children)) and (not any((c.text.lower() == 'of' for c in t.children)))), None)) is not None) and any((t.idx == n.起 and t.head == 碼.head for t in 文)):
+            跟, 怎 = (號(碼), '編號')
+        if 跟 and 怎 == '幾個' and (前 is not None) and (號(前) == 跟) and (前.tag_ in ('NN', 'NNP')) and (句[前.idx + len(前.text):n.起] == ' ') and (n.種類 == '整數') and (前.text.lower() in 有號的 or 叫幾號(前) or 前.text in 表()['後面接號碼的'] or (not 句子成分.是人名(前.text))) and (not re.match(' ?:', 句[n.迄:])):
             怎 = '編號'
         跟, 怎 = _接錯的(句, 文, n, 跟, 怎)
         if n.種類 == '序數' and re.search('(?i)\\ban? $', 句[:n.起]) and re.match(' of\\b', 句[n.迄:]) and (n.值 > 2):

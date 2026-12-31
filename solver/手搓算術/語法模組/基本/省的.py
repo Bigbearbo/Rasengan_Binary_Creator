@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+from fractions import Fraction
 import 螺旋語 as 語
 _不算 = ('度量', '時間', '錢')
 _是數 = re.compile('\\d+(?:[./]\\d+)?')
@@ -28,6 +29,6 @@ def 是什麼(行們: list) -> list:
             continue
         群們 = [x for x in 前們 if 詞[x['跟']]['型別'] not in _不算 and x['原字'].lower() not in ('a', 'an', 'one') and (x['跟'] not in 各) and (not any((r['號'] in 省做 for r in 角 if r['誰'] == x['跟'])))]
         主 = next((r for r in 做 if r['角色'] == '主' and r['依據'] != '那裡有' or r['依據'] == '被動的主詞'), None)
-        if 主 and len({詞[x['跟']]['原形'] for x in 群們}) == 1 and (成 or float(d['值']) <= float(群們[0]['值'])) and ('內' not in {r['角色'] for r in 角 if r['號'] == 群們[0]['跟']}):
+        if 主 and len({詞[x['跟']]['原形'] for x in 群們}) == 1 and (成 or Fraction(d['值']) <= Fraction(群們[0]['值'])) and ('內' not in {r['角色'] for r in 角 if r['號'] == 群們[0]['跟']}):
             出.append(語.行('省的', d['跟'], 群們[0]['跟'], '裡面的', 群們[0]['原字'], d['位']))
     return 出

@@ -158,9 +158,18 @@ class _讀:
             elif self.是('multiplied', 'divided') and self.是('by', k=1):
                 算 = '乘' if self.看().字 == 'multiplied' else '除'
                 self.i += 2
-                a = self.式(算, a, self.一個(停))
+                a = self.式(算, a, a if self.可吃('itself') else self.一個(停))
+            elif self.看() is not None and self.看().字 in _字['自乘']:
+                self.i += 1
+                a = self._自乘(a, _字['自乘'][self.片[self.i - 1].字])
             else:
                 return a
+
+    def _自乘(self, a: str, 幾次: int) -> str:
+        出 = a
+        for _ in range(幾次 - 1):
+            出 = self.式('乘', 出, a)
+        return 出
 
     def 一個(self, 停=()) -> str:
         self.可吃('the', 'a', 'an', 'my', 'your', 'his', 'her')
@@ -177,6 +186,13 @@ class _讀:
                 self.可吃('of')
                 return self.式('乘', t.值, self.一個(停))
             return str(t.值)
+        if t.字 in _字['幾次方'] and self.是('of', k=1):
+            self.i += 2
+            return self._自乘(self.一個(停), _字['幾次方'][t.字])
+        if t.字 in _字['正負'] and self.是(*_數名, k=1):
+            self.出.append(語.行('幾個數', '那數', '1', _字['正負'][t.字], '', '', *self.用數()))
+            self.i += 1
+            t = self.看()
         if t.原 == 'value' and self.是('of', k=1):
             self.i += 2
             return self.一個(停)

@@ -56,7 +56,9 @@ def _說是哪一樣(句: str, 句們: list) -> bool:
 
 def _到底(句: str, 哪: str, 別: str, 前: dict, 深: int=6) -> str:
     import 題文正規
-    if not 深 or (下 := _換(句, 哪, 別, 前)) == 句:
+    from . import 語序放正
+    放 = 語序放正.放正(句)
+    if not 深 or (下 := (放 if 放 != 句 else _換(句, 哪, 別, 前))) == 句:
         return 句
     return ' '.join((_到底(x, '問句' if x.endswith('?') else '敘述', 別, 前, 深 - 1) for x in 題文正規.切句(下)))
 

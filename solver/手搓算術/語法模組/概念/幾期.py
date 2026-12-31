@@ -84,3 +84,15 @@ def 幾倍(行們: list) -> F:
     if 每 == 'day' and 要 == 'week' and (not 開):
         return 7 * n
     raise ValueError(f'題目沒說：一個 {要} 做幾個 {每}')
+
+def 一期多少(文: str) -> tuple:
+    文, 錢, 每 = (文.strip().rstrip('. '), '(?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?)', '(?:each|every|a|per)')
+    m = re.fullmatch(f'(?i)(?:then,? )?(?:each|every) (?P<期>{_段}),? [^$\\d]*?\\b(?:pays?|costs?|charges?) (?:[a-z]+ )?(?P<錢>{錢})(?: to [^$\\d]*)?', 文) or re.fullmatch(f'[A-Z][a-z]+ing [^$\\d]*?costs? (?P<錢>{錢}) {每} (?P<期>{_段})', 文)
+    return (_期(m['期']), m['錢']) if m else ()
+
+def 付幾期(行們: list) -> list:
+    import 螺旋語 as 語
+    期價 = {d['物'] for d in 語.取欄(行們, '單價')}
+    if 語.取(行們, '每期'):
+        return 行們
+    return [語.行('單上', d['期'], d['幾'], '', '接') if 語.種類(x) == '問期' and (d := 語.拆(x)[1])['期'] in 期價 else x for x in 行們]

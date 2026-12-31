@@ -436,8 +436,10 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     if n and (後[0].lower() in d['限定詞'] or 後[0].endswith("'s")) and (n + 1 < len(後) or (n + 1 == len(後) and 助 in d['be'] and (not re.search('(?:ing|ed|en)$', 後[n])))) and __import__('常識.集合', fromlist=['說樣子']).說樣子(後[n - 1]):
         n += 1
     數詞 = __import__('數詞')
-    if n == 2 and 後[0].lower() in d['限定詞'] and (len(後) > 3) and (後[1].lower() in {*數詞.個, *數詞.第幾, *__import__('基本.查', fromlist=['用處的字']).用處的字('其餘')} | ({後[1]} if 後[1].isdigit() else set())):
+    if n == 2 and 後[0].lower() in d['限定詞'] and (len(後) > 3 or (len(後) == 3 and 助 in d['be'] and (__import__('詞形').動詞原形(後[2].lower()) in ('', None, 後[2].lower())))) and (後[1].lower() in {*數詞.個, *數詞.第幾, *__import__('基本.查', fromlist=['用處的字']).用處的字('其餘'), *__import__('基本.查', fromlist=['用處的字']).用處的字('全部')} | ({後[1]} if 後[1].isdigit() else set())):
         n = 3
+    if 助 in d['be'] and len(後) == 4 and (n == 3) and (後[1].lower() in __import__('基本.查', fromlist=['用處的字']).用處的字('全部')) and (後[3].lower() in ('time', 'distance', 'length', 'cost', 'price', 'weight')):
+        n = 4
     if 字 == 'much' and 助 in d['be'] and (len(後) <= 4) and (後[0].lower() in d['限定詞']) and (後[-1].lower() in __import__('概念.價錢', fromlist=['字表']).字表()['價名']):
         n = len(後)
     if 留字 and 助 in d['be'] and n:

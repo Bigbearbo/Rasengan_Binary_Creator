@@ -58,6 +58,7 @@ def 讀(句: str, 底=None) -> list:
     from 概念 import 塗掉幾成
     找, (句, 成們) = (數在哪(句, 底), 塗掉幾成.塗(句, 底))
     成們, 句 = ([x[0] for x in 成們], ' '.join(先算再問.句們(句)))
+    句 = re.sub('(?i)\\b(\\d+) (?:dozen|12)(?: of)? (?=[a-z])', lambda m: f'{int(m[1]) * 12} ', 句)
     if not re.search('\\d', 句) and (not any((字表()[k].search(句) for k in ('進', '賣', '差')))) and (not 成們):
         return 不懂('少掉幾個沒說') if 字表()['壞了'].search(句) else []
     出 = []

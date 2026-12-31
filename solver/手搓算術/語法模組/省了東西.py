@@ -113,9 +113,9 @@ def _放回(句: str) -> str:
 
 def _第幾個的(句: str, 前們: list) -> str:
     import 補省略
-    if not (m := re.match('The (?:second|third|fourth|last|other)(?= (?P<動>[a-z]+) \\d)', 句)) or not 補省略.動詞形(m['動']):
+    if not (m := re.match('The (?:second|third|fourth|last|other)(?= (?P<動>[a-z]+) (?:for )?(?:\\d|an? (?:third|quarter|half|fifth|sixth) of ))', 句)) or not 補省略.動詞形(m['動']):
         return 句
-    頭們 = {同[0] for 前 in 前們 if (n := re.match('(?:The first|One)(?: [a-z]+)?? (?P<物>[a-z]+)(?= (?P<動>[a-z]+)\\b)', 前)) and 補省略.動詞形(n['動']) and (同 := 補省略.第幾個什麼(m[0], (n[0], 0)))}
+    頭們 = {同[0] for 前 in 前們 if (n := re.match("(?:The first|One|(?:The |An? )?[A-Za-z]+'s first)(?: travel(?= [a-z]+ [a-z]+ ))?(?: [a-z]+)?? (?P<物>[a-z]+)(?= (?P<動>[a-z]+)\\b)", 前)) and 補省略.動詞形(n['動']) and (同 := 補省略.第幾個什麼(m[0], (n[0], 0)))}
     if len(頭們) != 1:
         return 句
     物 = _前面做的(前們[-1], m['動'])

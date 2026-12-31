@@ -334,11 +334,26 @@ def _除外的(料: 看) -> list:
             出.append((int(料.卡[外們[0]]['位']), v, *從, 字, (否 and (not 無)) == 無, ''))
     return 出
 
+def _只由幾種組成(料們: list) -> tuple:
+    for 料 in 料們:
+        for v in 料.動們:
+            組成 = 料.誰(v['號'], '內') if v['原形'] in ('consist', 'make', 'compose') else 料.誰(v['號'], '受') if 料.類.get(v['號']) == '有' and 料.全部('用處', 哪種='只有') else []
+            們 = [x for x in 組成 if x in 料.卡]
+            if len(們) < 2 or any((料.數.get(x) for x in 們)):
+                continue
+            名們 = [料.名(x) for x in 們]
+            if len(set(名們)) == 1:
+                名們 = [' '.join(sorted(料.飾(x) - {'only'})) for x in 們]
+            if len(set(名們)) == len(名們) and all(名們):
+                return (料.k, 名們)
+    return ()
+
 def _兩樣都(料: 看):
     from 基本.查 import 字的用處
-    for u in 料.全部('用處', 哪種='全部'):
-        v = next((x for x in 料.動們 if x['號'] == u['號']), None)
-        主 = 料.誰(u['號'], '主') if v else []
+    兩樣 = [r['號'] for r in 料.全部('角', 角色='受') if any((n['值'] == 'both' for n in 料.數.get(r['誰'], [])))]
+    for 動號 in [*(u['號'] for u in 料.全部('用處', 哪種='全部')), *兩樣]:
+        v = next((x for x in 料.動們 if x['號'] == 動號), None)
+        主 = 料.誰(動號, '主') if v else []
         if not 主:
             continue
         if any((料.沒有(h) or '沒有' in 字的用處(料.卡.get(h, {}).get('原字', '').lower()) for h in 主)):
@@ -629,6 +644,10 @@ def _讀(料們: list) -> list:
     for d in 有:
         if d['名'] in 旁 and any((d['名'] in 樣 and 值.isdigit() and (值 != d['值']) for _, 樣, 值 in 們.values())):
             raise 不懂(f"{d['名']} 又有一個數：{d['值']}")
+    if (種 := _只由幾種組成(料們)) and all((值 != '其餘' for _, _, 值 in 們.values())):
+        說了 = {名 for 名 in 種[1] for 母, 樣, _ in 們.values() if 母 == '群1' and 名 in 樣}
+        if len((沒說 := [名 for 名 in 種[1] if 名 not in 說了])) == 1 and 說了:
+            出.append(語.行('份', f'份{len(們)}', '群1', 沒說[0], '其餘', 種[0], ''))
     份句 = [(int(d['句']), d['值']) for d in 語.取欄(出, '份') if d['從'] == '群1']
     弄 = lambda k: {v['原形'] for v in 料們[k - 1].動們 if 料們[k - 1].類.get(v['號']) in ('做', '放')}
     if (餘句 := [k for k, 值 in 份句 if 值 == '其餘']):

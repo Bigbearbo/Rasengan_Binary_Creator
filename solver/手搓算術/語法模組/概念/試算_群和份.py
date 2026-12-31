@@ -170,6 +170,10 @@ def _問(料: 看, 行們, 料們) -> str:
             raise 不懂(f"{'、'.join(sorted(料.飾(h) - 原飾))} 的沒說")
         if (說的樣 := ({_根(料.卡[x]['原字']) for a in 料.類 if 料.類[a] == '是' for x in 料.誰(a, '樣') if x in 料.卡 and x.startswith('字')} - 原飾 - {'many', 'much', 'how', 'there'} - _通稱 - _不算樣 - _剩)):
             raise 不懂(f"{'、'.join(sorted(說的樣))} 的沒說")
+        問幾個的 = {n['跟'] for n in 料.全部('數') if n['值'] == 'x'}
+        問的們 = {x for a in 料.類 if 料.類[a] == '是' and 問幾個的 & {*料.誰(a, '樣')} for x in 料.誰(a, '主')} | {h} | {x for a in 料.類 if 料.類[a] == '是' and 問幾個的 & {*料.誰(a, '主')} for x in 料.誰(a, '樣')}
+        if (只是一種 := [料.名(x) for x in 問的們 if x in 料.卡 and (not x.startswith('字')) and (料.名(x) != 群['名']) and (not _同源(料.名(x), 群['名'])) and (not _大類(料.名(x), 群['名'])) and (料.名(x) not in _通稱 | 同問)]):
+            raise 不懂(f"{只是一種[0]} 只是 {群['名']} 的一種，有幾個沒說")
         推的 = not any((n['值'] == 群['值'] for 料2 in 料們 for n in 料2.全部('數')))
         if (外 := {w for w in 料.全字() - {'be', 'have', 'do', *(('there',) if 推的 else ())} - _通稱 - _不算樣 - 用處的字('合起來') - 用處的字('全部') if w not in set().union(*(x.全字() for x in 料們[:int(群['句'])])) and (not _大類(w, 群['名'])) and (w not in 同問)}):
             raise 不懂(f"問句的 {'、'.join(sorted(外))} 沒說過")

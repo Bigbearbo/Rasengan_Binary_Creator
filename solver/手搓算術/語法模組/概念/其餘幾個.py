@@ -326,9 +326,16 @@ def 問那一群含依據(描述們: list, 帳: list, 問: str, 原句們=None) 
     if 新段 != 原段 and 讀法 == 問:
         問料 = _讀(問)
         整群 = len(問料['動']) == 1 and any((x['原字'] == 群['名'] and x['單複'] == '多' and 問[:int(x['位'])].endswith(' the ') and (問[int(x['位']):] == f"{群['名']} {問料['動'][0]['原字']}?") for x in 問料['詞'])) and (not 問料['修']) and all((v['值'] == 'x' for v in 問料['數'])) and (len(問料['詞']) == 2)
-        if len(問料['動']) == 1 and len(問料['詞']) == 2 and (主動 := re.fullmatch(f"How many ([a-z]+) do (the (?:other|remaining) {群['名']}) ([a-z]+)\\?", 問)):
+        from 基本.查 import 字式
+        其餘式, 每式 = (字式('其餘'), 字式('每一個'))
+        if len(問料['動']) == 1 and len(問料['詞']) == 2 and (主動 := re.fullmatch(f"How many ([a-z]+) do (the {其餘式} {群['名']}) ([a-z]+)(?: ({每式}))?\\?", 問)):
             動作 = 問料['動'][0]
             if 動作['原字'] == 主動[3] and _這群說的動作(原段[群.start():], 問料, 動作, _讀(整.string)):
+                if 主動[4]:
+                    段 = 原段[群.start():]
+                    單名 = _誰對什麼(問料, 動作)[0]
+                    略去 = [句 if i != 哪 else 句[:群.start()].rstrip() for i, 句 in enumerate(原描述)]
+                    return ([段[0].upper() + 段[1:]], f'How many {主動[1]} does {主動[4]} {單名} {主動[3]}?', [句 for 句 in 略去 if 句])
                 讀法 = f'How many {主動[1]} are there in {主動[2]}?'
         if len(問料['動']) == 1 and (整群 or any((a['角色'] == '共' for a in 問料['角']))):
             段料 = _讀(原段)

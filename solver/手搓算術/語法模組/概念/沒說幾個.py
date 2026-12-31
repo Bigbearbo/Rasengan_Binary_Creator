@@ -226,7 +226,30 @@ def _沒說做了幾個(題: str) -> str:
         return f'只說了移動量，沒說其中有幾個 {物} 做了 {動}'
     return ''
 
+def _沒發生的交易(題: str) -> str:
+    from 基本.查 import 用處的字
+    字們 = set(題.lower().split())
+    錢名 = 用處的字('錢的單位')
+    if not ('$' in 題 or 錢名 & 字們) or not 字們 & 用處的字('不是在說樣子的'):
+        return ''
+    import 題文正規
+    from . import 漲跌, 其餘幾個
+    from 載入 import 表
+    *身, 問 = 題文正規.切句(題) or ['']
+    if len(身) != 2 or not 漲跌._有('問後', 問):
+        return ''
+    料 = 其餘幾個._讀(身[-1])
+    if len(料['動']) != 1 or 料['動'][0]['情形'] != '沒做' or len(料['數']) != 2:
+        return ''
+    名 = {x['號']: x['原形'] for x in 料['詞']}
+    事, 錢 = (名.get(n['跟']) for n in 料['數'])
+    if 錢 in 錢名 and (事 in 表('前後帳.json')['名詞事件'] or 事 in 表('概念/事件說成名詞.json')['名詞']):
+        return f'只說沒發生這筆 {事}，沒說實際進出多少'
+    return ''
+
 def 少了什麼(題: str) -> str:
+    if (缺 := _沒發生的交易(題)):
+        return 缺
     if 題.isascii() and (少 := (_每個有幾個沒說(題) or _沒說做了幾個(題))):
         return 少
     if not (_有('可能有', 題) and (得 := _讀(題))):

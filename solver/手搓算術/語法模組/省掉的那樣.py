@@ -461,6 +461,8 @@ def 問的叫得短(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     文 = ' '.join(身)
     for 物 in dict.fromkeys(re.findall('\\bthe ([a-z]+)\\b(?! [a-z]+ (?:and|or|than|cost|weigh)\\b)', 問)):
+        if 物 in ('number', 'integer'):
+            continue
         們 = re.findall(f'\\b(?:[Aa]n?|[Oo]ne) ([a-z]+ )({物})\\b', 文)
         if len(們) == 1 and '說形狀' not in 查.字的用處(們[0][0].strip()) and (not 形狀的邊.是形狀(f'{們[0][0]}{物}')) and ('裡面沒東西' not in 查.字的用處(們[0][0].strip())) and (們[0][0].strip() not in ('full', 'whole', 'half', 'single', 'double', 'total', 'combined', 'average')) and (len(re.findall(f'\\b{物}s?\\b', 文)) == 1) and (not re.search(f'\\b(?:second|another|other|first|big|small|large|new|old) {物}\\b', 文)):
             文 = re.sub(f'\\b([Aa])n? {們[0][0]}{物}\\b', lambda m, 物=物: f"{m[1]}{('n' if 物[0] in 'aeiou' else '')} {物}", 文)

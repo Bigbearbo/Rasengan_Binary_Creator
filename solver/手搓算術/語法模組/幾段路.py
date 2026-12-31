@@ -299,6 +299,8 @@ def _先算(題: str, 問一題) -> str:
     if (m := re.match('(?i)if (?P<件>[^?]*?), (?P<問>(?:how|what|at what) [^?]*\\?)$', 問)) and (not _有('換成', m['件'])):
         句, 問 = ([*句, m['件'][0].upper() + m['件'][1:] + '.'], m['問'])
     種 = _問哪種(問)
+    if re.search(f"(?i)\\b(?:first|second|third|fourth) (?:{'|'.join(__import__('基本.查', fromlist=['用處的字']).用處的字('一段路'))})\\b", 問):
+        return ''
     if not 種 or _問別的(問, ' '.join(句)):
         return ''
     import 兩個在動

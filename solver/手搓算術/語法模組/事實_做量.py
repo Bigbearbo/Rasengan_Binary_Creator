@@ -943,8 +943,16 @@ class 做量(_做):
         那 = {號 for 號, d in 天們.items() if d & 日}
         return (那, '' if 那 else f'{看.叫(要[3])} 那一天做了多少，沒說')
 
+    def 接手(self, 要, 事們, 看):
+        from 概念 import 幾段路
+        return 幾段路.問哪段多長(要, 事們, 看) is not None
+
     @_看幾隻
     def 找(self, 要, 事們, 看):
+        from 概念 import 幾段路
+        if (那段 := 幾段路.問哪段多長(要, 事們, 看)):
+            倍 = self._問的單位(那段[1], 事們)[1]
+            return 幾段路.多長(配趟(事們, 看.角色), 那段[0], 倍, _名, 看) if 倍 else (None, '題目講了好幾種單位，沒說要用哪一種')
         if (出 := (__import__('概念.手上的時間', fromlist=['還有幾個']).還有幾個(要, 事們, 看) or _多久滿或空(要, 事們, 看) or _多久到那麼多(要, 事們, 看) or __import__('概念.多久到幾公升', fromlist=['算']).算(要, 事們, 看) or __import__('事實_花多久').算(要, 事們, 看) or __import__('事實_進出').算(要, 事們, 看) or __import__('事實_一段一段').算(要, 事們, 看))):
             return 出
         做的人 = {f[3] for f in 事們 if f[0] in ('做量', '做率') and _同動作({f[4].lower()}, {要[4].lower()})}
@@ -979,10 +987,11 @@ class 做量(_做):
             return (' + '.join([*(f'({看.那筆的數(g)})' for g in 搬), *(f'({g[6]})' for g in 做的)]), '')
         if 要[3] == '外' and (not 那天) and (not 那裡) and (幾群 := self._好幾群一起(要, 同)):
             return (' + '.join((f'({f[6]})' for f in 幾群)), '')
-        from 概念 import 幾段路
         趟們, 同問, 誰 = (配趟(事們, 看.角色), 看.同問, '、'.join(map(看.叫, 要[3].split('+'))))
         if _兩把尺([*事們, *同問, 要]):
             return (None, '月、年和天、週一起算，一個月幾天沒說')
+        if 要[0] == '做量' and (not 幾段路.叫第幾段(看.叫(要[3]).lower().split() if 要[3] in 看.提過 else [])) and (因 := 幾段路.沒說齊(趟們, 看)):
+            return (None, 因)
         種, 倍 = self._問的單位(要[5], 事們)
         if 倍 is None:
             return (None, '題目講了好幾種單位，沒說要用哪一種')
@@ -990,6 +999,8 @@ class 做量(_做):
             return (None, 因)
         角 = 看.角色(要).split('·')
         人們 = 要[3].split('+')
+        if 人們 == ['無'] and any((t.段 for t in 趟們)) and (len((有名 := {t.主 for t in 趟們})) == 1):
+            人們 = [*有名]
         if len(人們) == 1 and (not any((t.主 == 要[3] and t.類 in ('走', '做') for t in 趟們))) and any((t.主 == '無' and t.類 in ('走', '做') for t in 趟們)) and (角[0] in ('走', '做')):
             人們 = ['無']
         if (班 := _上一班多久(要, 趟們, 人們, 種, 倍, 看)):

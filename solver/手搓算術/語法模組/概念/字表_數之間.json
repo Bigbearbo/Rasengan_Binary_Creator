@@ -124,6 +124,20 @@
   "small",
   "smallest"
  ],
+ "幾次方": {
+  "square": 2,
+  "cube": 3
+ },
+ "自乘": {
+  "squared": 2,
+  "cubed": 3
+ },
+ "正負": {
+  "positive": "正",
+  "negative": "負",
+  "whole": "整",
+  "natural": "正"
+ },
  "原來的": [
   "original",
   "starting",

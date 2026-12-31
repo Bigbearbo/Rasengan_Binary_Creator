@@ -125,6 +125,8 @@ def 動作歸類(句, 文, 行們):
             類, 依 = ('做', '做幾次，沒有東西')
         if 類 == '拿到' and v.lemma_ == 'take' and any((是時間(x) for x in [*受們, *_子(v, 'npadvmod')])) and all((是時間(x) or 是人(x) for x in 受們)):
             類, 依 = ('做', '花時間')
+        if 受們 and v.lemma_ in 表()['受詞是錢就是收到的動詞'] and all((是錢(實(x)) for x in 受們)):
+            類, 依 = ('拿到', '受詞是錢')
         if 類 in ('拿到', '做') and 受們 and (類 == '拿到' or all((not any((k.dep_ in ('poss', 'det') and k.lower_ not in ('a', 'an') for k in x.children)) for x in 受們))) and (not _被動(v)) and (not any(介片(v, ('from', 'off', 'out', 'of')))) and all((做出來的(v.lemma_, x.lemma_.lower()) for x in 受們)):
             類, 依 = ('做出', '動作當場做出這樣東西')
         if 類 == '做' and 受們 and any((容器們.get(x.idx) == '容器' and (not any((k.like_num or k.dep_ == 'det' for k in x.children))) for _, x in 介片(v, ('into',)))):
@@ -260,7 +262,7 @@ def 從哪到哪(句, 文, 行們):
             出 += [_角(v, '量', _斜(x) or x, 'at', '從哪到哪') for 介, x in 介片(v, ('at',)) if _快慢(介, x)]
             出 += [_角(v, '量', x, 'by', '從哪到哪') for 介, x in _介(v, ('by',)) if _by是多少(x) and (not (是時間(x) and x.pos_ != 'NUM' and (not any((c.dep_ == 'nummod' or c.text.lower() in ('a', 'an', 'half') for c in x.children))))) or (介.dep_ != 'agent' and (not 是人(x) or (換寫.會變的(v.text) and x.pos_ == 'NOUN' and (not _子(v, 'dobj', 'auxpass')))) and (':' not in x.text) and any((c.dep_ == 'nummod' for c in x.children)))]
         出 += [_角(v, '不在', x, 介.text.lower(), '從哪到哪') for 介, x in 介片(v, 表()['在外面的介詞']) if not 是時間(x)]
-        if _被動(v) and v.lemma_ in ('make', 'compose', 'build'):
+        if _被動(v) and v.lemma_ in ('make', 'compose', 'build') or v.lemma_ == 'consist':
             出 += [_角(v, '內', x, 'of', '從哪到哪') for h in [v, *_子(v, 'prt', 'prep')] for c in h.children if c.text.lower() == 'of' for k in c.children if k.dep_ == 'pobj' for x in 展(k)]
         if _被動(v):
             出 += [_角(v, '樣', c, '叫', '從哪到哪') for c in _子(v, 'oprd') if c.pos_ == 'PROPN']

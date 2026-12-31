@@ -82,12 +82,17 @@ def _主長(字: list) -> int:
         return n if 動在(n) else 0
     if 'of' in 字[1:3] and (份 := _幾分之幾(字[:字.index('of')])) and (len(字) > 字.index('of') + 1) and (字[字.index('of') + 1].lower() in _限):
         頭 = 字.index('of') + 2
-        return next((k for k in range(頭 + 1, 頭 + 4) if k < len(字) and (not any((w in _介 or w in ('and', 'of', ',') for w in 字[頭:k]))) and 動在(k) and (_動(字[k])[1] in ('助', '過'))), 0)
+        return next((k for k in range(頭 + 1, 頭 + 4) if k < len(字) and (not any((w in _介 or w in ('and', 'of', ',') for w in 字[頭:k]))) and 動在(k) and ((_動(字[k]) or ('', ''))[1] in ('助', '過'))), 0)
     if 字[0].lower() in _限 or _是數(字[0]):
         import 單位換算
         if len(字) > 2 and _是數(字[0]) and (單 := 單位換算.單位(字[1])) and 單.dim.startswith('長度') and (字[2] in ('back', 'home')):
             return 0
-        for k in range(2, 5):
+        if len(字) > 6 and 字[1] in __import__('數詞').第幾 and (字[3] == 'of') and (字[4].lower() in _限) and 動在(6):
+            return 6
+        的 = len(字) > 3 and 字[1].endswith("'s")
+        for k in range(2, 6 if 的 else 5):
+            if 的 and k <= len(字) and (字[k - 1].endswith("'s") or 字[k - 1] in __import__('數詞').第幾):
+                continue
             if k <= len(字) and any((w in _介 or w in ('and', 'of', 'that', 'which', 'who') for w in 字[1:k])):
                 return 0
             動 = _動(字[k]) if k < len(字) else None
@@ -359,7 +364,7 @@ def _拿錢換(動: str) -> bool:
     return bool(_動(動)) and 文法部件.動型(_動(動)[0])[0] in ('用錢換進來', '用錢換出去')
 
 def 第幾個什麼(這: str, 前) -> tuple:
-    if not 前 or not re.fullmatch('(?i)(?:the )?(?:second|third|fourth|last|next|other)', 這) or (not (m := re.fullmatch('(?i)(?:the first|one)(?: [a-z]+)*? ([a-z]+)', 前[0]))):
+    if not 前 or not re.fullmatch('(?i)(?:the )?(?:second|third|fourth|last|next|other)', 這) or (not (m := re.fullmatch("(?i)(?:the first|one|(?:the |an? )?[a-z]+'s first)(?: [a-z]+)*? ([a-z]+)(?: of (?:the|an?|his|her|its|their) [a-z]+)?", 前[0]))):
         return ()
     return (m[1], 前[1] + m.start(1))
 
@@ -402,7 +407,7 @@ def _補(句: str) -> list:
     件 = [(a + 頭, b + 頭, 缺) for a, b, 缺 in _切(s[頭:])]
     if re.search('\\?$|\\"', s) or (len(件) == 1 and re.match('(?:After|Before|When|While|If|Once|Until|Since)\\b', s)):
         return [(段([(句, 0)]), [])]
-    出, 主, 頭主, 動片, 物 = ([], None, None, None, None)
+    出, 主, 頭主, 動片, 物, 群 = ([], None, None, None, None, None)
     動們, 頭字 = ([], s[:頭])
     for a, b, 缺 in 件:
         片, 連 = (s[a:b], [])
@@ -492,6 +497,7 @@ def _補(句: str) -> list:
                 continue
             更 = i + 1 < len(詞) and 詞[i + 1] == 'more' and (i + 2 == len(詞) or 詞[i + 2] in _介)
             if i == 0 and 缺 == '' and (j < len(詞)) and _動(詞[j]) and (詞[j] not in _助 | _介) and (_動(詞[j])[0] not in ('get', 'leave', 'arrive', 'come', 'go', 'fly', 'swim', 'run')):
+                群 = (' '.join(名), a + 字[i + 1][1], _動(詞[j])[0]) if 名 else 群
                 continue
             往前 = [(n, k) for k in 號[::-1] if k < i for n in [_數後(詞, k)[0]] if len(n) > 1 and _形容(n[0]) and (not _形容(n[-1]))]
             if len(名) == 1 and 詞[i].lower() not in ('1', 'one', 'a', 'x') and _形容(名[0]) and (同 := (next(((n, k) for k in 號 if k > i for n in [_數後(詞, k)[0]] if len(n) > 1), None) or (說樣子(名[0]) and next(iter(往前), None)))):
@@ -512,8 +518,8 @@ def _補(句: str) -> list:
                     物 = (片[字[i + 1][1]:字[j + 1][1] + len(詞[j + 1])], a + 字[i + 1][1])
                 continue
             if i == 0 and 缺 == '' and _數接動(詞):
-                if 物:
-                    插.append((字[i][1] + len(詞[i]), 物))
+                if (誰們 := (物 or (群[:2] if 群 and _動(詞[1])[0] == 群[2] else None))):
+                    插.append((字[i][1] + len(詞[i]), 誰們))
                 continue
             if 名:
                 物 = (' '.join(名), a + 字[i + 1][1])

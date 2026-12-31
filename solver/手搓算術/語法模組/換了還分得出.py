@@ -56,7 +56,31 @@ def 問的沒提過(題: str) -> bool:
     return False
 _寬高 = {'wide': 'wide|width|across', 'tall': 'tall|high|height|long|deep|feet|foot|grows?|grew', 'heavy': 'heavy|weigh[a-z]*|weight|pounds?|kilograms?|kg|grams?|ounces?|tons?'}
 
+def _另外帶的(題: str) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    import 詞形
+    import 題文正規
+    *前, 問 = 題文正規.切句(題) or ['']
+    if not 前 or 接基本行.中文題(題) or (not 問.lower().startswith('how much')):
+        return ''
+    from 基本.查 import 動作是
+    行 = 接基本行.基本行(問)
+    if not any((d['原形'] in 動作是('付錢') for d in 語.取欄(行, '動'))):
+        return ''
+    角, 詞 = (語.取欄(行, '角'), {d['號']: d for d in 語.取欄(行, '詞')})
+    幾個 = {d['跟'] for d in 語.取欄(行, '數') if d['值'].isdigit() and d['原字'].lower() not in ('a', 'an')}
+    說過 = {詞形.單(w) or w for w in re.findall('[a-z]+', ' '.join(前).lower())}
+    for r in 角:
+        if r['角色'] == '帶' and r['號'] in 詞 and (r['誰'] in 詞) and (r['誰'] in 幾個):
+            裡 = next((詞[k['誰']] for k in 角 if k['號'] == r['誰'] and k['角色'] == '內' and (k['誰'] in 詞)), 詞[r['誰']])
+            if 裡['原形'].split()[-1] not in 說過 and 詞[r['誰']]['原形'].split()[-1] not in 說過:
+                return f"{裡['原形']} 一個多少錢"
+    return ''
+
 def 問別的東西(題: str) -> str:
+    if (多 := _另外帶的(題)):
+        return 多
     import 數詞
     import 題文正規
     import 詞形

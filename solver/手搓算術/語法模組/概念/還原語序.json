@@ -948,14 +948,6 @@
    "{一} {做} {動|小} at {處}"
   ],
   [
-   "(?P<一>(?:<數>|[Ss]ome) (?:more )?<物>),? (?P<誰><名>|she|he) (?P<現>now )?(?P<動>bought|sold|lost|found|got|gave away|has|had|ate|made|picked)",
-   "{誰|大} {現}{動} {一|小}"
-  ],
-  [
-   "(?P<前>(?:<數>|Some) (?:more )?<物>,? (?:<名>|she|he) [a-z]+(?: away)?), and (?P<後>(?:<數>|some) .+)",
-   "{前}. {後|大}"
-  ],
-  [
    "(?P<歲><數> years old) (?P<是>is|was) (?P<誰><名>)",
    "{誰} {是} {歲}"
   ],
@@ -970,18 +962,6 @@
   [
    "In (?P<時><數> (?:hours?|minutes?|seconds?|days?)), (?P<遠><數> (?:miles?|kilometers?|km|meters?|feet)) (?P<誰>(?:a|the) [a-z]+|<名>) (?P<動>travels|drives|goes|runs|walks|flies)",
    "{誰|大} {動} {遠} in {時}"
-  ],
-  [
-   "Each day, (?P<一><數> [a-z]+) (?:does|do) (?P<誰><名>) (?P<動>[a-z]+)",
-   "{誰} {動|三} {一} each day"
-  ],
-  [
-   "(?P<前>.+ (?:but|and)) who (?P<後>(?:takes?|has|had|buys?|gives?|loses?) .+)",
-   "{前} {後}"
-  ],
-  [
-   "(?P<動>Put in|Taken out|Thrown away|Given away|Added|Removed|Drained|Poured in|Poured out)(?P<先> then)? (?P<是>are|is|were|was) (?P<一><數> (?:more )?(?:<物>|L|mL))",
-   "{先|大空}{一} {是} {動|小}"
   ],
   [
    "(?:In|On) each (?P<組><詞>) (?:are|is|lie|sit|stand) (?P<一><數> <物>)",
@@ -1092,10 +1072,6 @@
    "{誰} has {一}{二}"
   ],
   [
-   "(?P<一><數> <物>),? (?P<誰><名>) (?P<有>has|had|owns|owned)",
-   "{誰} {有} {一}"
-  ],
-  [
    "(?P<一><數> <物>) (?P<有>has|had) (?P<誰><名>)",
    "{誰} {有} {一}"
   ],
@@ -1110,10 +1086,6 @@
   [
    "(?P<差><數> (?:more|fewer) <物>) than (?P<甲><名>) (?:has|had|does) (?P<誰><名>)(?: have)?",
    "{誰} has {差} than {甲}"
-  ],
-  [
-   "(?P<動>Taken out|Taken away|Given away|Sold|Eaten|Lost|Added|Removed) (?P<是>are|were|is|was) (?P<一><數> <物>)",
-   "{一} {是} {動|小}"
   ],
   [
    "An average of (?P<均><數>) is (?:produced|obtained|shared|made|reached) (?:by|from) (?P<幾><數> <物>)",
@@ -1575,10 +1547,6 @@
   ],
   [
    "Left(?: over)?,? (?P<問>how many <物>) are there\\?",
-   "{問|大} are left?"
-  ],
-  [
-   "Left(?: over)?(?: with <名>)? (?:are|were) (?P<問>how many <物>)\\?",
    "{問|大} are left?"
   ],
   [

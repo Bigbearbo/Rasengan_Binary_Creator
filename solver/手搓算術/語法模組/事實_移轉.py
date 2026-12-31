@@ -242,7 +242,8 @@ class 移轉(一種):
         換 = lambda x: 看.帳.填.get(x, x)
         前 = [g for g in 看.帳.事實 if g[1] != f[1] and g[0] not in ('做', '早於') and (int(g[2][1:]) < int(f[2][1:]))]
         堆 = {(換(g[3]), 換(g[4])) for g in 前 if g[0] == '量'}
-        做 = [g for g in 前 if not 堆 and g[0] == '移轉' and (g[3] == '外') and (動作類(看.動詞(g)) in ('做出', '用錢換進來'))]
+        付過 = lambda g: any((h[0] == '移轉' and (換(h[3]), 換(h[5])) == (換(g[4]), 換(g[5])) for h in 前))
+        做 = [g for g in 前 if not 堆 and g[0] == '移轉' and (g[3] == '外') and (動作類(看.動詞(g)) in ('做出', '用錢換進來') or 付過(g))]
         堆 = 堆 or {(換(g[4]), 換(g[5])) for g in 做}
         動 = [g for g in 前 if g[0] in ('移轉', '取分') and g not in 做]
         人 = 換(f[4]) if str(f[3]).startswith('空') and 換(f[3]) not in 看.帳.提過 or 換(f[3]) in (x[0] for x in 堆) else 換(f[3])

@@ -103,7 +103,7 @@ def 隔幾分的鐘(題: str) -> str:
         if 點.denominator != 1 or not 0 <= 點 < 1440:
             return m[0]
         return f"at {int(點) // 60 % 12 or 12}:{int(點) % 60:02d} {('p' if 點 >= 720 else 'a')}.m."
-    整 = {'midday': '12:00 p.m.', 'noon': '12:00 p.m.', 'midnight': '12:00 a.m.'}
+    整 = {w: f"12:00 {('p' if __import__('事實表句型').時刻分(w) else 'a')}.m." for w in ('midday', 'noon', 'midnight')}
     中午 = re.sub('(?i)\\b((?:minutes?|hours?) (?:after|past|before)) (noon|midnight)\\b', lambda m: f'{m[1]} {整[m[2].lower()]}', 題)
     *身, 問 = 題文正規.切句(中午) or ['']
     問 = re.sub('(?i)\\bis the (?:end|ending|finish)(?: of (?P<件>the [a-z]+))?\\?$', lambda m: f"does {m['件'] or 'it'} end?", 問)

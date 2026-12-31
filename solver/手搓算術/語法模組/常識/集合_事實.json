@@ -2167,6 +2167,12 @@
    "來源": "常識（同上）"
   },
   {
+   "A": "sundae",
+   "B": "ice cream",
+   "方式": "類",
+   "來源": "常識（WordNet 把 sundae 放在 frozen_dessert 底下，走不到 ice cream；聖代就是一種冰淇淋）視窗opus2號 12-31"
+  },
+  {
    "A": "rose",
    "B": "flower",
    "方式": "類",

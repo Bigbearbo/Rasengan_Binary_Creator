@@ -28,12 +28,13 @@ class _一句:
         self.單位卡 = {c['號'] for _, c in self.長們} | {x for _, c, 時 in self.快們 for x in (c['號'], 時['號'])}
 
     def 記號(self) -> list:
+        import 數詞
         出 = []
         第幾 = {int(m['位']) for m in self.料.修 if m['位'] and _有(self.詞.get(m['號'], {}).get('原形', ''), '一段路', '單趟', '去向', '一趟')}
         for 位, w in self.字們:
             原 = next((v['原形'] for v in self.動.values() if v['位'] and int(v['位']) == 位), w)
-            序 = 位 in 第幾 and (2 if _有(w, '後面那個') else w.lower() in ('first', 'one'))
-            段 = 2 if 序 == 2 or _有(w, '回來', '回來的那趟') or _有(原, '自己就是回來') else 1 if 序 or _有(w, '去的那趟') else 0
+            序 = 位 in 第幾 and (數詞.第幾.get(w.lower()) or (2 if _有(w, '後面那個') else w.lower() == 'one'))
+            段 = int(序) if 序 and 序 > 2 else 2 if 序 == 2 or _有(w, '回來', '回來的那趟') or _有(原, '自己就是回來') else 1 if 序 or _有(w, '去的那趟') else 0
             if 段 and (not (出 and 出[-1][1] == 段)):
                 出.append((位, 段))
         return 出
@@ -68,7 +69,7 @@ def _每段多長(句: _一句):
         return None
     if len(句.長們) == 2:
         return True if 回 and (not 兩) else None
-    每 = any((_有(w, '每一個') or w.lower() == 'both' for w in 字)) and any((段(c) for c in 句.詞.values()))
+    每 = any((_有(w, '每一個') and w.lower() != 'per' or w.lower() == 'both' for w in 字)) and any((段(c) for c in 句.詞.values()))
     裝 = {r['號'] for r in 句.角 if r['角色'] == '內' and r['誰'] == 卡['號']}
     同長 = any((c['號'] in 裝 and (c in 兩 or _有(c['原形'], '長度的名字')) for c in 句.詞.values()))
     if 每 and (not 兩 or 段(兩[0])) or (兩 and 段(兩[0]) and 同長):
@@ -91,6 +92,55 @@ def _快配哪段(句: _一句) -> list | None:
     if 段們 == [2] and [位 for 位, _ in 句.記號()][-1] > int(句.快們[0][0]['位']):
         return [1, 2]
     return 段們 if sorted(段們) == [1, 2] else None
+
+def _分成幾段(寫, 句: _一句) -> bool:
+    from 事實_做量 import 是一趟
+    段們 = [(n, c) for n, c in 句.別的數 if c and _有(c['原形'], '一段路')]
+    走的 = 句.走的()
+    if len(段們) != 1 or len(句.別的數) != 1 or 句.長們 or 句.快們 or (走的 in ('', '？')) or (not 句.沒有別的字()):
+        return False
+    if any((h not in (走的, 段們[0][1]['號']) and (not 是一趟(c['原形'])) for h, c in 句.詞.items())) or not any((r['號'] == next(iter(句.動)) and r['誰'] == 段們[0][1]['號'] for r in 句.角)):
+        return False
+    動 = next(iter(句.動.values()))
+    if not __import__('文法部件').走動(動['原形']) and (not any((是一趟(c['原形']) for c in 句.詞.values()))):
+        return False
+    名 = lambda d: 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    寫.筆.寫('量', 寫.人(走的), 名(段們[0][1]), 寫.數(段們[0][0]), 角色='分幾段', 依=(名(動),))
+    _交代(寫, 句)
+    for d in 句.詞.values():
+        寫.筆.用到('哪一段路', int(d['位']), int(d['位']) + len(d['原字']))
+    return True
+
+def _一段自己說(寫, 句: _一句) -> bool:
+    import 單位換算
+    import 文法部件
+    from 事實_做量 import 是一趟
+    from 概念.走一段 import 是路
+    import 數詞
+    主們, 記 = (句.主們(), 句.記號())
+    if 主們 == ['空']:
+        主們 = [r['誰'] for r in 句.角 if r['角色'] == '受' and r['誰'] in 句.詞 and (r['誰'] not in 句.單位卡)]
+    幾分 = {d['原字'].lower() for d in 句.小字們 for n in 句.料.數 if int(n['位']) <= int(d['位']) < int(n['位']) + len(n['原字'])}
+    怎麼走 = {m['修'].lower() for m in 句.料.修 if m['號'] in 主們 and (文法部件.走動(m['修'].lower()) or 是一趟(m['修']))}
+    if len(主們) != 1 or 主們[0] not in 句.詞 or (not _有(句.詞[主們[0]]['原形'], '一段路', '單趟', '去向')) or (len(記) != 1) or (len(句.快們) != 1) or (len(句.長們) > 1) or (not 句.沒有別的字('of', *數詞.第幾, *幾分, *怎麼走)):
+        return False
+    時們 = [(n, c) for n, c in 句.別的數 if c and 單位換算.倍(c['原形'], 'minute')]
+    if len(時們) != len(句.別的數) or len(時們) + len(句.長們) != 1:
+        return False
+    誰 = [r['誰'] for r in 句.角 if r['號'] == 主們[0] and r['角色'] == '屬' and (r['誰'] in 句.詞)]
+    走的 = [h for h in 誰 if not 是路(句.詞[h]['原形']) and (not 文法部件.走動(句.詞[h]['原形']))]
+    用 = {'空', 主們[0], *誰, *句.單位卡, *(c['號'] for _, c in 時們)}
+    if len(走的) > 1 or any((h not in 用 and (not 是路(c['原形'])) and (not 文法部件.走動(c['原形'])) for h, c in 句.詞.items())):
+        return False
+    動 = next(iter(句.動.values()))
+    名 = lambda d: 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    他, 色 = (寫.人(走的[0]) if 走的 else '無', f'走·第{記[0][1]}段')
+    for 數, 卡 in (*時們, *句.長們):
+        寫.筆.寫('做量', 他, 動['原字'], 卡['原字'], 寫.數(數), 角色=色, 依=(名(動), 名(卡)))
+    數, 卡, 時 = 句.快們[0]
+    寫.筆.寫('做率', 他, 動['原字'], 卡['原字'], 時['原形'], 寫.數(數), 角色=色, 依=(名(動), 名(卡), 名(時)))
+    _交代(寫, 句)
+    return True
 
 def _只說快慢(句: _一句) -> bool:
     from 事實_做量 import 是一趟
@@ -125,6 +175,8 @@ def 讀(寫, 誰或什麼) -> bool:
     去回 = _每段多長(句) if 句.長們 else None
     if not 動們 or 走的 == '？' or len(動們) != len(句.動):
         return False
+    if len(動們) == 1 and (_一段自己說(寫, 句) or _分成幾段(寫, 句)):
+        return True
     說快慢的 = any((_有(c['原形'], '快慢的名字') for c in (*句.詞.values(), *句.動.values())))
     if 去回 is None and (not 句.快們 or not _只說快慢(句) or (not (句.記號() and (說快慢的 or len(句.快們) == 2 or any((_有(c['原形'], '一段路') for c in 句.詞.values()))) or (說快慢的 and len(句.快們) == 2)))):
         return False

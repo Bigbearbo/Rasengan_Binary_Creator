@@ -247,14 +247,17 @@ def _通用(句) -> list:
         return 行們
     for m in re.finditer(',? (?:and|while|but) (?=(?:the|its|it) )', 句):
         if (甲 := (尺寸相比.讀(句[:m.start()]) or 東西多大.讀(句[:m.start()]))) and (乙 := (尺寸相比.讀((後 := (句[m.end()].upper() + 句[m.end() + 1:]))) or 東西多大.讀(後))):
-            n, k = (sum((x.startswith('(源') for x in 甲)), sum((x.startswith('空｜') for x in 甲)))
-            乙 = [re.sub('^\\((\\S+) (\\d+) ', lambda x: f'({x[1]} {int(x[2]) + n} ', re.sub('空(\\d+)', lambda x: f'空{int(x[1]) + k}', re.sub('@(\\d+)', lambda x: f'@{int(x[1]) + m.end()}', x))) for x in 乙]
-            乙 = [x.replace(f'@{m.end()} "{後[0]}', f'@{m.end()} "{句[m.end()]}').replace(f'｜{後[0]}', f'｜{句[m.end()]}') if f'@{m.end()}' in x else x for x in 乙]
-            全 = 甲 + 乙
-            return [x for x in 全 if x.startswith('(')] + [x for x in 全 if not x.startswith('(')]
+            return _接兩半(句, m.end(), 甲, 乙)
     if set(re.findall('[a-z]+', 句.lower())) & 切成幾份.動詞們():
         return 切成幾份.讀(句)
     return []
+
+def _接兩半(句: str, 起: int, 甲: list, 乙: list) -> list:
+    n, k = (sum((x.startswith('(源') for x in 甲)), sum((x.startswith('空｜') for x in 甲)))
+    乙 = [re.sub('^\\((\\S+) (\\d+) ', lambda x: f'({x[1]} {int(x[2]) + n} ', re.sub('空(\\d+)', lambda x: f'空{int(x[1]) + k}', re.sub('@(\\d+)', lambda x: f'@{int(x[1]) + 起}', x))) for x in 乙]
+    乙 = [x.replace(f'@{起} "{句[起].upper()}', f'@{起} "{句[起]}').replace(f'｜{句[起].upper()}', f'｜{句[起]}') if f'@{起}' in x else x for x in 乙]
+    全 = 甲 + 乙
+    return [x for x in 全 if x.startswith('(')] + [x for x in 全 if not x.startswith('(')]
 
 def 剩下的說法(句: str) -> str:
     剩, *別 = 法._詞['剩']
@@ -320,7 +323,48 @@ def _少圍的(句: str) -> list[str]:
             筆.寫('尺寸', 門, '缺口', 單.字, 數[位], 角色='沒圍的一段', 依=(*字的, *(d for d in 件 if d not in 字的), 單))
     return _交代(筆)
 
+def _後半圍一圈(句: str) -> list[str]:
+    for m in re.finditer(', (?:with|and) (?=an? )', 句):
+        後 = 句[m.end()].upper() + 句[m.end() + 1:]
+        if (乙 := _圍一圈(後)) and any(('環寬' in x for x in 乙)) and (甲 := 讀(句[:m.start()] + '.')) and (not any((x.startswith('不懂') for x in 甲))):
+            return _接兩半(句, m.end(), 甲, 乙)
+    return []
+
+def _圍一圈(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 圍一圈
+    底 = 接基本行.基本行(句)
+    得, 求 = (圍一圈.看(底), 圍一圈.問(底))
+    if not 得 and (not 求):
+        return []
+    筆 = 一句(句, '幾何量')
+    格 = lambda d, 鍵: 筆.名(int(d['位']), int(d['位']) + len(d[鍵]))
+    if 求:
+        種, 們 = 求
+        x = next((d for d in 筆.數 if d.字 == 'x'))
+        m = re.search(f'\\bx ({_單})', 句)
+        單 = 筆.名(*m.span(1)) if m and 圍一圈.是長度(m[1].split()[-1]) else None
+        單字 = 單.字.replace(' ', '_') if 單 else '沒寫'
+        依 = (單,) if 單 else ()
+        if 種 == '合':
+            筆.寫('尺寸合', *(格(d, '原字') for d in 們), '面積', 單字, x, 角色='尺寸', 依=依)
+        else:
+            筆.寫('尺寸', 格(們[-1], '原字'), 種, 單字, x, 角色='尺寸', 依=依)
+        return _交代(筆)
+    圈, 寬, 單, 內 = 得
+    圈 = 格(圈, '原字')
+    if 寬:
+        單 = 格(單, '原字' if '原字' in 單 else '修')
+        數 = next((d for d in 筆.數 if d.位 == int(寬['位'])), None)
+        if 數 is None:
+            return []
+        筆.寫('尺寸', 圈, '環寬', 單.字, 數, 角色='尺寸', 依=(單, *(d for d in 筆.數 if d != 數)))
+    筆.寫('圍', 圈, 格(內, '原字') if 內 and '原形' in 內 else 筆.空('東西'), 角色='圍起來')
+    return _交代(筆)
+
 def 讀(句: str) -> list[str]:
+    if (行們 := (_圍一圈(句) or _後半圍一圈(句))):
+        return 行們
     if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句) or _少圍的(句))):
         return 說
     if (m := re.fullmatch('It is cut into (x) ([a-z]+)\\.', 句)):

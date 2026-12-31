@@ -6,6 +6,7 @@ from functools import reduce
 from math import gcd, lcm
 import re
 import 螺旋語 as 語
+from 事實種類 import 題目沒說
 from . import 哪位, 數之間 as 間
 _算 = {'加': '+', '減': '-', '乘': '*', '除': '/'}
 _名位 = {'1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '一': 0, '另': 1}
@@ -39,7 +40,7 @@ def 答(題: str) -> tuple:
     try:
         return (str(_解(全)), '', 行們)
     except _不行 as e:
-        return (None, str(e), 行們)
+        return (None, e.args[0] if e.args and isinstance(e.args[0], 題目沒說) else str(e), 行們)
 
 def _解(全: list) -> F:
     求 = [(k, d['代號']) for k, y in enumerate(全) for d in 語.取欄(y, '求式')]
@@ -53,7 +54,8 @@ def _解(全: list) -> F:
         if (v := 哪位.算(F(數), 位[0]['哪一位'], 位[0]['數字'], 求[0][1])) is None:
             raise _不行('那個數裡找不到剛好一個這樣的數字')
         return v
-    組們 = [d for y in 全 for d in 語.取欄(y, '幾個數')]
+    限 = {d['哪種'] for y in 全 for d in 語.取欄(y, '幾個數') if d['代號'] == '那數'}
+    組們 = [d for y in 全 for d in 語.取欄(y, '幾個數') if d['代號'] != '那數']
     if len({(d['幾個'], d['哪種'], d['隔']) for d in 組們}) > 1:
         raise _不行('講了兩組數，還不會')
     式 = {(k, d['代號']): d for k, y in enumerate(全) for d in 語.取欄(y, '式')}
@@ -82,13 +84,24 @@ def _解(全: list) -> F:
     隔 = F(組們[0]['隔']) if 組們 and 組們[0]['隔'] else None
     果 = set()
     for 排 in [tuple(range(n))] if 隔 or not n else itertools.permutations(range(n)):
-        if (v := _一種(n, 排, 隔, 組們[0] if 組們 else None, 式, 等, 求[0], 哪)) is not None:
-            果.add(v)
+        for 負 in (False, True) if '那數' in 用到 and (限 or _自乘過(式)) else (False,):
+            if (v := _一種(n, 排, 隔, 組們[0] if 組們 else None, 式, 等, 求[0], 哪, 負, 限)) is not None:
+                果.add(v)
     if len(果) != 1:
-        raise _不行('式子解不出來，或互相矛盾' if not 果 else '哪個大哪個小沒說，答案不只一個')
+        raise _不行('式子解不出來，或互相矛盾' if not 果 else 題目沒說('正的、負的都合，題目沒說是哪一個') if not n else '哪個大哪個小沒說，答案不只一個')
     return 果.pop()
 
-def _一種(n, 排, 隔, 組, 式, 等, 求, 哪):
+def _自乘過(式: dict) -> bool:
+    帶 = {'那數'}
+    for (k, 名), d in 式.items():
+        兩 = [x in 帶 or (k, x) in 帶 for x in (d['左'], d['右'])]
+        if d['算'] == '乘' and all(兩):
+            return True
+        if any(兩):
+            帶.add((k, 名))
+    return False
+
+def _一種(n, 排, 隔, 組, 式, 等, 求, 哪, 負=False, 限=frozenset()):
     import 通用求解
     變 = [('變', f'數{j}') for j in range(n)]
 
@@ -133,7 +146,7 @@ def _一種(n, 排, 隔, 組, 式, 等, 求, 哪):
             return (_算[d['算']], 樹(k, d['左']), 樹(k, d['右']))
         if x.startswith('組.'):
             return 誰(x[2:])
-        return ('變', '那數') if x == '那數' else ('數', F(x))
+        return ('負', ('變', '那數')) if x == '那數' and 負 else ('變', '那數') if x == '那數' else ('數', F(x))
     式們 = [('-', 樹(k, a), 樹(k, b)) for k, a, b in 等]
     if 隔:
         式們 += [('-', ('-', 變[j + 1], 變[j]), ('數', 隔)) for j in range(n - 1)]
@@ -143,6 +156,10 @@ def _一種(n, 排, 隔, 組, 式, 等, 求, 哪):
         return None
     if r['狀態'] != '唯一':
         raise _不行(f"條件不夠或解不出：{r['狀態']}")
+    if 限 and '那數' in r['知']:
+        那 = -r['知']['那數'] if 負 else r['知']['那數']
+        if '正' in 限 and 那 <= 0 or ('負' in 限 and 那 >= 0) or ('整' in 限 and (那 < 0 or 那.denominator != 1)):
+            return None
     if n:
         值 = [r['知'].get(f'數{j}') for j in range(n)]
         if None in 值:

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+from functools import lru_cache
 import 螺旋語 as 語
 import 詞形
 名 = '閒話'
@@ -27,20 +28,32 @@ def 只是想知道(底: list) -> bool:
 
 def 是(句: str, 底: list) -> bool:
     import 數詞
-    if 句.endswith('?') or not 語.取欄(底, '動') or (any((n['原字'].lower() not in 數詞.冠 for n in 語.取欄(底, '數'))) and (not 只是想知道(底))):
+    if 句.endswith('?') or not 語.取欄(底, '動') or (any((n['原字'].lower() not in 數詞.冠 for n in 語.取欄(底, '數'))) and (not 只是想知道(底)) and (not 數都是名字(底))):
         return False
-    if re.search('\\d', 句) or re.search('(?i)^if\\b', 句):
+    if re.search('\\d', 句) and (not 數都是名字(底)) or re.search('(?i)^if\\b', 句):
         return False
     if any((t.get('怎麼') == '另外' for t in 語.取欄(底, '提到'))):
         return False
     全, 幹 = _量詞表()
-    字 = {*re.findall('[a-z]+', 句.lower())}
+    字 = {*re.findall('[a-z]+', 句.lower())} - ({'it', 'its'} if 數都是名字(底) else set())
     詞根 = {d['原形'].lower() for d in 語.取欄(底, '動') if d.get('原形')} | {d['原形'].lower() for d in 語.取欄(底, '詞') if d.get('原形')}
     if (字 | 詞根) & 全:
         return False
     if {詞形.幹(w) for w in 字 | 詞根 if len(w) >= 4} & 幹:
         return False
     return True
+因名字 = '裡面的數只是門牌、第幾頁、哪一天、幾歲這種，不是有幾個'
+
+def 數都是名字(底: list) -> bool:
+    數們, 角 = ([n for n in 語.取欄(底, '數') if n['原字'].lower() not in __import__('數詞').冠], 語.取欄(底, '角'))
+    詞, 字 = ({d['號']: d for d in 語.取欄(底, '詞')}, {d['號']: d for d in 語.取欄(底, '字')})
+    動 = {d['原形'] for d in 語.取欄(底, '動')}
+
+    def 只是名字(n):
+        物, 接 = (詞.get(n['跟'], {}), {字.get(r['依據'], 字.get(r['誰'], {})).get('原形', r['依據']) for r in 角 if n['跟'] in (r['誰'], r['號'])})
+        return n['怎麼跟'] == '編號' or (n['怎麼跟'] == '第幾' and 物.get('型別') == '時間') or 物.get('原形') == "o'clock" or (n['怎麼跟'] == '省略' and re.fullmatch('1\\d{3}|20\\d\\d', n['值']) and any((r['誰'] == n['跟'] and r['角色'] == '時' for r in 角))) or (物.get('型別') == '時間' and {'ago', 'old'} & 接) or (物.get('型別') == '度量' and 動 == {'live'})
+    from 基本.查 import 動作類
+    return bool(數們) and all((只是名字(n) for n in 數們)) and (not {動作類(v) for v in 動} & {'交出去', '用掉'})
 因沒再變 = '說的是沒有再做別的，帳不變'
 _有例外 = frozenset('but except besides until unless only than'.split())
 
@@ -84,8 +97,55 @@ def 有動作的(原: str) -> bool:
     from 基本.查 import 動作類
     return 動作類(原) in ('拿到', '交出去', '用掉', '移動')
 
-def 記一筆(句: str, 因: str=_因) -> str:
-    return 語.行('丟', 句, 因, 名)
+def 記一筆(句: str, 因: str='') -> str:
+    import 接基本行
+    return 語.行('丟', 句, 因 or (因名字 if 數都是名字(接基本行.基本行(句)) else _因), 名)
+
+def _早就說過(丟: dict, 問的: set) -> bool:
+    import 接基本行
+    底 = 接基本行.基本行(丟['丟的'])
+    前面 = {d['號'] for d in 語.取欄(底, '提到') if d['怎麼'] == '前面的'}
+    return 丟['為什麼'] == 因名字 and all((d['號'] in 前面 for d in 語.取欄(底, '詞') if 詞形.幹(d['原形']) in 問的))
+
+def _問到名字(句: str, 問底: list, 描述: list) -> bool:
+    import 接基本行
+    量 = lambda 底: {(n['值'], d['原形']) for d in 語.取欄(底, '詞') if d['型別'] in ('時間', '度量') for n in 語.取欄(底, '數') if n['跟'] == d['號']}
+    這 = 量(接基本行.基本行(句))
+    這單 = {單 for _, 單 in 這}
+    別 = {d['原形'] for s in 描述 for 底 in [接基本行.基本行(s)] if not 這 <= 量(底) for d in 語.取欄(底, '詞')}
+    說歲 = lambda 底: {d['原形'].lower() for 種 in ('詞', '字') for d in 語.取欄(底, 種)} & {'old', 'age', 'ago'}
+    問歲 = 說歲(問底) or (說歲(接基本行.基本行(句)) and any(({'age', 'old'} & 說歲(接基本行.基本行(s)) for s in 描述 if not 這 <= 量(接基本行.基本行(s)))))
+    碼 = {詞形.幹(d['原形']) or d['原形'] for d in 語.取欄(問底, '詞')} & {詞形.幹(d['原形']) or d['原形'] for n in 語.取欄(接基本行.基本行(句), '數') if n['怎麼跟'] in ('編號', '第幾') for d in 語.取欄(接基本行.基本行(句), '詞') if d['號'] == n['跟']}
+    問時 = 這單 & {d['原形'] for d in 語.取欄(問底, '詞')} or (這 and (問歲 or any((d['原字'].lower() in ('far', 'when') for d in 語.取欄(問底, '字')))))
+    return bool(碼 or 這單 & 別 or 問時)
+
+def 不看名字句(題: str) -> str:
+    import 題文正規
+    掉 = 放旁邊的(題)
+    return ' '.join((s for s in 題文正規.切句(題) if s not in 掉)) if 掉 else 題
+
+def 記放旁邊的(題: str, 果: dict) -> dict:
+    行們 = [記一筆(s, 因名字) for s in 放旁邊的(題)]
+    return {**果, '行們': [*行們, *(x for x in 果.get('行們') or [] if x not in 行們)]} if 行們 else 果
+
+@lru_cache(maxsize=256)
+def 放旁邊的(題: str) -> tuple:
+    import 接基本行
+    import 題文正規
+    if 接基本行.中文題(題) or not re.search('\\d', 題):
+        return ()
+    句們 = 題文正規.切句(題)
+    描述, 問底, 留 = (句們[:-1], 接基本行.基本行(句們[-1]) if 句們 else (), [])
+    掉 = []
+    for i, s in enumerate(描述):
+        if 數都是名字((底 := 接基本行.基本行(s))) and 是(s, 底) and (not _問到名字(s, 問底, 描述)):
+            前字 = {詞形.幹(w) for w in re.findall('[a-z]+', ' '.join(描述[:i]).lower())}
+            新的 = any((詞形.幹(d['原形'].lower()) not in 前字 for d in 語.取欄(底, '詞') for r in 語.取欄(底, '角') if r['誰'] == d['號'] and (r['角色'] == '主' or r['依據'] == '被動的主詞')))
+            if not (新的 and 語.取欄(接基本行.基本行(句們[i + 1]), '代')):
+                掉.append(s)
+                continue
+        留.append(s)
+    return tuple(掉) if 留 else ()
 
 def _先說有哪幾種(句: str, 描述: list) -> bool:
     import 接基本行
@@ -257,6 +317,9 @@ def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
     沒做 = lambda 句: bool((動 := 語.取欄(接基本行.基本行(句), '動'))) and all((v['情形'] in ('沒做', '還沒') for v in 動))
     _只是說道 = lambda 句: 能丟嗎.說道的(句) and (not 能丟嗎.哪幾個(句, 接基本行.基本行(句)))
     from 基本.查 import 動作類
+    for d in 語.取欄(行們, '丟'):
+        if d['誰'] == 名 and d['為什麼'] == 因名字 and _問到名字(d['丟的'], 問底, 描述):
+            return d['丟的']
     問類 = {動作類(v) for v in 問動}
     別件 = lambda 句: 問類 <= {'交出去', '用掉', '放'} and bool(問類) and ({動作類(v['原形']) for v in 語.取欄(接基本行.基本行(句), '動')} == {'拿到'})
-    return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and d['為什麼'] != 因沒再變 and (not 只是想知道(接基本行.基本行(d['丟的']))) and (not 沒做(d['丟的'])) and (not 一次拿幾成.都還在(d['丟的'], 問底)) and (not 別件(d['丟的'])) and (not 多少沒說.別人的事(d['丟的'], 問底, 描述)) and (not _只是說道(d['丟的'])) and (not _還沒說多大(d['丟的'], 行們, 問的, [*描述])) and (not _先說有哪幾種(d['丟的'], [*描述])) and (問的 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())})), '')
+    return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and d['為什麼'] != 因沒再變 and (not 只是想知道(接基本行.基本行(d['丟的']))) and (not 沒做(d['丟的'])) and (not 一次拿幾成.都還在(d['丟的'], 問底)) and (not 別件(d['丟的'])) and (not 多少沒說.別人的事(d['丟的'], 問底, 描述)) and (not _只是說道(d['丟的'])) and (not _早就說過(d, 問的)) and (not _還沒說多大(d['丟的'], 行們, 問的, [*描述])) and (not _先說有哪幾種(d['丟的'], [*描述])) and (問的 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())})), '')

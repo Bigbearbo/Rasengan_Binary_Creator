@@ -7,6 +7,8 @@ _收 = '(?:charges?|charged|gets?|got|earns?|earned|makes?|made|asks?|asked|rece
 _賺 = '(?:earn|make|take in|bring in|get|receive|collect|charge)'
 
 def 價目(文: str) -> list:
+    if (段們 := [re.fullmatch(f"(?:and )?for (?:[a-z]+ing )?{_一個}(?P<物>[a-z][a-z'-]*(?: [a-z][a-z'-]*){{0,2}}?),?(?: (?:the [a-z]+|he|she|it|they|[A-Z][a-z]+) {_收})? (?P<錢>{_元})", x, re.I) for x in re.split('; ', 文.strip().rstrip('. '))]) and all(段們) and (len(段們) > 1) and re.search(f'\\b{_收}\\b', 文):
+        return [(m['物'], m['錢']) for m in 段們]
     頭 = re.match(f'[^$\\d]*?\\b(?P<收>{_收}) (?={_元} )', 文)
     if not 頭:
         return []
@@ -43,9 +45,18 @@ def 拆賺了(文: str) -> tuple:
     m = re.fullmatch(f'(?P<前>.*?)(?:,? and|^[A-Z][a-z]+|^The [a-z]+) (?:then )?(?:earned|made|took in|brought in|collected|received) (?P<錢>{_元})(?: (?:in all|in total|altogether))', 文.strip().rstrip('. '))
     return (m['前'], m['錢']) if m else ()
 
+def 材料是花掉的(行們: list) -> list:
+    import 螺旋語 as 語
+    料 = {d['物']: d['多少'] for d in 語.取欄(行們, '單價') if d['論'] == '份'}
+    if not 料 or {d['物'] for d in 語.取欄(行們, '單上')} != {*料}:
+        return 行們
+    return [*(x for x in 行們 if 語.種類(x) not in ('單價', '單上') or 語.拆(x)[1]['論'] != '份'), *(語.行('花掉的', 錢) for 錢 in 料.values())]
+
 def 對上價目(行們: list) -> list:
     import 螺旋語 as 語
     價們 = {d['物'] for d in 語.取欄(行們, '單價')}
+    論的 = {d['論']: d['物'] for d in 語.取欄(行們, '單價') if d['論']}
+    行們 = [語.行('單上', 論的[d['物']], d['幾個'], d['物'], '') if 語.種類(x) == '做出幾個' and (d := 語.拆(x)[1])['物'] in 論的 and (d['物'] not in 價們) else x for x in 行們]
     出 = [語.行('單上', d['物'], d['幾個'], d.get('論', ''), '') if 語.種類(x) in ('送掉', '做出幾個') and (d := 語.拆(x)[1]) and (語.種類(x) == '做出幾個' or d['物'] in 價們) else x for x in 行們]
     for i, x in enumerate(出):
         if 語.種類(x) == '單上' and (字們 := 語.拆(x)[1]['物'].split())[-1:] in (['one'], ['ones']):

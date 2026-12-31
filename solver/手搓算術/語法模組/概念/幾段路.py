@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import 螺旋語 as 語
+from 事實種類 import 題目沒說
 
 def 第幾(角色: str) -> str:
     return next((r for r in 角色.split('·') if r[:1] == '第' and r[-1:] == '段' and r[1:-1].isdigit()), '')
@@ -16,6 +17,10 @@ def 配(趟們: list, 組: list, 主: str, 新: dict, 速, 開, 事們: list, �
         t.段, t.回程, t.接 = (int(段[1:-1]), t.回程 or '回程' in 角們, True)
         if t.主 == '無':
             t.主 = 主
+        有名 = {o.主 for o in 趟們 if o.段} - {'無'}
+        if len(有名) == 1:
+            for o in 趟們:
+                o.主 = next(iter(有名)) if o.段 else o.主
         動 = 組[0][0][4].lower()
         t.動 |= set() if 動 in ('is', 'are', 'was', 'were', 'has', 'have', 'had', 'makes', 'made') else {動}
         return [t]
@@ -26,6 +31,53 @@ def 配(趟們: list, 組: list, 主: str, 新: dict, 速, 開, 事們: list, �
         return [t for t in 還沒 if t.回程 or t.段 == 2][-1:]
     有回來的 = any((f[0] == '做率' and '回程' in 角色(f).split('·') for f in 事們))
     return 還沒[:1] if 有回來的 and '每一段' not in 角們 else 還沒
+
+def 叫第幾段(字: list) -> int:
+    import 數詞
+    from 基本.查 import 字的用處
+    if not 字 or not {'一段路', '單趟', '去向'} & {*字的用處(字[-1])}:
+        return 0
+    return next((數詞.第幾[w] for w in 字[:-1] if w in 數詞.第幾), 0) or (1 if any(('去的那趟' in 字的用處(w) for w in 字)) else 2 if any(('回來的那趟' in 字的用處(w) for w in 字)) else 0)
+
+def 問哪段多長(要: list, 事們: list, 看):
+    if 要[0] not in ('尺寸', '整份') or len(要) < 6 or str(要[-1]) != 'x' or any((f[0] in ('尺寸', '尺寸比', '整份', '份', '取分', '目標') for f in 事們)):
+        return None
+    from 事實_做量 import 是一趟, 是哪種單位
+    from 基本.查 import 字的用處
+    物, 單 = (要[3], 要[5]) if 要[0] == '尺寸' else (要[4], next((字 for 格, _, 字 in 看.文們(要) if 格 == '依' and 是哪種單位(字) == '長'), ''))
+    字 = 看.叫(物).lower().split() if 物 in 看.提過 else []
+    一段一段 = any((f[0] == '做率' and 第幾(看.角色(f)) for f in 事們))
+    if 要[0] == '整份' and 字 and ('長度的名字' in 字的用處(字[-1])) and any((f[0] == '做率' and '走' in 看.角色(f).split('·') for f in 事們)) and (len({f[3] for f in 事們 if f[0] in ('做量', '做率')} - {'無'}) < 2):
+        return (0, 單 or 'distance')
+    if not 一段一段 or not 字 or (not 單) or (要[0] == '尺寸' and 要[4] != '長') or (是哪種單位(單) != '長'):
+        return None
+    if {'一段路', '單趟', '去向'} & {*字的用處(字[-1])}:
+        return (段, 單) if (段 := 叫第幾段(字)) else None
+    return (0, 單) if 是一趟(字[-1]) or __import__('文法部件').走動(字[-1]) else None
+
+def 沒說齊(趟們: list, 看) -> str:
+    from 基本.查 import 字的用處
+    from 概念.走一段 import 是路
+    段們 = [t for t in 趟們 if t.段]
+    if not 段們:
+        return ''
+    叫 = lambda h: 看.叫(h).lower() if h in 看.提過 else ''
+    說 = {int(f[5]) for f in 看.帳.事實 if f[0] == '量' and str(f[5]).isdigit() and 叫(f[4]) and ('一段路' in 字的用處(叫(f[4]).split()[-1])) and ('分幾段' in 看.角色(f).split('·') or 是路(叫(f[3])))}
+    有 = max((t.段 for t in 段們))
+    if any((n > 有 for n in 說)):
+        return 題目沒說(f'分 {max(說)} 段走，只說了 {有} 段')
+    return ''
+
+def 多長(趟們: list, 段: int, 倍, 名, 看):
+    走 = [t for t in 趟們 if t.類 == '走']
+    挑 = [t for t in 走 if t.段 == 段] if 段 else 走
+    if not 挑 or (段 and len(挑) != 1) or len({t.主 for t in 走} - {'無'}) > 1 or any((t.加 or t.類 == '做' for t in 趟們)) or (len(走) < 2) or (not all(('長' in t.量 or (t.速 and '時' in t.量) for t in 挑))):
+        return (None, '哪一段多長，沒有都說')
+    if not 段 and (因 := 沒說齊(趟們, 看)):
+        return (None, 因)
+    if 段:
+        看.各份 = [*getattr(看, '各份', []), '(' + ' + '.join((名(t, '長') for t in 走)) + f') / ({倍})']
+    return ('(' + ' + '.join((名(t, '長') for t in 挑)) + f') / ({倍})', '')
 
 def 問多久(趟們: list, 要: list, 角: list, 倍, 事們: list, 看, 名):
     from 事實_做量 import 是一趟
@@ -41,12 +93,14 @@ def 問多久(趟們: list, 要: list, 角: list, 倍, 事們: list, 看, 名):
     問回 = any(({'回來', '回來的那趟', '回家', '自己就是回來'} & {*字的用處(w)} for w in 問句們)) and (not any(('來回' in 字的用處(w) for w in 問句們)))
     走 = [t for t in 趟們 if t.類 == '走']
     停 = [t for t in 趟們 if t.類 == '停']
-    if len(走) < 2 or len({t.主 for t in 走} - {'無'}) > 1 or len(走) + len(停) != len(趟們) or (not (趟名 or '無' in (要[3], 走[0].主) or 要[3] == 走[0].主)):
+    if len(走) < 2 or len({t.主 for t in 走} - {'無'}) > 1 or len(走) + len(停) != len(趟們) or (not (趟名 or 叫第幾段(字) or '無' in (要[3], 走[0].主) or (要[3] == 走[0].主))):
         return None
     if not all(('時' in t.量 or (t.速 and '長' in t.量) for t in 走)) or any((t.加 for t in 趟們)):
         return None
     加 = lambda 們: ('(' + ' + '.join((名(t, '時') for t in 們)) + f') / ({倍})', '')
-    if 問回:
+    if (段 := 叫第幾段(字)):
+        們 = [t for t in 走 if t.段 == 段]
+    elif 問回:
         們 = [t for t in 走 if t.回程] or [t for t in 走 if t.段 == 2]
     elif 趟名 and 有('去的那趟'):
         們 = [走[0]] if len(走) == 2 and (走[1].回程 or 走[1].段 == 2) else []

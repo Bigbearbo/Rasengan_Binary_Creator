@@ -150,6 +150,56 @@ def _是哪次(變們: list, 哪: dict) -> int:
     return 合[0]
 _存領往哪 = {'逐筆拿出': '降', '逐筆放入': '升', '合計拿出': '降', '合計放入': '升'}
 
+def _幾筆(段: str, 們: list) -> str:
+    from 接基本行 import 基本行
+    from 詞形 import 動詞原形
+    from 基本.查 import 用處的字, 動作是
+    import 螺旋語 as 語
+    import 載入
+    行 = list(基本行(段))
+    數 = list(語.取欄(行, '數'))
+    if len(數) != 2 or [n['值'] for n in 數] != [們[0]['數'], 們[1]['元'] or 們[1]['元二']]:
+        return ''
+    名 = {x['號']: x['原形'] for x in 語.取欄(行, '詞')}
+    事 = 名.get(數[0]['跟'], '')
+    if 名.get(數[1]['跟']) != 'dollar' or set(名) - {d['跟'] for d in 數} - {a['誰'] for a in 語.取欄(行, '角') if a['角色'] == '主'}:
+        return ''
+    向 = 載入.表('前後帳.json')['名詞事件'].get(事)
+    做 = 載入.表('概念/事件說成名詞.json')['名詞'].get(事, {}).get('做')
+    if 做 and 做 in 動作是('付錢', '買'):
+        向 = '失'
+    elif 做 and 做 in 動作是('賣'):
+        向 = '得'
+    if 向 not in ('得', '失'):
+        return ''
+    頭 = 段[:們[0].start()].strip()
+    中 = 段[們[0].end():們[1].start()].strip().split()
+    尾 = 段[們[1].end():].strip().lower()
+    動們 = list(語.取欄(行, '動'))
+    if len(中) != 2 or 中[-1].lower() != 'of' or len(動們) > 1 or any((v['情形'] != '發生' for v in 動們)):
+        return ''
+    if 動們 and 動們[0]['原形'] in 動作是('收到') and 做 and (做 in 動作是('付錢')):
+        向 = '得'
+    elif 動們 and 動們[0]['原形'] != 'make':
+        return ''
+    if 頭:
+        if not 動們 or not 頭.endswith(動們[0]['原字']) or 頭.count(' ') > 1:
+            return ''
+        if ' ' in 頭 and (not any((a['角色'] == '主' for a in 語.取欄(行, '角')))):
+            return ''
+    elif 動們:
+        前, _, 末 = 尾.rpartition(' ')
+        口徑, _, 助 = 前.rpartition(' ')
+        if 末 != 動們[0]['原字'].lower() or 動詞原形(助) != 'be':
+            return ''
+        尾 = 口徑
+    類 = {v['哪種'] for v in 語.取欄(行, '用處')}
+    每 = '每一個' in 類 and 尾 in 用處的字('每一個')
+    合 = ('合起來' in 類 or '全部' in 類) and 尾 in ('in total', 'altogether') or 尾 == 'combined'
+    if not 每 and (not 合):
+        return ''
+    return ('逐筆' if 每 else '合計') + ('放入' if 向 == '得' else '拿出')
+
 def 逐筆存領(句: str) -> bool:
     import 螺旋語 as 語
     return any((v['哪樣'] in _存領往哪 for v in 語.取欄(讀(句), '漲跌')))
@@ -200,6 +250,9 @@ def 讀(句: str, 底=None) -> list:
         return [語.行('不懂', 我, '又變一次，沒說變多少', '')]
     沒說的 = [語.行('沒說多少', 樣) for 樣 in 沒說幾(文)]
     誰 = _主詞(底)
+    主們 = {r['誰'] for r in 語.取欄(底 or [], '角') if r['角色'] == '主'}
+    人名 = {x['原字'] for x in 語.取欄(底 or [], '詞') if x['號'] in 主們 and x['型別'] == '人'}
+    戶主 = '戶@' + next(iter(人名)) if len(人名) == 1 else ''
     if __import__('概念.收費', fromlist=['每件幾筆']).每件幾筆(' '.join(先算再問.句們(句))):
         return [語.行('不懂', 我, '每一件好幾筆，不是最後加一次', '')]
     if __import__('概念.買單', fromlist=['各付幾成']).各付幾成(句):
@@ -217,7 +270,7 @@ def 讀(句: str, 底=None) -> list:
             誰 = 哪樣
         if (券 := _有('折券編號', 段)):
             誰 = '券@' + 券['券名']
-        行 = [語.改(x, 誰=誰) if 語.種類(x) == '漲跌' else 語.改(x, 什麼=價錢是誰的.誰的價(底, int(位))) if 語.種類(x) == '說價' and (位 := 語.拆(x)[1]['位'].split('@')[0]).isdigit() else x for x in 行]
+        行 = [語.改(x, 誰=戶主 if 戶主 and 語.拆(x)[1]['哪樣'] in _存領往哪 else 誰) if 語.種類(x) == '漲跌' else 語.改(x, 什麼=價錢是誰的.誰的價(底, int(位)) or 戶主) if 語.種類(x) == '說價' and (位 := 語.拆(x)[1]['位'].split('@')[0]).isdigit() else x for x in 行]
         if re.search('(?i)\\b(?:then|afterwards?|after that|next)\\b', 文) and (出 or 文[:4].lower() in ('then', 'next', 'afte')):
             行 = [語.改(x, 照='接') if 語.種類(x) == '漲跌' and 語.拆(x)[1]['照'] == '現' else x for x in 行]
         if any((語.種類(x) == '漲跌' for x in 行)):
@@ -306,9 +359,8 @@ def _一段(段: str, 成們: list, 找) -> tuple:
     import 螺旋語 as 語
     們, 出 = (list(_數.finditer(段)), [])
     if len(們) == 2 and 們[0]['數'] and 們[0]['數'].isdigit() and (元 := (們[1]['元'] or 們[1]['元二'])):
-        for 格, 往 in _存領往哪.items():
-            if _有(格, 段, '^', '$'):
-                return ([語.行('說量', 們[0]['數'], 格, *找(們[0]['數'])), 語.行('漲跌', 往, '元', 元, '現', 格, '', '', *找(元))], '')
+        if (格 := _幾筆(段, 們)):
+            return ([語.行('說量', 們[0]['數'], 格, *找(們[0]['數'])), 語.行('漲跌', _存領往哪[格], '元', 元, '現', 格, '', '', *找(元))], '')
     if not 們 and (倍 := _有('翻倍', 段)):
         字 = 倍[0].lower()
         return ([語.行('漲跌', '降' if 字.startswith('h') else '升', '成', '1/2' if 字.startswith('h') else '2' if 字.startswith('t') else '1', '現', '', '', '', '', '')], '')
@@ -534,6 +586,9 @@ def _算(們: list) -> tuple:
         if 筆數 or 異動:
             if len(筆數) != 1 or len(異動) != 1 or (not 取('說價')) or 取('背景句'):
                 raise _不會('存提款和原有餘額對不上')
+            戶們 = {v for v in [異動[0]['誰'], *(p['什麼'] for p in 取('說價'))] if v.startswith('戶@')}
+            if len(戶們) > 1:
+                raise _不會('交易人與餘額的主人不同')
             if 種類 in ('逐筆拿出', '逐筆放入'):
                 異動[0]['幾'] = str(F(異動[0]['幾']) * F(筆數[0]['幾']))
     for a, b in zip([None, *變們], 變們):
