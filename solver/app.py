@@ -328,7 +328,7 @@ def _why(raw, refusal):
     """→ (標題, 一句原因)。拒答講題目缺什麼，不會講卡在哪。"""
     raw, 態 = raw or {}, _state(raw)
     if not 態:
-        return "Refused / 拒答", str(refusal or "")
+        return "Time limit / 時間到" if str(refusal or "").startswith("Time limit") else "Refused / 拒答", str(refusal or "")
     return (_BLAME, raw.get("缺什麼") or str(refusal or "")) if 態 == "拒答" else (_CANNOT, raw.get("卡在哪") or str(refusal or ""))
 
 
