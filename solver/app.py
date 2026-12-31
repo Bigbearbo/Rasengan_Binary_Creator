@@ -60,7 +60,41 @@ BETA = "Beta 新概念 / Beta new concepts"
 BETA_TAG = "Beta experiment, not full-ruler tested / Beta 試驗、未過全尺"
 
 
+MAX_SECONDS = int(os.environ.get("MAX_SECONDS_PER_PROBLEM", "120"))
+
+
+class _TimeUp(BaseException):
+    """這一題時間到。不是 Exception：解題程式裡很多 except Exception，會把它吃掉繼續繞。"""
+
+
 def _english(q, version):
+    """一題最多 MAX_SECONDS 秒。網頁一次只跑一題，有一題一直繞，後面的人全部卡住（12-31 12:22：一箱 10 袋、一袋 5 罐、一罐 2 箱，舊正式版永遠轉）。"""
+    import ctypes
+    import threading
+    me, done, lock = threading.get_ident(), threading.Event(), threading.Lock()
+
+    def ring():
+        wait = MAX_SECONDS
+        while not done.wait(wait):
+            wait = 5          # 剛好在收尾的地方被接走，就再叫一次
+            with lock:
+                if not done.is_set():
+                    ctypes.pythonapi.PyThreadState_SetAsyncExc(ctypes.c_ulong(me), ctypes.py_object(_TimeUp))
+
+    threading.Thread(target=ring, daemon=True).start()
+    try:
+        try:
+            return _english_run(q, version)
+        finally:
+            with lock:
+                done.set()
+    except _TimeUp:
+        why = f"Time limit: no answer within {MAX_SECONDS} seconds. / 超過 {MAX_SECONDS} 秒還沒算完，先停下來"
+        return dict(answered=False, answer=None, route=BETA_TAG if version == BETA else "—", seconds=MAX_SECONDS, refusal=why, fact_tables=[], sentences=[],
+                    notices=[], ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw={"判": "錯誤", "因": why}, beta=version == BETA)
+
+
+def _english_run(q, version):
     if version == BETA:
         import time
         import beta試答
@@ -87,7 +121,7 @@ def _english(q, version):
                         fact_tables=[str(table)] if table else [], sentences=[],
                         notices=[f"🧪 {BETA_TAG}（底層主線 HEAD {head_tag}，未過全尺）"],
                         ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw=r, beta=True)
-        d = _english(q, FACT)
+        d = _english_run(q, FACT)
         if d["answered"]:
             return d
         start = time.monotonic()
