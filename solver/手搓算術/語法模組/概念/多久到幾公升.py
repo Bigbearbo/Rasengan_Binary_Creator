@@ -134,7 +134,8 @@ def 算(要, 事們, 看) -> tuple | None:
         return (None, 沒)
     迄, 淨多 = (F(str(到[0][6])), '淨多出來' in 字的用處(看.原形(要[4])))
     當滿的 = [f for f in 事 if f[0] == '量' and f[3] == 桶 and _是數(f[5]) and (F(str(f[5])) > 迄) and _說的是裝得下(f, 看)] if {*進出} == {1} else []
-    起 = F(0) if 淨多 or 當滿的 else _有多少(桶, 事, 看, 迄)
+    空詞 = 桶 in 看.提過 and any(('裡面沒東西' in 字的用處(w.lower()) for w in 看.提過[桶].字.split()))
+    起 = F(0) if 淨多 or 當滿的 or 空詞 else _有多少(桶, 事, 看, 迄)
     最多 = {F(str(f[6])) for f in 事 if f[0] == '率' and f[3] == 桶 and (['性質', '上限'] in f) and _是數(f[6])}
     if 起 is None and len(最多) == 1 and (len({*進出}) == 1):
         起 = F(0) if 進出[0] == 1 else 最多.pop()

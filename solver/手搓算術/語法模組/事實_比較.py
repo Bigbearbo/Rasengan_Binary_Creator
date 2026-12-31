@@ -216,9 +216,21 @@ class 比較(一種):
         甲, _, 物, 型, 值 = f[3:8]
         日 = _哪天(f, 看)
         中 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '量' and g[1] != f[1] and (str(g[5]) != 'x') and ((甲, 物) in 看.帳格(g)) and (日 in 看.哪天(g) if 日 else int(g[2][1:]) <= int(f[2][1:]))]
+        if not 中 and 日 and (記在哪天(f, 看) == 日):
+            那邊, (型二, 值二) = ([g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '量' and g[1] != f[1] and ((甲, 物) in 看.帳格(g)) and re.fullmatch('\\d+', str(g[5]))], 化(型, 值))
+            if len(那邊) == 1:
+                原 = F(那邊[0][5]) - F(值二) if 型二 == '差' else F(那邊[0][5]) / F(值二)
+                if 原.denominator != 1 or 原 < 0:
+                    raise 分不清(f'倒著算回去，{日} 的 {看.叫(物)} 不是整個的')
+                出 = ['量', *f[1:3], 甲, 另記(物, 看, 日), str(原)]
+                看.抄來源(f, 出, '持有')
+                return 出
+        if not 中 and 日:
+            前 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '比較' and int(g[1][1:].split('.')[0]) < int(f[1][1:].split('.')[0]) and ((g[3], g[5]) == (甲, 物)) and 性質(g).get('哪天') and (記在哪天(g, 看) == 日)]
+            中 = [self._那天有(前[0], 看)] if len(前) == 1 else []
         if len(中) != 1 or not re.fullmatch('\\d+', str(中[0][5])):
             raise 分不清(f"{看.叫(甲)} 別天有幾個 {看.叫(物)}，{('說了好幾天' if len(中) > 1 else '沒說')}，不知道跟哪一天比")
-        出 = ['量', *f[1:3], 甲, 另記(物, 看, 性質(f)['哪天'].strip('"').lower()), 從數算(str(中[0][5]), 型, 值)]
+        出 = ['量', *f[1:3], 甲, 另記(物, 看, 記在哪天(f, 看)), 從數算(str(中[0][5]), 型, 值)]
         看.抄來源(f, 出, '持有')
         return 出
 
@@ -326,6 +338,12 @@ def _說是哪天(字: str) -> bool:
     from 讀者寫行 import 字表
     from 概念.比較 import 哪一次
     return bool({*字表()['哪天的字']} & {*字.lower().split()}) or 哪一次(字) or re.search('(?i)day|week|month|year|morning|afternoon|evening|night', 字) is not None
+
+def 記在哪天(f, 看) -> str:
+    位, 日 = (next((p for 格, p, _ in 看.文們(f) if 格 == '哪天'), None), _哪天(f, 看))
+    這天 = next((x.字.lower() for k, 們 in 看.帳.提到們 if k == int(f[1][1:].split('.')[0]) for x in 們 if x.類 == '時間' and 位 is not None and (x.位 <= 位 < x.位 + len(x.字))), 性質(f)['哪天'].strip('"').lower())
+    說過 = {d for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '量' and str(g[5]) != 'x' and ((f[3], f[5]) in 看.帳格(g)) for d in 看.哪天(g)} if 日 else set()
+    return 日 if 日 and 日 not in 說過 and any((這天 in (d, *d.split()) for d in 說過)) else 這天
 
 def _哪天(f, 看):
     from 讀者寫行 import 字表

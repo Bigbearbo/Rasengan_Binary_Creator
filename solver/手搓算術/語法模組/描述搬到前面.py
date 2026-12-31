@@ -573,7 +573,14 @@ def 兩段時間(句: str) -> list:
     段 = f'from {鐘} (?:to|until|till) {鐘}'
     m = re.match(f'^(?P<前>[^,\\d]+?)(?P<又> again)? (?P<段們>{段}(?:(?:,? and |, )(?:then )?(?:again )?{段})*)(?P<再> again)?\\.?$', 句)
     if not m:
-        return []
+        r段 = 'for \\d+(?:\\.\\d+)? [a-z]+ at \\d+(?:\\.\\d+)? [a-z]+ per [a-z]+'
+        mr = re.match(f'^(?P<前>[^,\\d]+?) (?P<段們>{r段}(?:(?:,? and then |, then | and then |, and ){r段})+)(?:\\.)?$', 句)
+        if not mr:
+            return []
+        們r = [(mr.start('段們') + x.start(), mr.start('段們') + x.end()) for x in re.finditer(r段, mr['段們'])]
+        if len(們r) < 2:
+            return []
+        return 拆兩句.寫(句, *([mr.span('前'), ' ', 位] for 位 in 們r))
     們 = [(m.start('段們') + x.start(), m.start('段們') + x.end()) for x in re.finditer(段, m['段們'])]
     if len(們) < 2 and (not m['又']) and (not m['再']):
         return []

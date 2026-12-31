@@ -211,7 +211,7 @@ def _哪種不同(身, 問, 表, r) -> str:
     字 = [w.lower() for w in re.findall("[A-Za-z][A-Za-z'-]*|\\d[\\d.,]*|[^\\sA-Za-z\\d]", 文)]
     有 = {根(w) for w in 字}
     問字 = re.findall("[A-Za-z][A-Za-z'-]*|[^\\sA-Za-z]", 問)
-    序列 = re.search('(?i)\\b(?:each|every|next|following|previous|than|then|consecutive)\\b', 文)
+    序列 = re.search('(?i)\\b(?:each|every|next|following|previous|than|then|consecutive|and so on|pattern continues|continues)\\b', 文)
     for a, n in zip(問字, 問字[1:]):
         if not a.islower() or not n.islower() or 根(a) in 有 or (a in ('last',)):
             continue

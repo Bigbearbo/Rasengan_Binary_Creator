@@ -43,6 +43,7 @@ def 去題號(q: str) -> str:
     if not m or re.search('\\n\\s*\\d{1,4}[.)]\\s+[A-Z]', q[m.end():]):
         return q
     return q[m.end():]
+去題號.說得出 = lambda 題, 句: '題號' if _題號.match(題) else ''
 
 @functools.lru_cache(maxsize=1)
 def _縮寫樣():

@@ -199,6 +199,20 @@ class 整份(一種):
                 return (物, 剩, 要[3], 看.原形(str(動).split()[0]) if 動 else '', _問句說的(看, {物, _叫(有[0], 看)}), 有[1]) if 剩 or 動 else None
         return None
 
+    def _流動總量(self, 要, 事們, 看):
+        if 要[0] != '整份' or _叫(要[4], 看) not in ('volume', 'amount'):
+            return None
+        事 = [看.換(f, 看.帳.填) for f in 看.帳.事實 if 'x' not in map(str, f)]
+        if any((f[0] in ('量', '裝載', '整份', '份', '取分') for f in 事)):
+            return None
+        import 事實_做量 as 做
+        趟們 = [t for t in 做.配趟(事, 看.角色) if t.速 and '時' in t.量]
+        if not 趟們 or len({t.速[0] for t in 趟們}) != 1:
+            return None
+        from fractions import Fraction as F
+        總 = sum((F(str(t.速[1])) * F(str(t.量['時'])) for t in 趟們), F(0))
+        return str(總)
+
     def 接手(self, 要, 事們, 看):
         return 要[0] != '整份' and (那份的價(要, 看) is not None or self._問什麼(要, 看) is not None)
 
@@ -206,6 +220,8 @@ class 整份(一種):
         if (整個 := 那份的價(要, 看)) is not None:
             return (str(整個), '')
         if not (問 := self._問什麼(要, 看)):
+            if (流 := self._流動總量(要, 事們, 看)) is not None:
+                return (流, '')
             raise 分不清('本來有多少，還差剩下多少沒說')
         物, 剩, 誰, 做, 問的, 幾片 = 問
         們 = _份們(物, 看, 要)

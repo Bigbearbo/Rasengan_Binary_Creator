@@ -358,7 +358,8 @@ def _沒交代(句: str, 數: list, 交們: list) -> list:
         return 錯
     數位, 個數 = ({i for d in 數 for i in range(d.位, d.位 + len(d.字))}, _個數對得上(句, 數))
     蓋 |= {i for 起, 迄 in 個數.values() for i in range(起, 迄)}
-    沒寫 = [f'{d.字} {m[1]}' for d in 數 if d.值 not in (None, 'x') and d.位 not in 格位 and (d.位 not in 個數) and (m := re.match(f"[ -]?({'|'.join(表['時間的字'])})\\b", 句[d.位 + len(d.字):]))]
+    哪刻 = {_字和位(d['原字'])[1] for 行們 in 交們 for d in 語.取欄(行們, '用') if d['說'] == '哪一刻'}
+    沒寫 = [f'{d.字} {m[1]}' for d in 數 if d.值 not in (None, 'x') and d.位 not in 格位 and (d.位 not in 個數) and (d.位 not in 哪刻) and (m := re.match(f"[ -]?({'|'.join(表['時間的字'])})\\b", 句[d.位 + len(d.字):]))]
     return 沒寫 or [m[0] for m in re.finditer("[A-Za-z]+(?:[-'][A-Za-z]+)*", 句) if m.start() not in 蓋 | 數位 and m[0].lower() not in 表['虛字']]
 
 def _當名詞(t) -> bool:

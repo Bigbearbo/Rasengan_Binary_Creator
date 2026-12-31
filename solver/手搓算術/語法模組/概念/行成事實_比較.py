@@ -326,7 +326,7 @@ def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
         筆.行們 += [語.行('用', '時候', f'{天.字}@{天.位}', 我)] if 天.位 != 後[0].位 else []
         筆.行們.append(語.行('用', '跟自己比', f'{x.乙.字}@{x.乙.位}', 我))
         天 = 後[0]
-    if 自己 and x.用 == '有' and (x.型 in ('差', '倍')) and (x.乙 is None or 那天 is not None):
+    if 自己 and x.用 == '有' and (x.型 in ('差', '倍', '多成', '少成')) and (x.乙 is None or 那天 is not None):
         筆.寫('比較', 甲, 甲, 字(x.物) if x.物 is not None else 筆.空('東西'), x.型, 數(x.值), 角色=x.型, 性質={'哪天': 字(這天)}, 依=(字(那天),) if 那天 is not None else ())
         if 那天 is None:
             筆.行們.append(語.行('用', '時候', f'{天.字}@{天.位}', 我))

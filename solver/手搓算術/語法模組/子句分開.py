@@ -155,7 +155,7 @@ def 切(句: str) -> list:
     return [(x, []) for x in 分(句)]
 
 def 編號的兩個(句: str) -> list:
-    m = re.fullmatch('(?P<甲>(?:The )?(?P<種>[A-Z]?[a-z]+) (?:[A-Z]|\\d{1,2}) [a-z]+ [^,.]*\\d[^,.]*?),? (?:and|while|but) (?P<乙>(?:the )?(?P<種二>[A-Za-z][a-z]+) (?:[A-Z]|\\d{1,2}) (?P<動>[a-z]+) (?:only )?\\d[\\d,]* [a-z][^,]*)\\.', 句)
+    m = re.fullmatch('(?P<甲>(?:The )?(?P<種>[A-Z]?[a-z]+) (?:[A-Z]|\\d{1,2}) [a-z]+ [^,.]*\\d[^,.]*?),? (?:and|while|but) (?P<乙>(?:the )?(?P<種二>[A-Za-z][a-z]+) (?:[A-Z]|\\d{1,2}) (?P<動>[a-z]+) (?:only |for )?\\d[\\d,]* [a-z][^,]*)\\.', 句)
     if m and re.search('\\d [a-z]+ of [a-z]+', m['甲']) and (not re.search('\\d [a-z]+ of [a-z]+', m['乙'])):
         return []
     if not m or m['種'].lower() != m['種二'].lower() or m['種'].lower() in ('day', 'week'):

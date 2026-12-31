@@ -113,6 +113,8 @@ class _讀:
         物 = self.詞(p['u'])
         每們 = tuple((d for i, d in self.數.items() if d.值 is None and p['n'][1] <= i < p.get('t', p['u'])[0]))
         self.用 |= {d.位 for d in 每們}
+        if self.句[slice(*p['n'])].lower() in ('a', 'an') and 物.字.lower().split()[:1] in (['few'], ['several'], ['some'], ['many']):
+            return
         self.筆.寫('做率', 事[0], 事[1].字, 物.字.replace(' ', '·'), t.字, self.值(p['n']), 角色=角 + r合(self), 依=(事[1], 物, t, *每們))
 
 def r合(r):

@@ -235,6 +235,10 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (m := re.search('(?i) (?:in total|in all|altogether)$', 物)):
         物, 尾巴 = (物[:m.start()], m[0] + 尾巴)
     if 字 != 'many':
+        if not 單 and 字 == 'long' and (動.text.lower() == 'take') and (主.text.lower() == 'it'):
+            import 單位換算
+            時們 = [u for u in _表()['單位資訊']['long'].get('單位', []) if 單位換算.倍(u, 'minute') and re.search(f'(?i)\\b{u}s?\\b', 前文)]
+            單 = 時們[0] + 's' if len(時們) == 1 else ''
         單 = 單 or (字 == 'much' and (not 物) and _裝多少的單位(助.text.lower(), [t.text for t in 文[助.i + 1:]], 前文))
         單 = 單 or (_寫過的單位('weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文) or _寫過的單位('\\b[\\d.]+-({})\\b', 前文) if not 物 and 骨架._原形(動) == 'weigh' else '') or _單位(字, 物.lower(), 前文)
         if not 單 and (not 物):

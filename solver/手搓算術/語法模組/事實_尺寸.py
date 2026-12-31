@@ -374,6 +374,8 @@ class _有尺寸(一種):
         if not any((f[0] == '相似' for f in 事們)):
             事們 = [[*f[:4], '一條邊', *f[5:]] if f[0] == '尺寸' and f[4] == '對應邊' else f for f in 事們]
             要 = [*要[:4], '邊', *要[5:]] if 要[0] == '尺寸' and 要[4] == '對應邊' else 要
+        if 要[0] == '尺寸' and 要[4] == '圍長' and (not any((f[0] == '圍' or (f[0] == '尺寸' and f[4] in ('圍長', '缺口', '圈數', '沿稜')) for f in 事們))) and any((f[0] == '尺寸比' and [要[3], '長'] in (f[3:5], f[5:7]) for f in 事們)):
+            要 = [*要[:4], '長', *要[5:]]
         只說長 = {f[3] for f in 事們 if f[0] == '尺寸' and f[4] == '長' and (f[3] in 看.提過) and ('square' in _全名(看, f[3], f).split())} - {f[3] for f in 事們 if f[0] == '尺寸' and f[4] in ('寬', '高', '邊', '周長', '面積')}
         事們 = [[*f[:4], '邊', *f[5:]] if f[0] == '尺寸' and f[4] == '長' and (f[3] in 只說長) else f for f in 事們]
         if (鋪 := [f for f in 事們 if f[0] == '切' and 看.角色(f) == '鋪滿']) and '長' in (有格 := {f[4] for f in 事們 if f[0] == '尺寸' and f[3] == 鋪[0][3]}) and (not 有格 & {'寬', '邊', '面積', '周長'}):
@@ -1277,7 +1279,7 @@ def _切成幾份(要, 全, 看):
             raise 不接('每一個是不是一樣大，沒說')
         return _直接(說的, 要, 要[4], 看) / int(f[6])
     頭, 每 = (_頭(看, 要[3], 要), {w.lower() for _, _, w in 看.文們(要)} | {*_全名(看, 要[3], 要).split()})
-    是小 = 頭 in {_頭(看, f[4], f) if f[4] in 看.提過 else 'half', 'piece', 'part', 'section', 'half'} and (頭 != _頭(看, f[3]) or 每 & {'each', 'every', 'one', 'smaller', 'small', 'new'})
+    是小 = 頭 in {_頭(看, f[4], f) if f[4] in 看.提過 else 'half', 'piece', 'part', 'section', 'half'} and (頭 != _頭(看, f[3]) or 每 & {'each', 'every', 'one', 'smaller', 'small', 'new'}) or (頭 != _頭(看, f[3]) and 法.圖形是哪種(頭) and bool(每 & {'each', 'every', 'one'}))
     只有長 = {g[4] for g in 餘 if g[0] == '尺寸' and g[3] == f[3]} == {'長'}
     方 = 法.圖形是哪種(頭) if 頭 == _頭(看, f[3]) else None
     if 是小 and 要[4] == '邊' and (方 in ('正方', '正方體')) and ((段 := round(int(f[6]) ** (1 / (3 if 方 == '正方體' else 2)))) ** (3 if 方 == '正方體' else 2) == int(f[6])):
@@ -1556,6 +1558,8 @@ def 換問句(問句: str) -> list:
         修式, 塊集 = ('|'.join(map(re.escape, 表.get('鋪磚修飾', ()))), set(表.get('小塊', ())) | _小塊())
         if (m := re.match(f'(?i)how many (?:(?:{修式}) ){{0,2}}([a-z]+)(?: of [a-z]+)? (?:are|can|could|will|would|must|should|does|did|do|fit)\\b', 問句.strip())) and m[1].lower() in 塊集 and (not any((re.search('(?i)\\b' + re.escape(w) + '\\b', 問句) for w in 表.get('鋪磚禁詞', ())))):
             多.append(f'it is cut into ¿ {m[1]}')
+    if (m := re.fullmatch('(?i)how many ([a-z]+) (long|wide|high|tall|deep) is ((?-i:[A-Z])[a-z]+ (?-i:[A-Z0-9]))\\s*\\?', 問句.strip())):
+        多.append(f'{m[3]} is ¿ {m[1]} {m[2]}')
     if (兩格 := 一塊地的兩格.換成描述(問句)):
         多.append(兩格)
     if (m := re.fullmatch('(?i)(?:what is the length of|how long is) (?:one|a|each) (?:side|edge)( of [a-z ]+?)?( in [a-z]+)?\\s*\\?', 問句.strip())):

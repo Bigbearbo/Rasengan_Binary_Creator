@@ -155,6 +155,8 @@ def 剪下一段(題: str) -> str:
         return ' '.join([*句們[:-1], *拆])
     問 = 句們[-1] if 句們 else ''
     for k, 句 in enumerate(句們[:-1]):
+        if re.search('\\bstrip\\b', 句) and re.search('\\d[- ]?[a-z]+[- ]wide\\b', 句):
+            continue
         換, 用掉 = _剪幾段(句, 句們[k + 1])
         if 換:
             句們[k], 換過 = (換, True)

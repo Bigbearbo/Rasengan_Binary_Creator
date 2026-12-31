@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import re
 import 螺旋語 as 語
 from 事實種類 import 題目沒說
 
@@ -78,6 +79,34 @@ def 多長(趟們: list, 段: int, 倍, 名, 看):
     if 段:
         看.各份 = [*getattr(看, '各份', []), '(' + ' + '.join((名(t, '長') for t in 走)) + f') / ({倍})']
     return ('(' + ' + '.join((名(t, '長') for t in 挑)) + f') / ({倍})', '')
+_一截 = re.compile('(?i)\\b(?:an?|another) (?P<幾>\\d[\\d.]*|half|[a-z]+)[- ](?P<單>[a-z]+) (?:stretch|section|segment|leg|portion)\\b')
+_接著的 = re.compile('(?i),? followed by (?P<多>(?:half an?|an?|\\d[\\d.]*|[a-z]+) (?P<單>[a-z]+))\\b')
+
+def _是長度(字: str) -> bool:
+    import 單位換算
+    return any((單位換算.倍(w, 尺) for w in (字.lower(), 字.lower().rstrip('s')) for 尺 in ('meter', 'mile')))
+
+def _多長(m) -> str:
+    幾, 單 = (m['幾'].lower(), m['單'].lower())
+    if not _是長度(單) or 幾 in ('quarter', 'square'):
+        return m[0]
+    return f'half a {單}' if 幾 == 'half' else f"{幾} {單}{('' if 幾 in ('one', '1') else 's')}"
+
+def 接著一截(題: str) -> str:
+    if not re.search('(?i)\\b(?:stretch|section|segment|leg|portion)\\b|\\bfollowed by\\b', 題) or not 題.isascii():
+        return 題
+    import 基本
+    import 題文正規
+    from 事實_做量 import 同動作
+    出 = []
+    for 句 in 題文正規.切句(題):
+        行 = 基本.讀(句)
+        動 = {d['號']: d['原形'] for d in 語.取欄(行, '動')}
+        走 = {d['號'] for d in 語.取欄(行, '類') if d['類'] == '移動'} | {號 for 號, 原 in 動.items() if 同動作({'walk'}, {原})}
+        if 走 and 'have' not in 動.values() and (not 句.endswith('?')):
+            句 = _接著的.sub(lambda m: f" and then {m['多']}" if _是長度(m['單']) else m[0], _一截.sub(_多長, 句))
+        出.append(句)
+    return ' '.join(出)
 
 def _從頭到尾(趟們: list, 角: list, 倍, 名):
     from 概念.一趟 import 是停

@@ -479,11 +479,21 @@ def 漏了哪一種(換, 題: str, 新: str) -> str:
                 continue
     return ''
 
+def 漏了幾成(題: str, 新: str) -> str:
+    成 = '(?<![\\d.])(\\d+(?:\\.\\d+)?)(?: ?%| percent\\b)'
+    光 = lambda 文: re.findall('(?<![\\d.])\\d+(?:\\.\\d+)?(?![\\d%]|\\.\\d| ?%| percent\\b)', 文)
+    舊成, 新成, 舊光, 新光 = (re.findall(成, 題), re.findall(成, 新), 光(題), 光(新))
+    if '100' in 舊光 + 新光:
+        return ''
+    return next((f'{n} percent' for n in 舊成 if n not in 新成 and n in 新光 and (n not in 舊光)), '')
+
 def 丟了(換, 題: str, 新: str, 看地方: bool=True) -> str:
     if 新 == 題:
         return ''
     if (漏 := 漏了英文數字(題, 新)) and (not ((說得出 := getattr(換, '說得出', None)) and all((說得出(題, x) for x in __import__('題文正規').切句(題) if re.search(f'\\b{漏}\\b', x))))):
         return f'{漏} 換完不見了'
+    if (漏 := 漏了幾成(題, 新)):
+        return f'{漏} 換完變成幾個'
     if (漏 := 漏了動作(換, 題, 新)):
         return f'{漏} 換完不見了'
     if 看地方 and (漏 := 漏了數(換, 題, 新)):

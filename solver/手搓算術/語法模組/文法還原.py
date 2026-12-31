@@ -749,6 +749,13 @@ def _那時有多少(句: str, 後: str='') -> str:
     句 = re.sub(f'(?P<頭>^|\\b)[Tt]here (?:were|was|are|is) (?P<幾>\\$?{數}(?: [a-z]+)?) in (?P<的>his|her|their) (?:wallet|purse|pocket|pockets|account|bank account|piggy bank)\\b', lambda m: f"{誰[m['的']]} had {m['幾']}", 句)
     return re.sub('(?<= )initially(?=[.,?])', 'at first', 句)
 
+def _問來的人(題: str) -> str:
+    import 詞形
+    m = re.search('(?<=[.!?] )How many (?P<動>[a-z]+ed) (?P<尾>(?:on|in|during|last|this) [^?,]+)\\?$', 題)
+    原 = 詞形.動詞原形(m['動']) or '' if m else ''
+    名 = 原 and re.search(f'\\b(?:had|has) \\d+ (?P<名>{原}(?:{原[-1]})?[eo]rs)\\b', 題[:m.start()])
+    return f"{題[:m.start()]}How many {名['名']} did it have {m['尾']}?" if 名 else 題
+
 def 平常話(題: str) -> str:
     if not re.search('[a-z]', 題):
         return 題
@@ -770,6 +777,8 @@ def 平常話(題: str) -> str:
     新 = re.sub('(?:^|(?<=[.!?] )|(?<=[a-z] and ))(?:[Uu]nfortunately|[Ll]uckily|[Ll]astly|[Ff]irst|[Nn]ext|[Ff]inally), (?=(?:[A-Z]|he|she|they|the|a|\\d))', '', 新)
     新 = re.sub('(?<![a-z] )\\bonly (?=\\d)|(?<=[a-z] )only (?=(?:\\d+|[a-z]+ed \\d+|had \\d+|has \\d+|drank \\d+|ate \\d+) )', '', 新)
     新 = re.sub('\\bwould (?:only |just )?hold (?=\\d|[a-z]+ (?:on|in) each)', 'holds ', 新)
+    新 = re.sub('\\b([Vv]isitors) to (?:an?|the) ([a-z]+)(?= (?:[a-z]+ed|rose|fell|grew|was|were|is|are|went)\\b)', lambda m: f'{m[2]} {m[1].lower()}' if m[1][0] == 'v' else f'{m[2].capitalize()} visitors', 新)
+    新 = _問來的人(新)
     新 = ' '.join((_只留後面那句(x) for x in 題文正規.切句(新)))
     新 = re.sub('(?<=[a-z]) (?:at )?the (?=(?:first|second|third|fourth|last) (?:week|day|month|year|hour)\\b(?! of)(?:[.,]| and ))', lambda m: ' in the ' if 'week' in 新[m.end():m.end() + 14] or 'month' in 新[m.end():m.end() + 14] or 'year' in 新[m.end():m.end() + 14] else ' on the ' if 'day' in 新[m.end():m.end() + 14] else m[0], 新)
     新 = re.sub(f'\\b(?P<冠>[Aa]n?) (?P<n>\\d+)[ -]page (?P<物>[a-z]+)(?= (?:about|on|of) |[.,])', lambda m: f"{m['冠'][0]} {m['物']} with {m['n']} pages", 新)
@@ -1063,6 +1072,22 @@ def 加薪(題: str) -> str:
     if len(後們) != 1 or not (乙 := _調薪.match(後們[0])) or (not re.match(f"(?i)(?:what (?:is|will be|was) (?:(?:the|his|her|their) |the [a-z]+'s |[A-Z][a-z]+'s )new (?:{甲['期']}ly |daily )?(?:salary|pay|wage|earnings|rate)|how much (?:does|will|do) (?:he|she|they|the [a-z]+|[A-Z][a-z]+) (?:now )?(?:earn|make)\\b.*\\b(?:now|after|{甲['期']}))", 問)) or re.search('\\d|\\b(?:more|extra|total)\\b', 問):
         return 題
     return f"The salary is {甲['錢']}. The salary {('increases' if 乙['向'] in ('raise', 'increase') else 'decreases')} by {乙['成']}. What is the new salary?"
+
+def 值幾個那麼多(題: str) -> str:
+    import 單位換算
+    import 文法部件
+
+    def 換(m):
+        if m['物'].lower() in ('dollars', 'dollar'):
+            return f"${m['幾']} worth of {m['什麼']}"
+        一個 = m['物'].rstrip('s')
+        return m[0] if 單位換算.單位(m['物']) or '時間' in 文法部件.型別(一個) or '錢' in 文法部件.型別(一個) else f"{m['幾']} {m['物']}"
+    新 = re.sub("\\b(?P<幾>\\d[\\d,.]*) (?P<物>[a-z]+s)['’] worth of (?P<什麼>(?:[a-z]+ (?:tools|supplies|goods|materials|items|equipment|products|wax|dough|clay|paint|paper|cloth|fabric|wood)\\b)|[a-z]+)", 換, 題)
+    if 新 == 題:
+        return 題
+    *前們, 問 = 題文正規.切句(新) or ['']
+    問 = re.sub('^(?:What is the (?:total )?number of|How many) ([a-z]+) (?:that )?can be [a-z]+(?: (?:from|with|out of|using) [a-z ]+?)?(?: (?:altogether|in all|in total|together))?\\?$', 'How many \\1 are there in total?', 問)
+    return ' '.join([*前們, 問])
 
 def 一個多重(題: str) -> str:
     import 單位換算

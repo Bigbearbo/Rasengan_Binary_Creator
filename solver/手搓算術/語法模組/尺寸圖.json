@@ -1228,6 +1228,17 @@
    "conical",
    "cone-shaped"
   ],
+  "球": [
+   "sphere",
+   "spherical",
+   "ball",
+   "globe"
+  ],
+  "半球": [
+   "hemisphere",
+   "hemispherical",
+   "half-sphere"
+  ],
   "半圓": [
    "semicircle",
    "semicircular",

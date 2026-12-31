@@ -233,6 +233,9 @@ def _換(題: str) -> str:
     剩 = bool(re.search('\\b(?:left|remains?|remaining)\\b', 問))
     做了 = re.search('\\bhave (?P<動>[a-z]+)\\b', 問)
     現 = not (做了 and 同動(做了['動'])) and (bool(re.search('\\bstill (?:in|on|at|there)\\b', 問)) or bool(re.search('\\b(?:does|do|did|will) [a-z ]*have\\b|\\b(?:is|are|was|were) (?:there|in|on|now)\\b|\\bin (?:the|his|her) [a-z]+ now\\b', 問, re.I)))
+    from 基本.查 import 字的用處
+    if 現 and '灌進去' in 字的用處(詞形.動詞原形(率['動']) or 率['動']):
+        return 題
     if 剩 or 現:
         進 = re.search('\\b(?:is|are) (?:there )?in (?:the|his|her) (?P<器>[a-z]+)', 問) and re.search('\\d+(?:\\.\\d+)?(?: [a-z]+)? in(?:to)?\\b', 率['句'])
         向 = '得' if 進 else '失' if 剩 and _失(率['動']) != '得' else '得' if not 剩 and (_失(率['動']) == '得' or (re.search(' (?:in|into)\\b', 率['句']) and _失(率['動']) != '失')) else _失(率['動'])

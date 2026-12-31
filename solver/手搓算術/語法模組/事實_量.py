@@ -303,7 +303,7 @@ def 各天各有(人, 物, 看) -> list:
     if 物 not in 看.帳.提過:
         return []
     表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if not {'x', '-x'} & {str(x) for x in g}]
-    天們 = ['、'.join(sorted(看.哪天(g))) for g in 表 if g[0] == '量' and (人, 物) in 看.帳格(g)] + [性質(g)['哪天'].strip('"').lower() for g in 表 if g[0] == '比較' and g[3] == 人 and (g[5] == 物) and 性質(g).get('哪天')]
+    天們 = ['、'.join(sorted(看.哪天(g))) for g in 表 if g[0] == '量' and (人, 物) in 看.帳格(g)] + [__import__('事實_比較').記在哪天(g, 看) for g in 表 if g[0] == '比較' and g[3] == 人 and (g[5] == 物) and 性質(g).get('哪天')]
     if len({*天們}) < 2 or len({*天們}) != len(天們) or '' in 天們 or any((拿(g[0]).是事件 and (人, 物) in 看.帳格(g) for g in 表)):
         return []
     return 天們

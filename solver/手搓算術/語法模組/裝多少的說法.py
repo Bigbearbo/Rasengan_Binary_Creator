@@ -378,7 +378,7 @@ def _寫(聽: dict, 要: str, 身: str, 問: str) -> str:
         還 = 成[0][0] if 成[0][1] else 1 - _多少(成[0][0])
         return f"A tank holds {滿} {單}. The tank is {還} full. The tank {('gains' if 向 > 0 else 'loses')} {多} {單} every {時}. How many {時}s does it take to {('fill' if 向 > 0 else 'empty')} the tank?"
     if 要 == '久':
-        if len(聽['流']) != 1 or 聽['幾'] or 小 or 成 or 聽['過'] or (not 時):
+        if len(聽['流']) != 1 or 聽['幾'] or 小 or 成 or 聽['過'] or (not 時) or re.search('(?i)\\b(?:half|halfway|thirds?|quarters?|fourths?|fifths?|eighths?|tenths?|percent)\\b|%|/', 問):
             return ''
         向, 多, _ = 聽['流'][0]
         if not re.search(f'(?i)\\b{時}s?\\b|^how long\\b|^the time\\b', 問):

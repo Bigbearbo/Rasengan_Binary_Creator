@@ -313,6 +313,10 @@
    "How far {助動} {誰} go{尾}?"
   ],
   [
+   "^(?P<頭>[Hh]ow (?:many|much) [a-z ]+?|[Hh]ow far) (?P<助>do|does) (?P<誰>[A-Za-z]+(?: [a-z]+)?) have yet to (?P<做>[a-z ]+)\\?$",
+   "{頭} {助} {誰} have left to {做}?"
+  ],
+  [
    "^What (?P<是>is|was|will be) the length of (?P<物>the [a-z ]+?) (?P<尾>now|afterwards?|after that)\\?$",
    "How long is {物} {尾}?"
   ],

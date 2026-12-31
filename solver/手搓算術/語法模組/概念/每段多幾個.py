@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+import 數詞
 from fractions import Fraction as F
 import 詞形
 from 基本.查 import 字式
@@ -35,6 +36,10 @@ def _哪種比(s: str):
     return next((m for 式 in (*_比們, *_倍們) if (m := 式.match(s))), None)
 
 def 換(描述們: list, 問: str) -> tuple:
+    if (改 := _循環統一換(描述們, 問)):
+        return 改
+    if (改 := _等差統一換(描述們, 問)):
+        return 改
     if not any((_哪種比(s) or re.search(' (?:than|as) [A-Zth]', s) for s in 描述們)):
         return _做的快慢(描述們, 問)
     句們 = _拆(描述們)
@@ -76,3 +81,176 @@ def _做的快慢(描述們: list, 問: str) -> tuple:
     if 新 == 描述們 or any((re.search('\\bfill(?:s|ed)?\\b', s) for s in 新)) or (not re.search('^How many .*\\bfill(?:ed)?\\b', 問)):
         return (描述們, 問)
     return (新, re.sub('\\b(?:(are|were|be) )?fill(?:ed)?\\b', lambda m: f'{m[1]} made' if m[1] else 'make', 問))
+_數詞表 = {'zero': 0, **{w: v for w, v in 數詞.整數詞(打=False).items() if v <= 20}}
+_序詞表 = {**{w: k for k, w in enumerate(數詞.第幾字) if w}, 'bottom': 1}
+_格詞 = f"row|layer|level|tier|step|term|number|shelf|box|{字式('一段時間')}"
+_數詞式 = f"(?:\\d+(?:\\.\\d+)?|{'|'.join(_數詞表)})"
+_序詞式 = f"(?:{'|'.join(_序詞表)}|\\d+(?:st|nd|rd|th))"
+_正整詞 = f"(?:\\d+|{'|'.join((w for w, v in _數詞表.items() if v))})"
+
+def _轉數(s: str):
+    s = s.lower().strip()
+    if s in _數詞表:
+        return F(_數詞表[s])
+    if s in _序詞表:
+        return F(_序詞表[s])
+    if (m := re.match('^(\\d+(?:\\.\\d+)?)(?:st|nd|rd|th)?$', s)):
+        return F(m[1])
+    return None
+
+def _序後綴(n: int) -> str:
+    return {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10 if n % 100 not in (11, 12, 13) else 0, 'th')
+
+def _寫數(v: F) -> str:
+    return str(v.numerator) if v.denominator == 1 else str(float(v))
+
+def _抽項表(全: str) -> tuple:
+    項表 = {}
+    格 = ''
+    物 = ''
+    子句們 = [c.strip() for c in re.split('[.;]|,\\s*(?:and\\s+)?|\\band\\b', 全) if c.strip()]
+    式前 = re.compile(f'(?i)\\b(?:(?:the )?(?P<序1>{_序詞式}) (?P<格1>{_格詞})|(?P<格2>{_格詞}) (?P<號2>{_正整詞})) (?:has|have|contains?|holds?) (?P<量>{_數詞式})(?: (?P<物>[a-z]+))?\\b')
+    式後 = re.compile(f'(?i)(?P<量>{_數詞式}) (?P<物>[a-z]+(?:-[a-z]+)?) (?:(?:tall|long|high|wide|heavy|are|is|[a-z]+(?:s|ed|ing)?) )?(?:in|on|at)?\\s*(?:(?:the )?(?P<序1>{_序詞式}) (?P<格1>{_格詞})|(?P<格2>{_格詞}) (?P<號2>{_正整詞}))\\b')
+    式起 = re.compile(f'(?i)\\b(?:starts|begins) (?:at|with) (?P<量>{_數詞式})\\b')
+    for c in 子句們:
+        for m in 式前.finditer(c):
+            if re.search(f"(?i)\\b{字式('比多少')}\\b", c[m.end('量'):m.end('量') + 12]):
+                continue
+            idx = _轉數(m['序1'] or m['號2'])
+            val = _轉數(m['量'])
+            if idx is not None and val is not None and (idx.denominator == 1):
+                項表[int(idx)] = val
+                格 = 格 or (m['格1'] or m['格2']).lower()
+                if m['物'] and m['物'].lower() not in ('and', 'or', 'in', 'on', 'with', 'more', 'less', 'fewer'):
+                    物 = 物 or m['物'].lower()
+        for m in 式後.finditer(c):
+            if re.fullmatch(f"(?i){字式('比多少')}|extra", m['物']):
+                continue
+            idx = _轉數(m['序1'] or m['號2'])
+            val = _轉數(m['量'])
+            if idx is not None and val is not None and (idx.denominator == 1):
+                項表[int(idx)] = val
+                格 = 格 or (m['格1'] or m['格2']).lower()
+                物 = 物 or m['物'].lower()
+    if not 項表:
+        if (m := 式起.search(全)):
+            val = _轉數(m['量'])
+            if val is not None:
+                項表[1] = val
+                格 = 'number'
+                物 = 'numbers'
+    return (項表, 格, 物)
+
+def _抽公差(全: str) -> tuple:
+    m_多 = re.search(f'(?i)\\b(?P<量>{_數詞式}) (?P<向>more|fewer|less) (?:[a-z]+ )?than (?:in )?(?:the )?(?:previous|prior|preceding|{_格詞} (?:before|below))', 全)
+    if m_多:
+        d = _轉數(m_多['量'])
+        if d is not None:
+            d = d if m_多['向'].lower() == 'more' else -d
+            m_後 = re.search(f'(?i)\\b(?:each of )?the next (?P<多項>{_正整詞}) (?:{_格詞})s?\\b', 全)
+            總 = 1 + int(_轉數(m_後['多項'])) if m_後 else None
+            return (d, 總)
+    m_增 = re.search(f'(?i)\\bwith (?P<量>{_數詞式}) (?P<向>more|fewer|less) [a-z]+ in (?:each|every) (?:{_格詞})\\b', 全)
+    if m_增:
+        d = _轉數(m_增['量'])
+        if d is not None:
+            return (d if m_增['向'].lower() == 'more' else -d, None)
+    m_升 = re.search(f'(?i)\\b(?P<動>goes up|rises|increases|adds?|grows?|decreases|drops|goes down|falls|subtracts?|shrinks?)(?: by)? (?P<量>{_數詞式})(?: [a-z]+(?:-[a-z]+)?)? (?:(?:for|in|to get) (?:each|every)|each|every)\\b', 全)
+    if m_升:
+        d = _轉數(m_升['量'])
+        if d is not None:
+            降 = m_升['動'].lower() in ('decreases', 'drops', 'goes down', 'falls', 'subtract', 'subtracts', 'shrink', 'shrinks')
+            return (-d if 降 else d, None)
+    m_短 = re.search(f'(?i)\\b(?:each|every) (?:{_格詞}) (?:up|down|above|below|after|later|next) has (?P<量>{_數詞式}) (?P<向>more|fewer|less)\\b', 全)
+    if m_短:
+        d = _轉數(m_短['量'])
+        if d is not None:
+            return (d if m_短['向'].lower() == 'more' else -d, None)
+    return (None, None)
+
+def _等差統一換(描述們: list, 問: str):
+    全 = ' '.join(描述們)
+    問幾 = re.search(f'(?i)\\b(?:how (?:many [a-z]+(?:-[a-z]+)?|tall|long|high|wide) (?:are|is|does|did) (?:.*?\\b(?:in|on|at)\\s+)?|what is )(?:the )?(?:(?P<序1>{_序詞式}) (?:{_格詞})|(?:{_格詞}) (?P<號2>{_正整詞}))\\b', 問)
+    問合 = bool(re.search(f'(?i)\\b(?:in all|total|altogether|in the (?P<總詞>{_正整詞}) (?:{_格詞})s)\\b', 問))
+    if not 問幾 and (not 問合):
+        return None
+    項表, 格, 物 = _抽項表(全)
+    if not 項表 or not 格:
+        return None
+    d, 總項 = _抽公差(全)
+    續 = bool(re.search('(?i)\\b(?:and so on|pattern continues|continues)\\b', 全))
+    if d is None:
+        if len(項表) >= 3 and 續:
+            鍵 = sorted(項表.keys())
+            差們 = {(項表[鍵[i + 1]] - 項表[鍵[i]]) / (鍵[i + 1] - 鍵[i]) for i in range(len(鍵) - 1)}
+            if len(差們) == 1:
+                d = next(iter(差們))
+        if d is None:
+            return None
+    鍵 = sorted(項表.keys())
+    if len(鍵) >= 2:
+        if any((項表[鍵[i + 1]] - 項表[鍵[i]] != d * (鍵[i + 1] - 鍵[i]) for i in range(len(鍵) - 1))):
+            return None
+    k0 = 鍵[0]
+    a1 = 項表[k0] - d * (k0 - 1)
+    if a1 < 0:
+        return None
+    物 = 物 or ('numbers' if 格 == 'number' else 'items')
+    if 問幾:
+        k = int(_轉數(問幾['序1'] or 問幾['號2']))
+        if k < 1:
+            return None
+        if 格 == 'number':
+            列 = ', '.join((_寫數(a1 + d * i) for i in range(4)))
+            return ([f'A pattern begins {列}.'], f'What is the {k}{_序後綴(k)} number?')
+        a2 = a1 + d
+        a3 = a1 + 2 * d
+        return ([f'There are {_寫數(a1)} {物} in the first {格}, {_寫數(a2)} {物} in the second {格}, and {_寫數(a3)} {物} in the third {格}.', 'The pattern continues.'], f'How many {物} are in the {k}{_序後綴(k)} {格}?')
+    if 問合:
+        m_問總 = re.search(f'(?i)\\bin the (?P<總詞>{_正整詞}) (?:{_格詞})s\\b', 問)
+        N = 總項 or (int(_轉數(m_問總['總詞'])) if m_問總 else None)
+        if N is None:
+            return None
+        格複 = 格 + 's' if not 格.endswith('s') else 格
+        詞 = 'fewer' if d < 0 else 'more'
+        return ([f'There are {N} {格複} of {物}.', f'The bottom {格} has {_寫數(a1)} {物} and each {格} above has {_寫數(abs(d))} {詞} {物}.'], f'How many {物} are there in all?')
+    return None
+
+def _循環統一換(描述們: list, 問: str):
+    if len(描述們) != 1:
+        return None
+    s = 描述們[0]
+    m_問 = re.search('(?i)(?:for )?how many (?P<u問>days?|hours?|minutes?) (?:does|is) (?P<誰>the [a-z]+|she|he|it) (?P<動>work|run|on)\\b.*?in (?P<N>\\d+) (?P<u總>days?|hours?|minutes?|weeks?)\\?', 問)
+    if not m_問:
+        return None
+    u問單 = m_問['u問'].lower().rstrip('s')
+    u總單 = m_問['u總'].lower().rstrip('s')
+    N = int(m_問['N'])
+    if u問單 == 'day' and u總單 == 'week':
+        N *= 7
+        u總單 = 'day'
+    if u問單 != u總單:
+        return None
+    a = b = T = None
+    主 = ''
+    動 = m_問['動'].lower()
+    if (m1 := re.match(f'^(?P<主>(?:A |The )?[A-Z]?[a-z]+) (?:works|runs|is on(?: for)?) (?P<a>\\d+) {u問單}s?(?:,? and)?(?: then)? (?:rests|stops|(?:is )?off(?: for)?) (?P<b>\\d+) {u問單}s?(?:,? (?:over and over|again and again))?\\.$', s)):
+        主, a, b = (m1['主'], int(m1['a']), int(m1['b']))
+        T = a + b
+    elif (m2 := re.match(f'^(?P<主>A [a-z]+) has a (?P<T>\\d+)-{u問單} schedule that repeats: (?P<a>\\d+) {u問單}s? (?:on|running|working)(?:,| and)(?: then)? (?P<b>\\d+) {u問單}s? (?:off|resting|idle)\\.$', s)):
+        主, T, a, b = (m2['主'], int(m2['T']), int(m2['a']), int(m2['b']))
+        if a + b != T:
+            return None
+    elif (m3 := re.match(f'^Every (?P<T>\\d+) {u問單}s? (?P<主>(?:a |the )?[a-z]+) (?:works|runs|is on(?: for)?) (?P<a>\\d+) {u問單}s?(?:,? and)? (?:is off|rests|stops) (?P<b>\\d+) {u問單}s?\\.$', s)):
+        T, 主, a, b = (int(m3['T']), m3['主'][0].upper() + m3['主'][1:], int(m3['a']), int(m3['b']))
+        if a + b != T:
+            return None
+    if not 主 or T <= 0 or N % T != 0:
+        return None
+    if 動 == 'on':
+        動動詞, 誰輸出 = ('work', m_問['誰'])
+        動三 = 'works'
+    else:
+        動動詞, 誰輸出 = (動, m_問['誰'])
+        動三 = {'work': 'works', 'run': 'runs'}[動]
+    return ([f'{主} {動三} {a} {u問單}s in every {T} {u問單}s.'], f'In {N} {u問單}s, how many {u問單}s does {誰輸出} {動動詞}?')

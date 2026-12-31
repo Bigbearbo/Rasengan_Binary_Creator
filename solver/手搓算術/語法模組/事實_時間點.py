@@ -349,6 +349,22 @@ class 事刻(一種):
     倒著補 = False
     名, 分單複, 也問 = ('事刻', False, ('做量',))
 
+    def 變成(self, f, 看):
+        from 概念.一趟 import 是停
+        if _是時間(f[7]) and re.fullmatch('\\d+(?:[./]\\d+)?', str(f[6])) and 是停(看.原形(f[4]), 'v'):
+            前 = []
+            for g in 看.帳.事實:
+                if g[1] == f[1]:
+                    break
+                g = 看.換(g, 看.帳.填)
+                if g[0] in ('做量', '做率', '事刻') and g[3] == f[3]:
+                    前.append(g)
+            if 前 and 前[-1][0] == '做率' and (not any((g[0] != '做率' for g in 前))) and (str(前[-1][7]) != 'x'):
+                做 = ['做量', f'{f[1]}久', f[2], f[3], 前[-1][4], f[7], str(f[6])]
+                看.抄來源(f, 做, '做')
+                return [做]
+        return super().變成(f, 看)
+
     def 算用到(self, 字, 問句, 要):
         return _說怎麼寫(字, 問句)
 
