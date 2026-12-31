@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `2dce40feb034d1f6dd4cfa2cf09e14496774cf0f`；產生：2027-01-01 00:09（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `2dce40feb034d1f6dd4cfa2cf09e14496774cf0f`；產生：2027-01-01 03:41（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
