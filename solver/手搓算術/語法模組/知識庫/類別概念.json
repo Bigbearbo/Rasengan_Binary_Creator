@@ -15,7 +15,7 @@
     "individual"
    ],
    "上": null,
-   "成員數": 539,
+   "成員數": 538,
    "成員": {
     "friend": {
      "義": "friend.n.01",
@@ -591,10 +591,6 @@
     },
     "captain": {
      "義": "captain.n.01",
-     "題數": 3
-    },
-    "cardinal": {
-     "義": "cardinal.n.01",
      "題數": 3
     },
     "chaperone": {
@@ -2845,7 +2841,7 @@
     "pet"
    ],
    "上": null,
-   "成員數": 232,
+   "成員數": 233,
    "成員": {
     "dog": {
      "義": "dog.n.01",
@@ -3194,6 +3190,10 @@
     "bluebird": {
      "義": "fairy_bluebird.n.01",
      "題數": 2
+    },
+    "cardinal": {
+     "義": "cardinal.n.04",
+     "題數": 3
     },
     "border_collie": {
      "義": "border_collie.n.01",
@@ -3782,7 +3782,7 @@
     "bird"
    ],
    "上": "動物",
-   "成員數": 42,
+   "成員數": 43,
    "成員": {
     "duck": {
      "義": "duck.n.01",
@@ -3843,6 +3843,10 @@
     "bluebird": {
      "義": "fairy_bluebird.n.01",
      "題數": 2
+    },
+    "cardinal": {
+     "義": "cardinal.n.04",
+     "題數": 3
     },
     "chick": {
      "義": "chick.n.01",

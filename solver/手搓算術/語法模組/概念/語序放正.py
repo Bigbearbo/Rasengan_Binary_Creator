@@ -142,6 +142,8 @@ def _子句(身: str) -> str:
 def 補省的(句: str) -> str:
     if (m := re.fullmatch('(?:What (?:is|was)|Find|Give|Calculate) (the total [a-z]+ing time) in ([a-z]+)[?.]', 句)):
         return f'How many {m[2]} is {m[1]}?'
+    if (m := re.fullmatch('(How (?:far apart|far|long|tall|high|wide|deep|heavy)) (.+ (?:after|for|in) \\w+ [a-z]+) in ([a-z]+)\\?', 句)) and __import__('單位換算').單位(m[3]):
+        句 = f'{m[1]} in {m[3]} {m[2]}?'
     if (m := re.match('Assuming ([^,]+), ((?:what|how) [^?]+\\?)$', 句)):
         return f"{_大(補省的(m[1] + '.'))} {_大(m[2])}"
     if (m := re.match('(From|At|In|On) ((?:an?|the) (?:[a-z]+ ){0,2}[a-z]+) (?=\\w+ [a-z]+s [a-z]+)', 句)) and _數((後 := 句[m.end():].rstrip('.').split())[0]) and _動形(後[2]) and 句.endswith('.'):
@@ -160,6 +162,8 @@ def 補省的(句: str) -> str:
     句 = re.sub('\\b(?:double|twice) the number of ([a-z]+)(?= plus\\b)', 'twice as many \\1', 句)
     句 = re.sub('^Exactly (?=\\w+ )', '', 句) if 句.endswith('.') else 句
     句 = _大(re.sub('\\b(are|is) currently (?=(?:on|in|at|away|absent|out)\\b)', '\\1 ', 句))
+    if (m := re.match('(?:.+, )?[Oo]ne ([a-z]+) [a-z]+ .+? (?:and|while) (?:another|the other)(?= ([a-z]+) )', 句)) and _動形(m[2]) in ('三', '過') and (_動形(句[m.start(1):].split()[1]) in ('三', '過')):
+        句 = f'{句[:m.end()]} {m[1]}{句[m.end():]}'
     if (m := re.search(' at (\\S+) ([a-z]+ (?:per|an?|each) [a-z]+)\\b', 句)):
         後 = re.sub(' at (\\S+?)(?=[.,?]|$| and | from )', lambda n: f'{n[0]} {m[2]}' if _數(n[1]) else n[0], 句[m.end():])
         句 = 句[:m.end()] + 後
@@ -167,6 +171,63 @@ def 補省的(句: str) -> str:
     句 = re.sub('\\b([Tt]he (?:actual |straight |straight-line |total )?(?:distance|gap)) between them\\b', '\\1', 句)
     句 = re.sub('\\bapiece\\b', 'each', 句)
     return re.sub('\\b(doubles|triples|halves) with each (?=[a-z]+[.,?])', '\\1 each ', 句)
+
+def 一群幾個人(句: str, 問: str='') -> str:
+    import 文法部件
+    from 基本.共用 import 表
+    群 = '|'.join(表()['一群人的字'])
+
+    def 補(m):
+        後 = [w.strip('.,?') for w in 句[m.end():].split()[:2]] + ['', '']
+        是動 = lambda w: w in (*_是, 'has', 'had') or _動形(w) in ('三', '過')
+        缺 = not 後[0] or 句[m.end()] in '.?,' or (是動(後[0]) and (not (後[0].endswith('s') and (是動(後[1]) or 後[1] == 'and' or 文法部件.主型(_一個(後[0])) in ('人', '動物'))))) or (句.endswith('?') and _動形(後[0]) == '原')
+        return f'{m[0]} people' if 缺 and _數(m[2]) and (m[2] not in ('1', 'one')) else m[0]
+    句 = re.sub(f'\\b((?:{群}) of) (\\w+)\\b', 補, 句)
+    兩 = re.findall(f'\\b[Aa]n? (?:{群}) of (\\w+) [a-z]+ and a (?:{群}) of (\\w+) [a-z]+ (?!of\\b)', 句)
+    if len(兩) == 1 and all(map(_數, 兩[0])):
+        句 = _大(re.sub(f'\\b[Aa]n? (?:{群}) of (?=\\w+ [a-z]+)', '', 句))
+    頭 = re.fullmatch(f'(An?|The) ((?:[a-z]+ )?(?P<群>{群})) of (\\w+) ([a-z]+) ([a-z]+) (.+)\\.', 句)
+    if 頭 and _數(頭[4]) and (m := re.fullmatch('joined by (\\w+) (?:more |new |other )?([a-z]+)', 頭[7])) and (頭[6] in ('is', 'was')) and _數(m[1]):
+        return f"{頭[1]} {頭[2]} has {頭[4]} {頭[5]}. {_大(m[1])} more {m[2]} join the {頭['群']}."
+    if 頭 and _數(頭[4]) and (_動形(頭[6]) in ('三', '過')) and (_動類(頭[6]) != '平分') and (not 頭[7].endswith(' each')) and any(map(_數, 頭[7].split())) and re.search(f"\\bthe {頭['群']}\\b", 問) and (not re.search(f'\\b(?:each|every|per|one|member|person|people|{_一個(頭[5])}|{頭[5]}|of \\d+)\\b', 問)) and (not _同類人(頭[5], 頭[7])):
+        return f'{頭[1]} {頭[2]} has {頭[4]} {頭[5]}. The {頭[2]} {頭[6]} {頭[7]}.'
+    if (m := re.fullmatch(f'(An?|The) ((?:[a-z]+ )?(?:{群})) of (\\w+) ([a-z]+) ([a-z]+) (.+) (?:each|(?:per|for each|for every) (?:person|member))\\.', 句)) and _數(m[3]) and (_動形(m[5]) in ('三', '過')) and any(map(_數, m[6].split())):
+        return f'{m[1]} {m[2]} has {m[3]} {m[4]}. Each {_一個(m[4])} {m[5]} {m[6]}.'
+    if (m := re.fullmatch(f'Each ([a-z]+) (?:in|of|on) (an?|the) ((?:[a-z]+ )?(?:{群})) of (\\w+) ([a-z]+) (.+)', 句)) and _數(m[4]) and (_一個(m[5]) in (m[1], 'person')):
+        return f'{_大(m[2])} {m[3]} has {m[4]} {(m[5] if _一個(m[5]) == m[1] else _多個(m[1]))}. Each {m[1]} {m[6]}'
+    return 句
+
+def 變了幾個(句: str) -> str:
+    m = re.fullmatch('(There (?:are|were)|.+ (?:has|have)|.+ now (?:has|have)) (now )?(\\w+) (more|fewer) ([a-z]+(?: [a-z]+)??)( now)?( than (?:it did |there were )?(?:before|earlier))?\\.', 句)
+    if not m or not _數(m[3]) or (not (m[2] or m[6] or m[7] or (' now ' in m[1]))):
+        return 句
+    if m[1].startswith('There '):
+        return f"The number of {m[5]} went {('up' if m[4] == 'more' else 'down')} by {m[3]}."
+    誰 = m[1].replace(' now ', ' ').rsplit(' ', 1)[0]
+    return f"{誰} {('gets' if m[4] == 'more' else 'loses')} {m[3]}{(' more' if m[4] == 'more' else '')} {m[5]}."
+
+def 哪一種幾個(前句: str, 句: str) -> str:
+    甲 = re.fullmatch('(?:Each|Every|An?|One) ([a-z]+(?: [a-z]+)?) (?:has|holds|contains|carries|seats) (\\w+) [a-z]+(?: [a-z]+)*\\.', 前句)
+    乙 = re.fullmatch('(There are|[A-Z][a-z]*(?: [a-z]+){1,3}) (\\w+) of (?:them|these|those)( (?:in|on|at|for) .+)?\\.', 句)
+    if not 甲 or not 乙 or (not _數(甲[2])) or (not _數(乙[2])) or (甲[2] == 乙[2]):
+        return 句
+    return f"{乙[1]} {乙[2]} such {_多個(甲[1])}{乙[3] or ''}."
+
+def _多個(名: str) -> str:
+    import 詞形通用
+    *前, 頭 = 名.split()
+    return ' '.join([*前, 詞形通用.生(頭, 'n', '多')])
+
+def _動類(w: str) -> str:
+    return '平分' if w.lower() in ('shares', 'shared', 'splits', 'split', 'divides', 'divided') else ''
+
+def _同類人(名: str, 後: str) -> bool:
+    import 文法部件
+    字 = 後.split()
+    return any((w in (名, 'who', 'whom', 'them') or (i and _數(字[i - 1]) and ('人' in 文法部件.型別(w))) for i, w in enumerate(字)))
+
+def _一個(名: str) -> str:
+    return {'people': 'person', 'children': 'child', 'men': 'man', 'women': 'woman'}.get(名) or _幹(名)
 _括號 = re.compile('(?<!-)\\b([a-z]+s) \\((\\$?\\d[\\d,.]*)((?: [a-z]+){0,2}?)( each)?\\)')
 
 def 括號裡的(句: str) -> str:
@@ -209,8 +270,9 @@ def 先補好(題: str) -> str:
     if 接基本行.中文題(題):
         return 題
     句們 = 題文正規.切句(題)
-    新 = [補省的(括號裡的(x)) if 括號裡的(x) == x else ' '.join((補省的(y) for y in 題文正規.切句(括號裡的(x)))) for x in 句們]
-    return ' '.join(新) if 新 != 句們 else 題
+    句們 = [哪一種幾個(前, s) for 前, s in zip(['', *句們], map(變了幾個, 句們))]
+    新 = [補省的(括號裡的(x)) if 括號裡的(x) == x else ' '.join((補省的(y) for y in 題文正規.切句(括號裡的(x)))) for x in (一群幾個人(s, 句們[-1]) for s in 句們)]
+    return ' '.join(新) if 新 != 題文正規.切句(題) else 題
 
 def 放正(句: str) -> str:
     if (拿 := 括號裡的(句)) != 句:

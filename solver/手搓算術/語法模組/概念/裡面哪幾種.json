@@ -1,0 +1,90 @@
+{
+ "說明": "一句話先說有幾個，後面順便說裡面是哪幾種、一共多少，用的是哪些連接的小字（視窗opus9號 2026-12-31）。只放小字，東西的名字、動作不列。加一個字就會。",
+ "由什麼組成": [
+  "consisting of",
+  "made up of",
+  "composed of",
+  "consisting entirely of",
+  "consisting only of",
+  "made up only of",
+  "made up entirely of",
+  "with either",
+  "worth either",
+  "all worth either",
+  "that are either",
+  "each with either",
+  "in",
+  "which are",
+  "that are",
+  "each holding either"
+ ],
+ "只有這幾種": [
+  "only",
+  "all",
+  "either",
+  "entirely",
+  "exclusively",
+  "solely",
+  "both",
+  "just"
+ ],
+ "一個有多少": [
+  "worth",
+  "holding",
+  "seating",
+  "with",
+  "carrying",
+  "having",
+  "costing",
+  "containing",
+  "weighing"
+ ],
+ "說大小的字": [
+  "size",
+  "length",
+  "denomination"
+ ],
+ "沒有別的": [
+  "with no other",
+  "with no",
+  "and no other",
+  "and no others",
+  "and nothing else"
+ ],
+ "坐滿了": [
+  "with every seat filled",
+  "with all seats filled",
+  "with every seat taken",
+  "with no empty seats",
+  "with no seats empty"
+ ],
+ "一共多少": [
+  "totaling",
+  "totalling",
+  "for a total of",
+  "with a total of",
+  "for a total mass of",
+  "for a total weight of",
+  "for a total length of",
+  "with a total value of",
+  "worth",
+  "using",
+  "packing",
+  "providing",
+  "with",
+  "carrying",
+  "holding",
+  "having",
+  "containing",
+  "seating"
+ ],
+ "一共的尾巴": [
+  "in total",
+  "in all",
+  "altogether",
+  "total",
+  "exactly",
+  "all together",
+  "combined"
+ ]
+}

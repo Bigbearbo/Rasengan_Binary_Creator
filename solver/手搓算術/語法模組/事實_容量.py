@@ -24,7 +24,11 @@ def 坐著人的地方(物, 看) -> str:
     return 處.pop() if len(處) == 1 and 佔 else ''
 
 def _問剩幾位(f, 看) -> bool:
-    return f[0] == '量' and _是位子(f[4], 看) and (看.源們[f[1]][4] == '剩下')
+    if f[0] != '量' or not _是位子(f[4], 看) or 看.源們[f[1]][4] != '剩下':
+        return False
+    表 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+    有人 = any((x in 看.提過 and 看.提過[x].類 in ('人', '一群人') for g in 表 if g[0] in ('裝載', '量', '份', '移轉') for x in [g[5 if g[0] == '移轉' else 4]] if isinstance(x, str)))
+    return 有人 or not any((g[0] == '移轉' and _是位子(g[5], 看) for g in 表))
 
 def 佔位的(f, 看) -> list:
     樣, 換過 = (str(f[5]).lower(), lambda g: 看.換(g, 看.帳.填))

@@ -150,7 +150,7 @@ def 主現在有(句: str, 位: int) -> bool:
     前 = re.findall('[a-z]+', 句[:位].lower())
     return bool({*前} & 查.用處的字('現在')) and bool({*前} & {'has', 'have'})
 
-def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, 表上有的, 基=(), 通稱=False, 抄的=False) -> tuple | None:
+def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, 表上有的, 基=(), 通稱=False, 抄的=()) -> tuple | None:
     if 類 == '單位' and re.fullmatch('[a-z]+', 字) and (字 not in {x.字.lower() for x in 帳.提過.values()}) and re.search('\\d $', 句[:位]) and (not re.match('[a-z]+ of\\b', 句[位:])):
         同單位 = [x for x in 帳.提過.values() if x.類 == '單位' and x.字.lower().startswith(字 + ' of ')]
         if len(同單位) == 1:
@@ -182,6 +182,10 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
         return ('新', 叫(底, 這序))
     if 抄的 and len(全) == 1:
         return ('同', 全[0])
+    if 抄的 and (not 多) and ({w.lower() for w in [*前字[-1:], *字.split()[:-1]]} <= {*抄的}):
+        號們 = [x.號 for x in 帳.提到們[0][1]] if 帳.提到們 else []
+        if (剛說 := [x for x in 全 if x.號 in 號們]):
+            return ('同', 剛說[0]) if len(剛說) == 1 else None
     if 基 and (not 多) and (看 := _說法(句, list(基), 位, 字)) and (not 看['跟它比']):
         通稱 = 通稱 and 看['怎'] != '另外' and (not {'誰的', *_分得開的} & {*看})
         說的, 歸 = (_是誰的(看, _名字們(基), 帳, 底), _歸(帳))

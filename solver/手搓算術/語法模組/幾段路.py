@@ -266,7 +266,7 @@ def _問哪種(問: str) -> str:
         if re.search('(?i)\\bwhat (?:is|was) (?:the|his|her|its) (?:total )?(?:(?:travel|driving|walking|riding|elapsed) time|time|duration(?: of (?:the|his|her|its) [a-z ]+)?)\\b', 問):
             return '久'
         return '遠' if re.search('(?i)\\bwhat total distance\\b|\\bwhat (?:is|was) the (?:(?:total|remaining|difference in) )?(?:distance|miles|kilometers)\\b', 問) else ''
-    return '遠' if m['遠'] or (m['單'] and 兩個在動.是長度(m['單'])) else '久' if m['久'] or (m['單'] and 兩個在動.是時間(m['單'])) else ''
+    return '遠' if m['遠'] or (m['單'] and 兩個在動.是長度(m['單'])) else '久' if (m['久'] or (m['單'] and 兩個在動.是時間(m['單']))) and (not re.match('(?i)\\s+(?:early|late|ahead|behind)\\b', 問[m.end():])) else ''
 
 def _問別的(問: str, 身: str) -> bool:
     身 = 身.lower()

@@ -40,7 +40,10 @@ def 分開說的(誰: str, 事們: list, 看) -> tuple | None:
     from 事實_做量 import _單位
     from 基本.查 import 字的用處
     路, 段時, 整時 = ([], [], [])
+    是別人 = lambda f: f[3] != 誰 and 誰 not in str(f[3]).split('+') and (f[3] in 看.提過) and (看.提過[f[3]].類 == '人') and (誰 not in map(str, f[4:]))
     for f in 事們:
+        if f[0] in ('做量', '做率', '比做量', '鐘差', '去回') and 是別人(f):
+            continue
         if f[0] == '做量' and 'x' not in map(str, f):
             種, 倍 = _單位(f[5])
             角 = 看.角色(f).split('·')

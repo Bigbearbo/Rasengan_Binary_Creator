@@ -36,11 +36,31 @@ def _只有一盒也寫每(句: str) -> str:
         return 句
     return _一段裝著.sub(lambda m: f"{('1' if 是一(m['幾']) else m['幾'])} {m['盒']} with {m['裡']} each", 句)
 
+def _地點倒裝並列(句: str) -> list:
+    import 文法還原
+    from 詞形 import 動詞原形, 動詞變化
+    if ', and ' not in 句 or not 句.endswith('.'):
+        return []
+    介式 = '(?:' + '|'.join((re.escape(w) for w in sorted(文法還原.地點的小字(), key=len, reverse=True))) + ')'
+    地片 = f"(?P<介>(?i:{介式})) (?P<處>(?:(?:the|a|an|his|her|their) (?:[a-z]+ )?[a-z]+(?: of (?:the|a|an|his|her|their) (?:[a-z]+ )?[a-z]+)?|{字式('每一個')} [a-z]+(?: (?:{字式('往後')}|{字式('後面那個')}|{介式}))?)),? (?P<動>[a-z]+) (?P<量>\\d+(?: {字式('比多少')})? (?:[a-z-]+ ){{0,2}}?[a-z-]+(?: {字式('在跟別的比')} {介式} (?:the|a|an|his|her|their) (?:[a-z]+ )?[a-z]+)?)"
+    ms = [re.fullmatch(地片, x) for x in 句[:-1].split(', and ', 1)]
+    if not all(ms):
+        return []
+    出 = []
+    for m in ms:
+        動, 介 = (m['動'], m['介'].lower())
+        原 = 動詞原形(動) or 動
+        if not 文法還原.待在那裡(原, 介):
+            return []
+        是 = 'were' if 動 == 'were' or 動詞變化(原).get('過') == 動 else 'are'
+        出.append(f"{介[0].upper()}{介[1:]} {m['處']}, there {是} {m['量']}.")
+    return 出
+
 def 先換(句: str) -> list:
     句 = _只有一盒也寫每(_每放後面(句))
     from . import 收費
     from 概念.哪樣的價錢 import 一價一句, 句首不是人
-    if (段們 := (幾個到一組(句) or 一價一句(句) or 兩段各多快(句))):
+    if (段們 := (幾個到一組(句) or 一價一句(句) or 兩段各多快(句) or _地點倒裝並列(句))):
         return 段們
     from 概念.每次一樣多 import 換句
     句 = 下一小時(賺到的(換句(一個都沒(句首不是人(句) or 句))))

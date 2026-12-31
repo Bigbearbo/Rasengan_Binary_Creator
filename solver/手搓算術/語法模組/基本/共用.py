@@ -68,6 +68,10 @@ def 叫幾號(t) -> bool:
     from 詞網帳 import wn
     return t.text[:1].isupper() and t.text.lower() not in 句子成分._表()[2] and (t.i + 1 < len(t.doc)) and (t.doc[t.i + 1].text.isdigit() or (re.fullmatch('[A-Z]', t.doc[t.i + 1].text) and t.doc[t.i + 1].dep_ == 'appos')) and (t.doc[t.i + 1].head == t) and bool(wn.synsets(t.text.lower(), 'n'))
 
+@lru_cache(maxsize=1)
+def 街名的尾() -> frozenset:
+    return frozenset(json.loads((Path(__file__).resolve().parent.parent / '屬性讀者.json').read_text(encoding='utf-8'))['街'])
+
 def 主型(t) -> str:
     import 文法部件
     import 詞義
@@ -81,6 +85,8 @@ def 主型(t) -> str:
         return '地方'
     if t.pos_ == 'PROPN' and 叫幾號(t):
         return 文法部件.主型(t.text.lower())
+    if t.pos_ == 'PROPN' and t.text in 街名的尾() and any((c.dep_ == 'compound' and c.text[:1].isupper() for c in t.children)):
+        return '地方'
     if t.pos_ == 'PROPN':
         return '人' if '人' in 文法部件.型別(t.text) or (not 文法部件.型別(t.text) and t.tag_ == 'NNP' and (t.ent_type_ in ('PERSON', ''))) else 文法部件.主型(t.text.lower())
     鎖 = 詞義.鎖(t.doc.text, t.idx)

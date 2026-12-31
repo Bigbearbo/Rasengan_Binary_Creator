@@ -17,15 +17,19 @@ def 只列種類(行們) -> bool:
     樣 = [r['誰'] for r in 取('角') if r['角色'] == '樣']
     return len(動) == 1 and 動[0]['原形'] == 'be' and (not 取('數')) and bool(取('代')) and (len(樣) > 1) and all((h in 詞 and 詞[h]['單複'] == '多' for h in 樣))
 
+def _數後面的(料, h: str, n) -> tuple:
+    return next(((int(m['位']), int(m['位']) + len(m['修'])) for m in 料.修 if m['號'] == h and m['位'] and (int(m['位']) == int(n['位']) + len(n['原字']) + 1)), ())
+
 def _寫面額(寫, 號們) -> bool:
     料 = 寫.料
     for h in 號們:
         們 = [n for n in 料.數 if n['跟'] == h and n['怎麼跟'] == '修']
         元 = next((d for d in 料.字.values() if 們 and int(們[0]['位']) <= int(d['位']) < 料.起迄(h)[1] and (d['原字'] == '$')), None)
-        if len(們) != 1 or 元 is None:
+        單 = 元 and (int(元['位']), int(元['位']) + 1) or (len(們) == 1 and _數後面的(料, h, 們[0]))
+        if len(們) != 1 or not 單:
             return False
-        起 = int(元['位'])
-        寫.筆.寫('率', 寫.筆.空('數'), 寫.物(h), 寫.筆.名(起, 起 + 1), 寫.數(們[0]), 角色='每一個·裝')
+        起 = int(料.詞[h]['位'])
+        寫.筆.寫('率', 寫.筆.空('數'), 寫.物(h) if 元 else 寫.筆.名(起, 起 + len(料.詞[h]['原字'])), 寫.筆.名(*單), 寫.數(們[0]), 角色='每一個·裝')
         寫.用過.add(int(們[0]['位']))
     return True
 
@@ -59,7 +63,7 @@ def _一共值多少(寫) -> bool:
     (動, v), = 料.動.items()
     主, 樣 = (料.誰(動, '主'), 料.誰(動, '樣'))
     全 = [m for m in 料.修 if 主 and m['號'] == 主[0] and (m['修'].lower() in 查.用處的字('全部'))]
-    if v['原形'] != 'be' or len(主) != 1 or (not 全) or (主[0] not in 料.詞) or (料.詞[主[0]]['原形'].lower() not in ('value', 'weight', 'worth', 'amount')) or (len(樣) != 1) or (樣[0] not in 料.詞) or (料.詞[樣[0]]['型別'] not in ('錢', '度量')) or (not (n := _有幾個(料, 樣[0]))) or (n['值'] == 'x') or (len(_數們(料)) != 1):
+    if v['原形'] != 'be' or len(主) != 1 or (not 全) or (主[0] not in 料.詞) or (料.詞[主[0]]['原形'].lower() not in {'value', 'worth', 'amount'} | 查.用處的字('量和價錢的名字', '長度的名字')) or (len(樣) != 1) or (樣[0] not in 料.詞) or (料.詞[樣[0]]['型別'] not in ('錢', '度量') and 料.詞[主[0]]['原形'].lower() != 'value') or (not (n := _有幾個(料, 樣[0]))) or (n['值'] == 'x') or (len(_數們(料)) != 1):
         return False
     寫.筆.寫('量', 寫.筆.空('人'), 寫.物(樣[0]), 寫.數(n), 角色='持有')
     寫.筆.用到('一共多少', 0, len(料.句))
@@ -78,8 +82,9 @@ def _整份值多少(寫) -> bool:
 def _一個多重(寫) -> bool:
     料, 出 = (寫.料, [])
     for 動, v in 料.動.items():
-        主, 受 = (料.誰(動, '主'), 料.誰(動, '受'))
-        if v['原形'] != 'weigh' or len(主) != 1 or len(受) != 1 or (主[0] not in 料.詞) or (料.詞[主[0]]['單複'] != '多') or (受[0] not in 料.詞) or (料.詞[受[0]]['型別'] != '度量') or (not (n := _有幾個(料, 受[0]))) or any((m['跟'] == 主[0] for m in 料.數)):
+        值 = v['原形'] == 'be' and any((料.字[h]['原形'] in 查.用處的字('值多少') for h in 料.誰(動, '樣') if h in 料.字))
+        主, 受 = (料.誰(動, '主'), 料.誰(動, '量' if 值 else '受'))
+        if not 值 and v['原形'] != 'weigh' or len(主) != 1 or len(受) != 1 or (主[0] not in 料.詞) or (料.詞[主[0]]['單複'] != '多') or (受[0] not in 料.詞) or (not 值 and 料.詞[受[0]]['型別'] != '度量') or (not (n := _有幾個(料, 受[0]))) or any((m['跟'] == 主[0] for m in 料.數)):
             return False
         出.append((主[0], 受[0], n))
     if len(出) < 2 or len(出) != len(_數們(料)):
@@ -119,15 +124,20 @@ def 有的有的(寫) -> bool:
     寫.筆.用到('有的、別的', 0, len(料.句))
     return True
 
+def _真的動(料) -> list:
+    樣 = {h for v in 料.動 for h in 料.誰(v, '樣')}
+    return [v for v in 料.動 if v not in 樣]
+
 def _問哪種價的(寫) -> bool:
     料, 數們 = (寫.料, _數們(寫.料))
     x = [n for n in 數們 if n['值'] == 'x']
-    if len(x) != 1 or len(數們) != 2 or x[0]['跟'] not in 料.詞 or (len(料.動) != 1):
+    動們 = _真的動(料)
+    if len(x) != 1 or len(數們) != 2 or x[0]['跟'] not in 料.詞 or (len(動們) != 1):
         return False
     h, 價 = (x[0]['跟'], next((n for n in 數們 if n is not x[0])))
-    (動, _), = 料.動.items()
+    動, = 動們
     if 價['跟'] == h and 價['怎麼跟'] == '修':
-        單 = next(((int(d['位']), int(d['位']) + len(d['原字'])) for d in 料.字.values() if int(價['位']) <= int(d['位']) < 料.起迄(h)[1] and d['原字'] == '$'), None) or next(((int(m['位']), int(m['位']) + len(m['修'])) for m in 料.修 if m['號'] == h and m['位'] and (int(m['位']) == int(價['位']) + len(價['原字']) + 1)), None)
+        單 = next(((int(d['位']), int(d['位']) + len(d['原字'])) for d in 料.字.values() if int(價['位']) <= int(d['位']) < 料.起迄(h)[1] and d['原字'] == '$'), None) or _數後面的(料, h, 價) or None
     elif (主受 := _主受(料, 動)) and 主受[0] == h and (主受[2] is 價):
         單 = 料.起迄(主受[1])
     else:
@@ -139,6 +149,16 @@ def _問哪種價的(寫) -> bool:
     寫.筆.寫('量', 寫.筆.空('人'), 名, 寫.數(x[0]), 角色='持有')
     寫.筆.寫('率', 寫.筆.空('數'), 名, 寫.筆.名(*單), 寫.數(價), 角色='每一個')
     寫.筆.用到('哪一種價錢、大小', 0, len(料.句))
+    for v in 料.誰(動, '樣'):
+        if v in 料.動:
+            寫.筆.用到('做好的那些', int(料.動[v]['位']), int(料.動[v]['位']) + len(料.動[v]['原字']))
+    return True
+
+def 問哪一種大小(寫, 行們: list) -> bool:
+    修 = [n for n in _數們(寫.料) if n['怎麼跟'] == '修']
+    if len(_真的動(寫.料)) != 1 or len(修) != 1 or (len(寫.料.動) == 1 and any((f"@{修[0]['位']} " in x or f"{修[0]['原字']}-" in x for x in 行們 if x.startswith('(')))) or (not _問哪種價的(寫)):
+        return False
+    寫.用過.update((int(n['位']) for n in 寫.料.數))
     return True
 
 def _裝在幾個裡(寫) -> bool:

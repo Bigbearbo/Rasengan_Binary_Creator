@@ -459,6 +459,8 @@ def 各群分開(題: str) -> str:
         if not re.match('[a-z]+(?: |$)', 做) or re.search('\\d', 做) or (re.search('(?i)\\b(?:each|every|together|both|all|altogether|in total|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\\b(?= )', 做 + ' ') and (not re.search('(?i)\\b(?:a|an)\\b', 做))):
             return s
         又 = re.sub('\\b(to|into|at|in|on|from) an? ', '\\1 the ', 做, count=1)
+        if any((r['角色'] == '受' and 詞.get(r['誰'], {}).get('型別') in ('地方', '一群人') for r in 語.取欄(行, '角'))):
+            又 = re.sub('^([a-z]+) an? ', '\\1 the ', 又)
         return ' '.join((f'{頭[0]}{s[a:b]} {(做 if k == 0 else 又)}.' for k, (a, b) in enumerate(段)))
     return ' '.join([*map(一句, 身), 問])
 
@@ -1064,7 +1066,7 @@ def 一個多重(題: str) -> str:
     *前們, 問 = 題文正規.切句(題) or ['']
     m = re.match('How many (?P<幾>\\d+(?:\\.\\d+)?)-(?P<單>[a-z]+) (?P<物>[a-z]+s)\\b(?P<後>.*)$', 問)
     u = 單位換算.單位(m['單']) if m else None
-    if not u or not u.dim.startswith('重') or re.search(f"\\b(?:each|every) {詞形.幹(m['物']) or m['物']}\\b", ' '.join(前們), re.I):
+    if not u or not u.dim.startswith('重') or f"-{m['單']} {m['物']}" in ' '.join(前們) or re.search(f"\\b(?:each|every) {詞形.幹(m['物']) or m['物']}\\b", ' '.join(前們), re.I):
         return 題
     return ' '.join([*前們, f"Each {詞形.幹(m['物']) or m['物']} weighs {m['幾']} {m['單']}s.", f"How many {m['物']}{m['後']}"])
 

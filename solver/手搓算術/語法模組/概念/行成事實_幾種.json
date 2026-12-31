@@ -17,7 +17,13 @@
   "outfit",
   "combination",
   "pairing",
-  "combo"
+  "combo",
+  "meal",
+  "lunch",
+  "dinner",
+  "breakfast",
+  "menu",
+  "ensemble"
  ],
  "一群": [
   "committee",
@@ -109,5 +115,18 @@
  "分不出": [
   "identical",
   "alike"
+ ],
+ "組成": [
+  "consist",
+  "include",
+  "contain",
+  "comprise",
+  "require",
+  "use",
+  "have"
+ ],
+ "不限": [
+  "permit",
+  "allow"
  ]
 }

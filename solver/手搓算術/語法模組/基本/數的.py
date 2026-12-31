@@ -40,6 +40,8 @@ def _跟(文, 起, 迄, 有) -> tuple:
 
 def _接錯的(句: str, 文, n, 跟: str, 怎: str) -> tuple:
     物 = next((t for t in 文 if 號(t) == 跟), None) if 跟 and 怎 == '幾個' and (n.種類 != '分數詞') else None
+    if 物 is not None and n.種類 == '序數' and (物.idx == n.迄 + 1) and 物.text[:1].isupper() and (主型(物) == '地方'):
+        return (跟, '編號')
     if 物 is None or n.值 < 2 or 物.tag_ not in ('NN', 'NNP'):
         return (跟, 怎)
     if 物.idx < n.起:
@@ -193,7 +195,7 @@ def 認數(句, 文, 行們):
         if n.種類 == '序數' and re.search('(?i)\\ban? $', 句[:n.起]) and re.match(' of\\b', 句[n.迄:]) and (n.值 > 2):
             出.append(語.行('數', Fraction(1, int(n.值)), 句[n.起:n.迄], n.起, 跟, '其中', '認數'))
             continue
-        if n.種類 == '序數' and 跟:
+        if n.種類 == '序數' and 跟 and (怎 != '編號'):
             怎 = '第幾'
         if not 跟 and (自 := next((t for t in 文 if n.起 <= t.idx < n.迄 and (t.dep_ in ('nsubj', 'nsubjpass', 'dobj', 'pobj', 'attr', 'conj', 'appos') or (t.dep_ in ('nummod', 'npadvmod') and t.head.text.lower() in ('more', 'fewer', 'less'))) and 號(t).startswith('字')), None)):
             跟 = 號(自)

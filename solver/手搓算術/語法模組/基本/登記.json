@@ -1634,6 +1634,21 @@
    "even",
    "regular"
   ],
+  "沒寫多久的一段": [
+   "time",
+   "period",
+   "span",
+   "stretch",
+   "duration"
+  ],
+  "有多長的那個長": [
+   "length",
+   "amount",
+   "number",
+   "period",
+   "span",
+   "stretch"
+  ],
   "有多久的一段": [
    "period",
    "span",
@@ -2165,6 +2180,19 @@
   "sec": "second",
   "s": "second"
  },
+ "一群人的字": [
+  "family",
+  "team",
+  "group",
+  "crew",
+  "band",
+  "class",
+  "club",
+  "squad",
+  "troop",
+  "choir",
+  "party"
+ ],
  "一個字的地方": [
   "upstairs",
   "downstairs",

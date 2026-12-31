@@ -235,6 +235,8 @@ def _讀一句(句: str, 讀者們: list) -> list:
     原來 = None
     if 行成事實_兩種.一起說(句):
         return _讀普通句(句, 接基本行.部件們())
+    if 行成事實.在比多快(句):
+        return _讀普通句(句, 接基本行.部件們())
     if (組 := 字條.收發(lambda 回: 交棒.讀(句, 回), lambda 條, 表: (_讀普通句(條['問什麼'], 讀者們), ''))[0]):
         if 語.取欄(組, '不懂'):
             if 交棒.說的是其餘(組):
@@ -502,7 +504,7 @@ def 提到(句: str, 行們, 名們=(), 基=(), 略=(), 有幾個=(), 通稱們=
             return
         if 類 == '容器' and (not 多) and 字.lower().startswith('empty ') and (not any((x.字.lower().split()[-1] == 字.lower().split()[-1] for x in 舊.values()))):
             字, 位 = (字[6:], 位 + 6)
-        if (認 := 同名.認(句, 位, 字, 類, 多, 帳, 位 in 有幾個, 有的, 基 or 接基本行.誰是誰(str(句)), 位 in 通稱們, bool(抄的) and 字.split()[-1].lower() in 抄的)):
+        if (認 := 同名.認(句, 位, 字, 類, 多, 帳, 位 in 有幾個, 有的, 基 or 接基本行.誰是誰(str(句)), 位 in 通稱們, 抄的 if 字.split()[-1].lower() in 抄的 else ())):
             if 認[0] == '不清' and any((p <= 位 < p + len(w) for p, w, _ in 名們)):
                 raise 認不得(認[1])
             if 認[0] == '同':
@@ -3200,6 +3202,8 @@ def _為了什麼(句: str, 問句: str) -> str:
     import 文法部件
     from 大類小類 import 是一種
     m = _為了.fullmatch(句)
+    if m and m['事'] and (m['事'].split()[-1] in __import__('基本.查', fromlist=['用處的字']).用處的字('沒寫多久的一段')):
+        return 句
     if not m or 文法部件.動型(詞形.動詞原形(m['動']) or m['動'])[0] != '做出' or ' for ' in 問句 or (m['事'] and (m['事'] in 問句 or m['事'].endswith('s') or (not 是一種(m['事'], 'event') and 'event' not in 文法部件.屬於(m['事'])))):
         return 句
     return f"{m['前']}{m['後'] or ''}."

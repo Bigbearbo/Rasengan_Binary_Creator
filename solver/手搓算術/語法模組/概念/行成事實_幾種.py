@@ -34,12 +34,12 @@ def _幾個什麼(料, 除=()) -> list:
 def 記(寫) -> bool:
     料 = 寫.料
     問 = [n for n in 料.數 if n['值'] == 'x']
-    if len(問) > 1 or not all((n['值'].isdigit() or n in 問 or n['值'] == 'every' for n in 料.數)):
+    if len(問) > 1 or not all((n['值'].isdigit() or n in 問 or n['值'] in ('every', 'any', 'no') for n in 料.數)):
         return False
     全 = {d['原形'].lower() for 表 in (料.詞, 料.字) for d in 表.values()} | {m['修'].lower() for m in 料.修}
     if 全 & (字()['繞一圈'] | 字()['分不出']):
         return False
-    return _問(寫, 問[0]) if 問 else _說挑(寫) or _說限制(寫) or _提供(寫)
+    return _問(寫, 問[0]) if 問 else _說挑(寫) or _說限制(寫) or _提供(寫) or _各挑一個(寫) or _組成(寫) or _不限(寫)
 
 def _問(寫, x) -> bool:
     料, 號 = (寫.料, x['跟'])
@@ -53,7 +53,8 @@ def _問(寫, x) -> bool:
     if 名 in 次的字() and (not 另) and 做 and (not 單個) and ({*做} <= 字()['發生']):
         寫.筆.寫('量', 寫.筆.空('人'), 寫.筆.名(*料.起迄(號)), 寫.數(x), 角色='持有', 依=tuple((寫.筆.名(int(v['位']), int(v['位']) + len(v['原字'])) for v in 料.動.values() if v['原形'].lower() in 做)))
         return _交代(寫, '有幾次')
-    說可能 = any((號 in 料.誰(v, '主') and any((x in 料.字 and 料.字[x]['原形'].lower() == 'possible' for x in 料.誰(v, '樣'))) for v in 料.動))
+    修樣 = {m['修'].lower() for m in 料.修 if m['號'] == 號}
+    說可能 = any((號 in 料.誰(v, '主') and any((x in 料.字 and (料.字[x]['原形'].lower() == 'possible' or (料.字[x]['原形'].lower() in 字()['不一樣'] and bool(修樣 & 字()['不一樣']))) for x in 料.誰(v, '樣'))) for v in 料.動))
     能做 = any((d['情形'] == '能' and (料.類.get(v) == '做出' or d['原形'].lower() in 字()['搭起來']) for v, d in 料.動.items()))
     if 名 not in 字()['法'] | 字()['搭成的'] and (not (樣 & 字()['不一樣'] and (說可能 or 能做 or 挑))):
         return False
@@ -143,3 +144,67 @@ def _提供(寫) -> bool:
     for n, h in 另:
         寫.筆.寫('量', 主格, 寫.一包(h), 寫.數(n), 角色='有')
     return _交代(寫, '那裡有')
+
+def _各挑一個(寫) -> bool:
+    料 = 寫.料
+    if not any((d['原形'].lower() in 字()['挑'] | 字()['搭起來'] and d['情形'] == '發生' for d in 料.動.values())):
+        return False
+    數們 = [n for n in 料.數 if n['值'].isdigit() and (n['原字'].lower() == 'one' or not 查.數是(n, '一個'))]
+    依詞 = {}
+    for n in 數們:
+        依詞.setdefault(n['跟'], []).append(n)
+    對們 = []
+    for h, ns in 依詞.items():
+        if h not in 料.詞 or 料.詞[h]['型別'] in ('錢', '時間') or len(ns) != 2:
+            return False
+        其中 = [n for n in ns if n['怎麼跟'] == '其中' and n['值'] == '1']
+        總 = [n for n in ns if n['怎麼跟'] == '幾個']
+        if len(其中) != 1 or len(總) != 1:
+            return False
+        對們.append((其中[0], 總[0], h))
+    if len(對們) < 2:
+        return False
+    主 = next((h for v in 料.動 for h in 料.誰(v, '主') if h in 料.詞), None)
+    名 = next((h for v, d in 料.動.items() for h in 料.誰(v, '受') if h in 料.詞 and h not in 依詞), None)
+    主格 = 寫.人(主 or 名) if 主 or 名 else 寫.筆.空('人')
+    for _, 總, h in 對們:
+        寫.筆.寫('量', 主格, 寫.一包(h), 寫.數(總), 角色='有')
+    寫.筆.寫('幾種', '各一', 寫.筆.名(*料.起迄(名)) if 名 else '無', '無', '無', '無', 角色='各挑一個', 依=tuple((y for 一, _, h in 對們 for y in (寫.筆.名(int(一['位']), int(一['位']) + len(一['原字'])), 寫.筆.名(*料.起迄(h))))))
+    return _交代(寫, '各挑一個')
+
+def _組成(寫) -> bool:
+    料, 另 = (寫.料, _幾個什麼(寫.料))
+    if len(料.動) != 1 or len(另) < 2:
+        return False
+    (v, d), = 料.動.items()
+    主 = 料.誰(v, '主')
+    if d['原形'].lower() not in 字()['組成'] or d['情形'] != '發生' or len(主) != 1 or (主[0] not in 料.詞):
+        return False
+    if any((n['值'] != '1' or h not in 料.詞 or h == 主[0] for n, h in 另)):
+        return False
+    寫.筆.寫('幾種', '各一', 寫.筆.名(*料.起迄(主[0])), '無', '無', '無', 角色='各挑一個', 依=tuple((y for n, h in 另 for y in (寫.數(n), 寫.筆.名(*料.起迄(h))))))
+    return _交代(寫, '各挑一個')
+
+def _不限(寫) -> bool:
+    料 = 寫.料
+    if len(料.動) != 1:
+        return False
+    (v, d), = 料.動.items()
+    法詞 = next((h for h, c in 料.詞.items() if c['原形'].lower() in 字()['法'] | 字()['搭成的']), None)
+    if not 法詞:
+        return False
+    字集 = {x['原形'].lower() for x in 料.字.values()}
+    動合 = d['原形'].lower() in 字()['不限'] or (d['原形'].lower() == 'be' and bool(字集 & (字()['不一樣'] | {'allowed', 'permitted'})))
+    if not 動合:
+        return False
+    否定 = d['情形'] != '發生' or bool(字集 & {'not', 'no', 'never', 'without', 'except', 'only'}) or any((n['原字'].lower() == 'no' for n in 料.數))
+    if 否定:
+        寫.筆.寫('幾種', '不配', 寫.筆.名(*料.起迄(法詞)), '無', '無', '無', 角色='限制', 依=tuple((寫.筆.名(int(n['位']), int(n['位']) + len(n['原字'])) for n in 料.數 if n['值'] == 'no')))
+        return _交代(寫, '限制')
+    if _幾個什麼(料):
+        return False
+    有任 = any((n['值'] in ('any', 'every') for n in 料.數)) or bool(字集 & {'any', 'all', 'every'})
+    if not 有任:
+        return False
+    寫.筆.寫('幾種', '不限', 寫.筆.名(*料.起迄(法詞)), '無', '無', '無', 角色='不限')
+    return _交代(寫, '不限')

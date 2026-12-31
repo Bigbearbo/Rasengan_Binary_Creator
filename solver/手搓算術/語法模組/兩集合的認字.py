@@ -3,7 +3,7 @@ import re
 import 文法部件
 import 詞形
 from 分著給的說法 import _數字
-_不是這種 = re.compile('\\b(?:more|fewer|less|than|percent|probability|chance|likely|times|twice|half|third|quarter|left|remain\\w*|average|random|ratio|leave|leaves|join|joins|total of|area|perimeter|volume|square|cubic|rectangular|triangular|circular|divided into|cut into|split into)\\b|%|\\d/\\d|\\$', re.I)
+_不是這種 = re.compile('\\b(?:more|fewer|less|than|percent|probability|chance|likely|times|twice|half|third|quarter|left|remain\\w*|average|random|ratio|leave|leaves|join|joins|total of|area|perimeter|volume|square|cubic|rectangular|triangular|circular|divided into|cut into|split into|consists? of|composed of|made up of|combinations?)\\b|%|\\d/\\d|\\$', re.I)
 _虛 = {'a', 'an', 'the', 'of', 'in', 'at', 'on', 'to', 'for', 'them', 'these', 'those', 'their', 'his', 'her', 'its', 'and', 'or', 'but', 'not', 'only', 'just', 'also', 'is', 'are', 'was', 'were', 'do', 'does', 'did', 'who', 'that', 'this', 'there', 'have', 'has', 'had', 'as', 'well', 'exactly', 'either', 'among', 'with', 'while', 'x'}
 _沒有不算的 = re.compile('\\b(?:every\\w*|each|all)\\b.*(?: or |\\bat least one\\b|\\beither\\b)', re.I)
 _都不字 = re.compile(" (?:neither|nor|none) | (?:not|n't|cannot) [^,]*\\b(?:either|any|or)\\b| no [a-z]+ $| no (?:languages?|sports?|pets?|classe?s?) ")

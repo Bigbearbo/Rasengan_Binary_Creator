@@ -2,7 +2,7 @@
  "說明": "算利息.py 用的字（視窗opus2號 2026-12-28）。每一格是幾種說法；要多認一種就加一個。",
  "單利": [
   "simple",
-  "of (?:the|its|his|her) (?:original|initial|starting)",
+  "of (?:the|its|his|her) (?:[^ ]*\\d[^ ]* )?(?:original|initial|starting)",
   "not compounded",
   "without compounding"
  ],
@@ -46,6 +46,7 @@
  ],
  "問全": [
   "balance",
+  "population",
   "in (?:the|his|her|their|that) (?:account|bank)",
   "pay back",
   "repay",
@@ -76,6 +77,18 @@
   "each",
   "per (?:year|month)",
   "every"
+ ],
+ "一直長": [
+  "grows?(?: by)?",
+  "increases?(?: by)?",
+  "rises?(?: by)?"
+ ],
+ "一直少": [
+  "shrinks?(?: by)?",
+  "decreases?(?: by)?",
+  "declines?(?: by)?",
+  "falls?(?: by)?",
+  "drops?(?: by)?"
  ],
  "每期": {
   "yr": "year",

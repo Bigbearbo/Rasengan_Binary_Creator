@@ -247,6 +247,9 @@ def 每幾(f):
     return 幾(性質(f).get('每幾')) / 幾(性質(f).get('幾次'))
 _每幾 = 每幾
 
+def 哪件事(字: str) -> str:
+    return re.sub('(?i) (?:an?|the)(?= )', '', 字).replace(' ', '·')
+
 def _同動作(甲, 乙) -> bool:
     import 詞形
     from 時間速度讀者 import _表
@@ -312,6 +315,8 @@ def 配趟(事們, 角色) -> list:
     for f in 事們:
         if f[0] == '比做量':
             組們.append(((f[1], f[3], f[4]), [(f, ['比'])], {'比'}))
+        elif f[0] == '做流' and 組們 and (組們[-1][2] == {'比'}) and (組們[-1][0][1:] == (f[3], f[4])) and (組們[-1][0][0].split('.')[0] == f[1].split('.')[0]):
+            組們[-1][1].append((f, 角色(f).split('·')))
         elif f[0] in _趟的:
             角, 鍵 = (角色(f).split('·'), (f[1].split('.')[0], f[3], 幾段路.第幾(角色(f)) or f[4]))
             種 = '流' if f[0] == '做流' else '速' if f[0] == '做率' else _單位(f[5])[0]
@@ -331,14 +336,16 @@ def 配趟(事們, 角色) -> list:
             同[2].add('時')
             種們.clear()
     組們 = [g for g in 組們 if g[2]]
+    流們 = {}
     晚 = []
     含停 = {}
     for (句, 主, 動), 組, _ in 組們:
         if 組[0][0][0] == '比做量':
             if _比誰那趟(趟們, 組[0][0]):
-                _比一趟(趟們, 組[0][0], 開)
+                _比一趟(趟們, 組[0][0], 開, 組[1:])
             else:
                 晚.append(組[0][0])
+                流們[組[0][0][1]] = 組[1:]
             continue
         類 = next((r[0] for f, r in 組 if f[0] != '做流'), '做')
         if 類.startswith('鐘點'):
@@ -470,7 +477,7 @@ def 配趟(事們, 角色) -> list:
     while 晚:
         f = next((f for f in 晚 if _比誰那趟(趟們, f)), 晚[0])
         晚.remove(f)
-        _比一趟(趟們, f, 開)
+        _比一趟(趟們, f, 開, 流們[f[1]])
     for t in list(趟們):
         if t.週幾 and isinstance(t.量.get('時'), F):
             if not t.週數 and t.量['時'] > t.週幾 * _一天():
@@ -486,25 +493,29 @@ def 配趟(事們, 角色) -> list:
                 全.量['時'] = t.量.pop('時')
                 全.加 = [t, *不付停]
     return 趟們
+_每多久 = re.compile('(?i)mph|kph|/h|per|·(?:each|every|an?)·')
 
 def _比誰那趟(趟們, f) -> list:
     _, _, _, _, 動, 乙, 單位 = f[:7]
     乙動 = 性質(f).get('事') or 動
-    種 = _比哪種.get(單位.lower()) or ('速' if re.search('(?i)mph|kph|/h|per', 單位) else _單位(單位)[0])
+    種 = _比哪種.get(單位.lower()) or ('速' if _每多久.search(單位) else _單位(單位)[0])
     return [t for t in 趟們 if t.主 == 乙 and t.類 in ('走', '做', '事', '停') and _同動作(t.動, {乙動.lower()}) and (種 in t.量 or (t.速 and t.速[0] == 種) or (種 == '速' and t.速))]
 
-def _比一趟(趟們, f, 開):
+def _比一趟(趟們, f, 開, 流=()):
     _, 號, _, 甲, 動, 乙, 單位, 型, 值 = f[:9]
     乙動 = 性質(f).get('事') or 動
     倍 = F(1)
     if (種 := _比哪種.get(單位.lower())) is None:
-        種, 倍 = ('速', None) if re.search('(?i)mph|kph|/h|per', 單位) else _單位(單位)
+        種, 倍 = ('速', None) if _每多久.search(單位) else _單位(單位)
     中 = _比誰那趟(趟們, f)
     if len(中) != 1 or '+' in 甲 + 乙:
         raise 分不清(f'{乙動} 了多少' + ('有好幾趟，不知道跟哪一趟比' if len(中) > 1 else '前面沒說') + f'，算不出 {動} 的')
     底 = 中[0]
     t = 開(甲, 底.類 if 底.類 in ('走', '做') else '做')
     t.動 = {動.lower()}
+    for g, _ in 流:
+        t.流 = g
+        t.哪幾筆 |= {f[1], g[1]}
     if 種 == '速':
         t.速 = (底.速[0], f'段{底.號}速比{t.號}')
         倍 = _速倍(單位) if 倍 is None else 倍
@@ -519,7 +530,8 @@ def _速倍(單位):
     w = 單位.lower()
     if w in ('mph', 'kph'):
         return _單位('mile' if w == 'mph' else 'km')[1] / _單位('hour')[1]
-    return _單位(re.split('·per|/', w)[0])[1] / _單位('hour')[1]
+    上, 下 = (*(x.strip('·') for x in re.split('·(?:per|each|every|an?)·|per|/', w)[:2]), 'hour')[:2]
+    return _單位(上)[1] / _單位(下)[1]
 
 def 段名(t, 種):
     return _名(t, 種)
@@ -537,7 +549,7 @@ class _做(一種):
         return str(參[1]).strip('"')
 
     def 可寫(self, 文們):
-        return {'無', *(字.replace(' ', '·') for 格, _, 字 in 文們 if 格 == '依')}
+        return {'無', *(w for 格, _, 字 in 文們 if 格 == '依' for w in (字.replace(' ', '·'), 哪件事(字)))}
 
     def 旁邊的人(self, 參, 代):
         return [] if 代 in 參 else None
@@ -565,6 +577,10 @@ class _做(一種):
 
     def 補(self, 空, f, 看):
         字 = 空['原字'].split('@')[0].lower()
+        if '一樣久' in 看.角色(f).split('·'):
+            久們 = {str(F(str(g[6])) * _單位(g[5])[1]): (g[5], str(g[6])) for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '做量' and g[1] != f[1] and (_單位(g[5])[0] == '時') and re.fullmatch('\\d+(?:[./]\\d+)?', str(g[6])) and (看.角色(g).split('·')[0] in ('走', '做', '停', '持續'))}
+            if 空['代號'] in f[5:7]:
+                return (next(iter(久們.values()))[f[5:7].index(空['代號'])], '前面說過的那段時間') if len(久們) == 1 else (None, 題目沒說('跟哪一段一樣久，前面說了不只一種' if 久們 else '一樣久，前面沒說多久'))
         if 空['缺'] == '數':
             if '其餘' in 看.角色(f).split('·') and f[0] == '做量':
                 種, 倍 = _單位(f[5])
@@ -1029,7 +1045,7 @@ class 做量(_做):
         if 角[0].startswith('鐘點'):
             return (None, '問幾點還不會')
         if 角[0] == '停':
-            中 = [t for t in 趟們 if t.類 == '停' and (t.主 in 人們 or 要[3] == '無')] or [t for t in 趟們 if t.類 == '做' and t.主 in 人們 and _同動作(t.動, {要[4].lower()})]
+            中 = [t for t in 趟們 if t.類 == '停' and (t.主 in 人們 or 要[3] == '無')] or [t for t in 趟們 if t.類 == '做' and t.主 in 人們 and (看.原形(要[4]) in {看.原形(w) for w in t.動})]
         elif 種 == '時' and (出 := 幾段路.問多久(趟們, 要, 角, 倍, 事們, 看, _名)):
             return 出
         elif 角[0] in ('還差', '離家後'):
@@ -1384,6 +1400,9 @@ class 比做量(_做):
         if 空['代號'] != f[5] or 空['原字']:
             return None
         前 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[1] != f[1]]
+        if _每多久.search(str(f[6])) and str(f[8]).lstrip('-') != 'x':
+            快們 = list(dict.fromkeys((g[3] for g in 前 if g[0] == '做率' and g[3] != 看.換(f[3], 看.帳.填) and _同動作({g[4].lower()}, {f[4].lower()}))))
+            return (快們[0], '前面做同一件事、說過多快的那個') if len(快們) == 1 else (None, 題目沒說('每次多做幾個，跟誰比沒說'))
         if str(f[8]).lstrip('-') != 'x':
             上次 = next((g for g in reversed(前) if g[0] == '做量' and _同動作({g[4].lower()}, {f[4].lower()})), None)
             誰們 = {g[3] for g in 前 if g[0] == '做量' and _同動作({g[4].lower()}, {f[4].lower()})}

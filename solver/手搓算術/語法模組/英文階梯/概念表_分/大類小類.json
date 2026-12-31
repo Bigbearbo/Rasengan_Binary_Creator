@@ -152,6 +152,17 @@
    "pretzel",
    "candy"
   ],
+  "boat": [
+   "raft"
+  ],
+  "vehicle": [
+   "minibus"
+  ],
+  "bug": [
+   "spider",
+   "centipede",
+   "worm"
+  ],
   "treat": [
    "cookie",
    "cupcake",

@@ -821,7 +821,7 @@ def 拆(句: str) -> list:
         小 = 補(str(s))
         出 += [(s, 連)] if len(小) == 1 else [(t, [*連, *c]) for t, c in 小]
     return 出
-_那麼多 = re.compile('\\b(?:(?P<倍>[Tt]wice|[Hh]alf|(?:a|one) (?:third|quarter|fourth|fifth)|(?:two|three) (?:thirds|quarters|fourths|fifths)|(?P<幾>\\d+|[a-z]+) times) (?:that|this) (?:many|much|number|amount)(?: of (?:time|money))?|(?P<同>the same (?:number|amount) of(?= [a-z]+\\.$)))\\b')
+_那麼多 = re.compile('\\b(?:(?P<倍>[Tt]wice|[Hh]alf|(?:a|one) (?:third|quarter|fourth|fifth)|(?:two|three) (?:thirds|quarters|fourths|fifths)|(?P<幾>\\d+|[a-z]+) times) (?:that|this) (?:many|much|number|amount)(?: of (?:time|money)| of(?= (?!the\\b|them\\b|his\\b|her\\b|their\\b|these\\b|those\\b)[a-z]+s\\b))?|(?P<同>the same (?:number|amount) of(?= [a-z]+\\.$)))\\b')
 
 def _有位的(行們, 種: str) -> list:
     import 螺旋語 as 語
@@ -885,6 +885,8 @@ def 那麼多(句: str, 帳) -> list:
     from 基本.查 import 用處的字
     from 看表 import 動到的格 as _帳格
     from 讀者寫行 import 數們
+    if __import__('概念.行成事實_一樣久', fromlist=['找']).找(句):
+        return []
     句 = _換成那麼多(句)
     m = _那麼多.search(句)
     if not m or (m['幾'] and (not m['幾'].isdigit()) and (m['幾'] not in 數詞.個)) or 句.rstrip().endswith('?') or _那麼多.search(句[m.end():]) or {*句[:m.start()].split()[-1:], *句[m.end():].split()[:1]} & {*用處的字('比多少'), *用處的字('在跟別的比'), 'plus', 'minus'} or re.match(' and \\d', 句[m.end():]):

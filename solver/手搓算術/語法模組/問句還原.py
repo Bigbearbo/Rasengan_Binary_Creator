@@ -460,6 +460,11 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
         return (f"{主句} {助} {占} {物}{''.join((' ' + w for w in 後[n:]))}.", 主, 助, ' '.join(後[n:]))
     if n == len(後):
         return None
+    from 詞網帳 import wn
+    副 = ''
+    while n + 1 < len(後) and (w := 後[n].lower()).endswith('ly') and wn.synsets(w, 'r') and (not wn.synsets(w, 'v')):
+        副 += 後[n] + ' '
+        n += 1
     動, 尾 = (後[n].lower(), 後[n + 1:])
     附 = ' ' + 尾.pop(0) if 尾 and 尾[0] in d['附在動詞後'] and (len(尾) < 2 or 尾[1].lower() not in d['限定詞']) else ''
     if 尾 and 尾[-1] in d['懸空介詞']:
@@ -471,7 +476,8 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     from 常識 import 結果
     if 動 in ('need', 'have', 'want') and len(尾) == 3 and (尾[0] == 'to') and (結果.原字(尾[2]) in 結果.對錯字()):
         述, 尾 = (f'{述} to {尾[1]}', 尾[2:])
-    return (f"{主句} {述}{附} {占} {物}{(' ' + ' '.join(尾) if 尾 else '')}.", 主, 動, ' '.join(尾))
+    尾文 = ' ' + ' '.join(尾) if 尾 else ''
+    return (f'{主句} {副}{述}{附} {占} {物}{尾文}.', 主, 動, ' '.join(尾))
 
 def _抄(v, 抄過: dict):
     if type(v) not in (dict, list, set):

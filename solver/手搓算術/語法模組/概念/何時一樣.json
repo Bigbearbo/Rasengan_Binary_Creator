@@ -3,6 +3,7 @@
  "一樣": [
   "catch(?:es)? up (?:with|to)",
   "(?:the )?same",
+  "identical",
   "equal(?:s)?",
   "as much as",
   "as many(?: [a-z]+)? as",
@@ -151,6 +152,13 @@
   "bought [a-z ]+ for",
   "borrows?",
   "costs?"
+ ],
+ "換便宜": [
+  "lowers?",
+  "reduces?",
+  "cuts?",
+  "drops?",
+  "brings? down"
  ],
  "本錢在後": [
   "to (?:rent|set up|start|open|enter|join|buy)",

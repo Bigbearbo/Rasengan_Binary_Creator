@@ -57,6 +57,11 @@ def _拆一句(句: str, 掛著的: bool=True) -> list:
         if (總 := re.fullmatch(f"(?P<多少>\\d[\\d.,]* .+?) (?:is|are|was|were) (?:{'|'.join(_表()['被裝'])}) {m['介']} {m['容']}\\.", 頭)):
             頭 = f"There are {總['多少']}."
         return [頭, f"Each {詞形.幹(m['容']) or m['容']} holds {幾} {m['單']}{('' if 幾 in ('1', 'half a') or '/' in 幾 or len(m['單']) < 3 else 's')}."]
+    from 基本.查 import 變哪邊, 字式
+    from 概念 import 價錢
+    if 掛著的 and (m := re.fullmatch(f"(?P<頭>.+?\\d.+?),? with an? (?P<向>[a-z]+) of (?P<幾>\\d+(?:\\.\\d+)?) (?P<物>[a-z]+(?: [a-z]+)?) {字式('每一個')} (?P<格>[a-z]+)(?: (?:in|on|at) {字式('每一個')} (?P=格))?(?: {字式('往後')} {字式('指前面那個')})?(?: relative to the [a-z]+ (?P=格))?\\.", 句)) and (向 := ({'漲': '升', '跌': '降'}.get(價錢.向(m['向'], True), '') or {'變多': '升', '變少': '降'}.get(變哪邊(m['向']), ''))):
+        比 = 'more' if 向 == '升' else 'fewer'
+        return [f"{m['頭']}.", f"Each {m['格']} after has {m['幾']} {比} {m['物']} than the previous {m['格']}."]
     return [句]
 
 def 分開寫(題: str) -> str:

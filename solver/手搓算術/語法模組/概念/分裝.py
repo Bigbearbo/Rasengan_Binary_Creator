@@ -50,6 +50,8 @@ def _份在問句(問: str, 題: str) -> str:
     m = re.match(f'(?i)how many (?P<整>(?:full|whole|complete) )?(?P<數>{_數})[- ](?P<單>[a-z]+) (?P<份>[a-z]+) (?P<後>[^?]*)\\?$', 問)
     if not m or not _量(m['單']) or (not _好幾個(m['份'])):
         return 問
+    if len({x[1] for x in re.finditer(f"({_數})[- ]{m['單']} {m['份']}\\b", 題)}) > 1:
+        return 問
     有, 物 = _總量(題.replace(m[0][:m.start('後')], ' '), m['單'])
     if not 有:
         return 問

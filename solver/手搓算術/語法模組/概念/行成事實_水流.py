@@ -48,6 +48,14 @@ def _搬(行: str, 有: list) -> str:
         return f'@{位}'
     return re.sub('@(\\d+)', 換, 行)
 
+def 搬回原句(行: str, 頭: int, 尾: int, 句: str) -> str:
+    搬 = lambda m: (lambda 位: f'@{位} "{句[位:位 + len(m[3])]}"' if m[3] is not None else f'@{位}')(int(m[1]) + (尾 - 頭 if int(m[1]) >= 頭 else 0))
+    行 = re.sub('@(\\d+)( "([^"]*)")?', 搬, 行)
+    if 語.種類(行) not in ('空', '用'):
+        return 行
+    字, _, 位 = 語.拆(行)[1]['原字'].rpartition('@')
+    return 語.改(行, 原字=f'{句[int(位):int(位) + len(字)]}@{位}') if 位.isdigit() else 行
+
 def 讀(句: str, 讀一次) -> list:
     if not (開 := 拿開(句)):
         return []

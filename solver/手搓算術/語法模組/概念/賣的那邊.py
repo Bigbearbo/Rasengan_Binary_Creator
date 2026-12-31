@@ -59,6 +59,15 @@ def 半價的(文: str) -> tuple:
             return (m['錢'], 收費._單物(m['甲']), 收費._單物(m['乙']))
     return ()
 
+def 第幾個的價(文: str) -> tuple:
+    import 數詞
+    m = re.fullmatch(f'(?i)(?P<前>.+?{_元}.*?),? (?:with|and|but) (?P<每>the|every) (?P<第>[a-z]+|\\d+(?:st|nd|rd|th))(?: [a-z]+)? (?:is |costs? |at |for )?(?:only )?(?P<價>half(?:[- ]price| off| the price)?|free|{_元})', 文.strip().rstrip('. '))
+    第 = m and (int(re.match('\\d+', m['第'])[0]) if m['第'][0].isdigit() else 數詞.第幾.get(m['第'].lower()))
+    if not 第 or 第 < 2:
+        return ()
+    前 = re.search(f'(?i)\\b(?P<物>[a-z]+) (?:at|for) (?P<錢>{_元}) (?:each|apiece)$', m['前'])
+    return (f"{前['物'].capitalize()} cost {前['錢']} each." if 前 else m['前'] + '.', 第, m['價'].lower(), m['每'].lower() == 'every')
+
 def 幾筆沒名字的(文: str) -> list:
     m = re.search(f'(?i)\\b(?:goods|items|things|purchases|products)(?: that)? (?:for|cost|costing|worth|at|are|were) (?P<們>{_元}(?:, {_元})*,? and {_元})(?! (?:each|apiece|per))', 文)
     return [x[0] for x in re.finditer(_元, m['們'])] if m else []

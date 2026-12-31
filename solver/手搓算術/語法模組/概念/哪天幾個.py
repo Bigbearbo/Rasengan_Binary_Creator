@@ -109,7 +109,7 @@ def 讀(句: str, 底=None) -> list:
     底, 文 = (底 or 接基本行.基本行(句), ' '.join(先算再問.句們(句)))
     天們 = _天們(底, str(句))
     if 句.rstrip().endswith('?') or 拔問.是問(句):
-        return _求(底, 天們)
+        return _求(底, 天們, str(句))
     詞們 = 語.取欄(底, '詞')
     時間 = {d['號'] for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() not in ('minute', 'hour')}
     數們 = [d for _, d in sorted(((int(d['位']), d) for d in 語.取欄(底, '數') if d['跟'] not in 時間 and re.fullmatch('\\d+(?:\\.\\d+)?\\*?', d['值']) and (d['原字'].lower() not in ('a', 'an'))))]
@@ -129,7 +129,11 @@ def 讀(句: str, 底=None) -> list:
             return [語.行('不懂', 我, f'剩下的是 {別} 的，不是做的人自己的', '')]
         return _有一天是剩下的(文, 剩位, 天們, 數們, 寫, 幾什麼)
     if not 數們:
-        return [寫('0', _寫(set().union(*(x[1] for x in 天們))), '', '那天', '')] if 天們 and all((x[1] and len(x[1]) < 7 and (not x[2]) for x in 天們)) and 休息日.說休息(文) else []
+        if 天們 and all((x[1] and len(x[1]) < 7 and (not x[2]) for x in 天們)) and 休息日.說休息(文):
+            return [寫('0', _寫(set().union(*(x[1] for x in 天們))), '', '那天', '')]
+        if 天們 and all((x[1] and len(x[1]) < 7 and (not x[2]) for x in 天們)) and _只有這幾天(底):
+            return [寫('0', _寫(set(range(7)) - set().union(*(x[1] for x in 天們))), '', '那天', '')]
+        return []
     if not 天們:
         幾週 = {d['跟']: d['值'] for d in 語.取欄(底, '數')}
         if len(數們) == 1 and len(週) == 1 and (幾週.get(週[0]['號'], '1') == '1'):
@@ -226,7 +230,14 @@ def _有一天是剩下的(文: str, 剩位: list, 天們: list, 數們: list, �
     出 = [*出, 語.改(寫('剩', _寫(那天[0][1]), '', '那天', 做), 誰='')]
     return [*出, 語.改(寫(後[0]['值'], '', 物(後[0]), '全部', '', '', 後[0]), 誰='')] if 後 else 出
 
-def _求(底: list, 天們: list) -> list:
+def _只有這幾天(底: list) -> bool:
+    import 螺旋語 as 語
+    from 基本.查 import 字的用處
+    字們 = [d['原形'].lower() for d in 語.取欄(底, '字')]
+    日 = [r['依據'].lower() for r in 語.取欄(底, '角') if r['角色'] in ('時', '除外')]
+    return bool(字們) and all(('只有' in 字的用處(w) for w in 字們)) and all((d['情形'] == '發生' for d in 語.取欄(底, '動'))) and all((x == 'on' for x in 日))
+
+def _求(底: list, 天們: list, 文: str='') -> list:
     import 螺旋語 as 語
     from 基本.查 import 字的用處
     詞們, 幾 = (語.取欄(底, '詞'), {d['跟']: d for d in 語.取欄(底, '數')})
@@ -260,7 +271,10 @@ def _求(底: list, 天們: list) -> list:
         n = d['值'] if d and d['值'].isdigit() else '1' if d is None or d['值'] == '1' or '每一個' in 字的用處(d['原字'].lower()) else ''
     if not n or (not 週 and (not 天們)):
         return []
-    哪 = _寫(set().union(*(x[1] for x in 天們))) if 天們 else _寫(set(range(7)))
+    if not 週 and len(天們) == 1 and 天們[0][1] and (len(天們[0][1]) == 1) and re.search('(?i)\\b(?:by the end of|by end of|up to|through)\\b', 文):
+        哪 = _寫(set(range(max(天們[0][1]) + 1)))
+    else:
+        哪 = _寫(set().union(*(x[1] for x in 天們))) if 天們 else _寫(set(range(7)))
     return [語.行('求日量', '共', 哪, '', n, 物, 誰, _做(底))]
 
 def 補(行們: list, 回條們=()) -> list:

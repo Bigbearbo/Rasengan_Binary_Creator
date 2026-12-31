@@ -936,8 +936,8 @@ def 只說了其中一個(q, 問, 表, r) -> str:
         幾 = re.search(f'(?i)\\bone of (?:the|his|her|their|its|these|those) ({_數樣}) ([a-z]+) (?:has|have|had|contains?|contained|holds?|held) (?:only )?({_數樣})\\b', s)
         if 幾 and _有('問一共', 問) and (答 in (_值(幾[3]), _值(幾[1]) * _值(幾[3]))):
             return f'「{幾[0]}」只說了一個，別的有幾個沒說{_原(r)}：{問[:80]}'
-        m = re.search(f'(?i)(?:^|\\band |, )(?:(one) ([a-z]+)|(?:only )?(?:one of|the [a-z]+ one of) (?:the|his|her|their|its|these|those) ([a-z]+)) (?:has|have|had|contains?|contained) (?:only )?({_數樣}) ([a-z]+)', s)
-        if not m:
+        m = re.search(f'(?i)(?:^|\\band |, )(?:(one) ([a-z]+)|(?:only )?(?:one of|the [a-z]+ one of) (?:the|his|her|their|its|these|those) ([a-z]+)) (?:has|have|had|contains?|contained|holds?|held|carries|carried) (?:only )?({_數樣}) ([a-z]+)', s)
+        if not m or (re.search('(?i)\\b(?:can|could)\\b', 問) and re.search('(?i)\\b(?:holds?|held|carries|carried)\\b', m[0])):
             continue
         包 = (m[2] or m[3]).lower()
         前 = [n for n, 字, _ in _數列(' '.join(身[:i])) if 字 and _根(字[0]) == _根(包)]

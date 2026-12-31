@@ -102,6 +102,74 @@
  ],
  "寫法": [
   [
+   "\\b(\\d+(?:\\.\\d+)?)\\s*yrs\\b",
+   "\\1 years"
+  ],
+  [
+   "\\b(\\d+(?:\\.\\d+)?)\\s*yr\\b",
+   "\\1 year"
+  ],
+  [
+   "\\b(each|every|per|a|an) yr\\b",
+   "\\1 year"
+  ],
+  [
+   "\\b(\\d+(?:\\.\\d+)?)\\s*wks\\b",
+   "\\1 weeks"
+  ],
+  [
+   "\\b(\\d+(?:\\.\\d+)?)\\s*wk\\b",
+   "\\1 week"
+  ],
+  [
+   "\\b(each|every|per|a|an) wk\\b",
+   "\\1 week"
+  ],
+  [
+   "\\b(\\d+(?:\\.\\d+)?)\\s*hrs\\b",
+   "\\1 hours"
+  ],
+  [
+   "\\b(\\d+(?:\\.\\d+)?)\\s*hr\\b",
+   "\\1 hour"
+  ],
+  [
+   "\\b(each|every|per|a|an) hr\\b",
+   "\\1 hour"
+  ],
+  [
+   "\\b(\\d+(?:\\.\\d+)?)\\s*mins\\b",
+   "\\1 minutes"
+  ],
+  [
+   "\\b(\\d+(?:\\.\\d+)?)\\s*secs\\b",
+   "\\1 seconds"
+  ],
+  [
+   "(?:^|(?<=[.?] ))On (?:a|the) (?:(?:balance|digital|kitchen|spring|weighing|postal) )?scale, (?:1|one) ([a-z]+) and (?:1|one) ([a-z]+) (?:together |combined )?weigh\\b",
+   "A \\1 and a \\2 together weigh"
+  ],
+  [
+   "(?:^|(?<=[.?] ))On (?:a|the) (?:(?:balance|digital|kitchen|spring|weighing|postal) )?scale, (?:an?|the) ([a-z]+) and (?:an?|the) ([a-z]+) (?:together |combined )?weigh\\b",
+   "A \\1 and a \\2 together weigh"
+  ],
+  [
+   "\\b(?:at|by) the (?:end|start|beginning) of each of the (?:next|last|past|first|following) (\\d+) (day|week|month|year|hour)s\\b",
+   "each \\2 for \\1 \\2s"
+  ],
+  [
+   "\\b(?:puts|put|sets|set) aside (\\d+(?:\\.\\d+)? dollars?|\\$\\d+(?:\\.\\d+)?) each (day|week|month|year|hour) for (\\d+) \\2s\\b",
+   "saves \\1 each \\2 for \\3 \\2s"
+  ],
+  [
+   "\\bwill (he|she|they|[A-Z][a-z]+) (?:set|put) aside in total\\?",
+   "does \\1 save in total?"
+  ],
+  [
+   "\\bAfter (\\d+) ([a-z]+) (?:moves?|moved|are moved|were moved|go|goes|went) from ([a-z]+) to ([a-z]+), how many \\2 are in the ([a-z]+) ([a-z]+)\\?",
+   "\\1 \\2 are moved from the \\3 \\6 to the \\4 \\6. How many \\2 are in the \\5 \\6?"
+  ],
+  [
    "\\bun-(?=[a-z]{3})",
    "un"
   ],

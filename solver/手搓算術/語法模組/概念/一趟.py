@@ -115,6 +115,12 @@ def _是停(名: str, 詞性: str) -> bool:
     停 = {'stop.v.01', 'stop.v.05', 'discontinue.v.01', 'interrupt.v.01', 'rest.v.01', 'rest.v.05', 'stop.n.01', 'stop.n.02', 'interruption.n.02', 'inactivity.n.03', 'pause.n.01'}
     return any((h.name() in 停 for s in wn.synsets(名, 詞性)[:2] for 路 in s.hypernym_paths() for h in 路))
 
+@lru_cache(None)
+def _是停樣(字: str) -> bool:
+    from 詞網帳 import wn
+    停樣 = {'stationary.s.01', 'idle.a.01', 'inactive.s.02', 'inactive.a.02'}
+    return any((s.name() in 停樣 or 'not in operation' in s.definition() for s in wn.synsets(字, 'a')[:2]))
+
 def 是停(字: str, 詞性: str) -> bool:
     return 字 in ('wait', 'pause', 'nap') or _是停(字, 詞性)
 _停樣 = frozenset({'idle', 'off', 'down', 'inactive', 'closed', 'shut', 'broken'})
@@ -129,7 +135,9 @@ def 停著(料, 動) -> bool:
         return True
     if 原 in ('take', 'have') and any((m['修'].lower() == 'off' for m in 料.修.get(動['號'], []))):
         return True
-    if 原 == 'be' and any((料.原形(y).lower() in _停樣 or 料.字(y).lower() in _停樣 for y in 料.誰(動['號'], '樣'))):
+    if 料.類.get(動['號']) == '是' and any((_是停樣(w) or w in _停樣 for w in [料.原形(x).lower() for x in 料.誰(動['號'], '樣')] + [料.字(x).lower() for x in 料.誰(動['號'], '樣')] + [m['修'].lower() for m in 料.修.get(動['號'], [])])):
+        return True
+    if '去的那趟' in 字的用處(動['原形']) and any(('流出來' in 字的用處(m['修'].lower()) for m in 料.修.get(動['號'], []))):
         return True
     if 原 in ('close', 'shut', 'suspend') and 料.誰(動['號'], '主') == ['空']:
         return True

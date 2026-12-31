@@ -41,6 +41,13 @@ def 讀(句: str, 底=None) -> list:
             出.append(語.行('利率', str(值), _每什麼(底), 型, 字.replace(' ', ''), str(起)))
         elif not re.search('(?i)dollars? of interest\\b', 文):
             return []
+    if not 問 and (not 有息) and (not 出) and (len(們) == 1) and _每什麼(底):
+        前 = 文[:文.find('⟨成')].rstrip()
+        向 = next((k for k in ('一直長', '一直少') if (m := list(表[k].finditer(前))) and m[-1].end() == len(前)), '')
+        原 = [d for d in 語.取欄(底, '數') if re.fullmatch('\\d+(?:\\.\\d+)?', d['值']) and d['位'] != str(們[0][2]) and re.match('[\\d$]', d['原字'])]
+        if 向 and len(原) == 1:
+            值, 字, 起 = 們[0]
+            return [語.行('本金', 原[0]['值'], 原[0]['原字'], 原[0]['位']), 語.行('利率', str(值 if 向 == '一直長' else -值), _每什麼(底), '複', 字.replace(' ', ''), str(起))]
     型別 = {d['號']: (d['型別'], d['原形'].lower()) for d in 語.取欄(底, '詞')}
     幾歲 = {int(d['位']) for d in 語.取欄(底, '字') if d['原形'].lower() == 'old'}
     修們 = 語.取欄(底, '修')
@@ -84,6 +91,8 @@ def _算(本們, 率們, 久們, 求) -> tuple:
         return (息, f'利息 {息}') if 求['問'] == '息' else (本 + 息, f'{本} + 利息 {息}')
     久們 = [d for k, d in enumerate(久們) if (d['幾'], d['什麼']) not in [(x['幾'], x['什麼']) for x in 久們[:k]]]
     for 名, 們 in (('本金', 本們), ('利率', 率們), ('存多久', 久們)):
+        if 名 == '存多久' and (not 們):
+            raise _不會(f"題目沒說：過了幾 {率們[0]['每'] or 'year'}")
         if len(們) != 1:
             raise _不會(f'{名}說了 {len(們)} 次')
     本, 率, 每 = (F(本們[0]['多少']), F(率們[0]['幾成']), 率們[0]['每'] or 'year')

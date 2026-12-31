@@ -127,34 +127,36 @@ def _段們(句們: list) -> tuple:
         次, 值 = (句['次'], 句['值'])
         if 句['均'] and len(值) == 1:
             if 次:
-                段.append(段表._段(次, 次 * 值[0], '另' if 句['另'] else '全'))
+                段.append(段表.造段(次, 次 * 值[0], '另' if 句['另'] else '全'))
             elif (句['第'] or 0) > 1 and 段 and (段[-1]['位'] == '全') and (句['第'] == 段[-1]['次'] + 1):
-                段.append(段表._段(句['第'], 句['第'] * 值[0], '全'))
+                段.append(段表.造段(句['第'], 句['第'] * 值[0], '全'))
             elif 句['第'] or 光均 is not None:
                 raise 不乘(f'第 {i} 句是幾次的平均，看不出來')
             else:
                 光均 = 值[0]
         elif 句['合'] and (共 := (次 or _到第幾次(句, 段))) and (len(值) == 1):
-            段.append(段表._段(共, 值[0], '全'))
+            段.append(段表.造段(共, 值[0], '全'))
         elif 句['合'] and (not 次) and 句['第'] and (len(值) == 1):
             raise 不乘(f'第 {i} 句是一共，還是只有那一次，看不出來')
         elif 次 and (not 值) and (光次 is None) and (not 句['均']):
             光次 = 次
         elif len(值) > 1 and (not 句['各次']) and (not 句['均']) and (次 in (None, len(值))) and (句['第'] in (None, 1)):
-            段.append(段表._段(len(值), sum(值), '列'))
+            段.append(段表.造段(len(值), sum(值), '列'))
             前幾, 後幾 = (值 if 句['第'] == 1 else 前幾, 值 if 句['末'] else 後幾)
         elif 句['各次']:
-            段 += [段表._段(1, v, '單', 第) for v, 第 in zip(值, 句['各次'])]
+            段 += [段表.造段(1, v, '單', 第) for v, 第 in zip(值, 句['各次'])]
         elif len(值) == 1 and 次 == 1 and (not 句['均']):
-            段.append(段表._段(1, 值[0], '列'))
+            段.append(段表.造段(1, 值[0], '列'))
         elif len(值) == 1 and (not 次) and (not 句['均']) and 句['第']:
-            段.append(段表._段(1, 值[0], '單', 句['第']))
+            段.append(段表.造段(1, 值[0], '單', 句['第']))
+        elif len(值) == 1 and (not 次) and (not 句['均']) and ('another' in 句['字']):
+            段.append(段表.造段(1, 值[0], '另'))
         else:
             raise 不乘(f'第 {i} 句不是在說幾次、各多少')
     if (光次 is None) != (光均 is None):
         raise 不乘('平均是幾次的平均，沒說')
     if 光次:
-        段.append(段表._段(光次, 光次 * 光均, '全'))
+        段.append(段表.造段(光次, 光次 * 光均, '全'))
     return (段, 前幾, 後幾)
 
 def _不是換手(料們: list, 句們: list) -> None:
@@ -205,7 +207,7 @@ def _算(段: list, 前幾: list, 後幾: list, 要: str, 問: dict) -> F:
         幾 = 問['次'] or 問['第']
         if not (問['均'] and len(問['值']) == 1 and 幾) or any((x['位'] == '全' for x in 段)):
             raise 不乘('問句的數是什麼，看不出來')
-        段 = [*段, 段表._段(幾, 幾 * 問['值'][0], '全')]
+        段 = [*段, 段表.造段(幾, 幾 * 問['值'][0], '全')]
     if (群 := [x for x in 段 if x['位'] == '另' and x['次'] > 1]):
         if 要 == '平均' and (not 問['次']) and 問['第'] and (問['第'] <= len(段)) and all((x['位'] in ('全', '另') for x in 段)):
             return 段[問['第'] - 1]['合'] / 段[問['第'] - 1]['次']
@@ -231,7 +233,7 @@ def _算(段: list, 前幾: list, 後幾: list, 要: str, 問: dict) -> F:
         if 全 and {'other', 'remaining', 'rest'} & {*問['字']}:
             if 總 - sum((x['次'] for x in 部)) != 問['次']:
                 raise 不乘(f"另外還有 {總 - sum((x['次'] for x in 部))} 次，問的是 {問['次']} 次")
-            部 = [段表._段(問['次'], 全['合'] - sum((x['合'] for x in 部)), '全')]
+            部 = [段表.造段(問['次'], 全['合'] - sum((x['合'] for x in 部)), '全')]
         中 = [x for x in 部 if x['次'] == 問['次']]
         if len(中) != 1:
             raise 不乘(f"問的是 {問['次']} 次，說的是 {總} 次")

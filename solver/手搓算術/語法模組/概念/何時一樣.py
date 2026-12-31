@@ -38,6 +38,8 @@ def _求(文: str) -> list:
     if (差 := (re.search('(?i)\\bhow much (?:more|less|cheaper)\\b', 文) and re.search('(?i)\\b(?:for|at|after|with|in) (?P<幾>\\d+) (?P<什>[a-z]+)\\b', 文))):
         誰多 = re.search('(?i:\\bhow much (?P<向>more|less) (?:does|did|do|will|would|has|had)) (?P<誰>[A-Z][a-z]+)\\b[^?]*\\bthan\\b', 文)
         return [語.行('求一樣', '差', 固定加每次._單(差['什']), f"{誰多['向'].lower()} {誰多['誰']}" if 誰多 else ''), 語.行('第幾次', 差['幾'])] if len(re.findall('\\d+', 文)) == 1 and (not re.search('(?i)\\b(?:each|per|every)\\b', 文)) else []
+    文 = re.sub('(?i)\\b(?:the )?(?:2|two|both) (?=(?:[a-z]+ )?(?:options|plans|vendors|companies|shops|stores|choices|offers|ways)\\b)', 'the ', 文)
+    文 = re.sub('\\b[A-Z]-(?=[a-z])', '', 文)
     if re.search('\\d', 文) or _有('問別的', 文):
         return []
     樣 = '回本' if _有('回本', 文) else '一樣' if _有('一樣', 文) else ''
@@ -71,17 +73,27 @@ def 讀(句: str, 底=None) -> list:
         return []
     if re.search('%|\\bpercent\\b', 文) or _有('不碰', 文):
         return [語.行('不懂', 我, '有幾成、前幾個不算那種，不歸這裡', '')]
-    if (行 := _賣(文, 找)):
+    文 = re.sub('\\b[A-Z]-(?=[a-z])', '', 文)
+    if (行 := (_換便宜(文, 找) or _賣(文, 找))):
         return 行
     出 = []
     if len(re.findall('\\d+', 文)) == 1 and 'two' in 原字們 and (not re.search(_錢字, 文)) and (not _有('有', 文)):
         return []
-    for k, 半 in enumerate(re.split('(?:,|;)? ?\\b(?:and|while|but|whereas) (?=(?:[Aa]nother|the (?:other|second)|[A-Z][a-z]+) [A-Za-z])|; ', 文)):
+    for k, 半 in enumerate(re.split('(?:,|;)? ?\\b(?:and|while|but|whereas) (?=(?:[Aa]nother|the (?:other|second)|[A-Z][a-z]+) [A-Za-z])|; |(?<=\\d dollars) or (?=(?:a (?:flat )?fee of )?\\$?\\d)', re.sub('(?i)\\beither (?=.* or )', '', 文))):
         行 = _一邊(半[:1].upper() + 半[1:], k, 名們(底), 找)
         if not 行:
             return [語.行('不懂', 我, '有一個數看不出是起頭還是每次', '')]
         出 += 行
     return 出
+
+def _換便宜(文: str, 找) -> list:
+    import 螺旋語 as 語
+    from 基本.查 import 字式
+    們 = list(_數.finditer(文))
+    if len(們) != 3 or not all((m['甲'] or m['乙'] for m in 們)) or (not _有('本錢', 文[:們[0].start()])) or (not re.fullmatch(f"(?i).*\\b{字表()['換便宜']} (?:the (?:cost|price|fare) of )?{字式('每一個')} [a-z]+(?: (?:cost|price|fare))? from ", 文[們[0].end():們[1].start()])) or (文[們[1].end():們[2].start()].strip() != 'to'):
+        return []
+    本, 高, 低 = (m['甲'] or m['乙'] for m in 們)
+    return [語.行('本錢', 本, *找(本)), 語.行('一個', '賣', 高, '', *找(高)), 語.行('一個', '做', 低, '', *找(低))]
 
 def _賣(文: str, 找) -> list:
     import 螺旋語 as 語
@@ -91,6 +103,7 @@ def _賣(文: str, 找) -> list:
         前段 = re.split('(?i)[,;]| and | but ', 前)[-1]
         一次 = _每(文[:m.start()], 文[m.start():], m)
         每 = 一次 if _有('賣', 前段) else None
+        每 = 每 or re.search(f"(?i)\\b{字表()['賣']} (?:each|every|one|an?|the) [a-z]+(?: [a-z]+)? (?:for|at) $", 前)
         每 = 每 or re.match('(?i) (?:each|apiece|per [a-z]+|a piece)\\b', 後) or re.match('(?i)(?:each|every|one|an?) [a-z]+(?: [a-z]+)? (?:costs?|sells?|is sold|is priced|takes?)\\b', 文)
         if not 錢:
             if _有('賣了', 前段) and re.match('(?i)(?: [a-z]+)?(?: so far| already)?[.,]?$', 後):
@@ -99,7 +112,7 @@ def _賣(文: str, 找) -> list:
             return []
         if 每 and (_有('賣', 前段) or re.match(f"(?i)[^.,;]*?\\b{字表()['門票']}\\b", 前段)):
             出.append(語.行('一個', '賣', 錢, '', *找(錢)))
-        elif (每 or 一次) and (_有('做', 後[:24]) or _有('做', 前段) or (_有('賣', 文[m.end():]) and re.search('(?i)\\bcosts? $', 前段))):
+        elif (每 or 一次) and (_有('做', 後[:24]) or _有('做', 前段) or (_有('賣', 文[m.end():]) and (re.search('(?i)\\bcosts? $', 前段) or _有('本錢', 前)))):
             出.append(語.行('一個', '做', 錢, '', *找(錢)))
         elif not 每 and (_有('本錢', 前段) or _有('本錢在後', 後[:40])) and (not 一次):
             出.append(語.行('本錢', 錢, *找(錢)))
@@ -110,7 +123,7 @@ def _賣(文: str, 找) -> list:
 def _一邊(半: str, k: int, 名們: list, 找) -> list:
     import 螺旋語 as 語
     出, 誰 = ([], _誰(半, 名們))
-    if (m := re.search('(?i)\\b(?<!no )(?<!without )(?:an?|the|some) (?:[a-z-]+ )?(?:fee|deposit|charge)\\b(?! of \\$)', 半)):
+    if (m := re.search('(?i)\\b(?<!no )(?<!without )(?:an?|the|some) (?:[a-z-]+ )?(?:fee|deposit|charge)\\b(?! of (?:\\$|\\d))', 半)):
         return []
     們 = list(_數.finditer(半))
     切 = [0, *(m.end() for m in 們[:-1]), len(半)]

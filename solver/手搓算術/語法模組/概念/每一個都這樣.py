@@ -211,7 +211,7 @@ def 第幾個也是(題: str) -> str:
     if 點 and (not any((p in 後[-1].lower() for p in 點))) and any((r['角色'] == '共' for r in 語.取欄(接基本行.基本行(後[-1]), '角'))):
         裡搬 = [x for x in 後[:-1] if sum((p in x.lower() for p in 點)) == 2 and {r['角色'] for r in 語.取欄(接基本行.基本行(x), '角') if r['角色'] in ('從', '到')} == {'從', '到'} and (len(語.取欄(接基本行.基本行(x), '動')) == 1)]
         return ' '.join([*句們[:k + 1], *(x for x in 後 if x not in 裡搬)]) if 裡搬 else 題
-    if not 點 or not any((p in 後[-1].lower() for p in 點)) or any((re.match(f'(?i){p} (?:has|had|holds|contains)\\b', x) for p in 點 for x in 後[:-1])):
+    if not 點 or not any((p in 後[-1].lower() for p in 點)) or any((re.match(f'(?i){p} (?:has|had|holds|contains)\\b', x) for p in 點 for x in [*句們[:k], *後[:-1]])):
         return 題
     前 = [x for j, x in enumerate(句們[:k]) if any((w['原形'] != 底 for w in 語.取欄(底們[j], '詞')))]
     return ' '.join([*前, *(f"{p[0].upper()}{p[1:]} has {d['值']} {(物詞['原字'] if 物詞['單複'] == '多' else 物詞['原字'])}." for p in 點), *後])

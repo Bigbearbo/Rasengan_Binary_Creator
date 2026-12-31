@@ -149,7 +149,7 @@ def 補(行們: list, 回條們=()) -> list:
             continue
         if 從 in {d['名'] for d in 語.取欄(行們, '問哪個單的')}:
             continue
-        if 用 == '剛說的' and any((d['大'] == 從 and d['怎麼'] == 'have' and (q['動'] == 'be') and (q['單'] == 從) and (int(q['位'].split('@')[1]) < int(d['位'].split()[0].split('@')[1])) and (換成問的單位.倍(從, 求['單']) is None) for d in 剩 for q in 量們)):
+        if 用 == '剛說的' and any((d['大'] == 從 and d['怎麼'] in 字表()['裝著的'] and (q['動'] == 'be') and (q['單'] == 從) and (int(q['位'].split('@')[1]) < int(d['位'].split()[0].split('@')[1])) and (換成問的單位.倍(從, 求['單']) is None) for d in 剩 for q in 量們)):
             continue
         if 從 == 求['單']:
             continue

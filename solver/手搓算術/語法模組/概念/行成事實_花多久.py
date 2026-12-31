@@ -59,9 +59,64 @@ def _一共花多久(寫) -> bool:
         寫.筆.用到('每一件', int(n['位']), int(n['位']) + len(n['原字']))
     return True
 
+def _詞網有(字: str, 詞性: str, 集: set) -> bool:
+    from 詞網帳 import wn
+    return any((h.name() in 集 for s in wn.synsets(字.lower(), 詞性)[:2] for 路 in s.hypernym_paths() for h in 路))
+
+def _早晚結束(寫, 誰或什麼) -> bool:
+    from 讀者寫行 import 數字
+    料 = 寫.料
+    完們 = [v for v in 料.動.values() if _詞網有(v['原形'], 'v', {'end.v.01', 'end.v.02'})]
+    if len(完們) != 1:
+        return False
+    完 = 完們[0]
+    修們 = [m for m in 料.修 if m['號'] == 完['號'] and m['位']]
+    方向 = [(-1 if _詞網有(m['修'], 'r', {'early.r.02'}) else 1 if _詞網有(m['修'], 'r', {'late.r.01'}) else 0, m) for m in 修們]
+    方向 = [(正, m) for 正, m in 方向 if 正]
+    主們 = [x for x in 料.誰(完['號'], '主') if x in 料.詞]
+    差時 = [x for x in 料.誰(完['號'], '量') if x in 料.詞 and 料.詞[x]['型別'] == '時間']
+    if len(方向) != 1 or len(主們) != 1 or len(差時) != 1:
+        return False
+    正, 方向修 = 方向[0]
+    誰號, 時二號 = (主們[0], 差時[0])
+    排們 = [v for v in 料.動.values() if v['號'] != 完['號'] and int(v['位']) < int(完['位']) and (誰號 in 料.誰(v['號'], '受')) and _詞網有(v['原形'], 'v', {'plan.v.02', 'plan.v.01', 'expect.v.01'})]
+    時一們 = [c for c in 料.詞.values() if c['型別'] == '時間' and c['號'] != 時二號 and (int(c['位']) < int(完['位']))]
+    if len(排們) != 1 or len(時一們) != 1:
+        return False
+    排, 時一, 時二 = (排們[0], 時一們[0], 料.詞[時二號])
+    數一, 數二 = (_幾個(料, 時一['號']), _幾個(料, 時二['號']))
+    if not 數一 or not 數二 or 數一['值'] == 'x' or (數二['值'] == 'x'):
+        return False
+    久動 = next((v for v in 料.動.values() if int(排['位']) < int(v['位']) < int(完['位']) and '持續多久' in 查.字的用處(v['原形'])), None)
+    久修 = next((m for m in 料.修 if m['號'] == 時一['號'] and m['位'] and ('持續多久' in 查.字的用處(m['修'].lower()))), None)
+    if not 久動 and (not 久修):
+        return False
+    誰 = 誰或什麼(寫, 誰號)
+    排名, 完名 = (_名(寫, 排), _名(寫, 完))
+    時一名, 時二名 = (_名(寫, 時一), _名(寫, 時二))
+    久字 = 久動['原字'] if 久動 else 久修['修']
+    久名 = _名(寫, 久動) if 久動 else 寫.筆.名(int(久修['位']), int(久修['位']) + len(久修['修']))
+    寫.筆.寫('做量', 誰, 排['原字'], 時一名.字, 寫.數(數一), 角色='做', 依=(排名, 時一名))
+    寫.用過.add(int(數二['位']))
+    差值 = 數字(int(數二['位']), 數二['原字'], ('-' if 正 < 0 else '') + 數二['值'])
+    寫.筆.寫('比做量', 誰, 久字, 誰, 時二名.字, '差', 差值, 角色='比', 性質={'事': 排名}, 依=(久名, 完名, 時二名))
+    寫.筆.用到('早晚結束', int(方向修['位']), int(方向修['位']) + len(方向修['修']))
+    for v in 料.動.values():
+        寫.筆.用到('動作', int(v['位']), int(v['位']) + len(v['原字']))
+    if 久修:
+        寫.筆.用到('動作', int(久修['位']), int(久修['位']) + len(久修['修']))
+    for n in 料.數:
+        if 查.數是(n, '一個'):
+            寫.用過.add(int(n['位']))
+    if (剩 := [n['原字'] for n in 料.數 if int(n['位']) not in 寫.用過]):
+        寫.筆.不懂(剩[0])
+    return True
+
 def 讀(寫, 誰或什麼) -> bool:
     料 = 寫.料
     if _一共花多久(寫):
+        return True
+    if _早晚結束(寫, 誰或什麼):
         return True
     if not any((r['角色'] in ('比', '剩') for r in 料.角)) and _連著好幾件(寫, 誰或什麼):
         return True

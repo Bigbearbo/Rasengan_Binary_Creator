@@ -89,6 +89,16 @@ def 修格式(q: str) -> str:
         q = re.sub('(?:^|(?<=[.?!] ))[a-z]|\\bi\\b', lambda m: m[0].upper(), q.lower())
     return q
 
+def 另一種寫法(q: str) -> list:
+    import 英文拆接
+    import 數詞
+    字 = {str(v): w for w, v in 數詞.整數詞(百=False, 打=False).items() if 2 <= v <= 10}
+    名 = lambda m: m['前'] + (字[m['數']] if m['前'].strip()[-1:].isalpha() else 字[m['數']].capitalize()) + ' '
+    數 = f"(?P<數>{'|'.join(sorted(字, key=len, reverse=True))}) (?=(?!and |or |to )[a-z])"
+    放正 = re.sub(f'(?P<前>^|[.?!] ){數}', 名, q)
+    放正 = re.sub(f'(?i)(?P<前>\\b(?:the|these|those|all|other|its|their) ){數}', 名, 放正)
+    return [x for x in dict.fromkeys((放正, 英文拆接.大數字(q, 起=2))) if x != q]
+
 def 點幾(q: str) -> str:
     q = 幾分之幾(修格式(q))
     if not re.search(f'(?i)\\b{_點}\\b', q):

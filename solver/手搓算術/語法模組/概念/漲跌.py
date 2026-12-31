@@ -414,7 +414,7 @@ def _一段(段: str, 成們: list, 找) -> tuple:
             變數 += 1
             出.append(行)
     if 變數 == 0 and 價們 and re.search('(?i)\\b(?:(?:is|was|are|were|gets?|got) (?:[a-z]+ )?(?:marked[- ]?(?:up|down)|discounted|reduced|increased|decreased|raised|lowered|cut|slashed|dropped)|(?:marks?|marked|marking) (?:up|down)|(?:marks?|marked|marking) (?:it|them|(?:an?|the) [a-z $0-9.-]+?) (?:up|down))\\b(?! (?:to|from|by|at|for)\\b)', 段):
-        return ([], '還有一次沒說變多少')
+        return ([*出, 語.行('沒說多少', '標高' if re.search('(?i)\\bmark(?:s|ed|ing)?[- ]?up\\b', 段) else '變')], '')
     return (出, '') if 變數 < 2 else ([], '一段裡變了兩次，先後看不出來')
 
 def _是拿到(話: str) -> bool:
@@ -622,6 +622,10 @@ def _算(們: list) -> tuple:
     for d in 變們:
         d['說'] = next((x['字們'] for x in 取('這次說的') if x['位'] == d['位']), '')
     for d in 取('沒說多少'):
+        if d['哪樣'] in ('標高', '變'):
+            if len(變們) != 1 or (d['哪樣'] == '標高' and 變們[0]['往'] != '升'):
+                raise _不會('題目沒說：標高了多少' if d['哪樣'] == '標高' else '還有一次沒說變多少')
+            continue
         if not any((x['往'] == '降' if d['哪樣'] == '降' else x['哪樣'] in 加上去的[1:] for x in 變們)):
             raise _不會('還有一次沒說變多少')
     if 哪 and 求['問'] == '差' and (哪['格'] == '前') and (哪['哪樣'] in 加上去的):

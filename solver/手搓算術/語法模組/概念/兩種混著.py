@@ -2,6 +2,7 @@
 import re
 from fractions import Fraction as F
 from 事實種類 import 分不清, 題目沒說
+from 基本 import 查
 _整數 = re.compile('\\d+(?:/\\d+)?')
 
 def _數(x):
@@ -9,19 +10,26 @@ def _數(x):
 
 def _單(字: str) -> str:
     import 詞形
-    字 = 字.lower().split()[-1]
+    字 = 字.lower().split(' of ')[0].split()[-1]
     return 詞形.幹(字) or 字
 
 def _同單位(甲: str, 乙: str, 看):
     import 換成問的單位
     a, b = (_單(看.叫(甲)), _單(看.叫(乙)))
+    if 'seat' in (a, b) and '人' in {看.提過[x].類[:1] for x in (甲, 乙) if x in 看.提過}:
+        return F(1)
+    return F(1) if a == b else 換成問的單位.倍(b, a)
+
+def _換成(甲: str, 字: str, 看):
+    import 換成問的單位
+    a, b = (_單(看.叫(甲)), _單(看.叫(字) if 字 in 看.提過 else 字))
     return F(1) if a == b else 換成問的單位.倍(b, a)
 
 def _問哪種(要, 看) -> str:
     if 要[0] == '份':
         名 = f'{str(要[5]).strip(chr(34))} {_單(看.叫(要[4]))}'.lower() if 要[4] in 看.提過 else ''
         return next((h for h, x in 看.提過.items() if x.字.lower() == 名), '') if 要[6:7] == ['x'] else ''
-    return {'量': lambda: 要[4], '移轉': lambda: 要[5], '目標': lambda: 要[4]}.get(要[0], lambda: '')() if 'x' in 要[5:7] else ''
+    return {'量': lambda: 要[4], '移轉': lambda: 要[5], '目標': lambda: 要[4], '裝載': lambda: 要[4]}.get(要[0], lambda: '')() if 'x' in 要[5:7] else ''
 
 def 用得到(同問) -> bool:
     return all((f[0] == '率' for f in 同問))
@@ -35,7 +43,16 @@ def _說每個的(事們, 看) -> list:
             出.append((g[4], g[5], 每, g))
         elif g[0] == '裝載' and g[3] in 看.提過 and (g[4] in 看.提過) and ((每 := _數(g[5])) is not None) and 看.提過[g[3]].多:
             出.append((g[3], g[4], 每, g))
+        elif g[0] == '量' and g[3] in 看.提過 and (g[4] in 看.提過) and ((每 := _數(g[5])) is not None) and any((isinstance(x, list) and x[:2] == ['性質', '每個'] for x in g[6:])):
+            出.append((g[3], g[4], 每, g))
     return 出
+
+def _各裝幾個(事們, 看) -> list:
+    們 = [(g[3], g[4], 每, g) for g in 事們 if g[0] == '量' and g[3] in 看.提過 and (g[4] in 看.提過) and 看.提過[g[3]].多 and (看.提過[g[3]].類[:1] != '人') and ((每 := _數(g[5])) is not None)]
+    if len(們) != 2 or 們[0][0] == 們[1][0] or 們[0][1] != 們[1][1]:
+        return []
+    種們 = [x[0] for x in 們]
+    return 們 if any((g[0] in ('量', '移轉') and (g[4] if g[0] == '量' else g[5]) in 看.提過 and _是總稱(g[4] if g[0] == '量' else g[5], 種們, 看) for g in 事們)) else []
 
 def _常識(種: str, 單位: str, 看):
     from . import 每個帶幾
@@ -50,11 +67,18 @@ def _是總稱(總: str, 種們, 看) -> bool:
         return True
     return all((看.算是(總, k) or (_單(看.叫(k)) == 名 and ' ' in 看.叫(k)) for k in 種們)) or 每個帶幾._總稱(名, tuple((_單(看.叫(k)) for k in 種們)))
 
+def _做的那些(字: str, 種們, 看) -> bool:
+    from . import 每個帶幾
+    詞 = _單(字.replace('·', ' ').split(' of ')[0])
+    return all((_單(看.叫(k)) == 詞 for k in 種們)) or 每個帶幾._總稱(詞, tuple((_單(看.叫(k)) for k in 種們)))
+
 def _湊(事們, 要, 看):
     問 = _問哪種(要, 看)
     if 問 not in 看.提過:
         return None
     每們 = _說每個的(事們, 看)
+    if not any((x[0] == 問 for x in 每們)) and (各 := _各裝幾個(事們, 看)):
+        每們 = 各
     問價 = [x for x in _說每個的([[*g[:5], next(iter({x[1] for x in 每們}), ''), *g[6:]] if g[0] == '率' and g[5] not in 看.提過 else g for g in (看.換(g, 看.帳.填) for g in getattr(看, '同問', ()))], 看) if x[0] == 問]
     同名 = 問價 and [x for x in 每們 if (x[0] == 問 or _單(看.叫(問)) in 看.叫(x[0]).lower().split()) and _同單位(問價[0][1], x[1], 看)]
     if 問價 and len(同名) == 2:
@@ -108,6 +132,12 @@ def _湊(事們, 要, 看):
             幾個.append((值, g))
         elif g[0] == '一共' and (值 := _數(g[4])) is not None and (g[3] in 種們):
             幾個.append((值, g))
+        elif g[0] == '做量' and (值 := _數(g[6])) is not None and _做的那些(str(g[5]), 種們, 看):
+            幾個.append((值, g))
+        elif g[0] == '裝載' and (值 := _數(g[5])) is not None and 是全部(g[3]) and (倍 := _同單位(單位, g[4], 看)):
+            多少.append((值 * 倍, g))
+        elif g[0] == '量值' and (值 := _數(g[7])) is not None and ((看.叫(g[3]) if g[3] in 看.提過 else str(g[3])).split()[0].lower() in 查.用處的字('全部', '量和價錢的名字', '長度的名字')) and (倍 := _換成(單位, str(g[6]), 看)):
+            多少.append((值 * 倍, g))
         elif g[0] == '率' and (值 := _數(g[3])) is not None and (str(g[6])[:1] == 'k') and 是全部(g[4]) and (倍 := _同單位(單位, g[5], 看)):
             多少.append((值 * 倍, g))
         elif g[0] == '率' and (值 := _數(g[6])) is not None and (str(g[3])[:1] == 'k') and (g[5] in 看.提過) and 是全部(g[5]) and any((h[0] == '量' and h[3] == g[4] for h in 事們)):

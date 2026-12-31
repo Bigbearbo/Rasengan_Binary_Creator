@@ -249,7 +249,7 @@ def _整點後幾分(題: str, 問一題) -> str:
     時長們 = []
     if (m花 := re.search('(?i)\\bspends?\\s+([^.]+)', 餘)):
         花段 = m花[1]
-        if re.search('(?i)\\bminutes?\\b', 花段):
+        if re.search('(?i)\\bminutes?\\b', 花段) and (not re.search('(?i)\\bhours?\\b', 花段)):
             數們 = re.findall('(?<!\\w)(\\d+)(?!\\w)', 花段)
             if 數們:
                 時長們.extend((int(x) for x in 數們))
@@ -264,12 +264,12 @@ def _整點後幾分(題: str, 問一題) -> str:
     總 = str(偏移)
     if len(時長們) == 1 and 偏移 == 0:
         return 標.和(str(時長們[0]), '0') if 總 == '0' else ''
-    for d in 時長們:
+    for i, d in enumerate(時長們, 1):
         if 總 == '0':
             總 = str(d)
         else:
             總問 = 標.和(總, str(d))
-            if d is 時長們[-1]:
+            if i == len(時長們):
                 return 總問
             新總 = 標.問數(問一題, 總問)
             if not 新總:
