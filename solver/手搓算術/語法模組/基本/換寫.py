@@ -611,7 +611,10 @@ def 共用的名詞(句) -> list:
 
 def _是多數(字: str) -> bool:
     import 詞形, 文法部件
-    return (詞形.幹(字) or 字) != 字 or 字 in _動物同形()
+    return (詞形.幹(字) or 字) != 字 or 單複同形的(字)
+
+def 單複同形的(字: str) -> bool:
+    return 字 in _動物同形()
 
 @lru_cache(maxsize=1)
 def _動物同形() -> frozenset:

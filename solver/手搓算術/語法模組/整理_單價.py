@@ -19,7 +19,7 @@ def 每一次都是這個價(f, 有們, 表, 名, 看, 同名, 數得, 跟錢沒
     return 成 if 成 and (not 別的) and (not 買家 & 賣家) else []
 
 def 補(行們):
-    同價 = {d['代號'] for d in 取欄(行們, '歸') if d['哪種'] == '在哪' and d['值'].lower() in {'same price', 'same unit price', 'same price each'}}
+    同價 = {d['代號'] for d in 取欄(行們, '歸') if d['哪種'] == '什麼價' and d['值'].lower() in {'same price', 'same unit price', 'same price each'}}
     if not 同價:
         return []
     帳 = 指揮帳(行們)

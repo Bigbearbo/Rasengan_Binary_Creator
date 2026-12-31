@@ -1,5 +1,24 @@
 {
  "說明": "概念/排著.py 用（視窗opus5號 2026-12-27；從 排一排.json 搬來，改成一個字一個字，照基本行的原形比，不看排法）。懂一個字就加在那一格。",
+ "組成": [
+  "make",
+  "made",
+  "consist",
+  "consists"
+ ],
+ "接塊": [
+  "panel",
+  "plank",
+  "board",
+  "section"
+ ],
+ "雙方": [
+  "both"
+ ],
+ "邊側": [
+  "side",
+  "sides"
+ ],
  "隔著": [
   "apart",
   "separate",

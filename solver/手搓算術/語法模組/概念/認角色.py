@@ -229,8 +229,35 @@ def _用處(字: str):
     from 基本.查 import 字的用處
     return 字的用處(字)
 
+def _空了幾份(題: str) -> str:
+    from . import 其餘幾個 as 群
+    句們, 數們, 問 = 讀數(題)
+    if len(數們) != 2 or not 問[0]:
+        return ''
+    全, 每 = 數們
+    if 全.句 >= 每.句 or 每.句 >= len(句們) - 1 or (not 全.名) or (not 每.值) or (not _同(每.名, 問[0])):
+        return ''
+    句 = 句們[每.句]
+    料 = 群._讀(句)
+    段 = 群._哪一段(句, 料)
+    if not 段 or 段[2] != 全.名 or (not 群._每在這小句(句, 料, 段)) or (每.起 < 段[1]):
+        return ''
+    是 = {v['號'] for v in 料['動'] if v['原形'] == 'be' and int(v['位']) < 段[0]}
+    主 = {r['誰'] for r in 料['角'] if r['角色'] == '主' and r['號'] in 是}
+    樣 = {r['誰'] for r in 料['角'] if r['角色'] == '樣' and r['號'] in 是}
+    箱 = [t for t in 料['詞'] if t['號'] in 主 and t['原形'] == 全.名]
+    if len(箱) != 1:
+        return ''
+    前 = [w for w in 料['字'] if int(w['位']) < int(箱[0]['位'])]
+    後 = [w for w in 料['字'] if int(箱[0]['位']) < int(w['位']) < 段[0]]
+    if None not in 群._說過幾個(料, 全.名, 段[:2]) and (not (前 and '沒說幾個' in _用處(前[-1]['原形']))):
+        return ''
+    if 後 and 後[0]['號'] in 樣 and ('裡面沒東西' in _用處(後[0]['原形'])):
+        return f'{全.名} 空了幾個沒說，不知道其餘有幾個'
+    return ''
+
 def 少了什麼(題: str) -> str:
-    if 題.isascii() and (少 := (_那天沒說(題) or _有一些沒說幾個(題))):
+    if 題.isascii() and (少 := (_那天沒說(題) or _有一些沒說幾個(題) or _空了幾份(題))):
         return 少
     if not 題.isascii() or not (_有('固定費', 題) or _有('後面那段', 題)):
         return ''

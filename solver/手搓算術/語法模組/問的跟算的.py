@@ -168,7 +168,7 @@ def _地方不同(身, 問, 表, r) -> str:
             return f"問的是 {外面[0].rstrip('?')}，算的是裡面的"
     if (m := re.search('(?i)\\b(?:in|inside|on|at) the other ([a-z]+)\\b', 問)):
         另 = [s for s in 身 if re.search(f'(?i)\\b(?:another|other|second) {m[1]}\\b', s)]
-        if 另 and (not any((re.search('\\d', s) for s in 另))):
+        if 另 and (not any((re.search('\\d', s) or any((d['怎麼跟'] == '倍' for d in __import__('螺旋語').取欄(__import__('接基本行').基本行(s), '數'))) for s in 另))):
             return f'另一個 {m[1]} 有多少，題目沒說'
     return ''
 

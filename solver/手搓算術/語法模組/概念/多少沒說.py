@@ -87,8 +87,9 @@ def _費用(描述們: list, 料們: list) -> tuple:
 def _其餘幾個(描述們: list, 料們: list) -> tuple:
     from 基本.查 import 用處的字
     for 句, 料 in zip(描述們, 料們):
-        群 = {d['原形'] for u in 料['用處'] if u['哪種'] == '其餘' for d in 料['詞'] if int(d['位']) == int(u['位']) + len(u['原字']) + 1 and d['單複'] == '多'}
-        if 群 and any((u['哪種'] == '每一個' and 0 <= int(o['位']) - int(u['位']) - len(u['原字']) <= len(' of the ') for u in 料['用處'] for o in 料['用處'] if o['哪種'] == '其餘')) and (not any((n['值'].isdigit() and n['跟'] == d['號'] and (d['單複'] == '多') for x in 料們 for d in x['詞'] if d['原形'] in 群 for n in x['數']))):
+        有位 = [u for u in 料['用處'] if u['位']]
+        群 = {d['原形'] for u in 有位 if u['哪種'] == '其餘' for d in 料['詞'] if d['位'] and int(d['位']) == int(u['位']) + len(u['原字']) + 1 and (d['單複'] == '多')}
+        if 群 and any((u['哪種'] == '每一個' and 0 <= int(o['位']) - int(u['位']) - len(u['原字']) <= len(' of the ') for u in 有位 for o in 有位 if o['哪種'] == '其餘')) and (not any((n['值'].isdigit() and n['跟'] == d['號'] and (d['單複'] == '多') for x in 料們 for d in x['詞'] if d['原形'] in 群 for n in x['數']))):
             return (句, '其餘的有幾個，題目沒說')
     些 = None
     for 句, 料 in zip(描述們, 料們):

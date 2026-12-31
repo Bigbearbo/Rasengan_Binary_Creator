@@ -696,7 +696,7 @@ def _剩下要做(原):
     return _抄(原, 新文, list(range(len(原)))) if len(新文) == len(原) and 新文[k].pos_ == 'VERB' else None
 
 def _又幾個什麼樣(原):
-    們 = [t.i for t in 原[3:-1] if t.pos_ == 'VERB' and 原[t.i - 1].like_num and (原[t.i - 2].text.lower() in ('and', ',', 'but', 'with')) and _過去分詞(t.text.lower()) and (原[t.i + 1].pos_ == 'NOUN') and any((k.lower_ == 原[t.i + 1].lower_ and any((x.like_num for x in 原[max(0, k.i - 3):k.i])) for k in 原[:t.i - 1]))]
+    們 = [t.i for t in 原[3:-1] if t.pos_ == 'VERB' and 原[t.i - 1].like_num and (原[t.i - 2].text.lower() in ('and', ',', 'but', 'with')) and _過去分詞(t.text.lower()) and (原[t.i + 1].pos_ == 'NOUN') and any((k.lower_ == 原[t.i + 1].lower_ and any((x.like_num for x in 原[max(0, k.i - 3):k.i])) and (not (原[k.i - 1].pos_ == 'VERB' and 原[k.i - 1].dep_ != 'amod')) for k in 原[:t.i - 1]))]
     if not 們:
         return None
     新文 = _剖好(''.join(('red' + t.whitespace_ if t.i in 們 else t.text_with_ws for t in 原)))

@@ -713,6 +713,8 @@ def 花了錢卻沒人買(q: str) -> str:
     if not any((r[2] == '主' and r[3] in 人們 for r in 取(問行, '角'))):
         return ''
     沒花 = set(json.loads(Path(查.__file__).with_name('登記.json').read_text(encoding='utf-8'))['沒花錢的動作'])
+    from 概念 import 漲跌
+    已選券 = any((漲跌.挑一張券(s) for s in 題文正規.切句(q)[:-1]))
     價的, 碰的 = ([], [])
     for 句 in 題文正規.切句(q[:len(q) - len(問)].strip()):
         行 = 接基本行.基本行(句)
@@ -726,6 +728,8 @@ def 花了錢卻沒人買(q: str) -> str:
                     return ''
                 價的 += [叫.get(x[3], '') for x in 取(行, '角') if x[1] == k and x[2] == '主'] or ['']
             elif 色 == '受' and 誰 in 數的:
+                if 已選券 and 動.get(k) in 送 and 漲跌.是折扣(句) and any((a[1] == k and a[2] == '主' and 漲跌.是降的名字(叫.get(a[3], '')) for a in 取(行, '角'))):
+                    continue
                 碰的.append((動.get(k), 類.get(k), 叫.get(誰, '')))
     if 價的 and any((x[2] in 價的 or '' in (*價的, x[2]) for x in 碰的)) and all((v in 沒花 or v in 送 or c in ('有', '用錢換出去') for v, c, _ in 碰的)):
         return f"問花了多少，可是題目只說 {'、'.join(sorted({x[0] for x in 碰的 if x[0]}))}，沒有買也沒有付"

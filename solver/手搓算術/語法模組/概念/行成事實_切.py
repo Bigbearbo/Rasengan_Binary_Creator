@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
+from 基本.查 import 用處的字
 from .每一個裡面 import 字表
 
 def 切成幾段(寫, d) -> bool:
     料, 底, 物 = (寫.料, d['底號'].split('@')[0], d['物號'].split('@')[0])
     卡, 幾 = (料.詞.get(物, {}), 料.跟的數(底))
     中 = any((r['號'] == 物 and r['誰'] == 底 and ((r['角色'], r['寫的']) == ('帶', '變成幾份')) for r in 料.角))
-    if d['怎麼'] != '分成' or 幾 is None or (卡.get('單複') != '單' and (not 中)) or (卡.get('型別') in ('一群人', '容器', '錢', '人', '時間', '不明')) or (料.詞.get(底, {}).get('型別') in ('容器', '人', '一群人')):
+    if d['怎麼'] != '分成' or 幾 is None or (卡.get('單複') != '單' and (not 中)) or (卡.get('型別') in ('一群人', '容器', '錢', '人', '時間')) or (卡.get('型別') == '不明' and 卡.get('原形') not in 用處的字('說形狀')) or (料.詞.get(底, {}).get('型別') in ('容器', '人', '一群人')):
         return False
     if (一 := 料.跟的數(物)) is not None and 一['值'] != '1':
         return False

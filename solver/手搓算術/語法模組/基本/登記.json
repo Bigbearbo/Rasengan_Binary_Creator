@@ -2551,6 +2551,21 @@
   "oblige",
   "expect"
  ],
+ "後面接號碼的": [
+  "number",
+  "marker",
+  "row",
+  "lot",
+  "lane",
+  "track"
+ ],
+ "沒做成的動詞": [
+  "fail",
+  "refuse",
+  "forget",
+  "neglect",
+  "decline"
+ ],
  "先綁": [
   {
    "先後": 5,
@@ -2566,6 +2581,26 @@
    "先後": 9,
    "名": "被當成名詞的動詞",
    "會": "15 new dogs arrive：arrive 只能是動詞"
+  },
+  {
+   "先後": 9.1,
+   "名": "數後面是動作",
+   "會": "24 play soccer and 23 play basketball：23 個人在打球，不是 23 個籃球"
+  },
+  {
+   "先後": 9.2,
+   "名": "好幾個在做",
+   "會": "32 riders board, and …：board 是動作"
+  },
+  {
+   "先後": 9.3,
+   "名": "好幾個的名詞",
+   "會": "5 train rides a day：rides 是東西"
+  },
+  {
+   "先後": 9.4,
+   "名": "量後面的方向",
+   "會": "walks 220 meters east：east 是往哪邊，不是 220 個 east"
   },
   {
    "先後": 9.5,

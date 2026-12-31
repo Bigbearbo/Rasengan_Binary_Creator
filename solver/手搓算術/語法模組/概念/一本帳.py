@@ -925,6 +925,8 @@ def _先換(題: str, 問一題, 題文正規) -> str:
     帳 = _讀帳(身, 物, 問)
     if 帳.起句 and any((詞形.動詞原形(w) in {'want', 'need', 'see', 'like', 'require', 'cost', 'weigh'} for w in re.findall('[a-z]+', re.split('\\d', 帳.起句)[0]))):
         raise _不懂('說的不是有幾個')
+    if [x.量 for x in 帳.件們] == [('全',)] and re.search(f"\\b(?:{字式('其餘')})\\b", 身文):
+        raise _不懂('其餘是哪些以外的，沒說')
     if re.search('\\d+ [a-z]+ (?:away )?from\\b', 帳.起句) and '度量' in 文法部件.型別(進出._單(物.split()[-1])) and (not re.search('\\b(?:took|takes|got|bought|received|earned)\\b', 帳.起句)):
         raise _不懂('說的是多遠')
     if 帳.件們 == [] and 帳.末 is None and _有(_表['說一開始'], 問) and (not _是有(帳.起句)):

@@ -131,7 +131,11 @@ def 讀(句: str, 底: list) -> list:
     東西們 = {d['號'] for d in 語.取欄(底, '詞')}
     形容 = {m['修'].lower() for m in 語.取欄(底, '修') if m['號'] in 東西們}
     圈 = {'circle', 'loop'} & 這.原 or {'circular', 'closed'} & 形容 or ('around' in 這.原 and 這.有('圍著的東西'))
-    樣 = [*(['排著'] if 這.有('排著') else []), *(['一圈'] if 圈 else []), *(['隔著'] if 這.隔著() else []), *([頭] if 頭 else [])]
+    邊號 = {d['號'] for d in 語.取欄(底, '詞') if d['原形'] in 字表()['邊側']}
+    兩排 = any((d['跟'] in 邊號 and d['原字'].lower() in 字表()['雙方'] for d in 語.取欄(底, '數')))
+    if '個' in 種們 and '距' in 種們 and 這.有('每一') and 這.有('組成') and 這.有('接塊'):
+        行們[行們.index(種們['個'])] = 語.改(種們['個'], 種='段')
+    樣 = [*(['雙排'] if 兩排 else []), *(['排著'] if 這.有('排著') else []), *(['一圈'] if 圈 else []), *(['隔著'] if 這.隔著() else []), *([頭] if 頭 else [])]
     if not {*樣} - {'兩頭都有', '兩頭都沒有', '只有一頭'} and (not {*種們} - {'個', '相鄰'}):
         return []
     讀過 = sorted({w for 類 in ('排著', '隔著', '頭尾', '沒有', '圍一圈') for w in 這.有(類)})
@@ -144,6 +148,8 @@ def _讀問(這: _句) -> list:
     表, 片 = (字表(), 這.片)
     if [k for k in 這.數 if 片[k].字 not in ('one', 'two')]:
         return []
+    if any((p.原 in 表['每一'] and q.原 in 表['邊側'] for p, q in zip(片, 片[1:]))):
+        return [語.行('求間隔', '每排個', '', '', '', '')] if 片[0].字 == 'how many' else []
     if any((p.原 in 表['每一'] and k + 1 < len(片) and (片[k + 1].種 == '詞') for k, p in enumerate(片))) and (not 這.隔著()) and (not 這.頭尾()):
         return []
     首 = 片[0].字 if 片 else ''
@@ -222,6 +228,8 @@ def 補(行們: list, 回條們=()) -> list:
         if 段 is None or '全' not in 有 or '距' in 有 or (段 < 1):
             return 不會('段數或全長，沒說')
         return 好(有['全'] / 段, f"{有['全']} ÷ {段} 段")
+    if '雙排' in 樣 and '一圈' in 樣:
+        return 不會('兩圈的周長是不是一樣沒說')
     if '個' in 有 or '全' not in 有 or '距' not in 有:
         return 不會('要全長和間距才知道有幾個')
     段 = 有['全'] / 有['距']
@@ -229,4 +237,6 @@ def 補(行們: list, 回條們=()) -> list:
         return 不會('全長不是剛好幾段')
     if not 樣 & {'一圈', '只有一頭', '兩頭都沒有', '兩頭都有'}:
         return [語.行('不懂', 我, 題目沒說('題目沒說兩頭有沒有'), '')]
+    if '雙排' in 樣 and 問 == '個':
+        return 好((段 + 差) * 2, f'每排 {段} 段，兩頭調整 {差} 個，共兩排')
     return 好(段 + 差, f"{段} 段，{('兩頭都有，多一個' if 差 == 1 else '兩頭都沒有，少一個' if 差 else '圍一圈（只有一頭），剛好')}")

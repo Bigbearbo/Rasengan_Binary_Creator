@@ -358,7 +358,7 @@ def 換問句(問句: str) -> list:
             句 = 句.format(**格)
             return [句[0].upper() + 句[1:]] if 句 else []
     return []
-_寫法 = [(re.compile('(?<![A-Za-z])(?:∆|△|Δ) ?([A-Z]{3})\\b'), 'triangle \\1'), (re.compile('\\b(triangle [A-Z]{3}) ?[~∼] ?(triangle [A-Z]{3})\\b'), '\\1 is similar to \\2'), (re.compile('\\b([A-Z]{2}) = (?=\\d)'), '\\1 is '), (re.compile('(\\bA similar ([a-z]+) [^.?]*\\. What (?:is|was)) its (area|perimeter|volume)\\b'), '\\1 the \\3 of the similar \\2'), (re.compile('\\b(the (?:larger|smaller|bigger|new|enlarged|original)) square (?=[a-z]+\\b)'), '\\1 ')]
+_寫法 = [(re.compile('(?<![A-Za-z])(?:∆|△|Δ) ?([A-Z]{3})\\b'), 'triangle \\1'), (re.compile('\\b(triangle [A-Z]{3}) ?[~∼] ?(triangle [A-Z]{3})\\b'), '\\1 is similar to \\2'), (re.compile('\\b([A-Z]{2}) = (?=\\d)'), '\\1 is '), (re.compile('(\\bA similar ([a-z]+) [^.?]*\\. What (?:is|was)) its (area|perimeter|volume)\\b'), '\\1 the \\3 of the similar \\2'), (re.compile('\\b(the (?:larger|smaller|bigger|new|enlarged|original)) square (?!(?:in|is|was|has|if|and|after|that|with|than|be)\\b)(?=[a-z]+\\b)'), '\\1 ')]
 
 def 照題(題: str) -> str:
     新 = re.sub("\\b([Tt]he) ([a-z]+)'s shadow\\b", '\\1 shadow of the \\2', 題)

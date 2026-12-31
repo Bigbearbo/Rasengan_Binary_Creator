@@ -27,7 +27,7 @@ def 問淨(文: str) -> bool:
 
 def 做了什麼(文: str) -> list:
     m = re.fullmatch("(?:[A-Za-z']+ ){1,3}(?:also |then )?(?:makes?|made|bakes?|baked|draws?|drew|grows?|grew|sells?|sold|builds?|built|knits?|knitted|sews?|sewed|paints?|painted)(?: a total of)? (?P<樣>(?:\\d+|some|several) [^$]+)", 文.rstrip('. '))
-    樣們 = [re.fullmatch("(?:(?P<幾>\\d+)|some|several) (?P<物>[a-z][a-z'-]*(?: (?!and\\b|or\\b|of\\b|for\\b|to\\b|in\\b|at\\b|on\\b|with\\b|each\\b)[a-z][a-z'-]*){0,2})", x) for x in re.split(',? and |, ', m['樣'])] if m else []
+    樣們 = [re.fullmatch("(?:(?P<幾>\\d+)|some|several) (?P<物>[a-z][a-z'-]*(?: (?!and\\b|or\\b|of\\b|for\\b|to\\b|in\\b|at\\b|on\\b|with\\b|each\\b)[a-z][a-z'-]*){0,2}(?: of [a-z]+)?)", x) for x in re.split(',? and |, ', m['樣'])] if m else []
     return [(x['幾'] or '', x['物']) for x in 樣們] if all(樣們) else []
 
 def 各花多少(文: str) -> list:
@@ -46,7 +46,7 @@ def 拆賺了(文: str) -> tuple:
 def 對上價目(行們: list) -> list:
     import 螺旋語 as 語
     價們 = {d['物'] for d in 語.取欄(行們, '單價')}
-    出 = [語.行('單上', d['物'], d['幾個'], '', '') if 語.種類(x) in ('送掉', '做了幾個') and (d := 語.拆(x)[1]) and (語.種類(x) == '做了幾個' or d['物'] in 價們) else x for x in 行們]
+    出 = [語.行('單上', d['物'], d['幾個'], d.get('論', ''), '') if 語.種類(x) in ('送掉', '做出幾個') and (d := 語.拆(x)[1]) and (語.種類(x) == '做出幾個' or d['物'] in 價們) else x for x in 行們]
     for i, x in enumerate(出):
         if 語.種類(x) == '單上' and (字們 := 語.拆(x)[1]['物'].split())[-1:] in (['one'], ['ones']):
             像 = [k for k in 價們 if set(字們[:-1]) and set(字們[:-1]) <= set(k.split()[:-1])]

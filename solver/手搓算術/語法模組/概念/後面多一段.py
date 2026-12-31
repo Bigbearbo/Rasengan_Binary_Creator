@@ -3,7 +3,8 @@ from __future__ import annotations
 import re
 import 接基本行
 import 螺旋語 as 語
-from 基本.查 import 字的用處
+from 基本.查 import 字的用處, 用處的字
+from 形狀的邊 import 形狀們
 _不變 = {'same', 'unchanged'}
 _原來 = re.compile('(?P<前>\\bas (?:long|wide|tall|high|deep)) as (?:before|when\\b[^.,]*|it (?:was|used)\\b(?! (?:to be )?(?:long|wide|tall|high|deep)\\b)[^.,]*|(?:its|the) (?:original|old|resting|first|starting) [a-z]+(?: [a-z]+)?)(?=[.,])')
 
@@ -110,6 +111,8 @@ def 拿掉(句: str) -> str:
         起, 尾 = (頭 + m.start(), 句[頭 + m.start():])
         後 = [d for d in 動們 if int(d['位']) > 起]
         if not _沒有別的數(行, 起) or (not 後 and m['接'] != 'leaving' and (not m['接'].startswith('and'))):
+            continue
+        if any((int(d['位']) > 起 and d['原形'] in 形狀們 for d in 語.取欄(行, '詞'))) or any((int(d['位']) > 起 and d['修'].lower() in 用處的字('說形狀') for d in 語.取欄(行, '修') if d['位'])):
             continue
         為了 = m['接'] in ('so that', 'so', 'to', 'in order to') and 後 and all((d['情形'] in ('不知道', '沒做', '能') for d in 後)) and (not (m['接'] == 'to' and (後[0]['原形'] == 'be' or int(後[0]['位']) != 頭 + m.end())))
         沒變 = m['接'] in ('while', 'keeping', 'leaving', 'and left', 'and kept') and {*re.findall('[a-z]+', 尾)} & _不變 and (not _別種大小(尾))

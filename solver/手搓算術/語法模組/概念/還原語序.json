@@ -106,6 +106,38 @@
    "un"
   ],
   [
+   "\\boriginal (?:stock|supply|inventory)\\b(?= (?:in|on|at|during|yesterday|today)\\b|[.,])",
+   "original number"
+  ],
+  [
+   "(?<=[a-z]),? (?:without (?:exceeding|going over|breaking|passing) (?:the|its|this|that|his|her) (?:weight )?(?:limit|maximum|capacity|budget)|after (?:joining|signing up|entering|paying the (?:[a-z]+ )?fee))\\?$",
+   "?"
+  ],
+  [
+   "\\bcontains only (?=[a-z]+ and [a-z]+ [a-z]+ in (?:a|the) ratio\\b)",
+   "contains "
+  ],
+  [
+   "\\b((?:minutes|hours|time) on) one (?=[a-z]+(?: [a-z]+)?[.,?])",
+   "\\1 a "
+  ],
+  [
+   "\\b((?:[Hh]alf|\\d+/\\d+|\\d+(?:%| percent)) of (?:the|a|an|his|her|its|their) (?:[\\d]+-[a-z]+ )?[a-z]+ on) one (?=[a-z]+(?: [a-z]+)?[.,?])",
+   "\\1 a "
+  ],
+  [
+   "\\b((?:minutes|hours|minutes [^.?]*\\bspend|how long [^.?]*\\bspend|(?:spends?|spent) (?:[Hh]alf|\\d+/\\d+|\\d+(?:%| percent)) of the [a-z]+)) on (?=[a-z]+ing[.,?])",
+   "\\1 "
+  ],
+  [
+   "\\b([Ii]t|[Tt]he [a-z]+) already carries\\b",
+   "\\1 is already carrying"
+  ],
+  [
+   "\\bHow many additional (?=[a-z\\d.-]+(?: [a-z]+)? can\\b)",
+   "How many more "
+  ],
+  [
    "\\b(go|goes) missing\\b",
    "are lost"
   ],
@@ -440,11 +472,19 @@
    "There are {幾} {物}. The number {倍} {每}"
   ],
   [
-   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of (?:an?|the|his|her|its|their) (?P<幾><數>)-(?P<單>ounce|gallon|liter|cup|pint|quart|pound|gram|kilogram|milliliter) (?:bottle|jar|can|jug|bag|box|carton|sack|barrel|tank|pitcher|package|block|tub|bucket) of (?P<物><詞>)(?P<尾>.*)",
+   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of (?:an?|the|his|her|its|their) (?P<幾><數>)-(?P<單><量單>) [a-z]+ of (?P<物><詞>)(?P<尾>.*)",
    "There are {幾} {單}s of {物}. {前} of the {物}{尾}"
   ],
   [
-   "(?P<前><誰> (?!needs?\\b)[a-z]+ <份>) of (?P<幾><數>) (?P<物><詞>)(?P<尾>.*)",
+   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of (?:an?|the|his|her|its|their) 1-(?P<單>minute|hour|day) (?P<物><詞>)(?P<尾>.*)",
+   "A {物} lasts 1 {單}. {前} of the {物}{尾}"
+  ],
+  [
+   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of (?:an?|the|his|her|its|their) (?P<幾><數>)-(?P<單>minute|hour|day) (?P<物><詞>)(?P<尾>.*)",
+   "A {物} lasts {幾} {單}s. {前} of the {物}{尾}"
+  ],
+  [
+   "(?P<前><誰> (?!needs?\\b)(?:must [a-z]+|[a-z]+) <份>) of (?P<幾><數>) (?:possible |available )?(?P<物><詞>)(?P<尾>.*)",
    "There are {幾} {物}. {前} of the {物}{尾}"
   ],
   [
@@ -452,11 +492,11 @@
    "{誰} has {幾} dollars. {誰|那} {動} {份} of the money{尾}"
   ],
   [
-   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of an? (?:basket|crate|box|bag|jar|carton|bowl|tray|pile|bunch|sack|tub|bucket|batch|collection) of (?P<幾><數>) (?P<物><詞>)(?P<尾>.*)",
+   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of an? [a-z]+ of (?P<幾><數>) (?P<物><詞>)(?P<尾>.*)",
    "There are {幾} {物}. {前} of the {物}{尾}"
   ],
   [
-   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of the (?P<物><詞>) (?:from|in) an? (?P<幾><數>)-(?P<單>ounce|gallon|liter|cup|pint|quart|pound|gram|kilogram|milliliter) (?:shipment|load|batch|bag|box|sample|pile|delivery|container)(?P<尾>.*)",
+   "(?P<前>(?P<誰><誰>) (?P<動>[a-z]+) <份>) of the (?P<物><詞>) (?:from|in) an? (?P<幾><數>)-(?P<單><量單>) [a-z]+(?P<尾>.*)",
    "There are {幾} {單}s of {物}. {前} of the {物}{尾}"
   ],
   [

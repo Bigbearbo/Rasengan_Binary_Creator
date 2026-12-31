@@ -74,12 +74,25 @@ def _是數字(字: str) -> bool:
     import 數詞
     return 字[:1].isdigit() or 字.lower().split('-')[0] in {*數詞.整數詞(), 'hundred', 'thousand'}
 
+def _付掉的(字: list, 別處: set, 幹) -> str:
+    from 詞形 import 動詞原形
+    付 = 查.動作是('付錢')
+    起 = next((i for i, w in enumerate(字) if i > 1 and w in ('for', 'on') and (字[i - 1].startswith('$') or 幹(字[i - 1]) == 'dollar')), 0)
+    尾 = 字[起 + 1:] if 起 else []
+    if not 尾 or not 別處 & {*map(幹, 查.用處的字('其餘'))} or (not any(((動詞原形(w) or w) in 付 for w in 字[:起]))):
+        return ''
+    if any((_是數字(w) or 查.字的用處(w) - {'指前面那個'} or (幹(w) in 別處 and 幹(w) != 'the') for w in 尾)):
+        return ''
+    return ' '.join(字[:起]) + '.'
+
 def _切尾(句: str, 別處: str, 問句: str) -> str:
     import re
     import 詞形
     from 文法部件 import 型別
     幹 = lambda w: 詞形.幹(w.strip(",.?'").lower()) or w.strip(",.?'").lower()
     字 = 句.rstrip('.').split(' ')
+    if 句.endswith('.') and (短 := _付掉的(字, {幹(w) for w in 別處.split()}, 幹)):
+        return 短
     數位 = [i for i, w in enumerate(字) if _是數字(w)]
     if not 句.endswith('.') or not 數位 or ',' in ' '.join(字[數位[-1]:]):
         return ''

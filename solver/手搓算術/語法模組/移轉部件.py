@@ -16,7 +16,7 @@ from 讀者寫行 import 一句, 數字
 數得出幾個 = ('幾個', '其中', '省略', '除了', '倍', '幾成')
 可以少 = ('沒有跟到東西', '可是沒有東西', '沒進任何一件事')
 只是想的說的 = {'verb.cognition', 'verb.communication', 'verb.emotion'}
-在比 = {'than', 'each', 'every', 'per', 'average'}
+在比 = {'than', 'each', 'every', 'per', 'average', 'plus', 'minus'}
 
 def 是收錢的(字: str) -> bool:
     from 思考迴圈_價目 import _收錢人

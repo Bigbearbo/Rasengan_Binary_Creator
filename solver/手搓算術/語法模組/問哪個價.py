@@ -3,6 +3,7 @@ import re
 from collections import namedtuple
 from functools import lru_cache
 import 題文正規
+import 文法部件
 import 詞形
 from 事實種類 import 分不清
 from 概念.價錢 import _主線, 一筆錢, 向, 字表
@@ -18,6 +19,9 @@ def _方向(w: str) -> str:
         return v
     原 = 詞形.動詞原形(w) or w
     return 向(原, True) if 原 != w or any((w in _主線()[k] for k in ('升', '使升', '降', '使降'))) else ''
+
+def _是名字(文: str) -> set:
+    return {w for w in re.findall('\\b(?:an?|the|each|\\d+) ([a-z]+)\\b', 文) if 詞形.動詞原形(w) not in (None, w) and 文法部件.型別(w)}
 
 def _說哪個(段: str) -> str:
     字們 = re.findall('[a-z]+', 段)
@@ -52,13 +56,14 @@ def 讀(問: str):
         if re.search(f'\\b(?:{字})\\b', 文):
             哪們.add(是)
             文 = re.sub(f'\\b(?:{字})\\b', ' ／ ', 文)
+    名們 = _是名字(文)
     幾, 向們, 物, 前 = ([], set(), [], '')
     for w in re.findall("[a-z'-]+|\\d+|／", 文):
         if w.isdigit() or (w in _數 and w != 'one'):
             幾.append(int(w) if w.isdigit() else _數[w])
         elif w == '／' or w in _空字 or (w in _拿 and re.search('\\boff\\b', 文)):
             pass
-        elif (v := _方向(w)):
+        elif w not in 名們 and (v := _方向(w)):
             向們.add(v)
         elif not 物 or 前 == '物':
             物.append(w)
@@ -131,7 +136,7 @@ def 照題(題: str) -> str:
         return 題
     if (m := (_有稅.match(前們[-1]) if 'tax' in 問 else None)):
         前們, 問 = ([*前們[:-1], m['頭'] + '.', f"The price rises by {m['成']}."], re.sub('(?:\\bthe )?(?:\\bsales )?\\btax\\b', 'the increase', 問))
-    elif re.search('(?i)\\btax', 題) or not re.search('\\d+(?:\\.\\d+)?(?:%| percent)|\\bhalf\\b|\\$\\d', 描) or (not any((_方向(w) for w in re.findall('[a-z]+', 描.lower())))):
+    elif re.search('(?i)\\btax', 題) or not re.search('\\d+(?:\\.\\d+)?(?:%| percent)|\\bhalf\\b|\\$\\d', 描) or (not any((_方向(w) for w in {*re.findall('[a-z]+', 描.lower())} - _是名字(描.lower())))):
         return 題
     if not (看 := 讀(問)) or (看.物 and (not _說過(看.物, 描) or 一筆錢(看.物.split()[-1]) == '是')):
         return 題

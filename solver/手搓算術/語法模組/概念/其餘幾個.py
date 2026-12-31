@@ -249,13 +249,26 @@ def 問那一群含依據(描述們: list, 帳: list, 問: str, 原句們=None) 
     if len(候選) != 1:
         return (描述們, 問, [])
     哪, 群 = 候選[0]
-    整 = 群 and next((m for s in 描述們 if (m := re.search(f"^(?:(?:An?|The) (?P<主>[a-z]+(?: [a-z]+)*?) (?:has|had|contains|consists of|is made of) |There (?:are|were) )?{全} {群['名']}\\b", s, re.I))), None)
+    import 數詞
+    全字 = next((w for w, x in 數詞.整數詞().items() if str(x) == 全), 全)
+    整 = 群 and next((m for s in 描述們 if (m := re.search(f"^(?:(?:An?|The) (?P<主>[a-z]+(?: [a-z]+)*?) (?:has|had|contains|consists of|is made of) |There (?:are|were) )?(?:{全}|{全字}) (?:[a-z]+ )?{群['名']}\\b", s, re.I))), None)
     if not 整 or any((re.search('\\d', s) and 群['名'].rstrip('s') not in s for s in 描述們)):
         return (描述們, 問, [])
     原描述 = 描述們
     if 整['主'] and (not any((re.search('(?i)\\b(?:he|she|it|they)\\b', s) for s in (*描述們, 問)))) and (not re.search(f"\\b{整['主']}\\b", 問)) and re.fullmatch(f"(?:An?|The) {整['主']} (?:has|had) {全} {群['名']}\\.", 整.string, re.I):
         描述們 = [f"There are {全} {群['名']}." if s == 整.string else s for s in 描述們]
-    m = re.match('^How many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|were) (?:there )?(?:in|on|inside|aboard) (?P<哪>.+?)(?: in all| in total| altogether| combined)?\\?$', 問)
+    讀法 = 問
+    if ' by ' in 問 and 群['段'].strip():
+        料 = _讀(問)
+        動們 = {v['原形'] for v in _讀(整.string)['動']}
+        for 角 in 料['角']:
+            if 角['角色'] != '主' or 角['寫的'] != '被動' or 角['依據'] != 'by':
+                continue
+            動 = next((v for v in 料['動'] if v['號'] == 角['號'] and v['原形'] in 動們), None)
+            if 動:
+                讀法 = 問.replace(f"{動['原字']} {角['依據']} ", 'in ', 1)
+                break
+    m = re.match('^How many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|were) (?:there )?(?:in|on|inside|aboard) (?P<哪>.+?)(?: in all| in total| altogether| combined)?\\?$', 讀法)
     if not m:
         return (描述們, 問, [])
     新問 = f"How many {m['物']} are there in all?"
@@ -270,14 +283,17 @@ def 問那一群含依據(描述們: list, 帳: list, 問: str, 原句們=None) 
         return ([段[0].upper() + 段[1:]], 新問, [句 for 句 in 略去 if 句])
     return (描述們, 問, [])
 _別的 = re.compile('(?P<前>\\b(?:and |[a-z]+ ))(?P<片>(?:all )?(?:of )?(?:the |his |her |their )?(?:other|remaining) (?P<物>[a-z]+)|(?:all )?(?:of )?the others)(?= (?:into|onto|in|on|to|at|for|away|aside|out|off|inside|outside)\\b|[.,])')
+_剩 = re.compile('(?:^|(?P<前>(?<! of) ))[Ww]hat(?:ever)? (?:(?:is|was) left(?: over)?|remain(?:s|ed)|(?:he|she|it|they|[A-Z][a-z]+) (?:has|had|have) left(?: over)?)(?! (?:of|in|on|from|after)\\b)(?=[ .,])')
 
 def 就是其餘(題: str) -> str:
     import 題文正規
     import 詞形
     from 基本.查 import 字式
-    if not 題.isascii() or not re.search('\\b(?:other|others|remaining)\\b', 題):
+    if not 題.isascii() or not re.search('(?i)\\b(?:other|others|remaining|what|whatever)\\b', 題):
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
+    if (新 := [_剩.sub(lambda m: f"{m['前']}the rest" if m['前'] else 'The rest', s) for s in 身]) != 身:
+        身, 題 = (新, ' '.join([*新, 問]))
     for i, 句 in enumerate(身):
         m = _別的.search(句)
         if not m or len(_別的.findall(句)) > 1 or re.search(f"\\b(?:{字式('每一個')})\\b", 句):

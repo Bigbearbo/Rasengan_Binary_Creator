@@ -155,6 +155,7 @@ class 趟:
         self.號, self.主, self.類, self.量, self.速, self.同長, self.加, self.差, self.流, self.地, self.動, self.每時, self.比, self.花, self.週幾, self.週數, self.每個 = (號, 主, 類, {}, None, None, [], None, None, set(), set(), None, None, False, None, None, None)
         self.共 = {}
         self.哪幾筆 = set()
+        self.再 = 0
         self.一起做 = None
         self.合組 = None
 
@@ -277,7 +278,7 @@ def _同一件(甲, 乙) -> bool:
     return bool(原(甲) & 原(乙)) or 原(乙) <= {'spend', '花'}
 
 def _又說一次(f, 事們, 角色) -> bool:
-    if f[0] != '比做量' or f[3] == f[5] or (not re.fullmatch('-?[\\d./]+', str(f[8]))):
+    if f[0] != '比做量' or f[3] == f[5] or {'再多', '再少'} & {*性質(f)} or (not re.fullmatch('-?[\\d./]+', str(f[8]))):
         return False
     import 詞形
     from 事實_比較 import 化
@@ -465,7 +466,7 @@ def _比誰那趟(趟們, f) -> list:
     _, _, _, _, 動, 乙, 單位 = f[:7]
     乙動 = 性質(f).get('事') or 動
     種 = _比哪種.get(單位.lower()) or ('速' if re.search('(?i)mph|kph|/h|per', 單位) else _單位(單位)[0])
-    return [t for t in 趟們 if t.主 == 乙 and t.類 in ('走', '做', '事', '停') and _同動作(t.動, {乙動.lower()}) and (種 in t.量 or (種 == '長' and t.速 and (t.速[0] == '長')) or (種 == '速' and t.速))]
+    return [t for t in 趟們 if t.主 == 乙 and t.類 in ('走', '做', '事', '停') and _同動作(t.動, {乙動.lower()}) and (種 in t.量 or (t.速 and t.速[0] == 種) or (種 == '速' and t.速))]
 
 def _比一趟(趟們, f, 開):
     _, 號, _, 甲, 動, 乙, 單位, 型, 值 = f[:9]
@@ -486,6 +487,8 @@ def _比一趟(趟們, f, 開):
     else:
         t.量[種] = '比'
     t.比 = (種, _名(底, 種), 型, F(值) * (倍 if 型 == '差' else 1))
+    if (再 := __import__('事實_比物').再差(f)):
+        t.再 = F(再) * (1 if 種 == '速' else 倍)
 
 def _速倍(單位):
     w = 單位.lower()
@@ -649,6 +652,10 @@ class _做(一種):
                 種, 底, 型, 值 = d.比
                 量.setdefault(底, None)
                 量[_名(d, 種)] = None
+                if d.再:
+                    量[f'{_名(d, 種)}份'] = None
+                    簿.寫('比較', None, 0, f'{_名(d, 種)}份', 底, '公尺', 型, 值)
+                    底, 型, 值 = (f'{_名(d, 種)}份', '差', d.再)
                 簿.寫('比較', None, 0, _名(d, 種), 底, '公尺', 型, 值)
             if d.差:
                 量.setdefault(_名(d, '時'), None)
@@ -820,7 +827,7 @@ def 合起來和比(f, 看) -> tuple:
     做的人 = lambda g: {*g[3].split('+')} if g[0] == '做量' else {g[3], g[5]}
     同 = [g for g in 全 if 做的人(g) == 做的人(f) and _同動作({g[4].lower()}, {f[4].lower()})]
     共 = [g for g in 同 if g[0] == '做量' and '合計' in 看.角色(g) and 寫明(g[6])]
-    比 = [g for g in 同 if g[0] == '比做量' and (not 性質(g).get('底數')) and 寫明(g[8])]
+    比 = [g for g in 同 if g[0] == '比做量' and (not {'底數', '再多', '再少'} & {*性質(g)}) and 寫明(g[8])]
     if len(做的人(f)) != 2 or len(共) != 1 or len(比) != 1 or (比[0][6].lower() not in ('far', '同', 共[0][5].lower())):
         return ()
     return () if any((g[0] == '做量' and g[3] in 做的人(f) and (幾號(g) < max(幾號(共[0]), 幾號(比[0]))) and _同動作({g[4].lower()}, {f[4].lower()}) for g in 全)) else (共[0], 比[0])
@@ -1218,6 +1225,8 @@ class 比做量(_做):
 
     def 變成(self, f, 看):
         種, 號, t, 主, 動, 乙, 單位, 型, 值 = f[:9]
+        if (再 := __import__('事實_比物').再差(f)):
+            return self._再加減(f, 再, 看)
         if (底數 := 性質(f).get('底數')):
             from 事實_比較 import 從數算
             return [['做量', 號, t, 主, 動, 單位, 從數算(底數, 型, 值)]] if not {'x', '-x'} & {str(值)} else [f]
@@ -1272,6 +1281,18 @@ class 比做量(_做):
             raise 分不清(f"{看.叫(乙)} {動} 了多少{('有好幾筆' if len(中) > 1 else '沒說清楚')}，算不出 {看.叫(主)} 的")
         (型, 值), 底 = (化(型, 值), F(中[0][1]))
         return [['做量', 號, t, 主, 動, 中[0][0] if 單位 == '同' or ('·' in 中[0][0] and '·' not in 單位 and ('·of·' not in 中[0][0])) else 單位, str(底 + F(值) if 型 == '差' else 底 * F(值))]]
+
+    def _再加減(self, f, 再: str, 看) -> list:
+        光倍 = [x for x in f if not (isinstance(x, (list, tuple)) and x[0] == '性質' and (x[1] in ('再多', '再少')))]
+        出 = self.變成(光倍, 看)
+        if 出 == [光倍]:
+            return [f]
+        g = 出[0] if len(出) == 1 else ['']
+        if g[0] == '做量' and g[3] == f[3] and re.fullmatch('[\\d./]+', str(g[6])) and (F(g[6]) + F(再) >= 0):
+            return [[*g[:6], str(F(g[6]) + F(再)), *g[7:]]]
+        if g[0] == '移轉' and isinstance(g[6], list):
+            return [[*g[:6], ['算', '差', g[6], 再], *g[7:]]]
+        raise 分不清('幾倍再加減，算不出是從哪個數算起')
 
     def _照搬的算(self, f, 日, 看) -> list:
         import 詞形
@@ -1352,6 +1373,8 @@ class 比做量(_做):
             if not 中 or (len(中) != len(全) and 種 == '長'):
                 return (None, f'{看.叫(誰)} {動} 了多少沒說清楚')
             出.append('(' + ' + '.join((_名(t, 種) for t in 中)) + ')')
+        if (再 := __import__('事實_比物').再差(要)):
+            出[0] = f'({出[0]} - ({F(再) * 倍}))'
         出 = 出[::-1] if str(要[8]).startswith('-') else 出
         return (f'({出[0]} - {出[1]}) / ({倍})' if 要[7] == '差' else f'{出[0]} / {出[1]}', '')
 
@@ -1874,7 +1897,7 @@ class 做率(_做):
         import 看表
         帳 = 看表.指揮帳(行們)
         們 = [f for f in 帳.事實 if f[0] in ('做量', '做率')]
-        單 = {_單位(w)[0]: w for f in 們 for w in f[5:-1] if _單位(w)[0] in ('長', '時')} if len({_單位(w) for f in 們 for w in f[5:-1] if _單位(w)[0] == '長'}) == 1 else {}
+        單 = {_單位(w)[0]: w for f in 們 for w in f[5:-1] if isinstance(w, str) and _單位(w)[0] in ('長', '時')} if len({_單位(w) for f in 們 for w in f[5:-1] if isinstance(w, str) and _單位(w)[0] == '長'}) == 1 else {}
         走遠的 = [f for f in 們 if _單位(f[5])[0] == '長'] or 們
         時單 = next((f[6] for f in 們 if f[0] == '做率'), '')
         if not 時單:

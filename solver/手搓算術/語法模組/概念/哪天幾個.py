@@ -335,6 +335,10 @@ def _幾天一共(量們: list, 求: dict) -> tuple:
         return (F(共[0]['多少']), '那幾天一共，題目說了')
     n = int(共[0]['種'][1:-1]) if 共[0]['種'].startswith('共') else len(共[0]['哪幾天'].split(','))
     在 = set(共[0]['哪幾天'].split(',')) if 共[0]['哪幾天'] else {*單, *問}
+    if len(共) == 1 and 求['問'] == '共' and (求['幾週'] == '1') and (len(問) == 1) and (問[0] in 單) and (len(量們) == len(單) + 1):
+        差額 = F(共[0]['多少']) - sum(單.values())
+        if set(單) <= 在 and len(單) <= n and (差額 >= 0) and (len(單) < n or 差額 == 0):
+            return (單[問[0]], '那天多少，題目說了')
     if len(共) != 1 or 求['問'] != '共' or len(量們) != len(單) + 1 or (len(問) != 1) or (問[0] in 單) or (在 != {*單, *問}) or (n != len(單) + 1):
         raise _不會('題目沒說：幾天一共多少說了，剩下的不是剛好一天' if 共[0]['種'].startswith('共') else '幾天一共多少說了，剩下的不是剛好一天')
     值 = F(共[0]['多少']) - sum(單.values())

@@ -6,7 +6,7 @@ from functools import lru_cache
 import 數詞
 import 文法部件
 import 螺旋語 as 語
-from 基本 import 動作的, 合理, 名詞的, 多義的, 數的, 小字的, 問的, 提到的, 旁邊的
+from 基本 import 動作的, 合理, 名詞的, 多義的, 數的, 小字的, 問的, 提到的, 旁邊的, 省的
 from 基本.共用 import 動的號, 表
 from 基本.查 import 字的用處
 _在哪 = {名: getattr(檔, 名) for 檔 in (名詞的, 數的, 動作的, 小字的, 多義的, 問的, 提到的, 旁邊的) for 名 in vars(檔) if 名 in {p['名'] for p in 表()['零件']}}
@@ -38,7 +38,8 @@ def 讀(句: str) -> list:
 @lru_cache(maxsize=2048)
 def _讀過(句: str) -> tuple:
     from 基本 import 挑
-    return tuple(數的.加乘號(_一字一份(挑.讀(句))))
+    行們 = 數的.加乘號(_一字一份(挑.讀(句)))
+    return (*行們, *省的.是什麼(行們))
 
 def _一字一份(行們: list) -> list:
     修位 = {(d['位'], d['修'].lower()): d['號'] for d in 語.取欄(行們, '修') if d['位']}

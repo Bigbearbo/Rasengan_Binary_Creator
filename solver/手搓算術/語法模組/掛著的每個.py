@@ -35,6 +35,8 @@ def _拆一句(句: str, 掛著的: bool=True) -> list:
     if 掛著的 and (m := 掛.search(句)):
         動 = next((k for k in _表()['動'] if m[k]))
         進 = bool(re.search(f"\\b(?:{'|'.join(_表()['裝進去'])}) $", 句[:m.start()]))
+        if m[動] in ('cost', 'hold', 'weigh', 'contain', 'carry') and 句[:m.start('容')] not in ('', 'The ') and (not m['逗']) and (not re.match(f"{m['容']} (?:that|which)\\b", m[0])):
+            return [句]
         if not (m['每前'] or m['每後'] or (進 and 動 == 'holds')) or m['物'].split()[:1] == ['of'] or (動 == 'costs' and (not m['幾'].startswith('$')) and ('dollar' not in m['物'])):
             return [句]
         頭, 幾, 單 = (句[:m.end('容')], _表()['幾分之一'].get(m['幾'].lower(), m['幾']), 詞形.幹(m['容']) or m['容'])

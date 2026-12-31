@@ -19,11 +19,33 @@ def 照題(題: str) -> str:
     題 = re.sub(f'\\bto pass (?:{全} )?through ', 'to cross ', 題)
     return re.sub(f"\\b{全} (?={字式('通過')}\\b)", '', 題)
 
+def _缺長度(長們, 事們, 要, 看):
+    import 螺旋語 as 語
+    from 基本.查 import 字的用處
+    from 事實_做量 import 單位長時
+    from 事實種類 import 分不清, 題目沒說
+    if len(長們) != 1 or 要[0] != '做量' or 單位長時(要[5])[0] != '時':
+        return
+    車 = 要[3]
+    if 看.叫(車).lower().split()[-1:] != ['train']:
+        return
+    路 = [f for f in 事們 if f[0] in ('做率', '做量') and f[3] == 車 and (單位長時(f[5])[0] == '長')]
+    if not 路 or any((f[0] == '做量' for f in 路)):
+        return
+    物 = next(iter(長們))
+    句號 = {f[1].split('.')[0][1:] for f in 事們 if f in 路 or (f[0] == '尺寸' and f[3] == 物)}
+    字們 = [看.原形(w.strip('.,?')) for 拆 in 語.取欄(看.帳.行們, '拆') if 拆['號'] in 句號 for w in 拆['原句'].lower().split()]
+    if any(('沒有長度' in 字的用處(w) for w in 字們)):
+        return
+    if any(('通過' in 字的用處(w) for w in [*字們, 看.原形(str(要[4]))])):
+        raise 分不清(題目沒說('整列通過，缺了車長' if 物 != 車 else '整列通過，缺了要過的那段長度'))
+
 def 補路(事們: list, 要, 看) -> list:
     import 詞形
     from 基本.查 import 字的用處
     from 事實_做量 import 單位長時
     長們 = {f[3]: (f[5], f[6]) for f in 事們 if f[0] == '尺寸' and f[4] == '長' and str(f[6]).replace('.', '', 1).isdigit()}
+    _缺長度(長們, 事們, 要, 看)
     車們 = {f[3] for f in 事們 if f[0] in ('做量', '做率') and f[3] in 長們}
     if len(車們) != 1:
         return 事們

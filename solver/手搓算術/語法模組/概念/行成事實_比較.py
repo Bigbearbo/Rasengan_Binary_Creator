@@ -6,6 +6,7 @@ import 移轉部件
 import 螺旋語 as 語
 from 基本 import 查
 from 讀者寫行 import 名字, 數字
+from . import 倍再加減
 from . import 比較 as 比
 from . import 行成事實_做量
 from .比較 import 字表 as 比較字
@@ -331,8 +332,15 @@ def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
         屬字 = next(((行.字位[k], w) for k, w in 行.字.items() if 比.原級(w) in {**表['屬性多'], **表['屬性少']}), ()) if x.用 in ('年齡', '重') else ()
         return 字(x.物) if x.物 is not None else 筆.空('東西', *屬字)
     if x.型 == '倍差':
-        if x.用 not in ('有', '年齡', '重') and (not 進出 or 自己):
+        做的 = x.用 not in ('有', '年齡', '重') and (not 進出 or 自己)
+        if 做的 and (自己 or x.物 is None):
             raise _不懂(f"還沒有寫法：{動卡['字']} 比幾倍再多幾個")
+        if 做的:
+            數(值們[1])
+            再 = {'再少' if str(值們[1]).startswith('-') else '再多': 名字(值們[1].位, 值們[1].字)}
+            筆.寫('比做量', 甲, 動卡['字'], 乙, x.物.字.replace(' ', '·'), '倍', 數(值們[0]), 角色='比', 時=時, 性質=再, 依=(名字(動卡['位'], 動卡['字']), 字(x.物)))
+            行成事實_做量.尾巴(寫, 動)
+            return _比的交代(行, 筆, 動, 用們, 位們, 界)
         筆.寫('比倍差', 甲, 乙, 物(), *map(數, 值們), 角色='持有' if not 進出 else '倍差', 時=時, 性質={'事': 名字(動卡['位'], 動卡['字'])} if 進出 else '')
     elif x.用 in ('有', '年齡', '重') or 進出:
         筆.寫('比較', 甲, 乙, 物(), x.型, 數(x.值), 角色=x.型, 時=時, 性質={'事': 名字(動卡['位'], 動卡['字'])} if 進出 else '', 依=(字(天),) if 自己 and x.乙 is not None else ())
@@ -456,12 +464,12 @@ def _比的交代(行, 筆, 動, 用們, 位們, 界) -> int:
     起, 迄 = (min(位們), max((n.位 + len(n.字) for n in 用們)))
     候 = {(行.字位[k], w) for k, w in 行.字.items()} | {(p, w) for w, p, _ in 行.量字} | {(c['位'], c['字']) for c in 行.卡.values()}
     句型 = {(行.動[動]['位'], 行.動[動]['字'])}
-    到 = max([迄 + 8, *(p for p, w in 候 if 迄 < p <= 迄 + 20 and ('那個數' in 查.字的用處(w.lower()) or w.lower() in 表['計']))])
+    到 = max([迄 + 8, *(p for p, w in 候 if 迄 < p <= 迄 + 20 and ('那個數' in 查.字的用處(w.lower()) or w.lower() in {*表['計'], *倍再加減.句型字}))])
     for p, w in 候:
         if not (max(界[0], 0) <= p < 界[1] and p not in {n.位 for n in 用們} and (起 - 20 <= p <= 到)):
             continue
         低 = w.lower()
-        if 低 in 的 or '那個數' in 查.字的用處(低) or 比.原級(w) in {**表['屬性多'], **表['屬性少']} or (低 in 表['重說'] and p > 迄 - 1) or (p == 迄 + 1 and 低 in (行.動[動]['原'], 行.動[動]['字'].lower())):
+        if 低 in 的 or 低 in 倍再加減.句型字 or '那個數' in 查.字的用處(低) or (比.原級(w) in {**表['屬性多'], **表['屬性少']}) or (低 in 表['重說'] and p > 迄 - 1) or (p == 迄 + 1 and 低 in (行.動[動]['原'], 行.動[動]['字'].lower())):
             句型.add((p, w))
     句型 |= {(p, w) for w, p in 行.合字}
     for k, v in 行.動.items():

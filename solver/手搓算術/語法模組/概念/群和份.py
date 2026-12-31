@@ -240,6 +240,8 @@ def _份們(料: 看) -> list:
             raise 不歸我(f"{n['原字']} 是另外的")
         if not 事 and n['怎麼跟'] == '省略' and any((r['角色'] == '內' and 料.型別(r['號']) == '一群人' for r in 料.全部('角', 誰=h))):
             continue
+        if not 事 and 料.有字 & {'plus', 'minus'}:
+            raise 不歸我('講的是差多少，歸比較')
         if not 事:
             raise 不懂(f"{n['原字']} 沒有跟到任何一件事")
         那裡 = lambda x: {r['號'] for r in 料.全部('角', 誰=x, 寫的='那裡有') if r['角色'] == '受'}

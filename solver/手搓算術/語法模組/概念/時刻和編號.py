@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import re
+import 文法部件
 import 詞形
 from functools import lru_cache
 from pathlib import Path
@@ -394,7 +395,7 @@ def 問裡有鐘點(題: str) -> str:
         鐘 = '12:00 p.m.' if m['鐘'].lower() == 'noon' else m['鐘']
         後 = f"will it be in {m['久']}" if m['向'].lower() != 'before' else f"was it {m['久']} ago"
         身, 問 = ([*身, f"It is {鐘.rstrip('.') + '.'}"], f'What time {後}?')
-    if (n := re.fullmatch('(?i)(?:after|in) (?P<久>[^,?]+), (?P<問>what (?:time )?(?:is|will|does)\\b.+)\\?', 問)):
+    if (n := re.fullmatch('(?i)(?:after|in) (?P<久>[^,?]+), (?P<問>what (?:time )?(?:is|will|does)\\b.+)\\?', 問)) and any(('時間' in 文法部件.型別(w) for w in n['久'].lower().split())):
         問 = f"{n['問'][0].upper()}{n['問'][1:]} after {n['久']}?"
     if len(re.findall('\\d+', 問)) > 1 or m:
         隔 = _多久後(問.rstrip('?'))

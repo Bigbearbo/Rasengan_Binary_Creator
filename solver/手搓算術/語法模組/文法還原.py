@@ -1662,3 +1662,55 @@ def 還原(題: str) -> tuple[str, list[tuple[str, str, str]]]:
         else:
             break
     return (' '.join(句們), 記) if 記 else (題, [])
+_幾份 = '(?:[Hh]alf|\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent)|\\d+)'
+_一種 = re.compile(f'(?P<幾>{_幾份}|[Tt]he (?:rest|others?|remaining(?: \\d+| ones| [a-z]+)?|other \\d+)|[Aa]ll the others)(?: of (?:them|these|those|the (?P<群>[a-z]+))| (?P<同>[a-z]+)(?= (?:are|were|is|was) ))? (?:(?:are|were|is|was) )?(?P<樣>(?:for )?[a-z]+(?: [a-z]+)?)$')
+
+def _那幾種(句: str, 物: str, 總: int) -> list:
+    import 數
+    import 詞形
+    from fractions import Fraction
+    出 = []
+    for 段 in re.split(',? and |, ', 句.rstrip('.')):
+        m = _一種.match(段)
+        if not m or (m['群'] or m['同'] or 物) != 物 or (not re.search('\\b(?:are|were|is|was)\\b', 段) and (not 出)):
+            return []
+        幾 = 數.取值(m['幾'].replace(' percent', '%').lower(), 相對=True) if re.match('\\d|[Hh]alf', m['幾']) else None
+        幾 = 幾 * 總 if 幾 is not None and (not m['幾'].isdigit()) else 幾
+        if 幾 is None and 出 and (明 := re.search('\\d+', m['幾'])) and (int(明[0]) != 總 - sum((x for x, _ in 出))):
+            return []
+        樣 = m['樣'] if not m['樣'].startswith('for ') else f"{詞形.幹(m['樣'][4:]) or m['樣'][4:]} {物}"
+        出.append((總 - sum((x for x, _ in 出)) if 幾 is None else 幾, 樣 if 樣.split()[-1] == 物 or (詞形.幹(樣.split()[-1]) or 樣.split()[-1]) != 樣.split()[-1] else f'{樣} {物}'))
+    return [(int(n), 樣) for n, 樣 in 出] if all((n > 0 and Fraction(n).denominator == 1 for n, _ in 出)) and sum((n for n, _ in 出)) <= 總 else []
+
+def 那一種有幾個(題: str) -> str:
+    import 詞形
+    *前們, 問 = 題文正規.切句(題) or ['']
+    for i, 句 in enumerate(前們[:-1]):
+        m = re.match('(?P<頭>(?:.*? )?)(?P<總>\\d+) (?P<物>[a-z]+s|people|children)\\b(?P<尾>[^\\d]*)\\.$', 句)
+        們 = _那幾種(前們[i + 1], m['物'], int(m['總'])) if m and re.search('\\b(?:are|were|is|was)\\b', 前們[i + 1]) else []
+        for n, 樣 in 們:
+            修 = re.escape(樣.removesuffix(' ' + m['物']))
+            賣 = re.compile(f"(?P<前>\\b[a-z]+) the {修}(?: (?:{m['物']}|ones))?(?= (?:for|at) \\$?\\d[\\d.]*(?: (?:dollars?|cents?))? (?:each|apiece|per)\\b)")
+            新 = [賣.sub(lambda x: f"{x['前']} {n} {樣}", x) if k > i + 1 else x for k, x in enumerate(前們)]
+            if 新 != 前們:
+                return ' '.join([*新, 問])
+    return 題
+
+def 沒有別的費用(題: str) -> str:
+    m = re.search(',? (?:excluding|not including|before|ignoring|not counting) (?:any |all |the )?(?:other |additional |extra )?(?P<什>tax(?:es)?|sales tax|fees|charges|tips?|other costs|costs|shipping)(?=\\?|,)', 題)
+    if not m or re.search(f"(?i)\\b{re.escape(m['什'].rstrip('s').removesuffix('xe'))}", 題[:m.start()]) or re.search('(?i)\\b(?:tax|fee|surcharge)', 題[:m.start()]):
+        return 題
+    return 題[:m.start()] + 題[m.end():]
+
+def 本來有幾個放前面(題: str) -> str:
+    文 = re.sub('(?<=[.?]) (?:If )?[Tt]here were (\\d+) ([a-z]+) (?:initially|at first|originally|to begin with|at the start|in the beginning)(?:, ([Hh]ow )|\\. (How ))', lambda m: f"\n{m[1]} {m[2]}\n{'How '}", 題)
+    頭, *中 = 文.split('\n')
+    if len(中) != 2:
+        return 題
+    物 = 中[0].split()[1]
+    m = re.match(f'(?P<誰>{_誰}) [a-z]+ (?:\\d+/\\d+|\\d+%|half|\\d+ percent|one [a-z]+) of (?:its|his|her|their|the) {物}\\b', 頭)
+    if not m or re.search(f'\\b\\d+ {物}\\b', 頭):
+        return 題
+    後的 = re.sub('^An? ', 'The ', 頭)
+    問 = re.sub(f'^How many (?!{物}\\b)(?=(?:remain|are|were|does|did|is)\\b)', f'How many {物} ', 中[1])
+    return f"{m['誰']} had {中[0]}. {後的} {問}"

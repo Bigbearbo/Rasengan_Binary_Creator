@@ -206,8 +206,15 @@ def 換成一種(題: str) -> str:
                 return m[0]
             值 = (F(字數[m[1].lower()]) if m[1].lower() in 字數 else sum((F(x) for x in m[1].replace(',', '').split()))) * F(u.factor) / F(基.factor)
             return f"{_寫數(值)}{m[2]}{基.english[0 if m[2] == '-' or 值 == 1 else 1]}"
-        新 = 量.sub(換, 新)
+
+        def 換一串(m):
+            u = _單位(m['單'])
+            if not u or u.dim != 類 or u.canon == 基.canon:
+                return m[0]
+            return re.sub('\\d[\\d,]*(?:\\.\\d+)?(?![\\d/])|\\d+/\\d+', lambda x: _寫數(F(x[0].rstrip(',').replace(',', '')) * F(u.factor) / F(基.factor)) + (',' if x[0].endswith(',') else ''), m['前']) + m['末']
+        新 = 量.sub(換, _一串.sub(換一串, 新))
     return 新
+_一串 = re.compile('(?<![\\w.$/,-])(?P<前>(?:\\d[\\d,]*(?:\\.\\d+)?|\\d+/\\d+)(?:, (?:\\d[\\d,]*(?:\\.\\d+)?|\\d+/\\d+))*,? (?:and|or) )(?P<末>\\d[\\d,./]* (?P<單>[a-z]+)\\b)')
 
 def 中文換成一種(題: str) -> str:
     題 = 題.strip()

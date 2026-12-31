@@ -92,7 +92,7 @@ def _兩種(句: str) -> tuple:
     return (f"{句[:m.start()]}among {甲 + 乙} {('people' if 人 else 'containers')}{句[m.end():]}", 甲 + 乙)
 
 def _前面那幾個(句: str, 前: list) -> tuple:
-    m = re.match(f"They (?P<動>{_或('分')}) (?P<物>[^,.]*?) ?\\b(?P<平>equally|evenly)(?: (?:among|amongst|between) (?:themselves|them))?\\.$", 句)
+    m = re.match(f"(?P<頭>(?:[^.]*, )?[Tt]hey (?:[^.]* and (?:then )?)?)(?P<動>{_或('分')}) (?P<物>[^,.]*?) ?\\b(?P<平>equally|evenly)(?: (?:among|amongst|between) (?:themselves|them))?\\.$", 句)
     if not m:
         return (句, 0)
     for s in reversed(前):
@@ -100,8 +100,8 @@ def _前面那幾個(句: str, 前: list) -> tuple:
         群 = re.match(f'(?:The )?{_幾} (?P<群>[a-z]+)(?= [a-z]+)', s)
         幾 = len(re.findall(_名字, 名['名'])) if 名 else _值(群['幾']) if 群 and _人(群['群']) and (群['幾'].lower() not in 字()['就是一個']) else 0
         if 幾 > 1:
-            return (f"They {m['動']} {m['物']} {m['平']} among {幾} people.", 幾)
-        if re.match(f'{_名字} |(?:He|She) ', s):
+            return (f"{m['頭']}{m['動']} {m['物']} {m['平']} among {幾} people.", 幾)
+        if re.match(f'(?!They )(?:{_名字} |(?:He|She) )', s):
             return (句, 0)
     return (句, 0)
 
@@ -111,7 +111,7 @@ def _到手(動: str) -> bool:
     return 動 == 'end' or 動作.看(動).哪種 in ('拿到', '有', '用掉') or 是誰的.只是弄一弄(動, '')
 
 def _問一份(問: str, 幾種: str, 誰: str) -> str:
-    m = re.match(f'(?P<頭>How many (?:of )?[a-z ]+?) (?:do|does|did|will|would|can) (?P<份>each(?: of (?:them|the [a-z]+)| one| [a-z]+)?|every [a-z]+|{_名字}|he|she) (?P<動>[a-z]+)(?: up with)?(?: home)?(?: for (?:himself|herself))?(?: now| left)?\\?$', 問)
+    m = re.match(f'(?P<頭>How (?:many (?:of )?[a-z ]+?|much(?: money)?)) (?:do|does|did|will|would|can) (?P<份>each(?: of (?:them|the [a-z]+)| one| [a-z]+)?|every [a-z]+|{_名字}|he|she) (?P<動>[a-z]+)(?: up with)?(?: home)?(?: for (?:himself|herself))?(?: now| left)?\\?$', 問)
     if m and _到手(m['動']) and (re.match('each|every', m['份']) or m['份'] in (誰, 'he', 'she')):
         return f"{m['頭']} does each {幾種} get?"
     if (m := re.match('(?P<頭>How many [a-z ]+?) (?:are|go|goes) (?:placed |put |there )?(?:in|into|on) each (?:one|container|[a-z]+)\\?$', 問)):

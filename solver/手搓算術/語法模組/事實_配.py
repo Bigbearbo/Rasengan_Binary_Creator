@@ -121,7 +121,12 @@ class 配(一種):
     def 補(self, 空, f, 看):
         if 空['缺'] == '人' and any((g[0] == '配' and g[1] != f[1] and (g[3] == '無') for g in 看.帳.事實)) and (not any((x.類 == '人' for x in 看.提過.values()))):
             return ('無', '一個要用幾個，誰做都一樣')
-        return ('1', f"{空['原字'].split('@')[0]}＝1") if 空['缺'] == '數' else None
+        if 空['缺'] == '數':
+            from 基本.查 import 用處的字
+            字 = 空['原字'].split('@')[0].lower()
+            if 字 in 用處的字('一個') or 字 in 用處的字('每一個'):
+                return ('1', f'{字}＝1')
+        return None
 
     def 變成(self, f, 看):
         return [f]

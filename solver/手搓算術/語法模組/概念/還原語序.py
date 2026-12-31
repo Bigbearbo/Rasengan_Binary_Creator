@@ -7,10 +7,12 @@ _記 = {'<數>': '\\d+(?:\\.\\d+)?', '<份>': '(?:\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%
 
 @lru_cache(1)
 def _表() -> dict:
+    import 單位換算
     d = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
+    量單 = {'<量單>': '(?:' + '|'.join(sorted((w for w in 單位換算.英文單位們() if 單位換算.單位(w).dim[:2] in ('重量', '容量', '體積') and w.isalpha()), key=len, reverse=True)) + ')'}
     頭話 = '(?:First|Finally|Then|Next|So|One day|After that|Later),? |[A-Z][a-z]+ing [^,.]*, |[A-Z][a-z]+ [^,.]*, (?=[A-Z][a-z]+ (?:decided|wanted))'
     背景 = [re.compile(x.replace('<頭話>', 頭話).replace('<誰們>', "(?:(?:The|A|An|His|Her|Their|My) [a-z]+(?: [a-z]+)?|[A-Z][A-Za-z.']+(?: [A-Z][a-z]+)?)(?: and (?:(?:his|her|their|the) )?[A-Za-z]+(?: [a-z]+)?)?")) for x in d['背景']]
-    return {'背景': 背景, '背景不算': set(d['背景不算']), '分先後的字': d['分先後的字'], '寫法': [(re.compile(式), 出) for 式, 出 in d['寫法']]} | {k: [(re.compile(re.sub('(?<!\\?P)(?:' + '|'.join(_記) + ')', lambda m: _記[m[0]], 式) + ('' if k == '問句' else '\\.')), 出) for 式, 出 in d[k]] for k in ('敘述', '問句')}
+    return {'背景': 背景, '背景不算': set(d['背景不算']), '分先後的字': d['分先後的字'], '寫法': [(re.compile(式), 出) for 式, 出 in d['寫法']]} | {k: [(re.compile(re.sub('(?<!\\?P)(?:' + '|'.join([*_記, *量單]) + ')', lambda m: {**_記, **量單}[m[0]], 式) + ('' if k == '問句' else '\\.')), 出) for 式, 出 in d[k]] for k in ('敘述', '問句')}
 _多少錢一個 = re.compile('(?i)\\b([a-z]+) (?:costs?|is|sells for) (?:\\$ ?\\d|\\d[\\d.]* (?:dollars?|cents?))')
 _那一樣 = re.compile('(?i)\\bthe (?:[a-z]+ )?([a-z]+)\\b')
 

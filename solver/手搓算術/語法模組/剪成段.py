@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 import 題文正規
+from 基本.查 import 用處的字
 from 概念 import 接和剪
 
 @lru_cache(1)
@@ -76,7 +77,7 @@ def _剪了段(句: str) -> tuple:
     if not re.search('\\b(?:off|from)\\b', 句) and (any((d['依據'] == 'into' for d in 語.取欄(行們, '角'))) or not any((d['型別'] == '度量' for d in 語.取欄(行們, '詞')))):
         return ()
     動們, 段們 = (語.取欄(行們, '動'), {d['號'] for d in 語.取欄(行們, '詞') if d['原形'] in 字表()['段']})
-    if not 動們 or any((d['原形'] not in ('be', 'measure') for d in 動們[1:])) or (not 接和剪.是在剪(動們[0]['原形'])) or (動們[0]['情形'] != '發生'):
+    if not 動們 or any((d['原形'] not in ('be', 'measure') for d in 動們[1:])) or (not (接和剪.是在剪(動們[0]['原形']) or any((d['號'] == 動們[0]['號'] and d['依據'] == 'off' and (d['誰'] in 段們) for d in 語.取欄(行們, '角'))))) or (動們[0]['情形'] != '發生'):
         return ()
     量們 = {d['號'] for d in 語.取欄(行們, '詞') if d['型別'] == '度量'}
     if not re.search('\\b(?:off|from)\\b', 句) and any((d['號'] in 段們 and d['依據'] == 'of' and (d['誰'] not in 量們) for d in 語.取欄(行們, '角'))):
@@ -129,10 +130,16 @@ def 沒說剪多長(描述們: list, 問句: str) -> str:
     import 接基本行
     import 螺旋語 as 語
     說段 = lambda 句: any((d['原形'] in 字表()['段'] for d in 語.取欄(接基本行.基本行(句), '詞')))
-    if 說段(問句):
+    if 說段(問句) or {*re.findall('[a-z]+', 問句.lower())} & {*用處的字('一開始'), 'first'}:
         return ''
+    問的 = {d['原形'] for d in 語.取欄(接基本行.基本行(問句), '詞')}
+
+    def 剪別的(行們) -> bool:
+        從 = {d['誰'] for d in 語.取欄(行們, '角') if d['角色'] == '從' and d['依據'] in ('off', 'from')}
+        們 = {d['原形'] for d in 語.取欄(行們, '詞') if d['號'] in 從 and d['型別'] not in ('地方', '不明') and (d['原形'] not in 字表()['段'])}
+        return bool(們) and (not 們 & 問的)
     for k, 句 in enumerate(描述們):
-        if (剪 := _剪了段(句)) and all((d['值'].isdigit() and d['怎麼跟'] == '幾個' for d in 語.取欄(剪[1], '數'))) and (not 語.取欄(剪[1], '比')) and (not any((d['型別'] == '度量' for d in 語.取欄(剪[1], '詞')))) and (not any((說段(x) for x in 描述們[k + 1:]))):
+        if (剪 := _剪了段(句)) and (not 剪別的(剪[1])) and all((d['值'].isdigit() and d['怎麼跟'] == '幾個' for d in 語.取欄(剪[1], '數'))) and (not 語.取欄(剪[1], '比')) and (not any((d['型別'] == '度量' for d in 語.取欄(剪[1], '詞')))) and (not any((說段(x) for x in 描述們[k + 1:]))):
             return 句
     return ''
 

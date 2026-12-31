@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from functools import lru_cache
 from 基本.共用 import 表
 
 def _大(t) -> bool:
@@ -138,6 +139,78 @@ def 被當成名詞的動詞(原):
             return ({}, {t.i: (過, 'VERB', 'VBP')})
     return None
 
+def _好幾(t) -> bool:
+    import 數
+    n = 數.取值(t.text.lower()) if _是數(t) and t.text.replace('-', '').isalnum() else None
+    return n is not None and n >= 2 and (n.denominator == 1) and (not (t.i and t.nbor(-1).text in ('$', '-', '/', '.')))
+
+def _這段(原, i: int) -> list:
+    出 = []
+    for t in 原[i:]:
+        if t.is_punct or t.text.lower() in ('and', 'but', 'while', 'so'):
+            break
+        出.append(t)
+    return 出
+
+@lru_cache(maxsize=4096)
+def _平常是(字: str, 原形: str) -> tuple:
+    from 詞網帳 import wn
+    次 = lambda 詞, 性們: sum((l.count() for 性 in 性們 for 義 in wn.synsets(詞, 性) for l in 義.lemmas() if l.name().lower() == 詞))
+    return (次(原形, 'v'), 次(字, 'n'), 次(字, 'as'))
+
+def _能當動作(t) -> bool:
+    import 詞形
+    from 基本 import 換寫
+    查 = 詞形.查動詞(t.text) if t.text.isalpha() and t.text.islower() else None
+    if not 查 or 查['原形'] in ('be', 'have', 'do') or t.text == 'left' or (查['形'] not in ('原', '過')) or (t.tag_ == 'NNS') or 換寫.單複同形的(t.text):
+        return False
+    動, _, 樣 = _平常是(t.text, 查['原形'])
+    return 動 > 樣
+
+def 數後面是動作(原):
+    import 詞形
+    是多 = lambda t: t.pos_ in ('NOUN', 'PROPN', 'VERB') and t.text.isalpha() and ((詞形.幹(t.text) or t.text) != t.text)
+    一群裡 = 原[0].text.lower() in ('in', 'of', 'out', 'among') and any((t.text == ',' for t in 原))
+    for t in 原[:-2]:
+        連 = t.i > 1 and 原[t.i - 1].text == '-' and _是數(原[t.i - 2]) and _是數(t) and 原[t.i - 2].text.isalpha()
+        頭 = t.i - 2 if 連 else t.i
+        後, 前 = (原[t.i + 1], 原[頭 - 1].text.lower() if 頭 else '')
+        if not (連 or _好幾(t)) or not (頭 == 0 or 前 in (',', 'and', 'but', 'while', 'then', 'other', 'all', ';')) or 原[t.i + 2].text == '-' or (not _能當動作(後)) or (t.dep_ == 'nsubj' and t.head.i == 後.i):
+            continue
+        段 = _這段(原, t.i + 2)
+        if any((x.tag_ in ('VBZ', 'VBP', 'VBD', 'MD') and x.i > t.i + 2 for x in 段)):
+            continue
+        查 = 詞形.查動詞(後.text)
+        if 段 and 是多(段[0]) and (not 一群裡) and (_平常是(後.text, 查['原形'])[1] or 後.text == 詞形.動詞變化(查['原形']).get('過分')):
+            continue
+        return ({頭: (t.i, 'compound', 'NUM', 'CD'), 頭 + 1: (t.i, 'punct', 'PUNCT', 'HYPH')} if 連 else {}, {t.i: ('They' if 頭 == 0 else 'they', 'NUM', 'CD')})
+    return None
+
+def 好幾個在做(原):
+    for t in 原[2:-1]:
+        if t.pos_ == 'VERB' or not _能當動作(t) or (原[t.i - 1].tag_ != 'NNS' and 原[t.i - 1].pos_ != 'VERB') or (not _好幾(原[t.i - 2])) or _量詞(原[t.i - 1], ('時間', '度量', '錢')) or (not (原[t.i + 1].is_punct or 原[t.i + 1].pos_ in ('ADP', 'ADV'))):
+            continue
+        起 = next((k + 1 for k in range(t.i - 1, -1, -1) if 原[k].is_punct), 0)
+        if any((x.tag_ in ('VBZ', 'VBP', 'VBD', 'MD') for x in [*原[起:t.i - 1], *_這段(原, t.i + 1)])):
+            continue
+        return ({}, {t.i: ('arrive', 'VERB', 'VBP')})
+    return None
+
+def 好幾個的名詞(原):
+    for t in 原[:-2]:
+        一, 二 = (原[t.i + 1], 原[t.i + 2])
+        if _好幾(t) and 一.tag_ == 'NN' and (二.tag_ == 'VBZ') and 二.text.islower() and (二.text not in ('is', 'has', 'was', 'does')):
+            return ({一.i: (二.i, 'compound', 'NOUN', 'NN')}, {二.i: ('toys', 'NOUN', 'NNS')})
+    return None
+
+def 量後面的方向(原):
+    from 走不同方向 import 方向的字
+    for t in 原[1:-1]:
+        量 = _量詞(原[t.i - 1], ('度量',)) and t.i > 1 and _是數(原[t.i - 2])
+        if t.pos_ in ('NOUN', 'PROPN', 'ADJ') and (量 and t.text in 方向的字() and (原[t.i + 1].pos_ not in ('NOUN', 'PROPN')) or (t.text == 'inclusive' and _是數(原[t.i - 1]))):
+            return ({}, {t.i: ('away', 'ADV', 'RB')})
+    return None
+
 def 漲跌的動詞(原):
     import 詞形
     from 概念.升降 import _往哪
@@ -172,6 +245,8 @@ def 綁(原, 剖):
 def _放回(原, 拿掉: dict, 換字: dict, 剖):
     from spacy.tokens import Doc
     from 基本.剖 import _繞圈
+    if not 拿掉 and all((原[i].text == 字[0] for i, 字 in 換字.items())):
+        return None
     對 = [t.i for t in 原 if t.i not in 拿掉]
     新文 = 剖(''.join(((換字[t.i][0] if t.i in 換字 else t.text) + (' ' if t.i + 1 in 拿掉 and t.i not in 拿掉 and (max(拿掉) + 1 < len(原)) and (not 原[_下一個(t.i, 拿掉)].is_punct) else '' if t.i + 1 in 拿掉 else t.whitespace_) for t in 原 if t.i not in 拿掉)))
     if len(新文) != len(對):

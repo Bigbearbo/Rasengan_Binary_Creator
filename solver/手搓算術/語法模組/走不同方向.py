@@ -45,6 +45,9 @@ def _幾段(身: str) -> list | None:
         出.append((名, m['數'].replace(',', ''), u.english[1] if u else re.sub('s?$', 's', m['單'], count=1), *邊))
     return 出
 
+def 方向的字() -> frozenset:
+    return frozenset((w for 邊 in _字()['線'].values() for w in 邊))
+
 def 照題(題: str) -> str:
     if re.search('[\\u4e00-\\u9fff%:$]', 題) or not re.search('(?i)\\bhow (?:far|many|much)\\b', 題):
         return 題

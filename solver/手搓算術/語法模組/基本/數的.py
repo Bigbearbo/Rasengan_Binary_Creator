@@ -38,6 +38,19 @@ def _跟(文, 起, 迄, 有) -> tuple:
         return (號(分), '省略')
     return ('', '省略')
 
+def _接錯的(句: str, 文, n, 跟: str, 怎: str) -> tuple:
+    物 = next((t for t in 文 if 號(t) == 跟), None) if 跟 and 怎 == '幾個' and (n.種類 != '分數詞') else None
+    if 物 is None or n.值 < 2 or 物.tag_ not in ('NN', 'NNP'):
+        return (跟, 怎)
+    if 物.idx < n.起:
+        return ('', '省略') if ',' in 句[物.idx:n.起] else (跟, 怎)
+    中 = [t for t in 文 if n.迄 <= t.idx < 物.idx and (not t.is_punct)]
+    if 中 and 主型(中[0]) in ('度量', '時間', '錢') and 中[0].text.isalpha() and (主型(物) not in ('度量', '時間', '錢')):
+        return (跟, '修')
+    if 物.tag_ == 'NNP' and 主型(物) == '地方' and 中 and all((t.text[:1].isupper() for t in [*中, 物])):
+        return (跟, '編號')
+    return (跟, 怎)
+
 def _字母編號(文, 有) -> list:
     return [語.行('數', t.text, t.text, t.idx, 號(t.head), '編號', '認數') for t in 文 if len(t.text) == 1 and t.pos_ == 'SYM' and t.text.isupper() and (t.dep_ == 'appos') and (號(t.head) in 有)]
 _比 = re.compile('\\d+(?:\\.\\d+)?(?::\\d+(?:\\.\\d+)?)+')
@@ -125,7 +138,8 @@ def 認數(句, 文, 行們):
             continue
         if n.種類 == '成組' and 跟 and (字 := re.search('([a-z]+) of$', 句[n.起:n.迄].lower())):
             物 = next((t for t in 文 if 號(t) == 跟))
-            出.append(語.行('數', n.值 / 問值.問(字[1], '一組幾個') * 問值.問(字[1], '一組幾個', 物.text), 句[n.起:n.迄], n.起, 跟, '幾個', '認數'))
+            組, 這種 = (問值.問(字[1], '一組幾個'), 問值.問(字[1], '一組幾個', 物.text))
+            出.append(語.行('數', n.值 / 組 * 這種 if 組 and 這種 else n.值, 句[n.起:n.迄], n.起, 跟, '幾個', '認數'))
             continue
         if re.fullmatch('(?i)(?:a|one|1) quarter', 句[n.起:n.迄]) and (幣 := next((t for t in 文 if n.起 <= t.idx < n.迄 and t.text.lower() == 'quarter' and (號(t) in 有)), None)) is not None:
             出.append(語.行('數', 1, 句[n.起:n.迄].split()[0], n.起, 號(幣), '幾個', '認數'))
@@ -166,8 +180,9 @@ def 認數(句, 文, 行們):
             出.append(語.行('數', 第, 句[n.起:n.迄], n.起, 跟, '第幾', '認數'))
             continue
         前 = next((t for t in reversed(文) if t.idx + len(t.text) <= n.起), None)
-        if 跟 and 怎 == '幾個' and (前 is not None) and (號(前) == 跟) and (前.tag_ in ('NN', 'NNP')) and (句[前.idx + len(前.text):n.起] == ' ') and (n.種類 == '整數') and (前.text.lower() in {*編號._詞['東西'], *編號._詞['有次序']} or 叫幾號(前) or (not 句子成分.是人名(前.text))) and (not re.match(' ?:', 句[n.迄:])):
+        if 跟 and 怎 == '幾個' and (前 is not None) and (號(前) == 跟) and (前.tag_ in ('NN', 'NNP')) and (句[前.idx + len(前.text):n.起] == ' ') and (n.種類 == '整數') and (前.text.lower() in {*編號._詞['東西'], *編號._詞['有次序']} or 叫幾號(前) or 前.text in 表()['後面接號碼的'] or (not 句子成分.是人名(前.text))) and (not re.match(' ?:', 句[n.迄:])):
             怎 = '編號'
+        跟, 怎 = _接錯的(句, 文, n, 跟, 怎)
         if n.種類 == '序數' and re.search('(?i)\\ban? $', 句[:n.起]) and re.match(' of\\b', 句[n.迄:]) and (n.值 > 2):
             出.append(語.行('數', Fraction(1, int(n.值)), 句[n.起:n.迄], n.起, 跟, '其中', '認數'))
             continue

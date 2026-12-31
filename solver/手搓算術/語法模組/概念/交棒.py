@@ -500,8 +500,11 @@ def 那幾次(問句: str, 前句們: list) -> str:
     單, 動 = (時['原形'].lower(), 動們[角['號']]['原形'])
     那種 = {'day': {w for 們 in 字表()['先後的日子'] if {'monday', 'today'} & {*們} for w in 們}, 'month': {*字表()['先後的月份']}}.get(單)
     次們: dict = {}
-    for 句 in 前句們:
-        行 = 接基本行.基本行(句)
+    前行 = [接基本行.基本行(句) for 句 in 前句們]
+    if 那種:
+        講日子的 = {d['原形'] for 行 in 前行 for d in 語.取欄(行, '動') for r in 語.取欄(行, '角') if r['號'] == d['號'] and r['角色'] == '時' and any((w['號'] == r['誰'] and w['原字'].lower() in 那種 for w in 語.取欄(行, '詞')))}
+        動 = 動 if 動 in 講日子的 or len(講日子的) != 1 else next(iter(講日子的))
+    for 行 in 前行:
         詞, 事們 = ({d['號']: d for d in 語.取欄(行, '詞')}, [d['號'] for d in 語.取欄(行, '動') if d['原形'] == 動])
         if 事們 and any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處'))):
             return 問句

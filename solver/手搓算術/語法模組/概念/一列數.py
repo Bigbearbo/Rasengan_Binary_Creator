@@ -33,7 +33,7 @@ def _命令() -> frozenset:
 @lru_cache(None)
 def _是拿掉(動: str) -> bool:
     from 詞網帳 import wn
-    幾次 = lambda 詞類: sum((l.count() for s in wn.synsets(動, 詞類) for l in s.lemmas() if l.name().lower() == 動))
+    幾次 = lambda 詞類: sum((l.count() for s in wn.synsets(動, 詞類) for l in s.lemmas() if l.name().lower() == (wn.morphy(動, 詞類) or 動)))
     if 幾次('n') > 幾次('v'):
         return False
     return any(({'remove.v.01', 'remove.v.02', 'get_rid_of.v.01', 'exclude.v.01'} & {x.name() for p in s.hypernym_paths() for x in p} for s in wn.synsets(動, 'v')[:12]))
@@ -80,9 +80,10 @@ def _數(字: str) -> F:
 def _字們(文: str) -> list:
     return re.findall('[a-z]+', 文.lower())
 
-def _是單位(字: str) -> bool:
+def _是單位(字: str, 哪類: str='') -> bool:
     import 單位換算
-    return bool(單位換算.單位(字) or 單位換算.單位(字.removesuffix('s')))
+    u = 單位換算.單位(字) or 單位換算.單位(字.removesuffix('s'))
+    return bool(u) and 哪類 in u.dim
 
 def _原形(字: str) -> str:
     import 詞形
@@ -213,7 +214,8 @@ def _一列(題: str, 句: list, m, 變的=None) -> tuple:
             continue
         名詞 = {w for w in _字們(餘句[本句]) + 問字 if len(w) > 3} - {'what', 'find', 'these', 'those', 'their', 'that', 'this', 'were', 'with', 'from', 'have', 'over', 'they', 'each'} - _命令()
         if i != 本句 and (not _別的數(s)) and {*_字們(s)} & 名詞:
-            raise 不乘(f'「{s}」說到這一列，看不懂')
+            from .一列數的動作 import 變長短
+            raise 不乘(題目沒說(f'「{s}」變了多少沒說') if any((變長短(_原形(w)) for w in _字們(s))) else f'「{s}」說到這一列，看不懂')
         if 壞 - {'respectively'}:
             raise 不乘(f'{sorted(壞)[0]} 會改掉這一列，還不會')
     if {*_字們(餘句[-1])} & 表['會變的']:
@@ -371,6 +373,9 @@ def 答(題: str) -> tuple:
         句 = [re.sub('\\b(?:each|every) (day|night|morning|week|month|year|game|time)\\b', 'those \\1s', s) if _串.search(s) and k < len(句) - 1 else s for k, s in enumerate(句)]
         文 = ' '.join(句)
         們 = list(_串.finditer(文))
+        單們 = {w for m in 們 for w in re.findall(f'{_值} ([a-z]+)', m[0]) if _是單位(w)}
+        if {'price', 'prices', 'cost', 'costs'} & {*_字們(句[-1])} and 單們 and ('$' not in 文) and (not any((_是單位(w, '貨幣') for w in _字們(文)))):
+            raise 不乘(題目沒說('多少錢沒說'))
         if len(們) == 2:
             from . import 一列數比兩列
             if (兩 := 一列數比兩列.答(文, 句, 們)):

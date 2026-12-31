@@ -74,15 +74,18 @@ def 認動作(句, 文, 行們):
     for t in 文:
         if not 是動作(t):
             continue
-        狀 = 文法部件._狀(t, 文法部件.字表())[0]
+        狀的 = lambda h: 文法部件._狀(h, 文法部件.字表())[0]
+        狀 = 狀的(t)
         if t.dep_ in ('ccomp', 'xcomp') and t.tag_ == 'VB' and (t.head.lemma_ in ('let', 'make', 'help', 'have')) and (not _子(t, 'aux')):
-            狀 = 文法部件._狀(t.head, 文法部件.字表())[0]
+            狀 = 狀的(t.head)
         if any((c.text.lower() in ('neither', 'nor', 'never', 'hardly') for h in [t, *_子(t, 'nsubj', 'nsubjpass')] for c in [h, *h.children])) and 狀 in ('做了', '平常', '正在') or (any((c.text.lower() == 'neither' and c.dep_ == 'det' for h in _子(t, 'dobj') for c in h.children)) and 狀 in ('做了', '平常', '正在')):
             狀 = '沒做'
         if t.dep_ == 'pcomp' and (t.head.text.lower() == 'without' or 代替的(t.head)):
             狀 = '沒做'
         if 狀 == '沒做' and t.dep_ == 'xcomp' and (t.tag_ == 'VBG') and (t.head.lemma_ in ('stop', 'quit')) and _子(t.head, 'neg'):
             狀 = '做了'
+        if t.dep_ == 'xcomp' and t.tag_ == 'VB' and (t.head.lemma_ in 表()['沒做成的動詞']) and any((c.text.lower() == 'to' for c in _子(t, 'aux'))):
+            狀 = {'做了': '沒做', '平常': '沒做', '正在': '沒做', '沒做': '做了'}.get(狀的(t.head), '不知道')
         if 狀 in ('做了', '平常', '正在'):
             狀 = _誰都沒(t) or 狀
         if 狀 == '平常' and t.dep_ in ('relcl', 'acl') and (t.tag_ == 'VB') and any((c.text.lower() == 'to' for c in _子(t, 'aux'))):
@@ -169,7 +172,7 @@ def 收的人(句, 文, 行們):
             出.append(_角(v, '到', 兩[1], '兩個受詞', '收的人'))
         有得收 = any((not 是錢(實(c)) for c in _子(v, 'dobj', 'nsubjpass'))) or any((關係的(c) for c in v.children))
         出 += [_角(v, '到', x, 'for', '收的人') for 介, x in 介片(v, ('for',)) if 是人(x) and 有得收 and (x.pos_ != 'NOUN' or 主型(x) != '食物')]
-        出 += [_角(v, '為', x, 'for', '收的人') for 介, x in 介片(v, ('for',)) if not (是人(x) and 有得收 and (x.pos_ != 'NOUN' or 主型(x) != '食物')) and (not 是時間(x)) and (not 是錢(x)) and (x.pos_ in ('NOUN', 'PRON'))]
+        出 += [_角(v, '為', x, 'for', '收的人') for 介, x in 介片(v, ('for',)) if not (是人(x) and 有得收 and (x.pos_ != 'NOUN' or 主型(x) != '食物')) and (not 是時間(x)) and (not 是錢(x)) and (not _是價名(x)) and (x.pos_ in ('NOUN', 'PRON'))]
     return 出
 
 def _by是多少(x) -> bool:
@@ -253,7 +256,7 @@ def 從哪到哪(句, 文, 行們):
             掛 = [(介, x) for 介, x in 掛 if x.text.lower() != 'each' and (v.lemma_ != 'be' or 介.i > v.i or (介.head == v and x.pos_ != 'NUM' and (介.i == 0 or 文[介.i - 1].is_punct)))]
             停 = [x for 介, x in 掛 if 介.text.lower() == 'at' and v.lemma_ in ('stand', 'stay', 'remain', 'start', 'peak', 'sit') and (主型(x) == '度量') and any((c.dep_ == 'nummod' for c in x.children))]
             出 += [_角(v, '量', x, 'at', '從哪到哪') for x in 停]
-            出 += [_角(v, '處', x, 介.text.lower(), '從哪到哪') for 介, x in 掛 if x not in 停 and 號(x) != 問的單位(文) and (not 是時間(x)) and (not _快慢(介, x)) and (not 是錢(x)) and (not _幾點(v, 介, x)) and (not _頭尾(介, x))]
+            出 += [_角(v, '處', x, 介.text.lower(), '從哪到哪') for 介, x in 掛 if x not in 停 and 號(x) != 問的單位(文) and (not 是時間(x)) and (not _快慢(介, x)) and (not 是錢(x)) and (not (介.text.lower() == 'at' and _是價名(x))) and (not _幾點(v, 介, x)) and (not _頭尾(介, x))]
             出 += [_角(v, '量', _斜(x) or x, 'at', '從哪到哪') for 介, x in 介片(v, ('at',)) if _快慢(介, x)]
             出 += [_角(v, '量', x, 'by', '從哪到哪') for 介, x in _介(v, ('by',)) if _by是多少(x) and (not (是時間(x) and x.pos_ != 'NUM' and (not any((c.dep_ == 'nummod' or c.text.lower() in ('a', 'an', 'half') for c in x.children))))) or (介.dep_ != 'agent' and (not 是人(x) or (換寫.會變的(v.text) and x.pos_ == 'NOUN' and (not _子(v, 'dobj', 'auxpass')))) and (':' not in x.text) and any((c.dep_ == 'nummod' for c in x.children)))]
         出 += [_角(v, '不在', x, 介.text.lower(), '從哪到哪') for 介, x in 介片(v, 表()['在外面的介詞']) if not 是時間(x)]
@@ -549,8 +552,13 @@ def 跟誰比(句, 文, 行們):
 def 帶著(句, 文, 行們):
     return [語.行('角', 號(c.head), '帶', 號(x), 'with', '帶著') for c in 文 if c.text.lower() == 'with' and c.pos_ == 'ADP' and (c.head.pos_ in ('NOUN', 'PROPN', 'VERB', 'AUX')) for k in c.children if k.dep_ == 'pobj' for x in 展(k)]
 
+def _是價名(x) -> bool:
+    from 基本.查 import 用處的字
+    return x.pos_ == 'NOUN' and x.lemma_.lower() in 用處的字('價錢的名字')
+
 def 多少錢(句, 文, 行們):
-    return [_角(v, '價', x, 介.text.lower(), '多少錢') for v in 動們(文, 行們) for 介, x in _介(v, ('for', 'at')) if 是錢(x)] + [_角(v, '價', c, 'for', '多少錢') for v in 動們(文, 行們) for h in _家(v) for f in h.children if f.text.lower() == 'for' for c in f.children if c.text.lower() in ('free', 'nothing')]
+    的錢 = lambda x: next((m for _, m in _介(x, ('of',)) if 是錢(m)), x) if _是價名(x) else x
+    return [_角(v, '價', 的錢(x), 介.text.lower(), '多少錢') for v in 動們(文, 行們) for 介, x in _介(v, ('for', 'at')) if 是錢(x) or _是價名(x)] + [_角(v, '價', c, 'for', '多少錢') for v in 動們(文, 行們) for h in _家(v) for f in h.children if f.text.lower() == 'for' for c in f.children if c.text.lower() in ('free', 'nothing')]
 
 def 變成的(句, 文, 行們):
     import 文法部件

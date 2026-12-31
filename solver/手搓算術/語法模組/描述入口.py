@@ -704,6 +704,8 @@ def _在哪做的(句: str, 事們: dict, 源們: dict, 句號: int) -> list:
         if len(號們) != 1:
             continue
         受 = {r['誰'] for r in 角 if r['號'] == 號們[0] and r['角色'] == '受'}
+        for h in dict.fromkeys((r['誰'] for r in 角 if r['號'] == 號們[0] and r['角色'] == '價' and (r['誰'] in 詞))):
+            出.append(語.行('歸', f'S{句號}.{件}', '什麼價', ' '.join([*修.get(h, []), 詞[h]['原形'].lower()]), f"{詞[h]['原字']}@{詞[h]['位']}", 指揮))
         for h in dict.fromkeys((r['誰'] for r in 角 if r['號'] in {號們[0], *受} and r['角色'] == '處' and (r['誰'] in 詞))):
             if int(詞[h]['位']) + len(詞[h]['原字']) + 1 in 沒讀位:
                 continue
@@ -2779,7 +2781,7 @@ def _解一次算(題: str, 用=None) -> dict:
             果 = 擋下.擋(果, f'出口檢查：{漏}')
     except Exception as e:
         _記錯(e, 題)
-        果 = {'行們': [], '問行們': []}
+        果 = {'判': '拒', '答': None, '因': f'當掉：{type(e).__name__}', '行們': [], '問行們': []}
     import 是誰的
     from 概念 import 整題零件
     開, 只 = 整題零件.開著的()

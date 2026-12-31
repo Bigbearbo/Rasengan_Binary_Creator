@@ -10,6 +10,7 @@ import 螺旋語 as 語
 import 詞形
 from 基本.查 import 字的用處, 用處的字
 from 數詞 import 倍數詞, 單位的字
+from . import 倍再加減
 我 = '比較'
 比較 = namedtuple('比較', '甲 乙 型 值 物 用 物乙', defaults=(None,))
 端 = namedtuple('端', '誰 物 屬')
@@ -82,6 +83,7 @@ class 看得到的:
         self.比字 = [self.字[k] for k, v in self.級.items() if v == '比較']
         self.個數 = {x for _, _, x in self.量字}
         self.有底 = False
+        self.並列 = [d['號們'].split('、') for d in 語.取欄(行們, '並列') if d['字'] == 'and']
         self.合字 = self._合著比(行們)
         self.指前 = None
         self._補卡()
@@ -399,6 +401,10 @@ def _一動(行, 動) -> 比較 | None:
     主們 = list(dict.fromkeys((行.正身(x) for x in 主們)))
     if 行.盡量(動):
         return None
+    if len(主們) == 1 and (得 := 倍再加減.看(行, 動, lambda w: _向(行, w)[0])):
+        乙, 倍, 差, 向, 物 = 得
+        差 = _值(差) if 向 > 0 else _負(_值(差))
+        return 比較(行.端(主們[0], True).誰, 行.端(乙, True).誰 if 乙 else None, *(('倍差', (_值(倍), 差)) if 倍 else ('差', 差)), 行.名(物) if 物 else None, _用(行, 動, None))
     if len(set(受)) > 1:
         if not 行.角們(動, '比') and (not {'than', 'as'} & 行.段字(動)) and (_用(行, 動, None) not in ('有', '年齡', '重')):
             return None
@@ -677,7 +683,7 @@ def _跑(行們) -> tuple:
         幾年後 = 值['發生'] == '還沒' and any((行.卡.get(x, {}).get('型') == '時間' for x, _ in 行.角們(動, '久') + [y for y in 行.角們(動, '時') if '往後' in 字的用處(y[1])]))
         if 值['發生'] not in ('發生', '沒說') and (not 幾年後):
             continue
-        for 段 in _分段(行, 動) or [行]:
+        for 段 in ([行] if 倍再加減.看(行, 動, lambda w: _向(行, w)[0]) else []) or _分段(行, 動) or [行]:
             try:
                 if (x := _一動(段, 動)) and (not 幾年後 or x.用 == '年齡') and (x not in [y for _, y in 出]):
                     出.append((動, x))
@@ -730,10 +736,14 @@ def _憑什麼(行, 們, 號, 為) -> str:
             return 行.卡[號]['字']
     if '樣子是一個動作' in 為:
         return ' '.join([*(d['字'] for d in 行.數 if d['種'] == '倍'), *(x.物乙 for x in 們 if x.物乙)])
+    if (m := re.match('同一樣東西兩個數：(.+)、(.+)$', 為)):
+        return f'{m[1]} {m[2]}'
     return ''
 
 def _說清了(行, 們, 號, 為) -> bool:
     字, 屬多 = (行.字.get(號, '').lower(), 字表()['屬性多'])
+    if '沒讀到' in 為 and 字 in 倍再加減.句型字 and any((x.乙 is None and x.型 in ('差', '倍差') for x in 們)):
+        return True
     if '沒讀到' in 為 and 字:
         return any((x.型 == '倍差' for x in 們)) and _向(行, [字])[0] != 0 or (字 in 屬多 and any((x.用 == 屬多[字] for x in 們)))
     if '沒讀到' in 為 and 號 in 行.卡:
@@ -754,6 +764,8 @@ def _說清了(行, 們, 號, 為) -> bool:
             return bool(段們) and all((_一動(x, 號) for x in 段們))
         except 缺:
             return False
+    if (m := re.match('同一樣東西兩個數：(.+)、(.+)$', 為)):
+        return any((x.型 == '倍差' and {v.字 for v in x.值} == {m[1], m[2]} for x in 們))
     if '樣子是一個動作' in 為:
         return any((x.物乙 for x in 們))
     if '有數，可是沒進任何一件事' in 為 and any((x.型 == '倍差' or (x.甲 is None and x.乙 is None and x.物) for x in 們)):

@@ -6,7 +6,9 @@ from fractions import Fraction as F
 from functools import lru_cache
 import 數詞
 import 載入
-from 基本.查 import 用處的字
+from 事實種類 import 題目沒說
+from 基本.查 import 用處的字, 變哪邊
+from .試算_連乘 import 不乘
 
 @lru_cache(None)
 def _共用() -> dict:
@@ -33,9 +35,27 @@ def _認得(字們, 名詞: set) -> bool:
     import 文法部件
     from 讀者寫行 import 字表
     from . import 一列數 as 列數
-    小 = {*字表()['虛字'], *字表()['代名詞'], *用處的字('每一個'), 'if', 'after', 'then', 'when', 'suppose', 'do', 'does', 'did', 'both', 's', 'point', 'points', 'exactly', 'strictly', 'same', 'test', 'tests'}
+    小 = {*字表()['虛字'], *字表()['代名詞'], *用處的字('每一個'), 'if', 'after', 'then', 'when', 'suppose', 'do', 'does', 'did', 'both', 's', 'point', 'points', 'exactly', 'strictly', 'same', 'test', 'tests', 'finish', 'finished'}
     泛 = 列數._表()['泛稱']
     return all((w in 小 or w in 名詞 or w.removesuffix('s') in 泛 or (w.removesuffix('s') in 名詞) or ('人' in 文法部件.型別(w)) for w in 字們))
+_換掉 = ('replace', 'correct', 'change', 'swap')
+
+def 變長短(字: str) -> int:
+    from .接和剪 import 是在剪
+    哪邊 = 變哪邊(字) or ('變多' if 字 in 用處的字('淨多出來') else '變少' if 是在剪(字) else '')
+    return {'變多': 1, '變少': -1}.get(哪邊, 0)
+
+def _一個變長短(段: str, 字們: list, 原: dict, 數們: list, 名詞: set) -> tuple | None:
+    變 = {w for w in 字們 if 變長短(原[w])}
+    if len(變) != 1 or not re.search('(?i)\\bthe \\$?$', 段[:數們[0][2]]):
+        return None
+    if not _認得([w if w in 名詞 else 原[w] for w in 字們 if w not in 變 | {'down', 'up', 'more', 'off', 'extra'}], 名詞 | {'foot'} if 'feet' in 名詞 else 名詞):
+        return None
+    向, 值 = (變長短(原[next(iter(變))]), 數們[1][0])
+    if re.search('(?i)\\bto \\$?$', 段[:數們[1][2]]):
+        return (值, f'{數們[0][0]} 變成 {值}') if (值 - 數們[0][0]) * 向 > 0 else None
+    新 = 數們[0][0] + 值 * 向
+    return (新, f"{數們[0][0]} {('加' if 向 > 0 else '減')} {值}") if 新 > 0 else None
 
 def 動(段: str, 列: list, 名詞: set) -> tuple | None:
     from . import 一列數 as 列數
@@ -54,7 +74,18 @@ def 動(段: str, 列: list, 名詞: set) -> tuple | None:
 
     def 剩(*用過):
         return [w for w in 字們 if w not in set().union(*用過) | 數字]
+    if (大 or 小) and (not 每) and (not (大 and 小)) and (len(數們) == 1) and {w for w in 字們 if 原[w] in _換掉}:
+        if not re.search('\\b(?:with|by|to|for) (?:an?|one|the)?(?: [a-z]+)*? ?\\$?$', 段[:數們[0][2]]) or not _認得([w if w in 名詞 else 原[w] for w in 剩({w for w in 字們 if 原[w] in _換掉}, 大, 小, {'one', 'new'})], 名詞):
+            return None
+        舊 = max(列) if 大 else min(列)
+        if len(大 | 小) > 1 or {*字們} & {*數詞.第幾}:
+            return None
+        新 = list(列)
+        新[新.index(舊)] = 數們[0][0]
+        return (新, f"最{('大' if 大 else '小')}的換成 {數們[0][0]}")
     if 拿 and (大 or 小) and (not 數們) and (not 每):
+        段 = re.sub('(?i) (?:from|out of|off|of) (?:the|his|her|their|this) [a-z]+(?=[.,]?$)', '', 段.strip())
+        字們 = 列數._字們(段)
         if len(大) > 1 or len(小) > 1 or {*字們} & {*數詞.第幾} or (not _認得(剩(拿, 大, 小, {'out'}), 名詞)) or (len(列) <= bool(大) + bool(小)):
             return None
         新 = list(列)
@@ -89,7 +120,11 @@ def 動(段: str, 列: list, 名詞: set) -> tuple | None:
             return None
         差 = 數們[0][0] if 漲 else -數們[0][0]
         return ([x + 差 for x in 列], f"每個{('加' if 漲 else '減')} {abs(差)}")
-    換 = {w for w in 字們 if 原[w] in ('replace', 'correct', 'change', 'swap')}
+    if len(數們) == 2 and 列.count(數們[0][0]) == 1 and (not (大 or 小 or 每 or 拿)) and (變 := _一個變長短(段, 字們, 原, 數們, 名詞)):
+        新 = list(列)
+        新[新.index(數們[0][0])] = 變[0]
+        return (新, 變[1])
+    換 = {w for w in 字們 if 原[w] in _換掉}
     if 換 and len(數們) == 2 and (not 大) and (not 小) and (not 每):
         甲, 乙 = 數們
         if 甲[0] not in 列 or 列.count(甲[0]) != 1 or (not re.search('\\b(?:with|by|to|for) (?:an? |the )?(?:[a-z]+ (?:of )?)?\\$?$', 段[:乙[2]])) or (not _認得(剩(換), 名詞)):
@@ -103,17 +138,43 @@ def 動(段: str, 列: list, 名詞: set) -> tuple | None:
         return ([*列, 數們[0][0]], f'多一個 {數們[0][0]}')
     return None
 
+def _跟這列同單位(單: str, 名詞: set) -> F:
+    import 單位換算
+    from 讀者寫行 import 字表
+    if 單 in 名詞 or 單.removesuffix('s') in 名詞 or 單 in 字表()['虛字']:
+        return F(1)
+    u = 單位換算.單位(單位換算.數後單位(單))
+    同 = {(v.dim, v.factor) for w in 名詞 if (v := 單位換算.單位(單位換算.數後單位(w))) and u and (v.dim == u.dim)} if u else set()
+    if len(同) != 1:
+        raise 不乘(題目沒說(f'{單} 跟這一列不是同一種單位'))
+    return F(u.factor) / F(next(iter(同))[1])
+
+def _比什麼(門: str) -> str:
+    from . import 一列數 as 列數
+    表, 最 = (列數._表(), 門.split()[0][:-2] + 'est')
+    return '' if 最 in 表['快慢'] else '大於' if 最 in 表['最大'] else '小於' if 最 in 表['最小'] else ''
+
 def 門檻(問: str, 名詞: set):
     from . import 一列數 as 列數
-    式 = '|'.join((re.escape(w) for w, _ in _共用()['門檻']))
-    們 = list(re.finditer(f'\\b(?P<門>{式}) (?:(?P<數>{列數._值})|(?:the |their |her |his |its )?(?P<種>average|mean|median|mode))(?: [a-z]+)?', 問, re.I))
+    式 = '|'.join([*(re.escape(w) for w, _ in _共用()['門檻']), '[a-z]+er than', 'under', 'over'])
+    們 = list(re.finditer(f'\\b(?P<門>{式}) (?:(?P<數>{列數._值})|(?:the |their |her |his |its )?(?P<種>average|mean|median|mode))(?: (?P<單>[a-z]+))?', 問, re.I))
     if not 們 and re.fullmatch('(?i)how (?:many times|often) (?:does|did) the mode (?:appear|occur|show up)(?: in (?:the|this) (?:list|set|data|data set))?\\?', 問):
         return ('幾個', '等於', '眾數')
     if len(們) != 1:
         return None
     m = 們[0]
+    if not (哪 := ({**dict(_共用()['門檻']), 'under': '小於', 'over': '大於'}.get(m['門'].lower()) or _比什麼(m['門'].lower()))):
+        return None
     底 = 列數._數(m['數']) if m['數'] else 列數._哪種([m['種'].lower()])
-    哪 = dict(_共用()['門檻'])[m['門'].lower()]
+    if (溫標 := ({'fahrenheit', 'celsius'} & {*列數._字們(問)} - 名詞)):
+        raise 不乘(f'這一列不是 {sorted(溫標)[0]}，溫度還不會換')
+    if m['數'] and m['單']:
+        try:
+            底 *= _跟這列同單位(m['單'].lower(), 名詞)
+        except 不乘:
+            if m['門'].lower() in ('under', 'over'):
+                return None
+            raise
     前 = 問[:m.start()] + 問[m.end():]
     字們 = 列數._字們(前)
     if 列數._別的數(前):

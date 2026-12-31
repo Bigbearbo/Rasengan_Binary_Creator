@@ -194,8 +194,36 @@ def _每個有幾個沒說(題: str) -> str:
                 return f"其他的 {m['群']} 有幾個，題目沒說"
     return ''
 
+def _沒說做了幾個(題: str) -> str:
+    from . import 其餘幾個 as g
+    from 基本.查 import 動作類, 動作是一種
+    if ' by ' not in 題:
+        return ''
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if len(身) < 2 or ' by ' not in 問:
+        return ''
+
+    def 主受(料):
+        名 = {t['號']: t['原形'] for t in 料['詞']}
+        for 動 in 料['動']:
+            角 = {r['角色']: 名[r['誰']] for r in 料['角'] if r['號'] == 動['號'] and r['誰'] in 名}
+            if '主' in 角 and '受' in 角:
+                yield (角['主'], 角['受'], 動['原形'])
+    料 = g._讀(問)
+    if not any((r['角色'] == '主' and r['寫的'] == '被動' and (r['依據'] == 'by') for r in 料['角'])) or not g._哪一段(問, 料):
+        return ''
+    讀法 = list(主受(料))
+    if len(讀法) != 1:
+        return ''
+    主, 物, 動 = 讀法[0]
+    行 = [a for 句 in 身 for a in 主受(g._讀(句))]
+    if 動作類(動) == '做' and 動作是一種(動, {'change.v.01', 'change.v.02'}, 2) and 行 and all((a[:2] == (主, 物) and 動作類(a[2]) == '移動' for a in 行)):
+        return f'只說了移動量，沒說其中有幾個 {物} 做了 {動}'
+    return ''
+
 def 少了什麼(題: str) -> str:
-    if 題.isascii() and (少 := _每個有幾個沒說(題)):
+    if 題.isascii() and (少 := (_每個有幾個沒說(題) or _沒說做了幾個(題))):
         return 少
     if not (_有('可能有', 題) and (得 := _讀(題))):
         return ''

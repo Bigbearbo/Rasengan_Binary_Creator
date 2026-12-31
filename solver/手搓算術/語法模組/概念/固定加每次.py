@@ -24,11 +24,17 @@ def _段們(文: str) -> list:
             起 = m.end()
     return [*出, (起, 文[起:])]
 
+def _做好的(w: str) -> bool:
+    import 詞形
+    d = 詞形.查動詞(w)
+    return bool(d) and w.endswith(('ed', 'ld', 'en')) and (d.get('原形') != w)
+
 def _每什麼(段: str, m) -> str:
     from 基本.查 import 字式
     後 = re.match(f"(?i)(?: ?/ ?|[- ](?:[a-z]+ ){{0,3}}(?:per|for each|for every) |[- ](?:[a-z]+ )?(?:{字式('每一個')}|for (?:each|every)|an?) )([a-z]+)\\b", 段[m.end():])
     if 後:
-        return _單(後[1])
+        接 = re.match(' ([a-z]+)\\b(?! (?:and|plus)\\b)', 段[m.end() + 後.end():]) if _做好的(後[1]) else None
+        return _單((接 or 後)[1])
     頭 = re.match(f"(?i)(?:{字式('每一個')}) ([a-z]+)\\b", 段.strip())
     return _單(頭[1]) if 頭 else ''
 
@@ -89,8 +95,9 @@ def 讀(句: str, 底=None) -> list:
     每們 = {每 for _, 段 in 段們 for m in _錢.finditer(段) if (每 := _每什麼(段, m))}
     一個的 = (頭 := re.match('(?i)(?:an?|one|the) ([a-z]+) (?:costs?|sells for|is)\\b', 文)) and _單(頭[1]) in 每們
     都要 = re.match(f"(?i){字式('每一個')} ([a-z]+) (?:also )?(?:needs?|needed|requires?|required|has|had|gets?|got) (?!.*\\bplus\\b)", 文)
-    件 = () if 問 else __import__('概念.收費', fromlist=['每件幾筆']).每件幾筆(文)
-    有每 = bool(件) or any((_每什麼(段, m) for _, 段 in 段們 for m in _錢.finditer(段)))
+    if not 問 and __import__('概念.收費', fromlist=['每件幾筆']).每件幾筆(文):
+        return [語.行('不懂', 我, '每一件好幾筆，歸 買單', '')]
+    有每 = any((_每什麼(段, m) for _, 段 in 段們 for m in _錢.finditer(段)))
     if not 問 and sum((bool(_每什麼(段, m)) and bool(_自己有主詞.match(段[:m.start()])) for _, 段 in 段們 for m in _錢.finditer(段))) > 1:
         return [語.行('不懂', 我, '兩個人各有各的，不是同一個人每次多的', '')]
     for 起, 段 in 段們:
@@ -99,18 +106,19 @@ def 讀(句: str, 底=None) -> list:
             continue
         m = 們[0]
         寫 = m['甲'] or m['乙']
+        動的 = re.sub('(\\b(?:each|every|per) (?:[a-z]+ ){1,2}?)(?:that |which )?(?:he|she|they|it|[A-Z][a-z]+|the [a-z]+) [a-z]+\\b', '\\1', 段)
         錢位.append((起 + m.start(), 起 + m.end()))
         數位 = (寫, str(起 + m.start('甲' if m['甲'] else '乙')))
-        每 = 件[0] if 件 else _每什麼(段, m) or (_單(頭[1]) if 一個的 and 起 == 0 else _單(都要[1]) if 都要 and 起 and (not 表['固定'].search(re.sub('(?i)\\bentry fee\\b', '', 段))) else '')
+        每 = _每什麼(段, m) or (_單(頭[1]) if 一個的 and 起 == 0 else _單(都要[1]) if 都要 and 起 and (not 表['固定'].search(re.sub('(?i)\\bentry fee\\b', '', 段))) else '')
         if not 每 and re.match('(?i) (?:each|apiece)\\b', 段[m.end():]):
             return [語.行('不懂', 我, '一個多少元，是買東西', '')]
-        if len(們) > 1 or (not 問 and 表['少掉'].search(段) and (not 表['至多'].search(段))):
+        if len(們) > 1 or (not 問 and 表['少掉'].search(動的) and (not 表['至多'].search(段))):
             return [語.行('不懂', 我, '一段裡兩筆錢，或是會少掉的', '')]
         if 每 and (not 問):
             出.append(語.行('每次', 寫, 每, _這筆誰的(底, int(數位[1]), 誰), *數位))
             出 += [語.行('說價', 寫, '每' + 每, 樣, *數位)] if (樣 := (哪樣的價錢.價是誰的(底, int(數位[1])) or 哪樣的價錢.人的(底, int(數位[1])) or 逐筆認._那樣的價(文[:起 + m.start()], 文[起 + m.end():], 每))) else []
             出 += [語.行('存進來', 寫, '', '')] if 表['存進來'].search(段) else []
-        elif 問 or (表['共到'].search(段) and (not 有每)) or 表['至多'].search(段) or (表['一共'].search(段) and (not 表['固定'].search(段))):
+        elif 問 or (表['共到'].search(段) and (not 有每)) or 表['至多'].search(段) or ((表['一共'].search(段) or (表['掙到'].search(段) and (not 有每) and (not 表['手上'].search(段)))) and (not 表['固定'].search(段))):
             出.append(語.行('共到', 寫, '至多' if 表['至多'].search(段) else '剛好', 誰, *數位))
         elif not 問 and re.search('(?i)\\bafter (?:\\d+|[a-z]+) [a-z]+,? $', 文[:起]) or re.match('(?i)\\W*after \\d+ [a-z]+ ', 段):
             return [語.行('不懂', 我, f'{m[0]} 是過了那麼久以後的', '')]

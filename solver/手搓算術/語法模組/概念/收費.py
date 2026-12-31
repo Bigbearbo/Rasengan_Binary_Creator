@@ -161,6 +161,8 @@ def 費沒說多少(題: str) -> bool:
     表 = 字表()
     if re.search(f"(?i)\\b(?:the|this|that) (?:[a-z-]+ ){{0,2}}{表['費']} {表['價']} (?:only |just )?{_錢}", 題):
         return False
+    if (m := re.search(f'(?i)\\ban? (?P<名>(?:[a-z-]+ ){{0,2}}[a-z]+) plus {_錢}(?P<尾>[^.;?]*)', 題)) and _每什麼(m['尾']) and (not re.search(f"(?i)\\b{re.escape(m['名'].split()[-1])}\\b[^.]*{_錢}", 題[m.end():])):
+        return True
     return any((not re.search(f'{_錢}[^,.;$]*$', 題[max(0, m.start() - 40):m.start()]) and (not re.match(f"[^,.;$\\d]*?(?:of|{表['價']}) (?:only |just )?{_錢}", 題[m.end():])) for m in re.finditer('(?i)\\ban? (?:[a-z-]+ ){0,3}?fees?\\b', 題)))
 
 def 運費沒說多少(題: str) -> bool:
@@ -186,10 +188,27 @@ def 每件幾筆(文: str) -> tuple:
     每, 表 = (字式('每一個'), 字表())
     筆 = f"{_錢} (?:to [a-z]+|(?:for|in) (?:the )?(?:[a-z]+ing|{表['一件裡的一筆']}))"
     串 = f'(?P<筆>{筆}(?:, {筆})*,? (?:and|plus) {筆})'
-    for 式 in (f'(?:For|On|With) {每} (?P<物>[a-z]+),? [^$\\d]*?{串}', f"(?:{每}|an?|one) (?P<物>[a-z]+) {字式('一件要多少')} {串}", f'(?!.*\\b{每}\\b.*\\b{每}\\b)[^$\\d]*?{串},? (?:(?:for|on|to) )?{每} (?P<物>[a-z]+)', f"It {字式('一件要多少')} {串} (?:{每}|an?|one) (?P<物>[a-z]+)"):
+    都算 = 串.replace(筆, f'{_錢} (?:to|for|in|on) (?:the |an? )?(?!{每}\\b)[a-z]+(?: (?!(?:and|plus|for|on|to)\\b)[a-z]+)?')
+    for 式 in (f'(?:For|On|With) {每} (?P<物>[a-z]+),? [^$\\d]*?{都算}', f'(?!.*\\b{每}\\b.*\\b{每}\\b)[^$\\d]*?{都算},? on {每} (?P<物>[a-z]+)', f"(?:{每}|an?|one) (?P<物>[a-z]+) {字式('一件要多少')} {串}", f'(?!.*\\b{每}\\b.*\\b{每}\\b)[^$\\d]*?{串},? (?:(?:for|on|to) )?{每} (?P<物>[a-z]+)', f"It {字式('一件要多少')} {串} (?:{每}|an?|one) (?P<物>[a-z]+)"):
         if (m := re.fullmatch(式, 文.strip().rstrip('. '), re.I)):
             return (_單物(m['物']), re.findall(_錢, m['筆']))
     return ()
+
+def 每件的筆(文: str) -> list:
+    件 = 每件幾筆(文)
+    名們 = [m['名'] for m in re.finditer(f'{_錢} (?:to|for|in|on) (?:the |an? )?(?P<名>[a-z]+(?: (?!(?:and|plus|for|on|to)\\b)[a-z]+)?)', 文)] if 件 else []
+    return [(件[0], 錢, _叫什麼(名)) for 錢, 名 in zip(件[1], 名們)] if 件 and len(名們) == len(件[1]) else []
+
+def 問哪筆(文: str) -> str:
+    名 = '[a-z]+(?:(?:, | and |, and )(?:the )?[a-z]+)*'
+    for 式 in (f"\\b{字式('一件要多少')} to (?P<名>{名}) (?:the |all |these |those )?(?:\\d|(?:an?|one|{字式('每一個')}) )", f"\\b(?:for|on|to) (?:the )?(?P<名>{名}) (?:the |all |on |of |for |in )*(?:\\d|(?:an?|one|{字式('每一個')}) )", f"\\b(?:do|does|did) the (?P<名>{名}) (?:{字式('一件要多少')}|come to)\\b"):
+        if (m := re.search(式, 文)):
+            return ' '.join((_叫什麼(w) for w in re.findall('[a-z]+', m['名']) if w not in ('and', 'the')))
+    return ''
+
+def _叫什麼(名: str) -> str:
+    import 詞形
+    return ' '.join((詞形.動詞原形(w) or 詞形.單(w) or w for w in 名.lower().split()))
 
 def _單物(字: str) -> str:
     import 詞形
