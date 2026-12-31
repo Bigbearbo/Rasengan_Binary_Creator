@@ -21,6 +21,20 @@ def _前面裝著的(f, 看) -> list:
     每裡 = {(g[4], g[5]) for g in 事們 if g[0] == '率'}
     return [p for p, 物們 in 裝什麼.items() if 是地方(p) and p not in {底 for 底, _ in 每裡} and (f[5] in 物們 or any(((o, f[5]) in 每裡 for o in 物們)))]
 
+def 第幾個(空, f, 看) -> tuple | None:
+    字, _, 位 = 空['原字'].rpartition('@')
+    序 = __import__('概念.比較', fromlist=['字表']).字表()['第幾個']
+    頭字 = 字.lower().split()[:1]
+    if 空['缺'] != '人' or not 頭字 or 頭字[0] not in 序 or (f[3] not in 看.帳.提過):
+        return None
+    本, 甲 = (int(f[1][1:].split('.')[0]) if f[1][1:].split('.')[0].isdigit() else 10 ** 9, 看.帳.提過[f[3]])
+    頭 = lambda x: x.字.lower().split()[-1]
+    前 = [x.號 for k, 們 in sorted(看.帳.提到們, key=lambda y: y[0]) if k < 本 for x in 們 if x.號 != f[3] and x.類 == 甲.類]
+    們 = list(dict.fromkeys(前))
+    同 = [h for h in 們 if 頭(看.帳.提過[h]) == 頭(甲)] or 們
+    k = [*序].index(頭字[0])
+    return (同[k], f'說到的第 {k + 1} 個') if k < len(同) and (k or len(同) == 1 or 頭(看.帳.提過[同[0]]) == 頭(甲)) else None
+
 @登記
 class 比較(一種):
     名, 說有多少 = ('比較', True)
@@ -43,10 +57,12 @@ class 比較(一種):
         return {'多成', '少成', *self.比寫的(文們), *(['1'] if any((格 == '值' and re.match('(?i)(?:as |(?:the )?same\\b)', 字) for 格, _, 字 in 文們)) else ())}
 
     def 補(self, 空, f, 看):
+        if (誰 := 第幾個(空, f, 看)):
+            return 誰
         動 = 性質(f).get('事')
         if 'x' in f and 空['缺'] == '人' and (not 空['原字']) and (空['代號'] == f[4]) and [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '目標' and g[3] == f[3] and (g[6] == '有') and 看.同類(f[5], [g[4]])]:
             return (f[3], '跟自己要的那麼多比')
-        if not 動 and (not 看.問) and (空['缺'] == '人') and (not 空['原字']) and (空['代號'] == f[4]) and (f[3] in 看.帳.提過) and (看.帳.提過[f[3]].類 != '人'):
+        if not 動 and (not 看.問) and ('那堆' not in 性質(f)) and (空['缺'] == '人') and (not 空['原字']) and (空['代號'] == f[4]) and (f[3] in 看.帳.提過) and (看.帳.提過[f[3]].類 != '人'):
             有 = {p for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1] for p, o in 看.帳格(g) if o == f[5] and p not in ('外', f[3])}
             裝著的 = _前面裝著的(f, 看)
             if len({*有, *裝著的}) == 1 and 有:

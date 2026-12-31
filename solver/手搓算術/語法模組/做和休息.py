@@ -219,6 +219,8 @@ def 照題(題: str) -> str:
     if (m := re.search('(?i)\\bexcept(?: for)?(?= (?:an? )?\\d+[- ](?:minute|hour)s?\\b(?P<後>[^.,?]*))', 題)) and _停在(m['後']):
         題 = f'{題[:m.start()]}with{題[m.end():]}'
     身, 問, 扣 = _拆問(題)
+    if __import__('兩個時刻').問離幾點(題文正規.切句(題)[-1]):
+        return 題
     _問總式 = f'(?i)(?:{拔問.命令式()}|what is) (?:the )?(?:total )?(?:elapsed )?time(?: in (?:minutes|hours))?[.?]?$'
     if not 身:
         句 = 題文正規.切句(re.sub('\\s+', ' ', 題.strip()))

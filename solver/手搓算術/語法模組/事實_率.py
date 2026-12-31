@@ -981,6 +981,8 @@ class 率(一種):
         return bool(問) and any((w == 問 or w.endswith(' ' + 問) or 問.endswith(' ' + w) for w in 放))
 
     def 沒算到(self, f, 要, 看):
+        if f[1] in __import__('整理_那堆').用來算(看):
+            return None
         f = 看.換(f, 看.帳.填)
         if f[4] in 看.提過 and 看.提過[f[4]].類 == _時綱 and any((g[0] == '做率' and 'x' not in map(str, g) and (g[5].lower().rstrip('s') == 看.叫(f[4]).lower()) for g in 看.帳.事實)):
             return f'每 {看.叫(f[4])} 多少，又說了一天做幾 {看.叫(f[4])}，這樣寫的還不會接'

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+from 基本 import 查
 from 時間速度讀者 import 端 as 哪端
 from .時刻和編號 import 字們
 
@@ -66,7 +67,7 @@ def 讀(寫, 誰或什麼) -> bool:
     主 = 料.誰(號, '主')
     if len(主) != 1 or 動['情形'] in ('沒做', '不能'):
         return False
-    做 = (_幾點了, _差多少, _兩個差, _多久以後)
+    做 = (_離那一點, _幾點了, _差多少, _兩個差, _多久以後)
     if not any((f(寫, 號, 動, 主[0], 誰或什麼) for f in 做)):
         return False
     寫.筆.用到('鐘面', 0, len(料.句))
@@ -74,9 +75,34 @@ def 讀(寫, 誰或什麼) -> bool:
     寫.用字(('another',), '隨便一個')
     return True
 
+def _離那一點(寫, 號, 動, 主, 誰或什麼) -> bool:
+    import 載入
+    料, 表 = (寫.料, 載入.表('時間速度讀者.json'))
+    幾 = [n for n in 料.數 if n['值'] == 'x' and n['跟'] in 料.詞 and ('一段時間' in 查.字的用處(料.詞[n['跟']]['原形']))]
+    那 = [(r['依據'].lower(), 料.詞[r['誰']]) for r in 料.角 if r['號'] == 號 and r['角色'] == '時' and (r['依據'].lower() in ('after', 'past', 'before')) and (r['誰'] in 料.詞)]
+    端 = next((k for k, 們 in (('起', 表['開始']), ('止', [*表['結束'], *表['到了才是結束']])) if 動['原形'] in 們), '刻')
+    if len(幾) != 1 or len(那) != 1 or 動['情形'] != '發生':
+        return False
+    (向, 點), 單 = (那[0], 料.詞[幾[0]['跟']])
+    鐘 = [n for n in 料.數 if n['跟'] == 點['號']]
+    if 點['原形'] in ('noon', 'midnight'):
+        幾點, 午 = ('無', 寫.筆.名(int(點['位']), int(點['位']) + len(點['原字'])))
+    elif len(鐘) == 1 and _是鐘點(料, 鐘[0]):
+        幾點, 午 = (寫.數(鐘[0]), _午(寫, 鐘[0]))
+    else:
+        return False
+    if len([n for n in 料.數 if n['原字'].lower() not in ('a', 'an')]) != 1 + len(鐘):
+        return False
+    名 = lambda d: 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    寫.筆.寫('鐘差', 誰或什麼(寫, 主), 端, '外', 名(單), 寫.數(幾[0]) if 向 != 'before' else 反過來(寫.數(幾[0])), 角色='鐘差·離那一點', 依=(名(動),))
+    寫.筆.寫('事刻', '外', 動['原字'], '鐘', 幾點, 午, 角色='時刻', 依=(名(動), 名(點), *((午,) if 午 != '無' else ())))
+    return True
+
 def _幾點了(寫, 號, 動, 主, 誰或什麼) -> bool:
     料 = 寫.料
     鐘 = [n for n in 料.數 if _是鐘點(料, n)] or [n for n in 料.數 if n['值'] == 'x' and 動['原形'] == 'be' and (料.詞.get(主, {}).get('原形', '').lower() == 'time') and (料.詞.get(n['跟'], {}).get('型別') != '時間')]
+    if any((m['號'] == 主 and {'全部', '合起來'} & {*查.字的用處(m['修'].lower())} for m in 料.修)):
+        return False
     if len(鐘) != 1 or any((料.角 and r['角色'] in ('從', '到') for r in 料.角 if r['號'] == 號)):
         return False
     寫的 = [r['誰'] for r in 料.角 if r['號'] == 號 and r['角色'] in ('樣', '受')]

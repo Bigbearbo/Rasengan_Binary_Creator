@@ -25,7 +25,7 @@ def _串(行, 動, 往多) -> list | None:
         elif d and '一個' in 字的用處(w):
             continue
         elif d:
-            if 出 and 出[-1][0] == 'C' and any((d['掛'] in 們 for 們 in 行.並列)):
+            if 出 and 出[-1][0] == 'C' and (行.卡.get(d['掛'], {}).get('型') == '錢') and any((d['掛'] in 們 for 們 in 行.並列)):
                 出.append(('P', ''))
             種, k = ('D', d)
         elif k in 行.卡:

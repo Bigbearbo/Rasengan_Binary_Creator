@@ -158,6 +158,7 @@ class 趟:
         self.再 = 0
         self.一起做 = None
         self.合組 = None
+        self.段, self.回程, self.接 = (0, False, False)
 
     def 有(self, 種):
         return 種 in self.量 or (種 == self.同長 and 種 == '長')
@@ -237,10 +238,11 @@ def _省掉of(全, 短) -> bool:
 def _值(v):
     return v if v == 'x' or re.fullmatch('k\\d+', str(v)) else F(str(v))
 
-def _每幾(f):
+def 每幾(f):
     import 數
     幾 = lambda 字: F(str(數.吃數(字)[0].值)) if 字 else F(1)
     return 幾(性質(f).get('每幾')) / 幾(性質(f).get('幾次'))
+_每幾 = 每幾
 
 def _同動作(甲, 乙) -> bool:
     import 詞形
@@ -297,6 +299,7 @@ def 配趟(事們, 角色) -> list:
     if _兩把尺(事們):
         raise 分不清('月、年和天、週一起算，一個月幾天沒說')
     事們 = [f for f in 事們 if not _又說一次(f, 事們, 角色)]
+    from 概念 import 幾段路
     趟們 = []
 
     def 開(主, 類):
@@ -307,7 +310,7 @@ def 配趟(事們, 角色) -> list:
         if f[0] == '比做量':
             組們.append(((f[1], f[3], f[4]), [(f, ['比'])], {'比'}))
         elif f[0] in _趟的:
-            角, 鍵 = (角色(f).split('·'), (f[1].split('.')[0], f[3], f[4]))
+            角, 鍵 = (角色(f).split('·'), (f[1].split('.')[0], f[3], 幾段路.第幾(角色(f)) or f[4]))
             種 = '流' if f[0] == '做流' else '速' if f[0] == '做率' else _單位(f[5])[0]
             末 = 組們[-1] if 組們 and 組們[-1][0] == 鍵 else None
             地們 = [{x for x in r if x[:1] == '地'} for r in (角, 末[1][-1][1])] if 末 and 種 in 末[2] else [0, 0]
@@ -371,6 +374,12 @@ def 配趟(事們, 角色) -> list:
             else:
                 流 = f
         人們 = 主.split('+')
+        if (這段們 := 幾段路.配(趟們, 組, 主, 新, 速, 開, 事們, 角色)):
+            for t in 這段們:
+                t.哪幾筆 |= {f[1] for f, _ in 組}
+                t.量.update(新)
+                t.速, t.每時 = (速, 每時) if 速 else (t.速, t.每時)
+            continue
         接著, 回程, 再來 = (any(('接著' in r for _, r in 組)), any(('回程' in r for _, r in 組)), any(('再來' in r for _, r in 組)))
         同人 = [t for t in 趟們 if t.主 in 人們 and t.類 in ('走', '做')]
         if 類.startswith('連停') or any((r[0] == '連停' for _, r in 組)):
@@ -431,6 +440,7 @@ def 配趟(事們, 角色) -> list:
                 elif not 速 and set(新) == {'時'} and 前 and 前[-1].速 and (not 不能乘(前[-1])) and _同動作(前[-1].動, {動.lower()}):
                     t.速 = 前[-1].速
         for t in 中:
+            t.回程, t.接 = (t.回程 or 回程, t.接 or 回程 or 接著 or 再來)
             t.哪幾筆 |= {f[1] for f, _ in 組}
             t.量.update(新)
             t.共.update({k: 句 for k in 新} if len(人們) > 1 else {})
@@ -969,6 +979,7 @@ class 做量(_做):
             return (' + '.join([*(f'({看.那筆的數(g)})' for g in 搬), *(f'({g[6]})' for g in 做的)]), '')
         if 要[3] == '外' and (not 那天) and (not 那裡) and (幾群 := self._好幾群一起(要, 同)):
             return (' + '.join((f'({f[6]})' for f in 幾群)), '')
+        from 概念 import 幾段路
         趟們, 同問, 誰 = (配趟(事們, 看.角色), 看.同問, '、'.join(map(看.叫, 要[3].split('+'))))
         if _兩把尺([*事們, *同問, 要]):
             return (None, '月、年和天、週一起算，一個月幾天沒說')
@@ -988,6 +999,8 @@ class 做量(_做):
             return (None, '問幾點還不會')
         if 角[0] == '停':
             中 = [t for t in 趟們 if t.類 == '停' and (t.主 in 人們 or 要[3] == '無')] or [t for t in 趟們 if t.類 == '做' and t.主 in 人們 and _同動作(t.動, {要[4].lower()})]
+        elif 種 == '時' and (出 := 幾段路.問多久(趟們, 要, 角, 倍, 事們, 看, _名)):
+            return 出
         elif 角[0] in ('還差', '離家後'):
             return self._離家(要, 角, 趟們, 倍, 誰)
         elif 角[0] == '持續' or (角[0] == '做' and 種 == '時' and _是一趟(看.叫(要[3])) and (not any((t.主 in 人們 for t in 趟們)))):
@@ -1183,6 +1196,8 @@ class 做量(_做):
             單 = m2['單'][5:] or 'long'
             誰 = {'he': 'him', 'she': 'her', 'they': 'them', 'I': 'me', 'we': 'us'}.get(m2['s'], m2['s'])
             return [f"It takes {誰} x {單} {m2['餘']}."] if 單 == 'long' or _單位(單)[0] == '時' else []
+        if (m2 := re.fullmatch("(?:What|How long) (?:is|was) (?P<s>(?:his|her|its|their|the|[A-Z][a-z]+'s) total (?:[a-z]+ )?time(?: (?:of|for) (?:the|his|her|its) [a-z ]+?)?)(?: in (?P<u>[a-z]+))?\\?", 問句)) and (not m2['u'] or _單位(m2['u'])[0] == '時'):
+            return [f"{m2['s'][0].upper()}{m2['s'][1:]} is x{(' ' + m2['u'] if m2['u'] else '')}."]
         if (句 := __import__('事實_進出').問多了多少(問句)):
             return [句]
         if (m2 := re.fullmatch('(?:Find|Calculate|What (?:is|was)) (?:the )?(?P<合>total )?(?P<w>distance|[a-z]+ing time)(?: (?:traveled|travelled|covered))?,? in (?P<u>[a-z]+)[?.]', 問句)):
@@ -1310,6 +1325,8 @@ class 比做量(_做):
         return [新]
 
     def 補(self, 空, f, 看):
+        if (誰 := __import__('事實_比較').第幾個(空, f, 看)):
+            return 誰
         if 空['缺'] == '人' and 空['原字'].lower().startswith('it@') and 性質(f).get('底物'):
             import 事實_一共
             if (誰 := 事實_一共.做那件事的(看, f[4])):

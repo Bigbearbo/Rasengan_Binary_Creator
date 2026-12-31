@@ -1515,6 +1515,47 @@
   "回家": [
    "home"
   ],
+  "沒說裡面是什麼": [
+   "gift",
+   "present",
+   "supply",
+   "item",
+   "thing",
+   "goods",
+   "good",
+   "purchase",
+   "stuff",
+   "material",
+   "necessity",
+   "essential",
+   "expense",
+   "need"
+  ],
+  "去的那趟": [
+   "outward",
+   "outbound",
+   "going",
+   "out",
+   "there",
+   "goes",
+   "go",
+   "went"
+  ],
+  "回來的那趟": [
+   "inward",
+   "inbound",
+   "return",
+   "returning",
+   "returns",
+   "returned"
+  ],
+  "去向": [
+   "direction"
+  ],
+  "長度的名字": [
+   "length",
+   "distance"
+  ],
   "自己就是回來": [
    "return"
   ],
@@ -1707,7 +1748,8 @@
    "segment",
    "section",
    "stretch",
-   "portion"
+   "portion",
+   "stage"
   ],
   "往那邊走": [
    "toward",

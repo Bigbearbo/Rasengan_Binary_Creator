@@ -148,6 +148,11 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
         if f[0] not in ('做量', '移轉') or (做(f), str(f[6])) not in 合的:
             continue
         同 = [g for g in 事們 if g is not f and g[0] == f[0] and 算進去(g, f) and (做(g) == 做(f)) and (g[5] == f[5] or (f[0] == '移轉' and 看.同類(f[5], [g[5]]))) and (not (看.哪天(f) and 看.哪天(g) and (看.哪天(f) != 看.哪天(g))))]
+        細 = [g for g in 事們 if g is not f and 看.哪天(f) and (看.哪天(f) < 看.哪天(g)) and (g[0] == f[0]) and (做(g) == 做(f)) and 算進去(g, f) and (g[5] == f[5]) and re.fullmatch('\\d+', str(g[6])) and (int(g[6]) <= F(str(f[6])))]
+        if 細 and 要[0] == f[0] and (看.哪天(要) == 看.哪天(f)):
+            return [g for g in 事們 if not any((g is x for x in 細))]
+        if 細 and 要[0] == f[0] and any((看.哪天(要) == 看.哪天(g) for g in 細)):
+            return [g for g in 事們 if g is not f]
         沒讀 = [F(n) for 句 in 丟了 for 動, n in 幾個(句, False) if 動 == 做(f) and n != 'x']
         if not 同 and (not 沒讀) and 看.哪天(f) and (要[0] == f[0]) and all((g[0] in ('做量', '移轉') for g in 事們)) and (群 := next((str(x).split('+') for x in 人(f) if '+' in str(x)), [])):
             誰 = next((x for x in 人(要) if x in 群), '')

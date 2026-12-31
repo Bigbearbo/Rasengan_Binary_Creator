@@ -103,15 +103,13 @@ def 隔幾分的鐘(題: str) -> str:
         if 點.denominator != 1 or not 0 <= 點 < 1440:
             return m[0]
         return f"at {int(點) // 60 % 12 or 12}:{int(點) % 60:02d} {('p' if 點 >= 720 else 'a')}.m."
-    整 = {'noon': '12:00 p.m.', 'midnight': '12:00 a.m.'}
+    整 = {'midday': '12:00 p.m.', 'noon': '12:00 p.m.', 'midnight': '12:00 a.m.'}
     中午 = re.sub('(?i)\\b((?:minutes?|hours?) (?:after|past|before)) (noon|midnight)\\b', lambda m: f'{m[1]} {整[m[2].lower()]}', 題)
     *身, 問 = 題文正規.切句(中午) or ['']
     問 = re.sub('(?i)\\bis the (?:end|ending|finish)(?: of (?P<件>the [a-z]+))?\\?$', lambda m: f"does {m['件'] or 'it'} end?", 問)
     新 = [_隔幾分的鐘.sub(換, s) for s in 身]
-    if (m := re.fullmatch('(?i)how (?P<單>many minutes|many hours|long) (?:after|past) (?P<鐘>\\d{1,2}:\\d\\d [ap]\\.m\\.) (?:does|did|will|do) (?P<誰>.+?) (?P<動>[a-z]+)\\?', 問)) and (not re.search('(?i)\\bit is\\b', ' '.join(身))):
-        動 = (詞形.動詞變化(m['動'].lower()) or {}).get('三')
-        if 動:
-            新, 問 = ([f"It is {m['鐘']} now.", *新], f"How {(m['單'] if m['單'].lower() != 'long' else 'many minutes')} until {m['誰']} {動}?")
+    if __import__('兩個時刻').問離幾點(問):
+        新 = [re.sub('(?i)\\bat (noon|midnight)\\b(?P<點>\\.$)?', lambda m: f'at {整[m[1].lower()]}', s) for s in 新]
     return ' '.join([*新, 問]) if [*新, 問] != 題文正規.切句(中午) else 題
 
 def _光寫幾點(題: str) -> str:
@@ -308,7 +306,7 @@ def 拆鐘面(句: str) -> list:
         那 = re.sub('^(?:an?|one) ', 'The ', m['哪'])
         那 = 那[0].upper() + 那[1:]
         return [*成([(f"{m['件']} at ", m['甲'], m.start('甲'), '' if m['甲'].endswith('.') else '.'), ('It is ', m['甲'], m.start('甲'), f" in {m['哪']}.")]), (段([(那 + ' is ', None), (m['差'], m.start('差')), ('.', None)]), [])]
-    if (m := re.fullmatch(f'(?P<件>.+?) (?P<幾>\\S+) (?P<單>minutes?|hours?) (?P<向>after|before) (?P<甲>{點})', 文, re.I)) and _一件(m['件']):
+    if (m := re.fullmatch(f'(?P<件>.+?) (?P<幾>\\S+) (?P<單>minutes?|hours?) (?P<向>after|before) (?P<甲>{點})', 文, re.I)) and m['幾'] != 'x' and _一件(m['件']):
         後 = f" in {m['幾']} {m['單']}." if m['向'].lower() == 'after' else f" {m['幾']} {m['單']} ago."
         return [*成([('It is ', m['甲'], m.start('甲'), ' now.')]), (段([(m['件'], m.start('件')), (' in ' if m['向'].lower() == 'after' else ' ', None), (m['幾'], m.start('幾')), (f" {m['單']}" + ('.' if m['向'].lower() == 'after' else ' ago.'), None)]), [])]
     return []
@@ -333,6 +331,10 @@ def _一件(文: str) -> bool:
 
 def 問鐘面(問句: str) -> list:
     問 = re.sub('(?i)^(?:then |now )', '', 問句.strip().rstrip('?').strip())
+    if (m := re.fullmatch('(?i)how long (?P<向>after|past|before) (?P<點>\\d{1,2}(?::\\d\\d)? ?[ap]\\.?m\\.?|\\d{1,2}:\\d\\d|noon|midnight) (?P<助>does|did|will) (?P<誰>.+?) (?P<動>[a-z]+)', 問)):
+        import 詞形
+        變 = 詞形.動詞變化(m['動'].lower()) or {}
+        return [f"{m['誰'][0].upper()}{m['誰'][1:]} {變.get('過' if m['助'].lower() == 'did' else '三') or m['動']} x minutes {m['向'].lower()} {m['點']}."]
     問 = _問的那一截(re.sub('(?i)^(what|which|when) (?:the )?(?:local time|hour)\\b', '\\1 time', 問))
     隔 = _多久後(re.sub('(?i)(?<=\\bit) now$', '', 問))
     if 隔 is None:

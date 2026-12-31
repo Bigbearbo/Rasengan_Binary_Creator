@@ -147,13 +147,16 @@ def _名字放前面(述, 問, 身們=()):
     首 = 述.split()[0].lower()
     if 首.endswith('ing'):
         import 詞形
-        s, 原 = (re.search(f'\\b(?:do|does|did|will|can) (?P<誰>[A-Z][a-z]+|he|she|they|it)(?= [a-z])', 問), 詞形.動詞原形(首))
+        s, 原 = (re.search(f'\\b(?:do|does|did|will|can) (?P<誰>[A-Z][a-z]+|he|she|they|it|the [a-z]+)(?= [a-z])', 問), 詞形.動詞原形(首))
         做的 = {m[1] for b in 身們 if (m := re.match(f"((?:{字式('一個')}|the) [a-z]+|[A-Z][a-z]+) (?!(?:is|are|was|were)\\b)[a-z]+ ", b, re.I))}
         if not s and len(做的) == 1 and (not re.search(f"\\b(?:{字式('做事的代名詞')}|[A-Z][a-z]+)\\b", 問[1:])):
             名 = 做的.pop()
             s = {'誰': f'The {名.split()[-1]}' if ' ' in 名 else 名}
         變 = 詞形.動詞變化(原) if 原 else {}
-        return (f"{s['誰']} {(原 if s['誰'] == 'they' else 變['三'])}{述[len(首):]}", 問) if s and 變.get('三') else (述, 問)
+        眾 = bool(s) and (s['誰'] == 'they' or (s['誰'].startswith('the ') and s['誰'][4:] != 詞形.單(s['誰'][4:])))
+        if s and s['誰'].startswith('the '):
+            s = {'誰': f"The {s['誰'][4:]}"}
+        return (f"{s['誰']} {(原 if 眾 else 變['三'])}{述[len(首):]}", 問) if s and 變.get('三') else (述, 問)
     if (m := re.fullmatch('([A-Z][a-z]+|he|she) (is|was) (\\d+)', 述)):
         return (述 + ' years old' if re.match('(?i)how old\\b', 問) else 述, 問)
     if 首 in _代:

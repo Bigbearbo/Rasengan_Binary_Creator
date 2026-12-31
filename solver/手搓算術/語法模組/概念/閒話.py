@@ -157,7 +157,7 @@ def 回來沒算到(行們: list, 問底: list, 描述: list) -> str:
     if any((r['角色'] == '量' and r['依據'] == 'how' for r in 語.取欄(問底, '角'))) and any((d['原形'] == 'far' for d in 語.取欄(問底, '字'))):
         量.add('長')
     走 = any((動作類(d['原形']) == '移動' for d in 語.取欄(問底, '動')))
-    if not ('長' in 量 or ('時' in 量 and 走)) or any((isinstance(x, str) and (x.startswith('(去回') or (x.startswith('(源') and '來回_' in x)) for x in 行們)):
+    if not ('長' in 量 or ('時' in 量 and 走)) or any((isinstance(x, str) and (x.startswith('(去回') or (x.startswith('(源') and ('來回_' in x or '·第2段' in x))) for x in 行們)):
         return ''
     import 接基本行
     for 句 in 描述:

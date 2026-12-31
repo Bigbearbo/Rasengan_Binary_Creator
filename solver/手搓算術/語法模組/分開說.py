@@ -887,7 +887,7 @@ def 那麼多(句: str, 帳) -> list:
     from 讀者寫行 import 數們
     句 = _換成那麼多(句)
     m = _那麼多.search(句)
-    if not m or (m['幾'] and (not m['幾'].isdigit()) and (m['幾'] not in 數詞.個)) or 句.rstrip().endswith('?') or _那麼多.search(句[m.end():]) or {*句[:m.start()].split()[-1:], *句[m.end():].split()[:1]} & {*用處的字('比多少'), 'plus', 'minus', 'as'} or re.match(' and \\d', 句[m.end():]):
+    if not m or (m['幾'] and (not m['幾'].isdigit()) and (m['幾'] not in 數詞.個)) or 句.rstrip().endswith('?') or _那麼多.search(句[m.end():]) or {*句[:m.start()].split()[-1:], *句[m.end():].split()[:1]} & {*用處的字('比多少'), *用處的字('在跟別的比'), 'plus', 'minus'} or re.match(' and \\d', 句[m.end():]):
         return []
     倍 = 1 if m['同'] else Fraction(_分數倍[m['倍'].lower()]) if not m['幾'] and m['倍'].lower() in _分數倍 else Fraction(數詞.倍數詞[m['倍'].lower()]) if not m['幾'] else int(m['幾']) if m['幾'].isdigit() else 數詞.個.get(m['幾'].lower(), 0)
     前, 物 = ([d for d in 數們(句[:m.start()]) if d.值 not in (None, 'x')], '')

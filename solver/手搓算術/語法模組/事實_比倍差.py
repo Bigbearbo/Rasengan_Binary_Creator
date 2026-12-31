@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import 事實_比較
-from 事實種類 import 一種, 性質, 登記
+from 事實種類 import 一種, 性質, 拿, 登記
 
 @登記
 class 比倍差(一種):
@@ -21,6 +21,9 @@ class 比倍差(一種):
         新 = ['移轉', *f[1:3], *(甲 if x == 乙 else x for x in g[3:5]), g[5], ['算', '差', ['算', '倍', 看.那筆的數(g), 倍], 差]]
         看.抄來源(f, 新, 看.角色(g))
         return [新]
+
+    def 補(self, 空, f, 看):
+        return 拿('比較').補(空, f, 看)
 
     def 旁邊的人(self, 參, 代):
         們 = super().旁邊的人(參, 代)

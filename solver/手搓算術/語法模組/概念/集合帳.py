@@ -10,7 +10,7 @@ import 是誰的
 import 移轉字
 import 移轉部件
 from 事實種類 import 題目沒說
-from . import 有一群
+from . import 有一群, 跟前面
 from 常識 import 集合
 from .類別卡 import _不同時, _人的通稱, _是人字, _硬幣, 不懂, 卡, 卡本, 是一種, 是人名, 是另一種
 _那裡有 = '那裡有'
@@ -65,8 +65,13 @@ def _只是發現(動, 料, 物) -> bool:
 class 記:
 
     def __init__(self, 基本們: list, 桌, 只記做過=False):
+        self.換過樣 = set()
         import 集合表
         self.本, self.表, self.節 = (卡本(), 集合表.表(), {})
+        跟 = 跟前面.讀(基本們)
+        再說 = 跟前面.整句再說(基本們, 跟)
+        基本們 = 跟前面.只留新的(基本們, 跟)
+        self.裡面的 = {小: d['數位'] for d in 語.取欄(跟, '跟前面') if d['關係'] in ('全部', '包著') for 小 in d['前面'].split()}
         self.平分過 = False
         self.用過: set = set()
         self.扣的: list = []
@@ -93,6 +98,9 @@ class 記:
         self.進出 = 移轉部件.買進來的(self.進出, lambda k, 號: 叫.get((k, 號), 號))
         self._先說一共([查行(行們) for 行們 in 基本們])
         for k, 行們 in enumerate(基本們, 1):
+            if k in 再說:
+                self.用了 |= {(k, n['位']) for n in 語.取欄(行們, '數')}
+                continue
             (self._只記做過 if 只記做過 else self._一句)(查行(行們), k)
 
     @staticmethod
@@ -142,7 +150,7 @@ class 記:
             return
         只說樣 = {a for a, 們 in 料.角.items() if {r['角色'] for r in 們} == {'主', '樣'}}
         裝的 = self._一起裝的(料)
-        if (生 := next((r['角色'] for r in 料.全部('角') if r['誰'] not in 裝的 and r['角色'] not in _認得的角 + (('帶', '每') if 每 else ()) and (r['號'] not in 只說樣) and (not 還是那個樣(r, next((v for v in 料.動們 if v['號'] == r['號']), None)))), '')):
+        if (生 := next((r['角色'] for r in 料.全部('角') if r['誰'] not in 裝的 and r['角色'] not in _認得的角 + (('帶', '每') if 每 else ()) and (r['號'] not in 只說樣) and (not any((r['角色'] == '變成' and w['號'] == r['號'] and (w['原形'] == r['誰']) for w in 料.動們))) and (not 還是那個樣(r, next((v for v in 料.動們 if v['號'] == r['號']), None)))), '')):
             raise 不懂(f'有「{生}」，這裡不會')
         if (多 := [m['修'] for h in 料.修 for m in 料.修[h] if m['修'].lower() in ('less', 'fewer')]):
             raise 不懂(f'有 {多[0]}，歸比較')
@@ -331,6 +339,12 @@ class 記:
                 for h in 料.誰(被[0]['號'], '時'):
                     self._照先後(料, k, 被[0]['號'], h)
                 return self._搬(料, k, {'來': 主們[0], '去': '外', '物': 受們[0], '值': str(數), '動號': 被[0]['號'], '動': 被[0]['原形']})
+        if len(受們) == 1 and 受們[0] in 料.卡 and (not 料.誰(a, '到')) and (新樣 := self._弄成什麼樣(料, 受們[0], v['原形'])):
+            self._換樣子(料, k, 主們, 受們[0], 新樣)
+            for c in self.本.說到[k, 受們[0]]:
+                c.樣 = frozenset((m for m in c.樣 if m == 新樣 or not 弄完的樣子.變不是(m, v['原形'])))
+            self.換過樣.add((k, v['號']))
+            return None
         染 = [m['修'].lower() for m in 料.修.get(a, [])]
         if len(受們) == 1 and len(染) == 1 and (受們[0] in 料.卡) and any((染[0] in c.樣 or any((_不同時(染[0], m) for m in c.樣)) for c in self.本.卡們)) and (not 料.誰(a, '到')):
             return self._換樣子(料, k, 主們, 受們[0], 染[0])
@@ -1032,6 +1046,16 @@ class 記:
         self.說過時 = [前 for 前 in self.說過時 if not any((字 in 排 and 前 in 排 for 排 in 排們))] + [字] if 字 not in 排們[1] else self.說過時 + [字]
         self.搬過.add((k, h))
 
+    def _弄成什麼樣(self, 料, 物, 動: str) -> str:
+        舊 = {m for m in self.本.樣子(料, 物) if 弄完的樣子.變不是(m, 動)}
+        if len(舊) != 1:
+            return ''
+        import 詞形
+        from 常識 import 兩半
+        原 = next(iter(舊))
+        說過 = {m for c in self.本.卡們 for m in c.樣 if m != 原 and (_不同時(m, 原) or 兩半.換得過去(原, m) or 兩半.換得過去(m, 原))}
+        return next(iter(說過)) if len(說過) == 1 else (詞形.動詞變化(動) or {}).get('分') or 動
+
     def _換樣子(self, 料, k, 主們, 物, 新樣):
         for h in 主們:
             self._認(料, k, h)
@@ -1302,7 +1326,10 @@ class 記:
                         raise 不懂(f'{料.字(h)} 有幾個沒說')
                     self._搬(料, k, {'來': r, '去': 到[0] if 到 else '外', '物': h, '值': str(數)})
                     break
-                if any((源 not in self.外面(c) and (not (c.人名 and c.句 == k)) for c in self._認(料, k, h))):
+                們 = self._認(料, k, h)
+                if (在這 := [c for c in 們 if 源 in self.外面(c)]):
+                    們 = self.本.說到[k, h] = 在這
+                if any((源 not in self.外面(c) and (not (c.人名 and c.句 == k)) for c in 們)):
                     raise 不懂(f'{料.字(h)} 本來不在 {源.原}')
             else:
                 們 = self._認(料, k, h)
@@ -1356,7 +1383,7 @@ class 記:
         那時 = lambda 看, b: any((字 <= 有 and 依 == 他 for 字, 依 in 問時 for 有, 他 in _哪時(看, b)))
         if any((依 for _, 依 in 問時)) and (not any((那時(看, w['號']) for _, 看, w in self.做過))):
             raise 不懂('問的是哪個時候以前、以後，不會')
-        和, 說過 = ([], set())
+        和, 說過, 哪堆 = ([], set(), [])
         for j, 看, w in self.做過:
             b = w['號']
             if 類 == '拿到' and 看.類.get(b) == '交出去' and 問主 & {id(c) for x in 看.誰(b, '到') for c in self.本.說到.get((j, x), [])}:
@@ -1398,8 +1425,11 @@ class 記:
                     raise 不懂(f"那次{w['原字']}的 {原} 算不算、有幾個，看不出來")
                 if 樣 <= 有樣:
                     和.append(int(幾[0]))
+                    哪堆.append((next((f"{n['位']}@{j}" for n in 看.數[x] if n['值'] == 幾[0])), int(幾[0])))
         if len(問主) > 1 and 和 and 問主 - 說過:
             raise 不懂('問的人裡，有人那件事做了幾個沒說')
+        有 = {址 for 址, _ in 哪堆}
+        和 += [-n for 址, n in 哪堆 if self.裡面的.get(址) in 有]
         return sum(和) if 和 else None
 
     def 外面(self, c: 卡) -> list:
@@ -1457,7 +1487,7 @@ class 記:
             return (None, '用過的碗這類東西還在，不能當成少掉')
         if 剩 and {名 for 名, _ in 問們} & {*self.只看過}:
             return (None, '一開始看過的那些沒有記進來')
-        if (變 := next((f"{v['原字']} 過的還是不是 {樣}" for 樣 in {x for _, 樣們 in 問們 for x in 樣們} for _, _, v in self.做過 if v['情形'] == '發生' and 弄完的樣子.變不是(樣, v['原形'])), '')):
+        if (變 := next((f"{v['原字']} 過的還是不是 {樣}" for 樣 in {x for _, 樣們 in 問們 for x in 樣們} for j, _, v in self.做過 if (j, v['號']) not in self.換過樣 and v['情形'] == '發生' and 弄完的樣子.變不是(樣, v['原形'])), '')):
             return (None, f'{變}，這裡不會看')
         for 群 in [x for x in 哪 or [] if x.型 in ('人', '一群人') and (x.數 or 0) > 1]:
             if (她 := next((c.在 for c in self.本.卡們 if c.搬的 and c.在 is not None and c.在.人名 and (not c.在.是其中) and (群 not in self.外面(c)) and self._可能是那群的(c.在, 群)), None)):

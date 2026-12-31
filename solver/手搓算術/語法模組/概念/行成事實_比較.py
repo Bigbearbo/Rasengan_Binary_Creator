@@ -47,15 +47,24 @@ def 比較(寫, d) -> None:
     if 是人(d['乙號']) and d['甲號'] in 料.詞 and (not 是人(d['甲號'])) and any((r['誰'] == d['甲號'] and r['依據'].startswith('前面那個') for r in 料.角)):
         raise _不懂('which 說的是前面哪一個')
     處 = lambda x: (行.動[x['動']]['位'], min((int(p) for p in x['數位'].split()), default=0))
+    先 = {*寫.筆.行們}
     try:
         x = 比.照卡(行, d)
         底 = next((r for r in 料.桌.取('比底') if r['第幾筆'] == d.get('第幾筆')), None)
         寫.比到 = _寫比較(寫, 行, d['動'], x, (寫.比到, min((處(y)[0] if 處(y)[0] > 處(d)[0] else 處(y)[1] for y in 料.桌.取('比誰') if 處(y) > 處(d)), default=10 ** 9)), 底)
     except 比.缺 as e:
         raise _不懂(str(e)) from e
+    if x.乙 is None and x.物乙 is None and (那 := [r for r in 料.桌.取('跟前面') if r['關係'] == '那堆']):
+        _標那堆(寫.筆.行們, 先, 那[0]['憑'], 那[0]['數位'])
     寫.用過 |= {int(n['位']) for n in 料.數 if not n['值'][:1].isdigit() and n['怎麼跟'] == '其中' and (n['跟'] in (d['物號'], d['物乙號'], d['甲號'], d['乙號']))}
     if any((r['號'] == d['動'] or r['誰'] == d['物號'] for r in 料.角 if r['依據'].startswith('前面那個'))):
         寫.用字(('who', 'that', 'which'), '比較')
+
+def _標那堆(行們: list, 先: set, 字: str, 位: str) -> None:
+    for i, r in enumerate(行們):
+        if r not in 先 and r.startswith(('(比較 ', '(比做量 ', '(比倍差 ')):
+            行們[i] = f'{r[:-1]} (性質 那堆 "{字}"))'
+            行們[i + 1] = f'{行們[i + 1][:-1]} (文 依@{位} "{字}"))'
 
 def _比做的(寫, d) -> bool:
     料 = 寫.料
@@ -208,7 +217,7 @@ def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
         寫.用過.add(v.位)
         return 數字(v.位, v.字, str(v))
     字 = lambda n: 名字(n.位, n.字)
-    人 = lambda n: 筆.空('人') if n is None else 筆.空('東西' if n.代 and x.用 in _量得到 and (n.字.lower() in ('it', 'its')) else '人', n.位, n.字) if n.代 or (行.合字 and ' and ' in n) else 字(n)
+    人 = lambda n: 筆.空('人') if n is None else 筆.空('東西' if n.代 and x.用 in _量得到 and (n.字.lower() in ('it', 'its')) else '人', n.位, n.字) if n.代 or (n is x.乙 and (n.lower() in 表['第幾個'] or n.lower().startswith('first '))) or (行.合字 and ' and ' in n) else 字(n)
     值們 = x.值 if isinstance(x.值, tuple) else (x.值,)
     用們 = [n for n in (x.甲, x.乙, x.物, x.物乙, *值們) if n is not None]
     位們 = {n.位 for n in 用們} | {動卡['位']}

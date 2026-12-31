@@ -164,13 +164,16 @@ def _多久到幾點(身: list, 問: str) -> str:
         return ''
     return _差幾分(鐘, m['久'], 頭)
 
+def 問離幾點(問: str) -> bool:
+    return bool(re.match(f'(?i)how (?:long|many (?:minutes|hours)) (?:after|past|before) {_鐘}', 問))
+
 def 照題(題: str) -> str:
     import 題文正規
     題 = re.sub(f'^At ({_鐘}),? ([a-z][^,.]*?),? and at ({_鐘}),? ([a-z][^,.]*?)(?=\\. [A-Z])', lambda m: f"{m[2][0].upper()}{m[2][1:]} at {m[1]} and {re.sub('^(?:it|he|she) ', '', m[4])} at {m[3]}", 題)
     *身, 問 = 題文正規.切句(題) or ['']
     if 問.startswith(('What time ', 'When ', 'At what time ', 'At what clock time ')) and (新 := (_早晚幾分(身, 問) or _多久到幾點(身, 問))):
         return 新
-    if not 問.startswith('How ') or not 1 <= len(身) <= 2:
+    if not 問.startswith('How ') or not 1 <= len(身) <= 2 or 問離幾點(問):
         return 題
     if re.match('How (?:long|many (?:minutes|hours)) ', 問) and (新 := _補單位(身, 問)):
         return 新 if 新.startswith('The event') else ' '.join([*身, 新])

@@ -937,6 +937,8 @@ def _拆句(句: str, 第幾句: int) -> list:
         return 段們
     if __import__('概念.行成事實_兩種', fromlist=['一起說']).一起說(句):
         return 段們
+    if __import__('概念.行成事實_兩段', fromlist=['一起說']).一起說(句):
+        return 段們
     if 一共讀者.整句一起說(句):
         return 段們
     import 形狀的邊
@@ -963,6 +965,12 @@ def _重講(句: str, 新: list, 行們: list, 文本: dict) -> tuple:
             乙, 原文 = ([x for x in g[3:] if not 是性質(x)], 文本.get(g[1].split('.')[0], ''))
             if g[0] != f[0] or len(甲) != len(乙) or 又 - {*re.findall('[a-z]+', 原文.lower())}:
                 continue
+            花在 = __import__('概念.用在什麼', fromlist=['同一筆嗎']).同一筆嗎(句, 原文) if 是事 and 甲 == 乙 else '同'
+            if 花在 == '不同':
+                continue
+            if 花在 == '疑':
+                不清.append(f'跟 {g[1]} 是不是同一筆，看不出來（用在什麼說得不一樣）')
+                continue
             if 甲 == 乙 and 性質(f[3:]) == 性質(g[3:]) and (源[f[1]][4] == 源[g[1]][4] if 是事 else f[2] == g[2] or not 拿(f[0]).說有多少):
                 if _什麼時候(句) - _什麼時候(原文):
                     不清.append(f'跟 {g[1]} 是不是同一件，看不出來（哪一天不一樣）')
@@ -970,6 +978,9 @@ def _重講(句: str, 新: list, 行們: list, 文本: dict) -> tuple:
                     同.append(g)
             elif 是事 and all((a == b or {str(a), str(b)} & {'外', '沒寫', 不明} or str(a).startswith('空') or str(b).startswith('空') for a, b in zip(甲, 乙))):
                 不清.append(f'跟 {g[1]} 是不是同一件，看不出來')
+        if (是事 or f[0] == '率') and (not 同) and (not 不清) and (not 又):
+            同, 疑的 = __import__('概念.用在什麼', fromlist=['同一筆嗎']).買的時候付過(f, 句, 舊, 文本)
+            不清 += [f'跟 {g[1]} 是不是同一筆，看不出來（用在什麼說得不一樣）' for g in 疑的]
         if len(同) > 1 and 是事:
             return ([], f"{'、'.join((g[1] for g in 同))} 都對得上，說的是哪一件看不出來")
         if 同:
@@ -1038,10 +1049,10 @@ def 收描述(句們: list, 讀者們: list, 行們=(), 順序=None, 搬來=0) -
     行們, 前文, 上, 句始, 同句 = (list(行們), [], None, 0, 0)
     while 排:
         段 = 排.pop(0)
-        段 = 段 if 接基本行.中文題(段.文) else 段._replace(文=__import__('到哪').拿掉時候(段.文))
+        段 = 段 if 接基本行.中文題(段.文) or __import__('概念.行成事實_兩段', fromlist=['一起說']).一起說(段.文) else 段._replace(文=__import__('到哪').拿掉時候(段.文))
         句 = 段.文
         try:
-            if (變 := next((變 for 名 in 字表()['看表拆句們'] if (變 := _再拆(段, _函式(名)(句, 指揮帳(行們)), 名.split(':')[0])) != [段]), None)):
+            if not __import__('概念.行成事實_兩段', fromlist=['一起說']).一起說(句) and (變 := next((變 for 名 in 字表()['看表拆句們'] if (變 := _再拆(段, _函式(名)(句, 指揮帳(行們)), 名.split(':')[0])) != [段]), None)):
                 排 = 變 + 排
                 continue
             同句 = 同句 + 1 if 上 and 上.第幾句 == 段.第幾句 else 0
@@ -2180,6 +2191,7 @@ def _有數說不出理由(題: str, 直: dict) -> str:
     import 讀得多
     漏 = 讀得多.漏了(題, str(直['答']), _讀者算, str(直.get('表') or ''))
     說了 = {d['丟的'] for d in 語.取欄(直['行們'], '丟') if d['誰'] == '買單'} if str(直['因']).startswith('整題零件') else set()
+    說了 |= {d['選了'] for d in 語.取欄(直['選'], '選') if d['根據'].startswith('問的是另一段')}
     漏 = [x for x in 漏 or () if str(x) not in 說了]
     return f"沒用到 {'、'.join(map(str, 漏))}，也說不出為什麼" if 漏 else 讀得多.分數沒用到(題, str(直['答']), _讀者算)
 

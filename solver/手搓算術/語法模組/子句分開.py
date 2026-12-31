@@ -740,6 +740,9 @@ def 問餘額(題: str) -> str:
     if not (m := re.match("What(?: is|'s| was| will be) (?:his|her|the|their|[A-Z][a-z]+'s) (?:new |current |final |remaining )?(?:(?:bank |savings |checking )?account |bank )?balance(?: now)?\\?$", 問)):
         return 題
     叫 = re.search('\\b(?:savings account|checking account|bank account|account|bank)\\b', ' '.join(前))
+    from 概念 import 漲跌
+    if any((漲跌.逐筆存領(s) for s in 前)):
+        return 題
     if 兩家戶頭(' '.join(前)):
         return 題
     return ' '.join([*前, f'How much money is left in the {叫[0]}?']) if 叫 else 題

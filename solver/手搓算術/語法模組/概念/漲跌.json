@@ -16,10 +16,20 @@
   "\\bhow (?:much(?: money)?|many dollars) (?:do|does|did|will) (?:[a-z']+ ){1,3}?([a-z]+)(?: in all| in total| altogether| now| currently)?\\?$"
  ],
  "逐筆拿出": [
-  "\\d+ withdrawals? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:each|apiece)(?: (?:are|were|is|was) made)?"
+  "\\d+ withdrawals? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:each|apiece)(?: (?:are|were|is|was) made)?",
+  "(?:(?:he|she|they|you|we|i|(?-i:[A-Z][a-z]+)) )?(?:made|makes?) \\d+ withdrawals? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:each|apiece)"
+ ],
+ "合計拿出": [
+  "\\d+ withdrawals? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:in total|altogether|combined)(?: (?:are|were|is|was) made)?",
+  "(?:(?:he|she|they|you|we|i|(?-i:[A-Z][a-z]+)) )?(?:made|makes?) \\d+ withdrawals? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:in total|altogether|combined)"
  ],
  "逐筆放入": [
-  "\\d+ deposits? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:each|apiece)(?: (?:are|were|is|was) made)?"
+  "\\d+ deposits? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:each|apiece)(?: (?:are|were|is|was) made)?",
+  "(?:(?:he|she|they|you|we|i|(?-i:[A-Z][a-z]+)) )?(?:made|makes?) \\d+ deposits? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:each|apiece)"
+ ],
+ "合計放入": [
+  "\\d+ deposits? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:in total|altogether|combined)(?: (?:are|were|is|was) made)?",
+  "(?:(?:he|she|they|you|we|i|(?-i:[A-Z][a-z]+)) )?(?:made|makes?) \\d+ deposits? of (?:\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:in total|altogether|combined)"
  ],
  "降在後": [
   "gift certificate",

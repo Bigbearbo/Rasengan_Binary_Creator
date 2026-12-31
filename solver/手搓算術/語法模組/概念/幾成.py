@@ -128,7 +128,8 @@ def _一個(料, n, i):
     樣們 = [x for x in 其他('樣')]
     滿 = [x for x in [*樣們, 跟] if 字(x) in ('full', 'empty')] or [d['號'] for d in 料.全部('字') if d['原形'] in ('full', 'empty') and 料.類.get(動) == '是' and (色 in ('', '樣'))]
     比 = 其他('比') or (n['怎麼跟'] == '幾成' and (料.修是(跟, '比多少') or 料.修是(跟, '又一份')))
-    if 比:
+    那堆 = 料.卡.get(跟, {}).get('原形', '').lower() in __import__('概念.比較', fromlist=['字表']).字表()['量名'] and any((d['號'] == 跟 and '那個數' in 字的用處(d['憑'].lower()) for d in 料.全部('提到')))
+    if 比 or (那堆 and 色 in ('受', '比', '')):
         return None
     if n['怎麼跟'] == '省略' and (not (色 == '主' and 料.類.get(動) == '移動')) and ('off' in 料.有字 | {m['修'].lower() for ms in 料.修.values() for m in ms}):
         return None

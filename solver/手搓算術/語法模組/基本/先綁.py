@@ -181,7 +181,7 @@ def 數後面是動作(原):
         if any((x.tag_ in ('VBZ', 'VBP', 'VBD', 'MD') and x.i > t.i + 2 for x in 段)):
             continue
         查 = 詞形.查動詞(後.text)
-        if 段 and 是多(段[0]) and (not 一群裡) and (_平常是(後.text, 查['原形'])[1] or 後.text == 詞形.動詞變化(查['原形']).get('過分')):
+        if 段 and 是多(段[0]) and (not 一群裡) and (_平常是(後.text, 查['原形'])[1] or 後.text == 詞形.動詞變化(查['原形']).get('分')):
             continue
         return ({頭: (t.i, 'compound', 'NUM', 'CD'), 頭 + 1: (t.i, 'punct', 'PUNCT', 'HYPH')} if 連 else {}, {t.i: ('They' if 頭 == 0 else 'they', 'NUM', 'CD')})
     return None

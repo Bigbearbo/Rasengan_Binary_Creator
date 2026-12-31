@@ -248,6 +248,11 @@ def 讀(句: str, 底=None) -> list:
     import 先算再問
     數寫 = ' '.join(先算再問.句們(句))
     行 = _賣的那邊(數寫) or _讀整句(句, 底)
+    if 行:
+        import 螺旋語 as 語
+        from . import 漲跌
+        if 語.取欄(行, '單價') and 漲跌.逐筆存領(句):
+            return [語.行('不懂', 我, '逐筆存領給的是每筆金額', '')]
     from . import 賣的那邊
     if 句.rstrip().endswith('?') and 賣的那邊.問淨(數寫):
         import 螺旋語 as 語

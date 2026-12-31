@@ -239,6 +239,58 @@ def 問那一群(描述們: list, 帳: list, 問: str) -> tuple:
     描述, 新問, _ = 問那一群含依據(描述們, 帳, 問)
     return (描述, 新問)
 
+def _誰對什麼(料: dict, 動: dict) -> tuple:
+    名 = {x['號']: x['原形'] for x in 料['詞']}
+    配 = {a['角色']: 名[a['誰']] for a in 料['角'] if a['號'] == 動['號'] and a['誰'] in 名}
+    return (配.get('主'), 配.get('受'))
+
+def _這群說的動作(段: str, 料: dict, 動: dict, 整料: dict) -> bool:
+    主受 = _誰對什麼(料, 動)
+    if not all(主受):
+        return False
+    行 = _讀(段)
+    if len(行['動']) != 1:
+        return False
+    那動 = 行['動'][0]
+    if _誰對什麼(行, 那動) != 主受:
+        return False
+    if 動['原形'] == 那動['原形']:
+        return True
+    from 基本.查 import 動作類, 動作是一種
+    from 詞網帳 import wn
+    if 動作類(那動['原形']) != '移動':
+        return False
+    共同 = [v for v in 整料['動'] if _誰對什麼(整料, v) == 主受 and 動作類(v['原形']) == '移動']
+    if len(共同) != 1:
+        return False
+
+    def 首義含(字):
+        return any((共同[0]['原形'] in s.lemma_names() for s in wn.synsets(字, 'v')[:1]))
+    if not 首義含(那動['原形']):
+        return False
+    if 首義含(動['原形']):
+        return True
+    if not 動作是一種(動['原形'], {'move.v.02'}, 2):
+        return False
+    主們 = {a['誰'] for a in 整料['角'] if a['號'] == 共同[0]['號'] and a['角色'] == '主'}
+    return any((v.name() == 動['原形'] for r in 整料['修'] if r['號'] in 主們 for s in wn.synsets(r['修'], 'n')[:1] for m in s.lemmas() for v in m.derivationally_related_forms()))
+
+def _同一群的裝量(句: str, 從: int) -> str:
+    from 基本.查 import 動作類
+    料 = _讀(句)
+    if len(料['動']) != 2:
+        return 句
+    首, 後 = 料['動']
+    if not int(首['位']) < 從 < int(後['位']) or 首['原形'] != 後['原形'] or 動作類(首['原形']) != '移動':
+        return 句
+    兩邊 = _誰對什麼(料, 首)
+    if not all(兩邊) or 兩邊 != _誰對什麼(料, 後):
+        return 句
+    if not any((v['值'] == '1' and int(v['位']) == 0 and (v['跟'] in {r['誰'] for r in 料['角'] if r['號'] == 首['號'] and r['角色'] == '主'}) for v in 料['數'])):
+        return 句
+    位 = int(首['位'])
+    return 句[:位] + 'has' + 句[位 + len(首['原字']):]
+
 def 問那一群含依據(描述們: list, 帳: list, 問: str, 原句們=None) -> tuple:
     if len(帳) != 1 or not (幾 := re.match('(\\d+)＝(\\d+)－', 帳[0][1])):
         return (描述們, 問, [])
@@ -260,19 +312,49 @@ def 問那一群含依據(描述們: list, 帳: list, 問: str, 原句們=None) 
     讀法 = 問
     if ' by ' in 問 and 群['段'].strip():
         料 = _讀(問)
-        動們 = {v['原形'] for v in _讀(整.string)['動']}
+        整料 = _讀(整.string)
+        動們 = {v['原形'] for v in 整料['動']}
         for 角 in 料['角']:
             if 角['角色'] != '主' or 角['寫的'] != '被動' or 角['依據'] != 'by':
                 continue
-            動 = next((v for v in 料['動'] if v['號'] == 角['號'] and v['原形'] in 動們), None)
+            動 = next((v for v in 料['動'] if v['號'] == 角['號'] and (v['原形'] in 動們 or _這群說的動作(描述們[哪][群.start():], 料, v, 整料))), None)
             if 動:
                 讀法 = 問.replace(f"{動['原字']} {角['依據']} ", 'in ', 1)
                 break
+    原段 = 描述們[哪]
+    新段 = _同一群的裝量(原段, 群.start()) if 群['段'].strip() else 原段
+    if 新段 != 原段 and 讀法 == 問:
+        問料 = _讀(問)
+        整群 = len(問料['動']) == 1 and any((x['原字'] == 群['名'] and x['單複'] == '多' and 問[:int(x['位'])].endswith(' the ') and (問[int(x['位']):] == f"{群['名']} {問料['動'][0]['原字']}?") for x in 問料['詞'])) and (not 問料['修']) and all((v['值'] == 'x' for v in 問料['數'])) and (len(問料['詞']) == 2)
+        if len(問料['動']) == 1 and len(問料['詞']) == 2 and (主動 := re.fullmatch(f"How many ([a-z]+) do (the (?:other|remaining) {群['名']}) ([a-z]+)\\?", 問)):
+            動作 = 問料['動'][0]
+            if 動作['原字'] == 主動[3] and _這群說的動作(原段[群.start():], 問料, 動作, _讀(整.string)):
+                讀法 = f'How many {主動[1]} are there in {主動[2]}?'
+        if len(問料['動']) == 1 and (整群 or any((a['角色'] == '共' for a in 問料['角']))):
+            段料 = _讀(原段)
+            現, 本 = (問料['動'][0], 段料['動'][0])
+            主受 = _誰對什麼(問料, 現)
+            跟前面一樣 = 主受 == _誰對什麼(段料, 本) and 現['原形'] == 本['原形']
+            if 主受[1] == _誰對什麼(段料, 本)[1] and (跟前面一樣 or (not 整群 and (not 主受[0]) and (len(問料['詞']) == 1))):
+                描述們 = list(描述們)
+                描述們[哪] = 新段
+                物字 = next((x for x in 問料['詞'] if x['原形'] == 主受[1]), None)
+                if 物字:
+                    問頭 = 問[:int(物字['位']) + len(物字['原字'])]
+                    return (描述們, f'{問頭} are there in all?', [])
     m = re.match('^How many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|were) (?:there )?(?:in|on|inside|aboard) (?P<哪>.+?)(?: in all| in total| altogether| combined)?\\?$', 讀法)
     if not m:
+        if 新段 != 原段 and 讀法 == 問 and (' by ' not in 問):
+            描述們 = list(描述們)
+            描述們[哪] = 新段
         return (描述們, 問, [])
     新問 = f"How many {m['物']} are there in all?"
-    if re.fullmatch(f"all (?:of )?(?:the )?(?:{全} )?{群['名']}|the {全} {群['名']}" + (f"|the (?:entire |whole )?{整['主']}" if 整['主'] else ''), m['哪']):
+    哪群 = m['哪']
+    if 全字 != 全:
+        哪群 = 哪群.replace(f" {全字} {群['名']}", f" {全} {群['名']}", 1)
+    if re.fullmatch(f"all (?:of )?(?:the )?(?:{全} )?{群['名']}|the {全} {群['名']}" + (f"|the (?:entire |whole )?{整['主']}" if 整['主'] else ''), 哪群):
+        描述們 = list(描述們)
+        描述們[哪] = 新段
         return ([f"There are {全} {群['名']}." if s == 整.string else s for s in 描述們], 新問, [])
     if re.fullmatch(f"(?:all )?the (?:other|remaining|rest of the)(?: {剩})? {群['名']}", m['哪']) and 群['段'].strip():
         段 = 描述們[哪][群.start():]

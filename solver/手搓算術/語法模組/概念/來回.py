@@ -40,14 +40,13 @@ def 照題(題: str) -> str:
         身 = [re.sub('\\bthere and back\\b', f'to {地} and back', s) for s in 身]
     要來回 = bool(re.search('(?i)\\bround[ -]trip|\\bin all\\b|\\bin total\\b|\\baltogether\\b|\\btotal distance\\b', 問))
     單程 = [i for i, s in enumerate(身) if re.search(f'\\d {長} each way\\.$', s)]
-    if 要來回 and len(單程) == 1 and (not re.search('(?i)round[ -]trips?\\b', ' '.join(身))) and (m := re.fullmatch('(?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) (?P<動>[a-z]+) (?P<多>.+?) each way\\.', 身[單程[0]])):
-        身[單程[0]:單程[0] + 1] = [f"{m['主']} {m['動']} {m['多']}.", f"{re.sub('^An? ', 'The ', m['主'])} {m['動']} back."]
+    if 要來回 and len(單程) == 1 and (not re.search('(?i)round[ -]trips?\\b', ' '.join(身))):
         問 = re.sub('(?i) (?:on|in|during|for) (?:the|a|one|each) round[ -]trip(?=\\?)', ' in all', 問)
     if (n := re.match(_問來回, 問)):
         單們 = {x for s in 身 for x in re.findall(f'\\d ({長})\\b', s)}
         單 = n['單'] or n['單二'] or (單們.pop() if len(單們) == 1 else '')
         主 = re.match('(?:An?|The) (?P<誰>[a-z]+) |(?P<名>[A-Z][a-z]+) ', 身[0])
-        if 單 and _有回來(身) and 主:
+        if 單 and (單程 or _有回來(身)) and 主:
             問 = f"How many {(單 if 單.endswith('s') else 單 + 's')} does {('the ' + 主['誰'] if 主['誰'] else 主['名'])} travel in all?"
         elif 單 and len(離) == 1:
             身.append(f"The driver makes a round trip from {離[0]['乙']} to {地}.")
