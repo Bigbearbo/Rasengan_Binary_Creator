@@ -57,6 +57,7 @@ FACT = "事實表 / Fact table"
 # 12-19 使用者 22:41／22:43「SPACE更新，多一個版本，測試版，放新的概念，先放NEON在做的那些」：
 #   先跑正式事實表；正式拒答的題才交 solver/beta 的新概念模組試答，答案標 Beta、不算正式成績
 BETA = "Beta 新概念 / Beta new concepts"
+OLD_TOO = BETA + "＋舊版讀法 / with the old reader"          # 使用者 01-01 16:17「舊版幫我變成開關，預設關，更舊的正式版不用了」：頁面只剩這兩個；FACT 只在沒裝 Beta 時墊底
 BETA_TAG = "Beta experiment, not full-ruler tested / Beta 試驗、未過全尺"
 
 
@@ -90,19 +91,19 @@ def _english(q, version):
                 done.set()
     except _TimeUp:
         why = f"Time limit: no answer within {MAX_SECONDS} seconds. / 超過 {MAX_SECONDS} 秒還沒算完，先停下來"
-        return dict(answered=False, answer=None, route=BETA_TAG if version == BETA else "—", seconds=MAX_SECONDS, refusal=why, fact_tables=[], sentences=[],
-                    notices=[], ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw={"判": "錯誤", "因": why}, beta=version == BETA)
+        return dict(answered=False, answer=None, route=BETA_TAG if version != FACT else "—", seconds=MAX_SECONDS, refusal=why, fact_tables=[], sentences=[],
+                    notices=[], ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw={"判": "錯誤", "因": why}, beta=version != FACT)
 
 
 def _english_run(q, version):
-    if version == BETA:
+    if version in (BETA, OLD_TOO):
         import time
         import beta試答
         head_tag = beta試答.底版()
         if head_tag:
             start = time.monotonic()
             try:
-                r = beta試答.試答(q)
+                r = beta試答.試答(q, 舊版=version == OLD_TOO)
             except Exception as exc:     # noqa: BLE001
                 r = {"判": "錯誤", "因": f"Beta 模組出錯（{type(exc).__name__}）"}
             ok = r.get("判") == "答" and r.get("答") is not None
@@ -545,6 +546,21 @@ def _answer_text(d):
     return plain(display or ans), plain(sentence or "")
 
 
+def _how(raw):
+    """答案是真的讀題還是預測的；預測的寫是誰（使用者 01-01 13:50、17:15「這種零件都算預測，log再去細分誰預測了」）。舊的底沒有這一格就不寫。"""
+    raw = raw or {}
+    how = str(raw.get("怎麼答的") or "")
+    if how.startswith("預測"):
+        kind, _, who = how.removeprefix("預測：").rstrip("）").partition("（")
+        why = {"換成像的題": "the problem was replaced by a similar one. / 沒有直接讀懂，是換成像的題來算的。",
+               "只看數字": "guessed from the numbers and the words next to them. / 句子沒有全部讀懂，看每個數字旁邊的字猜的。",
+               "整題零件": "one specialised part handled the whole problem. / 一支專門的零件自己包辦整題，沒有寫進共用的事實表。"}.get(kind, "")
+        used = next((str(x).split("｜")[2] for x in (raw.get("換過") or []) if str(x).startswith("選｜") and str(x).count("｜") > 2), "") if kind == "換成像的題" else ""
+        used = html.escape(used.replace("`", "'"), quote=False)[:400]
+        return (f"🔮 **Prediction / 預測**: {why}" + (f" Part / 哪一支：`{html.escape(who, quote=False)}`" if who else "") + (f"\n\nUsed / 換成：`{used}`" if used else ""))
+    return {"真讀題": "📖 Read from the problem itself / 真讀題", "舊版讀法": "🗄️ Answered by the older reader / 舊版讀法"}.get(how, "")
+
+
 def _render(d):
     display, sentence = _answer_text(d)
     if d["answered"] and d.get("beta"):
@@ -556,6 +572,8 @@ def _render(d):
         head = f"### {題頭}\n\n" + (f"{因}\n\n" if _state(d.get("raw")) else "" if _逐句拒因(d.get("raw")) else f"Reason / 原因: {因}\n\n") + f"{d['seconds']} s"
     if sentence:
         head += "\n\n" + sentence
+    if d["answered"] and (how := _how(d.get("raw"))):
+        head += "\n\n" + how
     extra = d["extra"] or "—"
     if d["extra"]:
         extra += f"  (main answer {d['answer']} already has the remainder removed / 主答已捨去餘數)"
@@ -673,7 +691,7 @@ def test_file(f, version=FACT):
         rows.append({"version": "中文版" if _is_zh(text) else version, "id": t["號"], "verdict": v, "kind": kind, "column": col, "answer": None if ans is None else str(ans),
                      "gold": t["標"], "type": t.get("類") or "", "problem": text,
                      # 12-22 使用者 12:09「跑慢的再覆驗就行」：帶拒因，回歸端才分得出「逾時」和「真的拒答」
-                     "refusal": str(_why(d.get("raw"), d.get("refusal"))[1])[:200] if ans is None and isinstance(d, dict) else "", "state": _state(d.get("raw")) if isinstance(d, dict) else "",
+                     "refusal": str(_why(d.get("raw"), d.get("refusal"))[1])[:200] if ans is None and isinstance(d, dict) else "", "state": _state(d.get("raw")) if isinstance(d, dict) else "", "how": str((d.get("raw") or {}).get("怎麼答的") or "") if isinstance(d, dict) else "",
                      # 12-21 使用者 21:18「對數字和對單位分開對，回答句不用對」：帶單位給驗證.py 對單位
                      "unit": ((d.get("raw") or {}).get("單位") if col == "主" else None) if isinstance(d, dict) else None,
                      "display": ((d.get("raw") or {}).get("答顯示") if col == "主" else None) if isinstance(d, dict) else None,
@@ -780,7 +798,7 @@ def _version_line():
     try:
         import json
         v = json.load(open(os.path.join(here, "solver", "UPDATED.json"), encoding="utf-8"))
-        return (f"🕒 **更新：{v.get('time', '?')}**（Updated）｜正式 `{v.get('commit', '?')}`（規則 `{_which_rules('')[0]}`）"
+        return (f"🕒 **更新：{v.get('time', '?')}**（Updated）"
                 + (f"｜Beta `{v['beta_commit']}`（規則 `{_which_rules('Beta')[0]}`）" if v.get("beta_commit") else ""))
     except Exception:       # noqa: BLE001
         pass
@@ -795,7 +813,7 @@ def _warm_up():
     """開放前先把每一段叫起來（舊路、樹讀者那支子程式、Beta）：不然第一個碰到的人要等十幾秒（使用者 12-26 14:27「速度變慢」；量到 13.8～35.8 秒）。"""
     import time
     import beta試答
-    for v in (FACT, BETA):
+    for v in (BETA,):          # 正式版不在頁面上了，不用叫起來（使用者 01-01 16:17）
         for q in beta試答.暖身題們:
             t = time.monotonic()
             try:
@@ -825,9 +843,9 @@ def _batch_results(items, version, mode):
 with gr.Blocks(title="Speaking Python") as demo:
     gr.Markdown(_version_line())
     gr.Markdown(INTRO)
-    version = gr.Radio([("Beta 最新版 / Beta, latest", BETA), ("正式版（12-28 舊版）/ Official, older (Dec 28)", FACT)], value=BETA, label="English solver / 英文版本（中文維持原版）")          # 預設 Beta：使用者 01-01 08:32「預設按鈕是事實表，忘了按 beta 就跑到舊版了」；後面那個值不改，用程式呼叫的照舊
-    gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: runs the latest development version from the start, once per problem (not yet full-ruler verified). "
-                "Its answers are marked Beta and are not part of the official record. / 直接用最新的開發版，每題只跑一遍（未過全尺）；Beta 答案會標記，不算正式成績。")
+    version = gr.Radio([("關（預設）/ Off (default)", BETA), ("開 / On", OLD_TOO)], value=BETA, label="Old reader / 舊版讀法：新的讀不懂時，要不要再用舊的試一次（比較慢、比較容易錯；中文題不受影響）")          # 預設 Beta：使用者 01-01 08:32「預設按鈕是事實表，忘了按 beta 就跑到舊版了」；後面那個值不改，用程式呼叫的照舊
+    gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: always the latest development version (not yet full-ruler verified). Each answer says whether it was read from the problem, predicted, or given by the old reader. "
+                "Its answers are marked Beta and are not part of the official record. / 一律用最新的開發版（未過全尺）；每題會寫是真讀題、預測，還是舊版讀法答的。")
     with gr.Tab("Solve / 解題"):
         _solve_tab(version)
     with gr.Tab("Test a file / 上傳題檔"):

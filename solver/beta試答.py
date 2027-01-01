@@ -175,11 +175,11 @@ def _開子():
     )
 
 
-def _試答子程序(q, 秒=一題秒):
+def _試答子程序(q, 秒=一題秒, 舊版=False):
     with _鎖:
         try:
             p = _取子()
-            p.stdin.write(json.dumps({"q": q}, ensure_ascii=False) + "\n")
+            p.stdin.write(json.dumps({"q": q, "舊版": bool(舊版)}, ensure_ascii=False) + "\n")
             p.stdin.flush()
         except Exception as e:      # noqa: BLE001
             _殺子()
@@ -213,10 +213,10 @@ def _試答子程序(q, 秒=一題秒):
             return {"判": "錯誤", "因": f"Beta 模組出錯（回傳格式錯 {type(e).__name__}）"}
 
 
-def 試答(q, 秒=一題秒):
+def 試答(q, 秒=一題秒, 舊版=False):
     """回 事實表答 同形的 dict，多「Beta」欄（用到哪個 Beta 模組）與「底」欄（HEAD commit 短碼）；出錯回 判=錯誤。"""
     if 底版():
-        return _試答子程序(q, 秒=秒)
+        return _試答子程序(q, 秒=秒, 舊版=舊版)
     import 每句出事實 as 每
     from 指揮前置 import 事實表答
     句, 問, 壞 = _載入()
@@ -300,7 +300,7 @@ def _worker_main(beta_solver_root, beta_dir, solver_dir):
             "表": str(r.get("表")) if r.get("表") is not None else None,
             "來源": str(r.get("來源") or ""),
             # 態、缺什麼、卡在哪、逐句拒因：少了這幾格，Beta 分不出「拒答」和「不會」，還會把舊版的理由當成現在的（使用者 12-26 07:05、07:35；15:21 GPT 分析）
-            **{k: r[k] for k in ("單位", "答顯示", "答句", "答句自檢", "態", "缺什麼", "卡在哪", "逐句拒因", "答者") if k in r},
+            **{k: r[k] for k in ("單位", "答顯示", "答句", "答句自檢", "態", "缺什麼", "卡在哪", "逐句拒因", "答者", "怎麼答的", "換過") if k in r},
             **({"新路": {"因": str(r["新路"].get("因") or "")}} if r.get("新路") else {}),
             "Beta": 用,
             "底": head_short,
@@ -311,7 +311,9 @@ def _worker_main(beta_solver_root, beta_dir, solver_dir):
         if not line:
             continue
         try:
-            q = json.loads(line)["q"]
+            問 = json.loads(line)
+            q = 問["q"]
+            os.environ["舊版讀法"] = "1" if 問.get("舊版") else "0"          # 模式.用舊版() 看這個；一支子程序一次只做一題，不會互相蓋到
             resp = _整(事實表答(q), [])          # 每題只跑一遍（使用者 12-29 21:33）；12-20 那 75 個舊插槽拿掉了：200 題不會的一題沒救到，122 題先掛上也一題沒變
         except Exception as e:      # noqa: BLE001
             resp = {"判": "錯誤", "因": f"Beta 模組出錯（{type(e).__name__}: {str(e)[-220:]}）", "Beta": [], "底": head_short}
