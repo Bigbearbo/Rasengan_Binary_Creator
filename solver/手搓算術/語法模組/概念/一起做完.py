@@ -241,12 +241,22 @@ def _分段(題: str):
     答數 = (久 + 剩 if 總 else 剩) * 倍
     return (str(答數), f'{先} 先做 {久}/{全}，合做剩下的用 (1 - {久}/{全}) / ({率}) = {剩} {單}' + (f'，共 {久} + {剩} {單}' if 總 else ''))
 
+def _拿掉幾天(問: str) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    行 = 接基本行.基本行(問)
+    時 = {d['號'] for d in 語.取欄(行, '詞') if d['型別'] == '時間'}
+    for d in sorted((d for d in 語.取欄(行, '數') if d['跟'] in 時 and d['位'] and d['值'].isdigit()), key=lambda d: -int(d['位'])):
+        問 = 問[:int(d['位'])] + 問[int(d['位']) + len(d['原字']) + 1:]
+    return 問
+
 def 答(題: str) -> tuple:
     if _有('接手動作', 題) and (分段 := _分段(題)):
         return 分段
     if not (得 := _認(題)):
         return (None, '')
     問, 出, 幾人, 身 = 得
+    問 = _拿掉幾天(問)
     獨, 合, 放 = ([x for x in 出 if x[0] == 種] for 種 in ('獨', '合', '放'))
     if any((x[1] <= 0 for x in 出)) or (not 合 and any((值 <= 4 and 值 != len(出) for 值, _, _, _ in _數們(問)))):
         return (None, '')

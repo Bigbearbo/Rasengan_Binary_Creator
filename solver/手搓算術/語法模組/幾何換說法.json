@@ -2,6 +2,46 @@
  "說明": "同一件幾何的事換個說法 → 連到讀者本來就認得的講法（；視窗opus4號 12-26）。一條＝[長怎樣, 換成什麼, 例句]；一句一句比，整句對上才換；＜名＞＝一兩個字的東西、＜量＞＝數＋單位、＜數＞＝數、＜它或乙＞＝乙，沒寫就 it、＜乙名＞＝乙去掉 the。加說法＝加一條。只換說法，數一個都不能少。問句放 問，敘述放 說。",
  "說": [
   [
+   "(?P<甲>(?:A|An|The) ＜名＞) has sides (?P<一>＜量＞) long\\.",
+   "\\g<甲> has sides of \\g<一>.",
+   "A square has sides 9 centimeters long."
+  ],
+  [
+   "The (?:complete|total|full|whole) distance around it is (?P<一>＜量＞)\\.",
+   "Its perimeter is \\g<一>.",
+   "The complete distance around it is 34 meters."
+  ],
+  [
+   "The height of the water(?: above the (?:floor|bottom|base))? is (?P<一>＜量＞)\\.",
+   "The water in it is \\g<一> deep.",
+   "The height of the water above the floor is 8 centimeters."
+  ],
+  [
+   "(?P<甲>An? ＜名＞)'s internal (?:floor|base|bottom) measures (?P<一>.+)",
+   "\\g<甲> has a base of \\g<一>",
+   "A rectangular tank's internal floor measures 90 centimeters by 25 centimeters."
+  ],
+  [
+   "(?P<甲>(?:A|An|The) (?:box-shaped )?＜名＞|It) has (?:a )?length (?P<一>＜量＞), (?:a )?width (?P<二>＜量＞),? and (?:a )?height (?P<三>＜量＞)\\.",
+   "\\g<甲> is \\g<一> long, \\g<二> wide and \\g<三> high.",
+   "A planter has length 90 centimeters, width 20 centimeters, and height 20 centimeters."
+  ],
+  [
+   "(?P<甲>(?:A|An|The) ＜名＞) has (?:a )?base (?P<一>＜量＞) and (?:a )?(?:perpendicular )?height (?P<二>＜量＞)\\.",
+   "\\g<甲> has a base of \\g<一> and a height of \\g<二>.",
+   "A parallelogram has base 18 meters and perpendicular height 3 meters."
+  ],
+  [
+   "(?:A|An|The) (?:closed )?cubical ＜名＞ has (?:external |outside |outer )?edges of (?P<一>＜量＞)\\.",
+   "A cube has edges of \\g<一>.",
+   "A closed cubical gift box has external edges of 5 centimeters."
+  ],
+  [
+   "(?P<甲>(?:A|An|The) ＜名＞) is (?P<一>＜量＞) wide and (?P<二>＜量＞) longer than its width\\.",
+   "\\g<甲> is \\g<一> wide. Its length is \\g<二> more than its width.",
+   "A stage is 9 meters wide and 6 meters longer than its width."
+  ],
+  [
    "(?:A|The) (?:piece of )?(?:wire|string|rope|ribbon) (?:that is |which is |measuring )?(?P<一>＜量＞)(?: long)?,? is (?:bent|folded|shaped|formed|made|curved|used) (?:into|to form|to make) (?P<甲>an? ＜名＞)\\.",
    "\\g<甲> has a perimeter of \\g<一>.",
    "A wire 48 centimeters long is bent into a square."

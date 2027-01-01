@@ -110,9 +110,13 @@ def _到手(動: str) -> bool:
     from . import 動作
     return 動 == 'end' or 動作.看(動).哪種 in ('拿到', '有', '用掉') or 是誰的.只是弄一弄(動, '')
 
-def _問一份(問: str, 幾種: str, 誰: str) -> str:
-    m = re.match(f'(?P<頭>How (?:many (?:of )?[a-z ]+?|much(?: money)?)) (?:do|does|did|will|would|can) (?P<份>each(?: of (?:them|the [a-z]+)| one| [a-z]+)?|every [a-z]+|{_名字}|he|she) (?P<動>[a-z]+)(?: up with)?(?: home)?(?: for (?:himself|herself))?(?: now| left)?\\?$', 問)
-    if m and _到手(m['動']) and (re.match('each|every', m['份']) or m['份'] in (誰, 'he', 'she')):
+def _問一份(問: str, 幾種: str, 誰: str, 分的: str='') -> str:
+    if re.search("'s (?:equal )?(?:share|part|portion)\\?$", 問):
+        import 拔問
+        import 題文正規
+        問 = 題文正規.切句(拔問.平常問(f'{分的} {問}'))[-1]
+    m = re.match(f'(?P<頭>How (?:many (?:of )?[a-z ]+?|much(?: money)?)) (?:do|does|did|will|would|can) (?P<份>each(?: of (?:them|the [a-z]+)| one| [a-z]+)?|every [a-z]+|{_名字}|he|she|(?:the|his|her|their) (?:other )?(?P<一個>[a-z]+)) (?P<動>[a-z]+)(?: up with)?(?: home)?(?: for (?:himself|herself))?(?: now| left)?\\?$', 問)
+    if m and _到手(m['動']) and (re.match('each|every', m['份']) or m['份'] in (誰, 'he', 'she') or (m['一個'] and _人(m['一個']) and re.search(f"\\b{re.escape(詞形.單(m['一個']))}", 分的))):
         return f"{m['頭']} does each {幾種} get?"
     if (m := re.match('(?P<頭>How many [a-z ]+?) (?:are|go|goes) (?:placed |put |there )?(?:in|into|on) each (?:one|container|[a-z]+)\\?$', 問)):
         return f"{m['頭']} are in each {幾種}?" if 幾種 != 'person' else 問
@@ -288,7 +292,7 @@ def 照題(題: str) -> str:
         出 = list(map(_切幾塊, 出))
         起 = max((i for i, s in enumerate(出) if re.search('\\b(?:equally|evenly|each)\\b', s)), default=0)
         if 誰 not in 問 or not any((re.search(f'\\b{re.escape(誰)}\\b.*\\d', s) for s in 出[起 + 1:])) or (not 誰):
-            問 = _問一份(問, 幾種, 誰)
+            問 = _問一份(問, 幾種, 誰, ' '.join(身))
     elif 出 != 身 or any(('equally' in s or 'evenly' in s for s in 出)):
         出 = list(map(_切幾塊, 出))
     新題 = ' '.join([*出, 問])

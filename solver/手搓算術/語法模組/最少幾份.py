@@ -4,6 +4,7 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
+import 出口檢查
 
 @lru_cache(1)
 def 字表() -> dict:
@@ -77,6 +78,8 @@ def 先算(題: str, 問一題) -> str:
         文 = re.sub(f'(?i){式}', '', 文)
     文 = re.sub('\\bNo ([a-z]+) (?:may|can|could) (carry|hold|seat|take) more than ', 'Each \\1 can \\2 ', 文)
     身 = [re.sub('(?<=\\d) and (?=\\d)', ' ', _寫成數字(x)) for x in 題文正規.切句(文)]
+    if 出口檢查.說除了(問):
+        return ''
     if _有('不碰', ' '.join(身)) or re.search('\\d', 問) or (not (得 := _認(身, 種))):
         return ''
     if 寫 and (not 得['份']):

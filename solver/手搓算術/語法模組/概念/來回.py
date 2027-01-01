@@ -20,6 +20,7 @@ def _有回來(句們: list) -> bool:
 def 照題(題: str) -> str:
     import 接基本行
     import 題文正規
+    題 = 題 if 接基本行.中文題(題) else re.sub('\\b(?:sets?|heads?) (?:off|out)\\b(?= at\\b)', lambda m: 'travels' if m[0].lower().startswith(('sets', 'heads')) else 'travel', 題, flags=re.I)
     if 接基本行.中文題(題) or not re.search('(?i)\\bback\\b|\\bround[ -]trip|\\bhome\\b|\\breturn(?:s|ed)?\\b|\\bretraced?s?\\b|\\beach way\\b|\\bthere and back\\b|\\b(?:outward|out|one way) and\\b|\\bfrom .+ to ', 題):
         return 題
     *身, 問 = 題文正規.切句(題) or ['']

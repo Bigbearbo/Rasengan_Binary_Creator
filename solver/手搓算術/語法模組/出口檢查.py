@@ -614,6 +614,16 @@ def _問幾吋卻答幾條(q, 問, 表, r) -> str:
     if 字們 and re.search(f"(?i)\\b(?:{'|'.join(字們)}) {re.escape(物)}(?:s|es)\\b", q):
         return f"問的是幾{問的[1]}，題目數的是幾個 {物}（原答 {r.get('答')}）：{問[:80]}"
     return ''
+
+def 說除了(問: str) -> str:
+    import 載入
+    m = re.search(f"(?i)\\b(?:{'|'.join(載入.表('休息日.json')['除外'])}|(?:all|every)(?: [a-z]+){{1,2}} but) (?:for )?(?:the )?(\\d+|{數詞.串(數詞.整數詞())})\\b", 問)
+    return '' if not m else m[1] if m[1].isdigit() else str(數詞.整數詞()[m[1].lower()])
+
+def 除外的沒算(q: str, r: dict) -> str:
+    問, 表 = ((題文正規.切句(q.strip()) or [q])[-1], '\n'.join((x for x in str(r.get('表') or '').split('\n') if '｜' not in x)))
+    幾 = 說除了(問)
+    return f"問句說除了 {幾} 個，沒算到（原答 {r.get('答')}）：{問[:80]}" if 幾 and (not re.search(f'(?<![\\w.]){幾}(?![\\w.])', 表)) else ''
 _平常 = '(?:usual|normal|planned|expected|scheduled|average)'
 
 def _比平常多卻沒說平常(q, 問, 表, r) -> str:

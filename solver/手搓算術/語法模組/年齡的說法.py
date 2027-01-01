@@ -8,7 +8,7 @@ _件 = namedtuple('_件', '種 甲 乙 數 時')
 _個 = f"\\b(?:\\d+|{'|'.join(sorted(數詞.整數詞(百=False, 打=False), key=len, reverse=True))})\\b"
 _角 = "(?:(?:his|her|their|the|a|an|our|[A-Z][a-z]+'s) )?(?:own |older |younger |oldest |youngest |little |big |elder )?(?!(?:is|was|are|were|will|and|who|which|that|than|as|in|when|of|years?)\\b)[a-z]+(?: (?!(?:is|was|are|were|will|and|who|which|that|than|as|in|when|of|years?|ago|now|then|today|times|old|older|younger|be|born|just|already|turned)\\b)[a-z]+)?(?: [A-Z][a-z]+)?"
 _人 = f'(?:(?:(?:Mr|Mrs|Ms|Dr)\\.? )?[A-Z][a-z]+(?: [A-Z][a-z]+)?|{_角})'
-_今 = '(?:right now|now|today|currently|at present|this year|at the moment)'
+_今 = '(?:right now|now|today|currently|at present|this year|at the moment|at this point|at this time|at the present time|presently|as of now)'
 _時 = f'(?:{_個} years? ago|(?:in|after) {_個} (?:more )?years?|{_個} years? (?:from now|later)|last year|next year|{_今})'
 _是 = '(?:is|was|are|were|will be|turned|just turned|turns)(?: now| currently| already)?'
 _倍 = f'(?:(?P<倍>{_個}) times|(?P<兩>twice|half|double))'

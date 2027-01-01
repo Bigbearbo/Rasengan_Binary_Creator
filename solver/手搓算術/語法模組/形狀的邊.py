@@ -29,7 +29,7 @@ def 說兩邊(句: str) -> list[str]:
     for 組 in ('一', '二'):
         筆.寫('尺寸', 誰, '邊', 單.字, 數[m.start(組)], 角色='尺寸', 依=(數[m.start('兩')], 單) if 組 == '一' else (單,))
     import 幾何寫行
-    return 幾何寫行._交代(筆)
+    return 幾何寫行.交代(筆)
 
 def 讀(句: str) -> list[str]:
     import 東西多大

@@ -15,6 +15,7 @@ def _幾邊(字們) -> int | None:
     幾 = {int(值) for w in 本 if (值 := 集合.屬性(w, '邊數')['值'])}
     return 幾.pop() if len(幾) == 1 else None
 前面說幾邊: contextvars.ContextVar = contextvars.ContextVar('前面說幾邊', default=None)
+前面說滿: contextvars.ContextVar = contextvars.ContextVar('前面說滿', default=False)
 
 def 整題幾邊(文: str) -> int | None:
     字 = re.findall('[a-z]+', 文.lower())
@@ -22,6 +23,8 @@ def 整題幾邊(文: str) -> int | None:
 
 def 記幾邊(描述: str) -> None:
     前面說幾邊.set(整題幾邊(描述))
+    說 = {*re.findall('[a-z]+', 描述.lower())}
+    前面說滿.set(bool(說 & {*用處的字('裡面排滿')}) and (not 說 & {*用處的字('裡面是空的')}) and ('square' in 說))
 
 def 看(行們: list) -> tuple | None:
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
@@ -54,6 +57,8 @@ def 看(行們: list) -> tuple | None:
         return None
     if 放 and 每邊:
         物 = 放[0]['跟']
+        if (方 := _排成方陣(詞, 角, 動們, 修的, 字們)):
+            return (詞[物], None, [(放[0], 4)], 方)
     elif not 放 and (每邊 or 幾條):
         邊們 = {*每邊, *(n['跟'] for n in 整數 if 是邊(n['跟']) and n['跟'] in 都)}
         上的 = [x for r in 角 if r['角色'] == '處' and r['誰'] in 邊們 for x in ([r['號']] if r['號'] in 詞 else 誰(r['號'], '受') or 誰(r['號'], '主'))] + [x for r in 角 if r['角色'] == '受' and r['誰'] in 邊們 for x in 誰(r['號'], '主')]
@@ -77,6 +82,11 @@ def 看(行們: list) -> tuple | None:
         字們 = 字們 - {'long'}
     if not 放 and (not 邊數) or (放 and (not 角上) and (not 框) and (not 邊數 or 字們 & {'thick', 'wide', 'tall', 'high', 'long'})):
         return None
+    if 放 and 邊數 == 4 and ({*幾條} <= {4}) and (not 角上) and (not 框):
+        if 字們 & {*用處的字('裡面是空的')}:
+            return (詞[物], 詞.get(地), [(放[0], 邊數)], True)
+        if 字們 & {*用處的字('裡面排滿')} or 前面說滿.get():
+            return (詞[物], 詞.get(地), [(放[0], 邊數)], '滿')
     return (詞[物], 詞.get(地), [(放[0] if 放 else None, 邊數)], 角上 or bool(框))
 
 def 問(行們: list) -> tuple | None:
@@ -95,6 +105,18 @@ def 問(行們: list) -> tuple | None:
     if 主 != [x們[0]['跟']] or len(受) != 1 or 詞[主[0]]['型別'] == '度量' or (詞[主[0]]['單複'] != '多') or 法.是圍物(詞[主[0]]['原形']):
         return None
     return (詞[主[0]], 詞[受[0]])
+
+def _排成方陣(詞, 角, 動們, 修的, 字們) -> str:
+    實心 = 字們 | {m for x in 詞 for m in 修的(x)}
+    if 字們 & {'hollow', 'corner', 'corners'} or (字們 & {'around', 'along'} and (not 實心 & {'solid', 'filled', 'formation'})):
+        return ''
+    動的 = {v['號'] for v in 動們}
+    方們 = [x for x in 詞 if 'square' in [*修的(x), 詞[x]['原形']] and any((r['誰'] == x and r['號'] in 動的 and (r['角色'] == '受' and v['原形'] in ('form', 'make') or (r['角色'] in ('處', '到') and r['依據'].lower() in ('in', 'into'))) for r in 角 for v in 動們 if v['號'] == r['號']))]
+    if len(方們) != 1:
+        return ''
+    if 詞[方們[0]]['原形'] in ('formation', 'array') or {'solid', 'filled'} & {*修的(方們[0])}:
+        return '滿'
+    return '沒說滿' if 詞[方們[0]]['原形'] == 'square' else ''
 
 def _長短邊(放, 詞, 角, 修的, 每) -> tuple | None:
     if len(放) != 2:

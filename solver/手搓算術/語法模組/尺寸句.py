@@ -24,6 +24,10 @@ def 說尺寸的字(哪種: str):
 
 def 有大小的(原形: str) -> bool:
     return 原形 in _體面
+_每邊幾長 = re.compile('(?i)(?P<方>\\bsquare(?: [a-z]+){0,4}?),? (?:measuring|that measures|that is|which is|which measures) (?P<量>\\d[\\d.]* [a-z]+)(?: long| wide)? (?:on|along) (?:each|every|a) (?:side|edge)(?=[,.]| (?:into|is|was|and)\\b)')
+
+def 每邊說成邊長(題: str) -> str:
+    return _每邊幾長.sub('\\g<方> with sides of \\g<量>', 題) if 'square' in 題.lower() else 題
 
 def 圖形是哪種(原形: str) -> str:
     return _圖形名.get(原形) or _詞['形容'].get(原形) or ''

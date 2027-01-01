@@ -222,7 +222,9 @@ def 弄掉那個樣子(句: str, 問底: list) -> bool:
 
 def 都還在(句: str, 問底: list=()) -> bool:
     動們 = _做的動作(句)
-    return bool(動們) and 動們 <= 做了還在() - {'read'} and (not 弄掉那個樣子(句, 問底))
+    from 基本.查 import 用處的字
+    站著 = 用處的字('待在那裡的動作') - {'remain'}
+    return bool(動們) and 動們 <= 做了還在() - {'read'} | 站著 and (not 弄掉那個樣子(句, 問底))
 
 def 中間弄一弄(題: str) -> str:
     import 弄完的樣子

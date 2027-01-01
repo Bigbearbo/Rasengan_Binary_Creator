@@ -6,6 +6,8 @@ from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
 import 尺寸句 as 法
+import 每個多大
+import 長句拆短
 import 題文正規
 
 @lru_cache(1)
@@ -117,6 +119,13 @@ def _單數寫全(單: str) -> str:
 def _多數寫全(單: str) -> str:
     return _寫全.get(單) or {'foot': 'feet', 'inch': 'inches'}.get(單, 單.rstrip('s') + 's')
 
+def _分號拆開(句: str) -> list:
+    m = re.fullmatch('([^;]*\\d[^;]*); ([a-z][^;]*\\d[^;]*)\\.', 句)
+    return [f'{m[1]}.', f'{m[2][0].upper()}{m[2][1:]}.'] if m else [句]
+
+def _是箱子(文: str) -> bool:
+    return bool(re.search('\\bcube\\b|\\d [a-z]+ (?:long|wide|deep)\\b.*\\d [a-z]+ (?:long|wide|deep)\\b.*\\d [a-z]+ (?:high|tall|deep)\\b', 文))
+
 def _大小沒變(動: str) -> bool:
     import 事實_尺寸
     import 詞形
@@ -128,6 +137,8 @@ def _問外圈(問: str) -> str:
 def _尺寸換句話(身: list, 問: str) -> tuple:
     if (m := re.fullmatch('If (.+?), (.+)', 問)) and _斜.search(m[1]) and (not re.search('\\d', m[1])):
         身, 問 = ([*身, 'It is cut along its diagonal.'], m[2][0].upper() + m[2][1:])
+    身 = [y for x in 身 for y in _分號拆開(x)]
+    身, 問 = 每個多大.拆(*長句拆短.拆(身, 問))
     if (m := re.fullmatch('If (each [a-z ]+ (?:covers|is|has an area of) \\d.+?), (how many .+)', 問)):
         身, 問 = ([*身, m[1][0].upper() + m[1][1:] + '.'], m[2][0].upper() + m[2][1:])
     if (m := re.fullmatch('What is the (?:total )?length of (?:the )?(?:[a-z]+ )?(fence|fencing)(?: needed| used)?(?: in ([a-z]+))?\\?', 問)) and (單 := (m[2] or next(iter(re.findall('\\d ([a-z]+) (?:long|wide)\\b', ' '.join(身))), ''))):
@@ -135,14 +146,20 @@ def _尺寸換句話(身: list, 問: str) -> tuple:
     問 = re.sub('(?i)^(what is the (?:total )?perimeter) around the ', '\\1 of the ', 問)
     if len(身) == 1 and re.search('\\b(?:areas?|perimeters?|square [a-z]+)\\b', 問) and (m := re.fullmatch('(?:[A-Z][a-z]+|He|She|They) (?P<動>[a-z]+) (?:down |out |up )?(an? (?:(?!(?:around|of|from|on|in|at|for|with|into|along|fence|border|by|to|and|that|which|measuring)\\b)[a-z]+ )+)(?:(?:on|at|in|over|near) (?:the|his|her|their|a) (?:[a-z]+ )?[a-z]+ )?(?:(?:that|which) (?:is|measures)|(measuring)|(with sides (?:of|measuring))) (\\d.+?)(?: (?:on|in|at) (?:the|his|her) [a-z]+)?\\.', 身[0])) and (not re.search('(?i)\\b(?:he|she|they)\\b', 問)) and _大小沒變(m['動']):
         身 = [f"{m[2][0].upper()}{m[2][1:]}{('has sides of' if m[4] else 'is')} {m[5]}."]
+    有條 = any((法.是圍物(w) for w in re.findall('[a-z]+', ' '.join(身))))
+    if 有條 and re.search('\\bIt is (?:bent|shaped|made|formed) into\\b', ' '.join(身)) or (有條 and re.search('\\bcan (?:be made|be formed|be bent)\\?$', 問)):
+        問 = re.sub('^How many ([a-z ]+?) can be (?:made|formed|bent)\\?$', 'How many \\1 can he make?', 問)
+    if 有條 and (m := re.fullmatch('How many ((?:equilateral |regular )?[a-z]+s) (?:with sides of|with side length|that have sides of) (\\d[\\d.]* [a-z]+)(?: each)? can (he|she|they|[A-Z][a-z]+) (make|form|bend)\\?', 問)):
+        身, 問 = ([*身, f"{m[3][0].upper()}{m[3][1:]} {m[4]}{('' if m[3] == 'they' else 's')} {m[1]} with sides of {m[2]}."], f'How many {m[1].split()[-1]} can {m[3]} {m[4]}?')
     切段 = re.search('\\binto (?:[\\w-]+ )?(?:equal )?(?:pieces|parts|strips|sections|lengths)\\b|\\bin half\\b', ' '.join(身))
-    出, 整 = ([], None)
+    出, 整, 補後 = ([], None, [])
     for 句 in 身:
         句 = re.sub('\\b(?:an? )(?:equilateral )?triangle whose (?:three )?sides are (?:each|all) (\\d[\\d.]* [a-z]+)(?: long)?(?=[.,])', 'an equilateral triangle with sides of \\1', 句)
         句 = re.sub('\\bwhose (?:four )?sides are (?:each|all) (\\d[\\d.]* [a-z]+)(?: long)?(?=[.,])', 'with sides of \\1', 句)
         句 = re.sub('\\bwith (?:each|every) side (?:measuring|being|equal to|of) (\\d[\\d.]* [a-z]+)(?: long)?(?=[.,])', 'with sides of \\1', 句)
-        if (m := re.fullmatch('([A-Z][a-z]+|He|She|They) (?:takes|has|gets|uses|took|had|used) (an? \\d[\\d.]*[- ][a-z]+(?:-long)? )([a-z]+)( and .+)?\\.', 句)) and 法.是圍物(m[3]) and (not 切段):
-            句 = f"{m[1]} takes {m[2]}piece of {m[3]}{re.sub('^ and (forms|makes|shapes|bends|creates) (?=an? )', lambda k: f' and uses part of it to {k[1].rstrip(chr(115))} ', m[4] or '')}."
+        if (m := re.fullmatch('([A-Z][a-z]+|He|She|They) (?:takes|has|gets|uses|took|had|used) (an? \\d[\\d.]*[- ][a-z]+(?:-long)? )(?:(?!piece\\b|strip\\b|coil\\b|roll\\b|spool\\b|length\\b)[a-z]+ )?([a-z]+)( and .+)?\\.', 句)) and 法.是圍物(m[3]) and (not 切段):
+            m4 = re.sub('^ and cuts? (?:it into )?pieces to (?=make|form|outline)', ' and uses it to ', m[4] or '')
+            句 = f"{m[1]} takes {m[2]}piece of {m[3]}{re.sub('^ and (forms|makes|shapes|bends|creates) (?=an? )', lambda k: f' and uses part of it to {k[1].rstrip(chr(115))} ', m4)}."
         if (m := re.fullmatch(f'([A-Z][a-z]+|He|She|They) (?:has|takes|cuts|buys|starts with|gets|took|cut|bought|had) an? (\\d[\\d.]*)[- ]([a-z]+)(?:-long)? (?:strip|piece|coil|roll|length|spool) of ([a-z]+ )?([a-z]+)(?: and ([a-z]+ (?:(?:part|some) of )?it .+))?\\.', 句)):
             if 法.是圍物(m[5]) and (not 切段):
                 料 = f'{m[4]}{m[5]}' if m[4] and m[4] + m[5] in 問 else m[5]
@@ -150,6 +167,10 @@ def _尺寸換句話(身: list, 問: str) -> tuple:
                 if not m[6]:
                     continue
                 句 = f'{m[1]} {m[6]}.'
+        if 有條 and (m := re.fullmatch('(.+ (?:into|make|makes|made|form|forms|formed|outline|outlines|creates?)) ((?:\\d+ |[a-z]+ )??)(?:separate )?((?:equilateral |regular |identical |equal )?)([a-z]+)s(?:,? each)? with sides (?:of|measuring) (\\d[\\d.]* [a-z]+)(?: each)?\\.', 句)) and (m[4] == 'square' or m[4] in 法.說尺寸的字('多邊')):
+            樣 = m[3].replace('identical ', '').replace('equal ', '')
+            出.append(f"{('An' if 樣.startswith('e') else 'A')} {樣}{m[4]} has sides of {m[5]}.")
+            句 = f'{m[1]} {m[2]}{m[4]}s.'
         if (m := re.fullmatch('(.+ (?:into|make|form|outline)) (an? triangle) with sides of (\\d[^.]*,[^.]*(?:\\.\\d[^.]*)*)\\.', 句)):
             出.append(f'{m[1]} {m[2]}.')
             句 = f'The triangle has sides of {m[3]}.'
@@ -160,7 +181,11 @@ def _尺寸換句話(身: list, 問: str) -> tuple:
             句 = f'{料[0].upper()}{料[1:]} cover all six faces.'
             問 = re.sub('(?i)\\bhow many ((?:[a-z]+ )*?[a-z]+s) (?:(?:does|do|did|will) (?:he|she|they|[A-Z][a-z]+) (?:need|use)(?: to cover .+)?|will cover .+|are needed to cover .+)\\?$', 'How many \\1 are needed?', 問)
         句 = re.sub('\\bhas (\\d[\\d.]*)-([a-z]+) edges(?=[.,])', lambda m: f'has edges of {m[1]} {_多數寫全(m[2])}', 句)
-        句 = re.sub('\\bwith (\\d[\\d.]*)-([a-z]+) sides(?=[.,])', lambda m: f'with sides of {m[1]} {_多數寫全(m[2])}', 句)
+        句 = re.sub('\\bwith (\\d[\\d.]*)-([a-z]+) sides(?=[.,]| is )', lambda m: f'with sides of {m[1]} {_多數寫全(m[2])}', 句)
+        if _是箱子(' '.join([*出, 句])) and (m := re.search('\\b(\\d[\\d.]*)[- ]([a-z]+)(?:[- ]by[- ]\\1[- ]\\2)? square ((?:[a-z]+ )?[a-z]+?)s\\b', 句)) and (_單數寫全(m[2]) in ('meter', 'centimeter', 'foot', 'inch', 'millimeter')):
+            身後 = f"A square {m[3]} has sides of {m[1]} {(_多數寫全(m[2]) if m[1] != '1' else _單數寫全(m[2]))}."
+            句 = f'{句[:m.start()]}{m[3]}s{句[m.end():]}'
+            補後.append(身後)
         if (m := re.fullmatch('(.+\\b(?:cover|covers|covered)\\b.+?),? (?:and|with) (each (?:[a-z]+ )?(?:sticker|tile|label|stamp|square|card|sheet|piece)) (covers|covering|has an area of|having an area of|is|measuring) (\\d.+)\\.', 句)):
             出.append(f'{m[1]}.')
             句 = f"{m[2][0].upper()}{m[2][1:]} {('covers' if m[3].startswith('cover') or 'area' in m[3] else 'is')} {m[4]}."
@@ -259,12 +284,25 @@ def _尺寸換句話(身: list, 問: str) -> tuple:
         問 = f'What is the {m[1]} of {m[3]} in {m[2]}?'
     if (m := re.fullmatch('How many ([a-z]+) long is (?:the|an) (edge|side) of (?:one|each|a) ((?:small|smaller|little|new) )?(cube|square)\\?', 問)):
         問 = f"What is the {m[2]} length of each {('small ' if m[3] else '')}{m[4]}?"
-    return (出, 問)
+    if 補後:
+        出 = [re.sub('^(?:[A-Z][a-z]+|He|She|They) (?:completely |entirely )?(?:covers|covered|wraps|wrapped) (?:completely |entirely )?(?:all (?:six|6) faces|every face|(?:the )?(?:entire |whole )?(?:outside|surface))(?: of [a-z ]+?)?(?: completely| entirely)? with ((?:[a-z]+ )?[a-z]+s)(?:,? (?:without|with no|leaving no|placing) .+)?\\.$', lambda k: f'{k[1][0].upper()}{k[1][1:]} cover all six faces.', 句) for 句 in 出]
+        新 = []
+        for 句 in 出:
+            句 = re.sub(' shaped like (?=a cube\\b)', '|', 句)
+            if (m := re.fullmatch('(?:(?:[A-Z][a-z]+|He|She|They) (?:has|makes|buys|builds) )?(?P<箱>[Aa]n? (?:[a-z]+ )*?cube) (?:with|has|that has) (?P<數>\\d[\\d.]*)-(?P<單>[a-z]+) (?:edges|sides)\\.', 句)):
+                新.append(f"A{m['箱'][1:]} has edges of {m['數']} {_多數寫全(m['單'])}.")
+            elif (m := re.fullmatch('(?:[A-Z][a-z]+|He|She|They) (?:wraps|covers|wrapped|covered) (?:every (?:outside )?face of |all six faces of |the whole )?(?:an? (?:[a-z]+ )*\\|)?(?P<箱>an? (?:[a-z]+ )*?(?:box|crate|chest|block|cube)) (?:(?:measuring|that is|that measures) (?P<大>\\d.+?)|with (?P<數>\\d[\\d.]*)-(?P<單>[a-z]+) edges)(?: completely| entirely)? (?:with|using) (?P<料>(?:[a-z]+ )?[a-z]+s)(?:,? (?:without|with no|leaving no|placing) .+)?\\.', 句)):
+                新 += [f"A{m['箱'][1:]} {('is ' + m['大'] if m['大'] else 'has edges of ' + m['數'] + ' ' + _多數寫全(m['單']))}.", f"{m['料'][0].upper()}{m['料'][1:]} cover all six faces."]
+            else:
+                新.append(句.replace('|', ' shaped like '))
+        出 = 新
+        問 = re.sub('^How many ((?:[a-z]+ )*?[a-z]+s) (?:does (?:he|she) (?:use|need)|did (?:he|she) use|cover the .+|will cover .+|are needed .+|are used)\\?$', 'How many \\1 are needed?', 問)
+    return (出 + 補後, 問)
 
 def 另外說多大(題: str) -> str:
     import 接基本行
     from 概念 import 架子_大小
-    *身, 問 = 題文正規.切句(re.sub('(?i)\\bsq\\.? ?(m|cm|ft|in|yd|km)\\b', lambda m: f'square {_寫全[m[1].lower()]}', 題)) or ['']
+    *身, 問 = 題文正規.切句(re.sub('(?i)(?:\\bsq\\.? ?|(?<=\\d )square )(m|cm|ft|in|yd|km)\\b', lambda m: f'square {_寫全[m[1].lower()]}', 題)) or ['']
     身, 問 = _尺寸換句話(身, __import__('看前文補問句').收短(問))
     出, 牆, 洞 = ([], '', False)
     for 句 in 身:

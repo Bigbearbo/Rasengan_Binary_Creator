@@ -81,9 +81,21 @@ def _換名目(問: str, 身: str) -> str:
         return f'How many {物} are there?'
     return ''
 
+def _一共有(問: str) -> str:
+    字 = 問.rstrip('?.').split()
+    低 = [w.lower() for w in 字]
+    if 低[:3] in (['what', 'is', 'the'], ['what', 'was', 'the']) and 低[3:5] in (['combined', 'total'], ['combined', 'number'], ['total', 'number']) and (低[5:6] == ['of']) and ([w for w in 低 if w not in ('now', 'together', 'altogether')][-1] in ('have', 'had', 'own', 'owned')):
+        餘 = [w for w in 字[6:] if w.lower() not in ('now', 'that', 'together', 'altogether')][:-1]
+        起 = next((i for i, w in enumerate(餘) if w[:1].isupper() or w in ('they', 'the')), 0)
+        if 起 and 餘[起:] and ('and' in 餘[起:] or 餘[起] == 'they' or 詞形.單(餘[-1]) != 餘[-1]):
+            return f"How many {' '.join(餘[:起])} {('do' if 低[1] == 'is' else 'did')} {' '.join(餘[起:])} have altogether?"
+    if 低[:2] == ['how', 'many'] and (k := next((i for i in range(3, len(低) - 2) if 低[i:i + 2] in (['in', 'total'], ['in', 'all']) and 低[i + 2] in ('does', 'do', 'did', 'will')), 0)):
+        return f"{' '.join([*字[:k], *字[k + 2:], *字[k:k + 2]])}?"
+    return ''
+
 def 照題(題: str) -> str:
     import 題文正規
     if not 題.isascii():
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
-    return ' '.join([*身, 新]) if 身 and (新 := (_換(問, 身[-1]) or _換名目(問, ' '.join(身)))) else 題
+    return ' '.join([*身, 新]) if 身 and (新 := (_一共有(問) or _換(問, 身[-1]) or _換名目(問, ' '.join(身)))) else 題

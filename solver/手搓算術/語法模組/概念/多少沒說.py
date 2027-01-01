@@ -6,7 +6,7 @@ import 螺旋語 as 語
 def _讀(句: str) -> dict:
     from 接基本行 import 基本行
     底 = list(基本行(句))
-    return {k: 語.取欄(底, k) for k in ('詞', '動', '角', '數', '修', '提到', '用處', '字')}
+    return {k: 語.取欄(底, k) for k in ('詞', '動', '角', '數', '修', '提到', '用處', '字', '代')}
 
 def _問的(問: dict, 問句: str) -> tuple:
     from 基本.查 import 動作是, 用處的字
@@ -60,6 +60,28 @@ def _別人的事(料: dict, 問: dict) -> bool:
     主 = {這裡[r['誰']] for r in 料['角'] if r['角色'] == '主' and r['誰'] in 這裡}
     碰到 = any((r['角色'] in ('從', '到', '為', '受') and (r['誰'].startswith('代') or 這裡.get(r['誰']) in 問誰) for r in 料['角']))
     return bool(問誰 and 主) and (not 主 & 問誰) and (not 碰到)
+
+def _自己人換手(料: dict, 問: dict, 前們: list, 物: str) -> bool:
+    名 = lambda 份: {d['號']: d['原字'] for d in 份['詞'] if d['型別'] == '人' and d['原字'][:1].isupper()}
+    這裡, 問誰 = (名(料), {*名(問).values()})
+    兩人 = {這裡[r['誰']] for r in 料['角'] if r['角色'] in ('主', '從', '到', '受', '為') and r['誰'] in 這裡}
+    那 = {d['號'] for d in 料['詞'] if d['原形'] == 物}
+    if len(兩人) != 2 or sum((d['情形'] == '發生' and any((r['號'] == d['號'] and r['角色'] == '受' and (r['誰'] in 那) for r in 料['角'])) for d in 料['動'])) != 1 or (not {r['角色'] for r in 料['角']} & {'從', '到'}):
+        return False
+    說過 = {人 for 前 in 前們 if any((n['值'][:1].isdigit() and any((d['號'] == n['跟'] and d['原形'] == 物 for d in 前['詞'])) for n in 前['數'])) for 人 in 名(前).values()}
+    主們 = {r['誰'] for r in 問['角'] if r['角色'] == '主'}
+    代 = {d['號']: d['線索'] for d in 問['代']}
+    大家 = any((代.get(x) == '多' for x in 主們)) or any((r['角色'] == '共' for r in 問['角'])) or any((u['哪種'] == '合起來' for u in 問['用處'])) or (len(問誰) == 2 and any((u['原字'].lower() == 'total' for u in 問['用處'])))
+    if any((代.get(x, '多') != '多' for x in 主們)) or any((r['號'] in {d['號'] for d in 問['詞'] if d['原形'] == 物} and r['修'].lower() != 'total' for r in 問['修'])):
+        return False
+    return 兩人 <= 說過 and 大家 and (not 問誰 or 兩人 <= 問誰)
+
+def 在自己人中間(描述們: list, 問句: str, 句: str) -> bool:
+    if 句 not in 描述們:
+        return False
+    問 = _讀(問句)
+    物 = _問的(問, 問句)[0]
+    return bool(物) and _自己人換手(_讀(句), 問, [_讀(x) for x in 描述們[:描述們.index(句)]], 物)
 
 def _費用(描述們: list, 料們: list) -> tuple:
     是費 = lambda d: d['型別'] in ('不明', '東西', '錢') and d['單複'] != '多' and {'charge', 'levy', 'fixed_charge'} & {*d['屬於'].split()} and (d['原形'] not in ('charge', 'price', 'cost'))
@@ -193,6 +215,6 @@ def 哪一句(描述們: list, 問句: str) -> tuple:
             不知 = {r['修'] for r in 料['修']} & {'unknown', 'unspecified', 'undisclosed'}
             if 不知 and any((d['情形'] == '發生' for d in 料['動'])):
                 return (句, '多少，題目明說不知道')
-        elif 物 and 全 and 說過幾個 and (not 後來比[k]) and (那 := _沒寫數的那群(料, 物)) and _動到(料, 那) and (not _別人的事(料, 問)):
+        elif 物 and 全 and 說過幾個 and (not 後來比[k]) and (那 := _沒寫數的那群(料, 物)) and _動到(料, 那) and (not _別人的事(料, 問)) and (not _自己人換手(料, 問, 料們[:k], 物)):
             return (句, f"{那['原字']} 動了幾個，題目沒說")
     return ('', '')

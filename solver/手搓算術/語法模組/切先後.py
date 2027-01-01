@@ -209,7 +209,8 @@ def 切(句: str) -> list:
         原 = _動(字[i])[0]
         介 = 'to' if 原 in _表['進去'] else 'from' if 原 in _表['出來'] else None
         if 介 and (not re.search("'s\\b", str(從塊))):
-            從塊.塊 += [(f' {介} ', None), (名主, 主位)]
+            數頭 = re.match(f'{_數} ', 名主)
+            從塊.塊 += [(f' {介} the ', None), (名主[數頭.end():], 主位 + 數頭.end())] if 數頭 else [(f' {介} ', None), (名主, 主位)]
             從連.append(('去' if 介 == 'to' else '來', 主, 主位))
     從件, 主件 = (件(_收(從塊, 尾, len(s)), 從連, True), 件(_收(主塊, 尾, len(s)), 主連, False))
     return [從件, 主件] if 接詞 in _表['之後'] else [主件, 從件]

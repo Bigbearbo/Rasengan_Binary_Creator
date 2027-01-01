@@ -180,6 +180,8 @@ def _組成(寫) -> bool:
     主 = 料.誰(v, '主')
     if d['原形'].lower() not in 字()['組成'] or d['情形'] != '發生' or len(主) != 1 or (主[0] not in 料.詞):
         return False
+    if 料.詞[主[0]]['型別'] in ('人', '動物'):
+        return False
     if any((n['值'] != '1' or h not in 料.詞 or h == 主[0] for n, h in 另)):
         return False
     寫.筆.寫('幾種', '各一', 寫.筆.名(*料.起迄(主[0])), '無', '無', '無', 角色='各挑一個', 依=tuple((y for n, h in 另 for y in (寫.數(n), 寫.筆.名(*料.起迄(h))))))

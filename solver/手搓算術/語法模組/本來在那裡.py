@@ -99,9 +99,16 @@ def 照題(題: str) -> str:
     新 = _換(題)
     return 原題 if 新 == 題 else 新
 
+def 後來才說的地方(身: list, 問: str) -> bool:
+    哪 = re.search(' (?:in|on|at|inside) (?:the|a|an|his|her|their) (?:[a-z]+ )?([a-z]+)(?: now)?\\?$', 問)
+    說過 = next((k for k, x in enumerate(身) if 哪 and re.search(f'\\b{哪[1]}\\b', x)), 0)
+    return bool(re.search('\\d', ' '.join(身[:說過])))
+
 def _換(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     from 常識 import 兩半
+    if 後來才說的地方(身, 問):
+        return 題
     if 兩半.問的是弄成的(' '.join(身), 問):
         return 題
     if re.search('\\bboth the [a-z]+ and the [a-z]+\\b', 問):

@@ -153,6 +153,7 @@ def 問的哪一種沒提過(題: str, 只看有和進出: bool=True) -> str:
     修們 = [x for x in 修們 if x[0] not in 滿不滿 and x[0] not in 用處的字('不是在分哪一種')]
     from 常識.兩半 import 另一半
     修們 = [x for x in 修們 if x[0] != 'present' or 另一半('present') & {*re.findall('[a-z]+', ' '.join(前).lower())}]
+    修們 += [(k['誰'].lower(), 名[r['誰']]) for r in 角 if r['角色'] == '受' and r['誰'] in 名 for k in 角 if k['號'] == r['號'] and k['角色'] == '變成']
     if not 修們:
         return ''
     幹 = lambda w: 詞形.動詞原形(w) or 詞形.幹(w) or w
@@ -487,6 +488,17 @@ def 漏了幾成(題: str, 新: str) -> str:
         return ''
     return next((f'{n} percent' for n in 舊成 if n not in 新成 and n in 新光 and (n not in 舊光)), '')
 
+def 漏了問的單位(題: str, 新: str) -> str:
+    import 單位換算
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    查 = lambda 文: {u.canon: w for w in re.findall('[a-z]+', 文.lower()) if (u := 單位換算.單位(w)) and u.dim != '個數'}
+    題有, 新有 = (查(' '.join(身)), 查(新))
+    for 名, 字 in 查(問).items():
+        if 名 not in 新有 and 名 not in 題有 and any((單位換算.倍(別, 字) not in (None, 1) for 別 in 題有.values())):
+            return 字
+    return ''
+
 def 丟了(換, 題: str, 新: str, 看地方: bool=True) -> str:
     if 新 == 題:
         return ''
@@ -496,6 +508,8 @@ def 丟了(換, 題: str, 新: str, 看地方: bool=True) -> str:
         return f'{漏} 換完變成幾個'
     if (漏 := 漏了動作(換, 題, 新)):
         return f'{漏} 換完不見了'
+    if (漏 := 漏了問的單位(題, 新)):
+        return f'問的是 {漏}，換完不見了'
     if 看地方 and (漏 := 漏了數(換, 題, 新)):
         return f'{漏} 沒看就換了'
     if (漏 := 漏了每一個(題, 新)):

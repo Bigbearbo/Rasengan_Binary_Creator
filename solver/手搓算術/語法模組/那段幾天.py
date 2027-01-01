@@ -94,6 +94,7 @@ if __name__ == '__main__':
 def 前幾天(題: str) -> str:
     import 題文正規
     *身, 問 = 題文正規.切句(題)
+    題 = re.sub('(?:^|(?<=[.!?] ))(?:On|Over|During) (the (?:first|second|third|next|last|remaining|past|final|other) \\d+ (?:second|minute|hour|day|week|month|year)s?\\b)', 'In \\1', 題)
     段 = re.compile(',? (?:in|over|during|for) the first (\\d+ (?:day|week|month|year|hour)s)\\b')
     甲 = [m[1] for s in 身 for m in 段.finditer(s)]
     if len(甲) != 1 or [m[1] for m in 段.finditer(問)] != 甲 or (not _每.search(問)) or re.search('(?i)\\b(?:next|last|other|remaining|rest|then|after)\\b', 題):

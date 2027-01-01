@@ -1,5 +1,5 @@
 {
- "說明": "語序換過、被動、倒裝、多了外框：一種語法一行，換回平常的說法（ 照語法分類；視窗opus12號 12-26）。<名>＝人名，<物>＝東西（可帶一個形容），<數>＝數，<錢>＝$5 或 5 dollars，<誰>＝人名、he、the baker。「分先後的字」：放句首的那段有這種字就不能丟。格子叫「丟」的：沒有數、題目別處也沒提到，才丟掉；叫「記物」的留給後面的 {前物}。{動|過}＝換成過去式，|三 makes，|原 原形，|單 一個，|大 開頭大寫，|小 小寫，|那 A box 換 The box，|主 him 換 He，|時 照 are、were 換 makes、made，|其餘 25% 換 75%，|多出 150% 換 50%，|空 有寫才留。{做}＝does 或 did。「背景」：整句沒有數、也沒有「背景不算」的字，又是這幾種（正在做、決定、喜歡、去哪裡、心情）→ 整句拿掉，後面的 he、she 補回名字。「寫法」整題先換：標點前多的空白、$ 51 dollars、grown-up。然後敘述、問句。",
+ "說明": "語序換過、被動、倒裝、多了外框：一種語法一行，換回平常的說法（ 照語法分類；視窗opus12號 12-26）。<名>＝人名，<物>＝東西（可帶一個形容），<數>＝數，<錢>＝$5 或 5 dollars，<誰>＝人名、he、the baker。「分先後的字」：放句首的那段有這種字就不能丟。格子叫「丟」的：沒有數、題目別處也沒提到，才丟掉；叫「記物」的留給後面的 {前物}。{動|過}＝換成過去式，|三 makes，|原 原形，|單 一個，|大 開頭大寫，|小 小寫，|那 A box 換 The box，|主 him 換 He，|時 照 are、were 換 makes、made，|其餘 25% 換 75%，|多出 150% 換 50%，|空 有寫才留。{做}＝does 或 did。「背景」：整句沒有數、也沒有「背景不算」的字，又是這幾種（正在做、決定、喜歡、去哪裡、心情）→ 整句拿掉，後面的 he、she 補回名字。第三格（可以不寫）：題目別的句子要有這樣的話才換，那裡抓到的字也能用，式裡的 {群} 是這句的字（視窗opus8號 01-01）。「寫法」整題先換：標點前多的空白、$ 51 dollars、grown-up。然後敘述、問句。",
  "分先後的字": [
   "first",
   "second",
@@ -615,6 +615,175 @@
   ]
  ],
  "敘述": [
+  [
+   "(?P<誰>(?:An?|The) [a-z]+|<名>)'s (?P<遠><數>)[- ](?P<單>mile|kilometer|meter) (?:journey|trip|ride|drive|flight|walk) (?:lasts|takes|took|lasted) (?P<久><數> (?:hours?|minutes?))",
+   "{誰} travels {遠} {單|複} in {久}"
+  ],
+  [
+   "(?P<誰>(?:An?|The) [a-z]+|<名>)'s (?P<遠><數>)[- ]?(?P<單>km|miles|kilometers|meters) (?:journey|trip|ride|drive|flight|walk) (?:lasts|takes|took|lasted) (?P<久><數> (?:hours?|minutes?))",
+   "{誰} travels {遠} {單} in {久}"
+  ],
+  [
+   "(?P<誰><名>) (?P<有>owns|has|had|owned) (?P<差><數> (?:more|fewer) [a-z]+(?: [a-z]+)?) than (?P<乙><名>)'s",
+   "{誰} {有} {差} than {乙}"
+  ],
+  [
+   "(?P<頭>(?:Then |Later,? |Next,? )?)(?P<物>(?:<數>|<份>|\\d+/\\d+) (?:[a-z]+ ){1,2}[a-z]+|(?:<數>|<份>|\\d+/\\d+) [a-z]+) (?P<是>are|were|is|was) (?P<動>given|sold|sent|lent) to (?P<收><名>) by (?P<給>him|her|them|<名>)",
+   "{給|主} {動|時} {物} to {收}"
+  ],
+  [
+   "(?P<頭>(?:Then |Later,? |Next,? )?)(?P<物>(?:<數>|<份>|\\d+/\\d+) (?:[a-z]+ ){0,2}[a-z]+) (?P<是>are|were|is|was) (?P<動>given|sold|sent|lent) by (?P<給>him|her|them|<名>) to (?P<收><名>)",
+   "{給|主} {動|時} {物} to {收}"
+  ],
+  [
+   "(?P<物><數> [a-z]+) (?P<是>are|were) owned by (?P<誰><名>), who (?:lives|works|is|was|likes|loves) [^.]*",
+   "{誰} has {物}"
+  ],
+  [
+   "(?:[Ee]ach time|[Ee]very time|[Ww]henever) (?P<誰><名>) (?P<動>[a-z]+) (?:an?|one) (?P<物>[a-z]+(?: [a-z]+)?), (?P<代>he|she) (?P<主>[^,.]*\\d[^,.]*)",
+   "{誰} {主} for each {物} {代} {動|三}"
+  ],
+  [
+   "(?:[Ee]ach time|[Ee]very time|[Ww]henever) (?P<代>he|she|it|the [a-z]+) (?P<動>[a-z]+) (?:an?|one) (?P<物>[a-z]+(?: [a-z]+)?), (?P<主>[^,.]*\\d[^,.]*)",
+   "{主|大} for each {物} {代} {動|三}"
+  ],
+  [
+   "(?P<主>[^,.]*?\\d[^,.]*?) (?:[Ee]ach time|[Ee]very time|[Ww]henever) (?P<代>he|she|it|<名>|the [a-z]+) (?P<動>[a-z]+) (?:an?|one) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "{主} for each {物} {代} {動|三}"
+  ],
+  [
+   "(?P<主>[^,.]*?\\d[^,.]*?) (?:[Ee]ach time|[Ee]very time|[Ww]henever) (?:an?|one) (?P<物>[a-z]+(?: [a-z]+)?) (?:is|was|gets) (?P<分>[a-z]+)",
+   "{主} for each {物}",
+   "(?i)\\b{物}s? (?:are|were|is|was|get) {分}\\b"
+  ],
+  [
+   "(?P<主>[^,.]*?\\d[^,.]*?) (?:[Ee]ach time|[Ee]very time|[Ww]henever) (?:an?|one) (?P<物>[a-z]+(?: [a-z]+)?) (?P<是>is|was|gets) (?P<分>[a-z]+)",
+   "{主} for each {物} that {是} {分}"
+  ],
+  [
+   "(?:A|The) (?:group|crowd|party) of (?P<群><數> (?:[a-z]+ )?(?:[a-z]+s|children|people|men|women)) (?P<是>is|was) (?P<後>[^.]+)",
+   "{群} {是|眾} {後}"
+  ],
+  [
+   "A (?:certain )?number of (?P<群>(?:identical |equal |similar )?[a-z]+) (?P<後>(?!are |is |was |were )[^.]+)",
+   "Some {群} {後}"
+  ],
+  [
+   "With (?P<料><數> [^,.]*? and <數> [^,.]*?), (?P<誰><名>) (?P<後>[^.]+)",
+   "{誰} had {料}. {誰} {後}"
+  ],
+  [
+   "(?P<前>[^,.]*\\d[^.]*?),? with each (?P<個>[a-z]+) (?:having|getting|receiving|holding|containing) (?P<樣>(?:the|an) (?:same|equal) (?:number|amount) of [a-z]+)",
+   "{前}. Each {個} has {樣}"
+  ],
+  [
+   "(?P<前>[^.]*?)\\byields (?P<後>\\d[^.]*)",
+   "{前}produces {後}"
+  ],
+  [
+   "(?P<前>[^.]*?)\\b(?:jams|stalls|freezes|shuts down|(?:is|sits) (?:off|idle|down|paused)) for (?P<後>\\d+ (?:seconds?|minutes?|hours?|days?)[^.]*)",
+   "{前}stops for {後}"
+  ],
+  [
+   "(?P<前>[^.]*?)\\b[a-z]+s [a-z]+ at (?:the|its|this|that) (?:same|original|first|usual)(?: [a-z]+)? (?P<快>rate|speed|pace) for (?P<後>another [^.]+)",
+   "{前}works at the same {快} for {後}"
+  ],
+  [
+   "(?P<誰><名>) (?:needs?|requires?|uses?|takes?) (?P<料><數> (?:(?! to )[^.])*?\\band (?:an? |<數> )(?:(?! to )[^.,])*?) to (?P<動>make|build|bake|create|assemble|sew|cook|prepare|knit|craft) (?:each|every|one|an?|1) (?P<個>[a-z]+(?: [a-z]+)?)",
+   "Each {個} needs {料}",
+   "\\b{誰}\\b"
+  ],
+  [
+   "(?P<誰><名>) (?:needs?|requires?|uses?|takes?) (?P<料><數> (?:(?! to )[^.])*?\\band (?:an? |<數> )(?:(?! to )[^.,])*?) to (?P<動>make|build|bake|create|assemble|sew|cook|prepare|knit|craft) (?:each|every|one|an?|1) (?P<個>[a-z]+(?: [a-z]+)?)",
+   "{誰} {動|三} {個|複}. Each {個} needs {料}"
+  ],
+  [
+   "(?P<做的人>(?:(?:The|An?) )?[A-Za-z]+) (?:needs?|requires?|uses?|takes?) (?P<料><數> (?:(?! to )[^.])*?\\band (?:an? |<數> )(?:(?! to )[^.,])*?) to (?P<動>make|build|bake|create|assemble|sew|cook|prepare|knit|craft) (?:each|every|one|an?|1) (?P<個>[a-z]+(?: [a-z]+)?)",
+   "{做的人} {動|三} {個|複}. Each {個} needs {料}"
+  ],
+  [
+   "To (?P<動>make|build|bake|create|assemble|sew|cook|prepare|knit|craft) (?:each|every|one|an?|1) (?P<個>[a-z]+(?: [a-z]+)?), (?P<誰><名>) (?:needs?|requires?|uses?) (?P<料><數> (?:(?! to )[^.])*?\\band (?:an? |<數> )(?:(?! to )[^.,])*?)",
+   "Each {個} needs {料}",
+   "\\b{誰}\\b"
+  ],
+  [
+   "To (?P<動>make|build|bake|create|assemble|sew|cook|prepare|knit|craft) (?:each|every|one|an?|1) (?P<個>[a-z]+(?: [a-z]+)?), (?P<誰><名>) (?:needs?|requires?|uses?) (?P<料><數> (?:(?! to )[^.])*?\\band (?:an? |<數> )(?:(?! to )[^.,])*?)",
+   "{誰} {動|三} {個|複}. Each {個} needs {料}"
+  ],
+  [
+   "To (?P<動>make|build|bake|create|assemble|sew|cook|prepare|knit|craft) (?:each|every|one|an?|1) (?P<個>[a-z]+(?: [a-z]+)?), (?P<做的人>(?:(?:the|an?) )?[A-Za-z]+) (?:needs?|requires?|uses?) (?P<料><數> (?:(?! to )[^.])*?\\band (?:an? |<數> )(?:(?! to )[^.,])*?)",
+   "{做的人|大} {動|三} {個|複}. Each {個} needs {料}"
+  ],
+  [
+   "(?:(?:The|An?) )?(?:[A-Za-z]+ ){1,3}(?:needs?|requires?|uses?|takes?) (?P<料><數> (?:(?! to )[^.])*?\\band (?:an? |<數> )(?:(?! to )[^.,])*?) to (?:make|build|bake|create|assemble|sew|cook|prepare|knit|craft) (?:each|every|one|an?|1) (?P<個>[a-z]+(?: [a-z]+)?)",
+   "Each {個} needs {料}"
+  ],
+  [
+   "To (?:make|build|bake|create|assemble|sew|cook|prepare|knit|craft) (?:each|every|one|an?|1) (?P<個>[a-z]+(?: [a-z]+)?), [A-Za-z ]+? (?:needs?|requires?|uses?) (?P<料><數> (?:(?! to )[^.])*?\\band (?:an? |<數> )(?:(?! to )[^.,])*?)",
+   "Each {個} needs {料}"
+  ],
+  [
+   "(?P<幾成>[^.]*?<份>) of (?P<冠>an?|the) (?P<群>[a-z]+) of (?P<物>[a-z]+) (?P<是>are|were) (?P<樣>[a-z ]+)",
+   "{幾成} of the {物} in {冠} {群} {是} {樣}"
+  ],
+  [
+   "(?P<幾成>[^.]*?<份>) of (?P<冠>an?|the) (?P<群>[a-z]+) (?P<是>are|is|were|was) (?P<樣>(?!(?:completely |still |already )?(?:full|empty|filled)\\b)[a-z ]+)",
+   "{幾成} of the {物} in {冠} {群} are {樣}",
+   "(?i)^(?=[\\s\\S]*\\bhow many (?P<物>[a-z]+)\\b[^?]*\\bin (?:the|a) {群}\\b)(?![\\s\\S]*\\b(?:rest|others|remainder|remaining [a-z]+) (?:are|were) (?P=物)\\b)(?![\\s\\S]*\\b(?:and|or) (?P=物)\\b)(?![\\s\\S]*\\b(?P=物) (?:and|or) [a-z]+\\b)"
+  ],
+  [
+   "(?P<前>[^.]*?\\b)(?P<幾>(?!1\\b)<數>) (?:(?:copies|sets) of (?:an?|one) )?(?P<裡>\\d+)-(?!dollar|cent|second|minute|hour|day|week|month|year|inch|foot|feet|yard|mile|meter|centimeter|kilometer|percent|degree|<量單>)(?P<裝>[a-z]+) (?P<物>[a-z]+)(?P<後>(?:(?! each\\b| per\\b)[^.])*)",
+   "{前}{幾} {物|複}{後}. Each {物|單} has {裡} {裝|複}",
+   "(?i)\\bhow many {裝|複}\\b"
+  ],
+  [
+   "(?P<誰>[A-Za-z ]+?) (?P<動>earns|gets|scores|receives|loses) (?P<甲>\\d+ [a-z]+) (?:per|for each|for every|for a) (?P<事>win|loss|draw|tie),? and (?:no|zero|0) [a-z]+ (?:per|for each|for every|for a) (?:win|loss|draw|tie)",
+   "{誰} {動} {甲} per {事}"
+  ],
+  [
+   "(?P<誰>[A-Za-z ]+?) (?P<動>earns|gets|scores|receives|loses) (?P<甲>\\d+ [a-z]+) (?:per|for each|for every|for a) (?P<事>win|loss|draw|tie),? and (?P<乙>\\d+ [a-z]+) (?P<尾>(?:per|for each|for every|for a) (?:win|loss|draw|tie))",
+   "{誰} {動} {甲} per {事}. {誰} {動} {乙} {尾}"
+  ],
+  [
+   "(?P<誰>[A-Za-z ]+?) (?P<動>earns|gets|scores|receives|loses) (?P<甲>\\d+ [a-z]+) (?:per|for each|for every|for a) win",
+   "{誰} {動} {甲} for each {物|單} it wins",
+   "(?i)\\bw(?:ins?|on) (?:\\d+|[a-z]+) (?P<物>[a-z]+s)\\b"
+  ],
+  [
+   "(?P<誰>[A-Za-z ]+?) (?P<動>earns|gets|scores|receives|loses) (?P<甲>\\d+ [a-z]+) (?:per|for each|for every|for a) loss",
+   "{誰} {動} {甲} for each {物|單} it loses",
+   "(?i)\\b(?:w(?:ins?|on)|loses?|lost) (?:\\d+|[a-z]+) (?P<物>[a-z]+s)\\b"
+  ],
+  [
+   "(?P<誰>[A-Za-z ]+?) (?P<動>earns|gets|scores|receives|loses) (?P<甲>\\d+ [a-z]+) (?:per|for each|for every|for a) (?:draw|tie)",
+   "{誰} {動} {甲} for each {物|單} it draws",
+   "(?i)\\b(?:w(?:ins?|on)|loses?|lost|draws?|drew) (?:\\d+|[a-z]+) (?P<物>[a-z]+s)\\b"
+  ],
+  [
+   "(?P<前>[^.]*?\\b)(?P<每>[Ee]ach|[Ee]very) (?:(?:[a-z]+ )?member|player|person)(?: (?:of|on|in) (?:an?|the|each|every) [a-z]+)?(?P<後>(?: [^.]*)?)",
+   "{前}{每} {做的人|單}{後}",
+   "\\b\\d+ (?P<做的人>[a-z]+)\\b(?: in an? [a-z]+(?: [a-z]+)?)?(?: are| were)? (?:[a-z]+ )?(?:divided|split|separated|sorted|grouped|arranged|put|form|formed)\\b[^.]* (?:teams|groups|squads|crews|classes)\\b"
+  ],
+  [
+   "(?P<前>[^.]*?\\b)(?P<每>[Ee]ach|[Ee]very) (?:(?:[a-z]+ )?member)(?P<後>(?: [^.]*)?)",
+   "{前}{每} {做的人|單}{後}",
+   "\\b\\d+ (?:teams|groups|squads|crews|classes) (?:of|with) \\d+ (?P<做的人>[a-z]+)\\b"
+  ],
+  [
+   "(?:Today, |Tomorrow, |Tonight, )?(?P<群>\\d+ (?:[a-z]+[- ])?(?P<做的人>[a-z]+)) (?:want|need|plan|hope|wish|would like|are (?:coming|going|waiting|planning)|come|have) (?:to|an?) [^\\d.]*",
+   "There are {群}",
+   "(?i)\\bhow many\\b[^.?]*\\b(?:need(?:ed)?|required)\\b|\\bnumber of\\b[^.?]*\\b(?:need(?:ed)?|required)\\b"
+  ],
+  [
+   "(?P<前>[^.]*\\b\\d+ of (?:them|the(?: [a-z]+)+|those) (?:are|were) )(?P<甲>closed|shut|locked|sealed),? and (?:empty|unused)",
+   "{前}closed",
+   "(?i)\\b(?:each|every) open "
+  ],
+  [
+   "(?P<幾>[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[2-5]) (?P<箱>[a-z]+) are (?:filled|packed|loaded|stocked) with [a-z]+",
+   "There are {幾|小} {箱}",
+   "(?i)\\bthe second {箱|單}\\b"
+  ],
   [
    "(?:An?|The|One|Another) (?:recent )?(?:survey|poll|study|report|census|record|chart|count|graph|table|inspection|news report) (?:finds?|found|shows?|showed|reports?|reported|says?|said|states?|stated|indicates?|indicated|reveals?|revealed) that (?P<後>.+)",
    "{後|大}"
@@ -1446,6 +1615,62 @@
  ],
  "問句": [
   [
+   "(?P<頭>(?:At most |At least )?[Hh]ow many )(?:whole|complete|entire) (?P<後>[^?]+\\?)",
+   "{頭}{後}"
+  ],
+  [
+   "(?P<頭>What is the (?:greatest|largest|maximum|highest) number of )(?:complete|whole|full|entire) (?P<後>[^?]+\\?)",
+   "{頭}{後}"
+  ],
+  [
+   "(?P<頭>[^?]+?) (?:using|with|from) (?:these|those|all (?:of )?(?:these|the)) (?:parts|materials|supplies|pieces|ingredients|items)\\?",
+   "{頭}?"
+  ],
+  [
+   "(?P<頭>[^?]+?) can (?:put together|assemble)(?P<後>[^?]*\\?)",
+   "{頭} can make{後}"
+  ],
+  [
+   "(?P<頭>[^?]+?),? so (?:that )?(?:every|each|all|everyone)\\b[^?]*\\b(?:has|have|gets?|can|fits?)\\b[^?]*\\?",
+   "{頭}?"
+  ],
+  [
+   "(?P<頭>[^?]+? does )(?:a|each) single (?P<後>[^?]+\\?)",
+   "{頭}each {後}"
+  ],
+  [
+   "(?P<頭>[^?]+? does (?:each|one) [a-z]+ (?:get|receive|have)) (?:in total|in all|altogether)\\?",
+   "{頭}?"
+  ],
+  [
+   "How many (?:different |possible |distinct )?(?P<對>[a-z]+-and-[a-z]+ (?:pairs?|combinations?|sets?)) (?:can|could) [^?]+\\?",
+   "How many {對} are possible?"
+  ],
+  [
+   "How many (?:different|distinct) (?P<對>[a-z]+-and-[a-z]+ [^?]+\\?)",
+   "How many {對}"
+  ],
+  [
+   "(?P<頭>How many [a-z ]+?) are (?:harvested|collected|picked|gathered)(?P<尾>[^?]*\\?)",
+   "{頭} are produced{尾}",
+   "(?i)\\b(?:produces?|yields?) \\d"
+  ],
+  [
+   "How many (?P<物>[a-z]+) are (?:needed|required)(?P<尾> in all| in total| altogether)?\\?",
+   "How many {物} are there{尾}?",
+   "(?i)\\b(?:each|every)\\b[^.]* (?:gets|receives|is given|wears|needs) \\d+ {物}\\."
+  ],
+  [
+   "How many (?P<物>[a-z]+) are (?:assigned|given|attached|placed)(?P<尾> in all| in total| altogether)?\\?",
+   "How many {物} are there{尾}?",
+   "(?i)\\beach\\b[^.]* {物|單}|\\b{物|單}[^.]* each\\b"
+  ],
+  [
+   "(?P<頭>How many [a-z ]+? are) in the (?P<箱>[a-z]+)(?P<尾> in all| in total| altogether)?\\?",
+   "{頭} there{尾}?",
+   "(?i)\\b\\d+ of (?:them|the [a-z]+) are\\b.*\\beach [a-z-]+ {箱|單} (?:has|holds|contains) \\d"
+  ],
+  [
    "How many (?P<物><詞>) (?:are|will be) present (?P<後>(?:after|at) [^?]+)\\?",
    "How many {物} are there {後}?"
   ],
@@ -1550,7 +1775,7 @@
    "How much do {幾} {物} cost?"
   ],
   [
-   "(?P<頭>(?:If [^?]+, )?[Hh]ow many .+?) (?<!in )total\\?",
+   "(?P<頭>(?:If [^?]+, )?[Hh]ow many .+?) (?<!in )(?<!the )total\\?",
    "{頭} in total?"
   ],
   [
@@ -1626,7 +1851,7 @@
    "{前}, {誰} was {歲}. How old is {誰} now?"
   ],
   [
-   "How many (?P<物>[a-z ]+?) (?P<是>are|were) (?:still )?(?:carried|held|owned|had|kept|contained|possessed) by (?P<誰><名>|(?:the|a|each) [a-z]+(?: [a-z]+)?)(?P<尾> now| in all| altogether)?\\?",
+   "How many (?P<物>[a-z ]+?) (?P<是>are|were) (?:still )?(?:carried|held|owned|had|kept|contained|possessed) by (?P<誰><名>|(?:the|a|each) [a-z]+(?: (?!in\\b|now\\b|altogether\\b)[a-z]+)?)(?P<尾> now| in all| altogether)?\\?",
    "How many {物} {做} {誰} have{尾}?"
   ],
   [

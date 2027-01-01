@@ -175,6 +175,32 @@ def _空桶(句: str) -> list:
     起 = int(桶['位'])
     return 寫(句, ['A ', (起, 起 + len(桶['原字'])), ' is empty.'], [*([(0, 冠), 'the '] if 冠 else ['The ']), (起, len(句))])
 
+def _容桶(句: str) -> list:
+    import 基本
+    import 螺旋語 as 語
+    from 事實_進出 import 是容量
+    from .多久到幾公升 import 每多久
+    from 拆兩句 import 寫
+    if not 每多久(句):
+        return []
+    行 = 基本.讀(句)
+    詞 = {d['號']: d for d in 語.取欄(行, '詞') if d['位']}
+    數們 = [n for n in 語.取欄(行, '數') if n['位']]
+    每號 = {r['號'] for r in 語.取欄(行, '角') if r['角色'] == '每'}
+    容們 = [(詞[r['號']], 詞[r['誰']], n) for r in 語.取欄(行, '角') if r['角色'] == '內' and r['依據'] == 'of' and (r['號'] in 詞) and (r['誰'] in 詞) and (r['誰'] not in 每號) and 是容量(詞[r['誰']]['原形']) for n in 數們 if n['跟'] == r['誰'] and n['怎麼跟'] == '幾個' and n['值'].replace('.', '', 1).isdigit()]
+    if len(容們) != 1:
+        return []
+    桶, 單, n = 容們[0]
+    桶起, 桶迄 = (int(桶['位']), int(桶['位']) + len(桶['原字']))
+    數起, 單迄 = (int(n['位']), int(單['位']) + len(單['原字']))
+    if 句[桶迄:數起] != ' of ':
+        return []
+    冠們 = [k for k in 數們 if k['跟'] == 桶['號'] and 查.數是(k, '一個') and (int(k['位']) + len(k['原字']) + 1 == 桶起)]
+    冠 = int(冠們[0]['位']) if len(冠們) == 1 else None
+    頭 = 'A ' if 冠 is not None else 'The '
+    前 = [(0, 冠), 'the '] if 冠 else ['The '] if 冠 == 0 else [(0, 桶起)]
+    return 寫(句, [頭, (桶起, 桶迄), ' holds ', (數起, 單迄), '.'], [*前, (桶起, 桶迄), (單迄, len(句))])
+
 def 拆(句: str) -> list:
     import 基本
     import 螺旋語 as 語
@@ -188,6 +214,8 @@ def 拆(句: str) -> list:
         return 寫(句, [(0, 句.rindex(' ', 0, 起 - 1))], [(起, len(句) - 1)])
     if (空 := _空桶(句)):
         return 空
+    if (容 := _容桶(句)):
+        return 容
     if ' at ' not in 句:
         return []
     行 = 基本.讀(句)

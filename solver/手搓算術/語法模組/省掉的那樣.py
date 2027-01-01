@@ -467,7 +467,7 @@ def 問的叫得短(題: str) -> str:
         if 物 in ('number', 'integer'):
             continue
         們 = re.findall(f'\\b(?:[Aa]n?|[Oo]ne) ([a-z]+ )({物})\\b', 文)
-        if len(們) == 1 and '說形狀' not in 查.字的用處(們[0][0].strip()) and (not 形狀的邊.是形狀(f'{們[0][0]}{物}')) and ('裡面沒東西' not in 查.字的用處(們[0][0].strip())) and (們[0][0].strip() not in ('full', 'whole', 'half', 'single', 'double', 'total', 'combined', 'average')) and (len(re.findall(f'\\b{物}s?\\b', 文)) == 1) and (not re.search(f'\\b(?:second|another|other|first|big|small|large|new|old) {物}\\b', 文)):
+        if len(們) == 1 and (not (物 == 'square' and 們[0][0].strip() in ('solid', 'filled', 'hollow'))) and ('說形狀' not in 查.字的用處(們[0][0].strip())) and (not 形狀的邊.是形狀(f'{們[0][0]}{物}')) and ('裡面沒東西' not in 查.字的用處(們[0][0].strip())) and (們[0][0].strip() not in ('full', 'whole', 'half', 'single', 'double', 'total', 'combined', 'average')) and (len(re.findall(f'\\b{物}s?\\b', 文)) == 1) and (not re.search(f'\\b(?:second|another|other|first|big|small|large|new|old) {物}\\b', 文)):
             文 = re.sub(f'\\b([Aa])n? {們[0][0]}{物}\\b', lambda m, 物=物: f"{m[1]}{('n' if 物[0] in 'aeiou' else '')} {物}", 文)
     return f'{文} {問}' if 文 != ' '.join(身) else 題
 
@@ -484,14 +484,23 @@ def 零用錢(題: str) -> str:
     主 = {'his': 'he', 'her': 'she', 'their': 'they'}.get(m['誰的'], m['誰的'].removesuffix("'s"))
     return f'{新} How much money did {主} have at first?'
 
+def _同一個動作(甲: str, 乙: str) -> bool:
+    from 詞網帳 import wn
+    義 = lambda 字: {x.name() for x in wn.synsets(字, 'v')[:2]}
+    return bool(義(甲) & 義(乙))
+
 def 還沒做的樣子(題: str) -> str:
     import 英文拆接
     import 詞形
     if (能 := re.search('([Hh]ow many (?:of the )?[a-z]+) (?:can|could) still be (?P<動>[a-z]+)\\?$', 題)) and (做 := 詞形.動詞原形(能['動'])) and (__import__('移轉字').得失(做) == '失') and (做 in {詞形.動詞原形(w) for w in re.findall('[a-z]+', 題[:能.start()].lower())}):
         return f'{題[:能.start()]}{能[1]} are left?'
     m = re.search('(?P<頭>[Hh]ow many (?:of the )?[a-z]+(?: [a-z]+)?) (?P<是>are|were|is|was|remain|remained|stayed)(?: still| left)* un(?P<動>[a-z]+)(?P<後>[^?]*)\\?$', 題)
-    if not m or not (原 := 詞形.動詞原形(m['動'])) or 原 not in {詞形.動詞原形(w) for w in re.findall('[a-z]+', 題[:m.start()].lower())}:
+    if not m or not (原 := 詞形.動詞原形(m['動'])):
         return 題
+    說過 = {詞形.動詞原形(w): w for w in re.findall('[a-z]+', 題[:m.start()].lower())}
+    if 原 not in 說過:
+        同 = [w for 詞, w in 說過.items() if 詞 and w != 詞 and _同一個動作(原, 詞)]
+        return f"{題[:m.start()]}{m['頭']} {(m['是'] if m['是'] in ('are', 'were') else 'were')} not {同[0]}{m['後']}?" if len(同) == 1 else 題
     if re.search(f"(?i)\\b{re.escape(m['動'])} (?:up )?(?:in|into) (?:full |equal |complete )?[a-z]+ of (?:\\d+|[a-z]+)\\b", 題[:m.start()]):
         return f"{題[:m.start()]}{m['頭']} {(m['是'] if m['是'] in ('are', 'were') else 'are')} left over?"
     import 數詞

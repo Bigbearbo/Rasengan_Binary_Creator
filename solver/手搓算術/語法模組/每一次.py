@@ -226,6 +226,9 @@ def _換(題: str) -> str:
         return 題
     每 = f'every {隔} minutes' if 隔 else 'each day'
     if 問次:
+        from 文法部件 import 型別
+        if '容器' in 型別(詞形.單(q['次']) or q['次']):
+            return 題
         return f"Tom gets {率['幾']} cards each day. How many days does Tom need to get {總} cards?" if 總 and (not 數) and (not 本) else 題
     if not 數 or (物 not in 問物 and (not (物 == 'dollar' and re.match('How much (?:has|have|did|does|do|will)\\b', 問)))):
         return 題

@@ -72,7 +72,7 @@ def _兩邊(查, 動) -> tuple:
         if 後:
             給 = 查.誰(號, '到')
             return (後[0], 受, 查.誰(後[0]['號'], '受'), 給 or 主)
-        if len(主) == 1 and (類 == '用掉' or _要(動['原形'].lower())) and (查.型別(主[0]) not in ('人', '一群人', *(('動物',) if 類 == '用掉' else ()))) and any((數是(d, '每一個') for d in 查.數.get(主[0], []))):
+        if len(主) == 1 and (類 == '用掉' or _要(動['原形'].lower())) and (查.型別(主[0]) not in ('人', '一群人', *(('動物',) if 類 == '用掉' else ()))) and (any((數是(d, '每一個') for d in 查.數.get(主[0], []))) or (len(受) > 1 and _多少(查, 主[0]) == '1' and (查.型別(主[0]) not in ('地方', '組織', '動物')))):
             return (動, 受, 主, [])
         return (動, 受, 查.誰(號, '為') or [x for x in 查.誰(號, '每')], 主)
     if 類 in ('做出', '移動'):
@@ -116,7 +116,7 @@ def 讀(行們: list) -> list:
         if 動['情形'] not in _算數的 or not 動['位']:
             continue
         做, 用的, 做的, 主 = _兩邊(查, 動)
-        if not 用的 or (len(用的) > 1 and 查.型別(做的[0] if 做的 else '') not in ('人', '一群人')) or len(做的) != 1 or (用的 == 做的) or (做['情形'] not in _算數的):
+        if not 用的 or (len(用的) > 1 and 查.型別(做的[0] if 做的 else '') not in ('人', '一群人') and (not (做的 and 做的 == 查.誰(動['號'], '主') and (_多少(查, 做的[0]) == '1')))) or len(做的) != 1 or (用的 == 做的) or (做['情形'] not in _算數的):
             continue
         做幾 = _多少(查, 做的[0], 人=not 主, 錢=用的 == _賺多久(查, 動))
         if len(用的) > 1 and 做幾 not in ('', 'x') and all((_多少(查, x) not in ('', 'x') for x in 用的)) and (not [d for d in 查.全部('數') if d['位'] != '' and d['跟'] not in (*用的, 做的[0]) and (not 數是(d, '一個'))]):

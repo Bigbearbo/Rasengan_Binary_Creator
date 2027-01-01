@@ -474,7 +474,7 @@ def 讀(句: str) -> list:
     return _收尾(r) if 行們 and (not 行們[0].startswith('不懂')) else 行們
 _誰 = "(?:(?:Then|And|But|Finally,?|After that,?) )?(?P<s>(?:(?i:the|a|an|his|her|its|their) )?(?P<h>[A-Za-z]+(?:'s)?(?: [a-z]+)??))(?: (?:can|could|will|is able to))? (?P<v>[a-z]+)"
 _每幾 = re.compile(f'{_誰} (?P<n>{_N}) (?P<u>(?:[a-z-]+ )?[a-z-]+(?: of [a-z]+)?) (?P<e>every) (?P<m>\\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty) (?P<t>{_T})(?: for (?P<m2>{_N}) (?P<t2>{_T}))?[.]?')
-_每天幾時 = re.compile(f'{_誰} (?:for )?(?P<n>{_N}) (?P<u>(?:hours?|minutes?)) (?P<e>per|every|each|an?) (?P<t>day|week|night|hour)(?:(?:,| for|,? and)? (?P<週>{_N}) (?P<日>days) (?P<e2>per|every|each|a) (?P<t3>week))?(?: for (?P<m>{_N}) (?P<t2>{_T}))?[.]?')
+_每天幾時 = re.compile(f'{_誰} (?:for )?(?P<n>{_N}) (?P<u>(?:hours?|minutes?)) (?P<e>per|every|each|an?) (?P<t>day|week|night|hour)(?:(?:,| for|,? and)? (?P<週>{_N}) (?P<日>days) (?P<e2>per|every|each|a) (?P<t3>week))?(?: (?:for|on) (?P<m>{_N}) (?P<t2>{_T}))?[.]?')
 _幾天共幾時 = re.compile(f'{_誰} (?P<n>x) (?P<u>hours|minutes) in (?P<m>{_N}) (?P<t2>days?|weeks?|nights?)[.]?')
 _花主 = "(?:(?:Then|And|But|Finally,?|After that,?) )?(?P<s>(?P<二>[A-Z][a-z]+ and [A-Z][a-z]+)|(?:(?i:the|a|an|his|her|its|their) )?(?P<h>[A-Za-z]+(?:'s)?(?: [a-z]+)??)) (?:also |usually |typically )?(?P<花>spends?|spent|will spend)"
 _花尾 = "(?P<v>[a-z]+ing)(?P<物>(?: (?!(?:and|or|but|while|which|that|who|before|after|than|as|when|if|then|every|each|per|times?|days?|hours?|minutes?|seconds?|weeks?|total|all|altogether|more|less|longer|half|twice|together|one|two|three|four|five|six|seven|eight|nine|ten)\\b)[a-z'’-]+){0,7}?)"

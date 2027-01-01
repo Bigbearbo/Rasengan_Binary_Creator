@@ -149,12 +149,14 @@ def _省了的(前: _前面, 不要: str='', 跟著: str='') -> str:
 
 def 平常問(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
-    if not 身 or not re.match(f"(?:What|How|By how|{'|'.join((w.capitalize() for w in 拔問.命令詞()))}|Express|Give|Report|State)\\b", 問):
+    if not 身 or not re.match(f"(?:What|How|By how|In|{'|'.join((w.capitalize() for w in 拔問.命令詞()))}|Express|Give|Report|State)\\b", 問):
         return 題
     if (m := re.fullmatch('(?:Unfortunately|Sadly|Luckily|Fortunately|However|But|So), ((?!if\\b)[^,]*\\b(?:had|has|have|were|was|are|is)\\b[^,]*), (how (?:many|much) .*)', 問)):
         身, 問 = ([*身, m[1][0].upper() + m[1][1:] + '.'], m[2][0].upper() + m[2][1:])
     前 = _前面(身)
     問 = _補名字(問, 前)
+    if (新 := (_最多最少(問, 前) or _一份多少(問, 前))):
+        return ' '.join([*身, 新])
     if (新 := _照事改(問, 前)):
         return ' '.join([*身, 新])
     格 = _格(問, 前)
@@ -162,6 +164,59 @@ def 平常問(題: str) -> str:
     if 新 and _掉了(格, 前, 新):
         新 = ''
     return ' '.join([*身, 新 or 問]) if (新 or 問) != 題文正規.切句(題)[-1] else 題
+
+def _一份多少(問: str, 前: _前面) -> str:
+    表 = _表()
+    文 = re.sub(f"^(?:{'|'.join(拔問.命令詞())}|express|give|report|state),? ", '', 問.rstrip('?.').lower()).replace("'s ", ' ')
+    單 = [m for m in re.finditer(',? ?\\bin ((?:square |cubic )?[a-z]+)\\b,?', 文) if _單位名(m[1].split()[-1]) and ' ' not in m[1]]
+    if len(單) != 1:
+        return ''
+    種, 名 = _單位名(單[0][1])
+    留 = f'{文[:單[0].start()]} {文[單[0].end():]}'
+    件 = list(re.finditer(f'\\b(?P<冠>one|each|every|a single|single|a|an)(?: of (?:the |these |those |them )?(?:\\d+|{數詞.串(數詞.整數詞())})?)?(?: ?(?:equal|identical|such|same)\\b)* ?(?P<物>[a-z]+)(?: of (?P<裝>[a-z]+))?\\b', 留))
+    件 = [m for m in 件 if _幹(m['物']) in 前.字們 and (not _單位名(m['物']) or (_單位名(m['物'])[1] != 名 and re.search(f"\\b(?:\\d+|{數詞.串(數詞.整數詞())}) (?:[a-z]+ )?{_複(m['物'])}\\b(?! of\\b)", ' '.join(前.身).lower()))) and (not (m['裝'] and _幹(m['裝']) not in 前.字們))]
+    if len(件) != 1:
+        return ''
+    m = 件[0]
+    留 = f'{留[:m.start()]} {留[m.end():]}'
+    動 = {'長': ['measure', 'long', 'have', 'has'], '重': ['weigh', 'have', 'has'], '體': ['hold', 'contain', 'have', 'has'], '久': ['take', 'last', 'long'], '錢': ['cost', 'worth']}.get(種)
+    認得 = {*動, *(w for k in (種, '多少', '數') for w in 表['量'][k])} if 動 else set()
+    餘 = [w for w in re.findall('[a-z]+', 留) if w not in 認得 and w not in 表['虛']]
+    材 = [w for w in 餘 if _幹(w) in 前.字們]
+    if not 動 or len(材) > (種 in ('體', '重')) or len(餘) > len(材) or re.search('\\d', 留):
+        return ''
+    冠, 物 = ('one' if 'one' in m['冠'] or 'single' in m['冠'] else 'each', 詞形.單(m['物']) or m['物'])
+    if m['裝'] and len(set(re.findall(f'\\b{re.escape(物)}(?:s|es)? of ([a-z]+)', ' '.join(前.身).lower()))) > 1:
+        物 += f" of {m['裝']}"
+    材 = f' of {材[0]}' if 材 else ''
+    if 材 and 種 == '重' or 種 == '體':
+        return f'How many {名}{材} are in each {物}?'
+    return f'How many {名} long is {冠} {物}?' if 種 == '長' else f'How many {名} does {冠} {物} {動[0]}?'
+
+def 一份幾分錢(題: str) -> str:
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not 身 or not re.search('(?i)\\bin cents\\b', 問) or (not (新 := _一份多少(問, _前面(身)))):
+        return 題
+    return ' '.join([*身, 新])
+
+def _最多最少(問: str, 前: _前面) -> str:
+    表 = _表()
+    少, 多, 全 = ('|'.join(表[k]) for k in ('最少', '最多', '全部的人'))
+    文 = re.sub("^(?:what is|what's|what are|" + '|'.join(拔問.命令詞()) + '|give|state) ', '', 問.rstrip('?.')[:1].lower() + 問.rstrip('?.')[1:])
+    if re.search('\\b(?:guarantee\\w*|certain|sure|ensure)\\b', 文):
+        return ''
+    說過 = lambda w: _幹(w.lower()) in 前.字們
+    做全部 = f'(?: (?:to|and still|so that|while still|in order to) (?:{全})\\b(?: (?:the |of the )?(?P<全>[a-z]+))?(?: (?:can|could|will) [a-z]+| (?:has|have|gets?) (?:a|an|one) [a-z]+| at once)?| (?:to|and still|in order to) [a-z]+ (?:{全})\\b(?: (?:the |of the )?(?P<全二>[a-z]+))?(?: at once)?)?'
+    要 = '|'.join(表['要'])
+    誰 = '(?:[A-Z][a-z]+|he|she|they|you|we|the [a-z]+)'
+    m = re.fullmatch(f'the (?:{少})(?: possible)?(?: number of)? (?P<物>[a-z]+(?: [a-z]+)?) (?:(?:that (?:is|are|will be) )?(?:{要})|(?:that )?{誰} (?:can use|could use|must use|has to use|have to use|will need|would need|needs|need|requires))(?P<尾>{做全部})', 文)
+    if m and 說過(m['物'].split()[-1]) and all((w is None or w in ('one', 'them') or 說過(w) for w in (m['全'], m['全二']))):
+        return f"How many {m['物']} are needed?"
+    m = re.fullmatch(f'how many (?P<物>[a-z]+) are (?:{要})(?P<尾>{做全部})', 文)
+    if m and m['尾'] and 說過(m['物']) and all((w is None or w in ('one', 'them') or 說過(w) for w in (m['全'], m['全二']))):
+        return f"How many {m['物']} are needed?"
+    m = re.fullmatch(f'the (?:{多})(?: possible)? number of (?P<物>(?:full |complete |whole )?[a-z]+(?: [a-z]+)?) (?:that )?(?P<誰>{誰}) (?P<能>can|could) (?P<動>[a-z]+)(?P<尾>(?: [a-z]+){{0,4}})', 文)
+    return f"How many {m['物']} {m['能']} {m['誰']} {m['動']}{m['尾']}?" if m and 說過(m['物'].split()[-1]) else ''
 _尾巴 = '(?:,? (?:if (?:they|the [a-z]+) (?:do|does) not overlap|by (?:selecting|choosing|picking|taking|wearing) one of each|with one of each))?'
 
 def _照事改(問: str, 前: _前面) -> str:

@@ -93,7 +93,8 @@ def 重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們: 
     角色 = lambda f: str(源們[f[1]][4]).split('·退')[0].partition('·')[2] if f[1] in 源們 else ''
     if any((角色(f) == '提' and f[3] == '外' for f in 表上 if f[0] == '移轉')):
         第幾句 = lambda f: int(re.match('\\D*(\\d+)', f[1])[1])
-        盒 = lambda f: {g[3] for g in 表上 if g[0] == '量' and 第幾句(g) < 第幾句(f) and (g[4] == f[5]) and (g[3] in 帳.提過) and (帳.提過[g[3]].類 == '容器')}
+        收著 = lambda g: (g[3], g[4]) if g[0] == '量' else (g[4], g[5]) if g[0] in ('移轉', '取分') else ('', '')
+        盒 = lambda f: {收著(g)[0] for g in 表上 if 第幾句(g) < 第幾句(f) and 收著(g)[1] == f[5] and (收著(g)[0] in 帳.提過) and (帳.提過[收著(g)[0]].類 == '容器')}
         新 = [[*f[:3], *盒(f), *f[4:]] if f[0] == '移轉' and 角色(f) == '提' and (f[3] == '外') and (len(盒(f)) == 1) else f for f in 表上]
         if 新 != 表上 and (not any((角色(f) in ('存', '提') and '外' in f[3:5] for f in 新 if f[0] == '移轉'))):
             return (新, 問, set(), None)

@@ -97,10 +97,6 @@ def 照題(題: str) -> str:
         return ' '.join(_我們([*身, 問], 字表()['沒有名字的叫']['他們']))
     if 我說 == 你說 or (我說 and 有([問], '聽的人')):
         return 題
-    if 你說:
-        行們 = [_行(s) for s in 身]
-        if not any((d['型別'] in ('人', '一群人') for r in 行們 for d in r[3])) and (not any((x['角色'] == '屬' and x['誰'] in {d['號'] for d in r[0] if d['線索'].split()[0] == '聽的人'} for r in 行們 for x in r[2]))):
-            return 題
     叫 = 字表()['沒有名字的叫']
     我 = next((x for x in (叫['m'], *叫['備用']) if x not in {w for _, w in _字們(題.replace("'s", ''))}), '')
     return ' '.join((_一句(s, '說話的人' if 我說 else '聽的人', 我) for s in (*身, 問))) if 我 else 題

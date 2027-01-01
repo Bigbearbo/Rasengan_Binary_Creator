@@ -1,5 +1,16 @@
 {
  "說明": "概念/還能裝幾箱.py 的字（視窗opus6號 2026-12-27）",
+ "不是箱子": [
+  "side",
+  "edge",
+  "length",
+  "width",
+  "height",
+  "base",
+  "perimeter",
+  "radius",
+  "diameter"
+ ],
  "也算箱子": [
   "bundle",
   "pack",

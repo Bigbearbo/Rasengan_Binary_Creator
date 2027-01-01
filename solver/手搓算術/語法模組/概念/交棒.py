@@ -2,6 +2,7 @@
 from __future__ import annotations
 import difflib
 import re
+from fractions import Fraction as F
 import 螺旋語 as 語
 import 詞形
 from 基本 import 查
@@ -206,7 +207,7 @@ def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
     if not 新句[:1].isalpha() or not 新句.endswith('.'):
         return None
     新行 = list(接基本行.基本行((新句 := (新句[0].upper() + 新句[1:]))))
-    動們, 詞們 = (語.取欄(新行, '動'), {d['號']: d['原字'] for d in 語.取欄(新行, '詞')})
+    動們, 詞們 = (語.取欄(新行, '動'), {d['號']: d['原字'] for d in (*語.取欄(新行, '詞'), *語.取欄(新行, '代'))})
     主們 = [詞們.get(r['誰']) or next((x['原字'] for x in 語.取欄(新行, '字') if x['號'] == r['誰']), '') for r in 語.取欄(新行, '角') if r['角色'] == '主']
     交們 = 夾.怎麼讀(新句) if len(動們) == 1 and len(主們) == 1 else None
     if not 交們 or any((語.種類(x) not in ('事實', '用', '空') for 們 in 交們 for x in 們)) or len((空們 := [d for 們 in 交們 for d in 語.取欄(們, '空')])) > 1:
@@ -218,6 +219,8 @@ def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
         if d['缺'] == '數':
             return None
         出.append(語.行('空', d['代號'], d['缺'], f'{字}@{位(p)}' if p else '', '交棒'))
+    代的 = {d['原字'] for d in 語.取欄(新行, '代')}
+    主名 = lambda: 空們[0]['代號'] if 主文[1] in 代的 and 空們 and (空們[0]['缺'] in ('人', '誰或什麼')) else f'"{主文[1]}"'
     依, 主文 = ([('依', 時['原字'], 時['位']), ('依', 每['原字'], 每['位'])], None)
     for n, 們 in enumerate(交們, 1):
         源們 = 看表._源們(們)
@@ -234,23 +237,23 @@ def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
             if f[0] == '移轉' and (not any((w == 動 for _, w, _ in 舊依))):
                 舊依.insert(0, ('依', 動, str(位(動們[0]['位']))))
             if f[0] == '做量' and 幾 and (not _有多長(時['原形'])):
-                出.append(f'''(做量 {號} {f[2]} "{主文[1]}" {動} {物} {f[6]} (性質 每個 "{時['原字']}") (性質 共幾個 "{幾['原字']}"))''')
+                出.append(f'''(做量 {號} {f[2]} {主名()} {動} {物} {f[6]} (性質 每個 "{時['原字']}") (性質 共幾個 "{幾['原字']}"))''')
                 出.append(_源(號, 誰, '做', [('主', 主文[1], str(主文[0])), ('值', 值[1], str(值[0])), *舊依, *依, ('條', 幾['原字'], 幾['位'])]))
                 記過 = True
                 continue
-            出.append(f'''(做率 {號} {f[2]} "{主文[1]}" {動} {物.split()[-1]} {時['原字']} {f[6]})''')
+            出.append(f"(做率 {號} {f[2]} {主名()} {動} {物.split()[-1]} {時['原字']} {f[6]})")
             from 基本.查 import 字的用處
             from 事實_做量 import 是哪種單位
             回來 = f[0] == '做量' and 是哪種單位(物) == '長' and _有多長(時['原形']) and (每['原字'].lower() == 'per') and any(({'回來', '自己就是回來'} & {*字的用處((詞形.動詞原形(w) or w).lower())} for w in 句.rstrip('.').split()))
             出.append(_源(號, 誰, '走·回程' if 回來 else '做', [('主', 主文[1], str(主文[0])), ('值', 值[1], str(值[0])), *舊依, *依]))
             if f[0] == '移轉':
                 引 = lambda x: str(x) if x == '外' or re.fullmatch('空\\d+', str(x)) else f'"{x}"'
-                出.append(f'(做流 {號}5 {f[2]} "{主文[1]}" {動} "{物}" {引(f[3])} {引(f[4])})')
-                出.append(_源(f'{號}5', 誰, '流出' if f[3] == 主文[1] else '流進', [('主', 主文[1], str(主文[0])), *((格, w, str(位(p))) for 格, p, w in 文 if 格 in ('物', '來', '去')), 舊依[0]]))
+                出.append(f'(做流 {號}5 {f[2]} {主名()} {動} "{物}" {引(f[3])} {引(f[4])})')
+                出.append(_源(f'{號}5', 誰, '流出' if f[3] in (主文[1], 主名()) else '流進', [('主', 主文[1], str(主文[0])), *((格, w, str(位(p))) for 格, p, w in 文 if 格 in ('物', '來', '去')), 舊依[0]]))
     if not 出:
         return None
     if 幾 and (not 記過):
-        出.append(f'''(做量 91 沒說 "{主文[1]}" {動} {幾字} {幾['值']})''')
+        出.append(f"(做量 91 沒說 {主名()} {動} {幾字} {幾['值']})")
         出.append(_源('91', '交棒', '做', [('主', 主文[1], str(主文[0])), ('值', 幾['原字'], 幾['位']), ('依', 動, str(位(動們[0]['位']))), ('依', 幾字, str(int(幾['位']) + len(幾['原字']) + 1))]))
     return [語.行('用', '每一個', f"{每['原字']}@{每['位']}", '交棒'), *出]
 
@@ -440,9 +443,26 @@ def _做了幾個(f: list, 底: str, 看) -> tuple | None:
             if 幾 is None:
                 raise 分不清(f'沒 {動} 的有幾個，沒讀到')
             扣(幾.值, g)
+    做們 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] in {從 for _, 從 in 出}]
+    if len(出) > 1 and len(做們) == len(出) and all((g[0] in ('移轉', '做量') for g in 做們)) and (len({g[0] for g in 做們}) == 1) and (len({tuple(g[3:5]) for g in 做們}) == 1):
+        return (str(sum((int(幾) for 幾, _ in 出))), 出[0][1])
     if len(出) > 1:
         raise 分不清(f'{動} 了幾個，說了不只一次')
     return 出[0] if 出 else None
+
+def 各做了幾個(底: str, 表: list, 看) -> list:
+    import 詞形
+    幹 = lambda w: 詞形.幹(w.lower().split()[-1]) or w.lower().split()[-1]
+    整 = lambda v: bool(re.fullmatch('\\d+(?:\\.\\d+)?', str(v)))
+    名 = 幹(看.叫(底))
+    碰 = [g for g in 表 if g[0] in ('移轉', '取分') and g[5] == 底 or (g[0] == '做量' and 幹(str(g[5])) == 名)]
+    出 = [(g[3], str(g[6]), g[1]) if g[0] == '做量' else (g[4], str(g[6]), g[1]) for g in 碰 if 整(g[6]) and (g[0] == '做量' or (g[0] == '移轉' and g[3] == '外' != g[4]))]
+    if len(出) != len(碰):
+        return []
+    合 = {}
+    for 誰, 幾, 從 in 出:
+        合[誰] = (str(F(合[誰][0]) + F(幾)), 合[誰][1]) if 誰 in 合 else (幾, 從)
+    return [(誰, *x) for 誰, x in 合.items()]
 
 def 共(幾) -> str:
     return f''' (性質 共幾個 "{幾['原字']}")''' if 幾 else ''
@@ -611,7 +631,7 @@ def 那幾個(問句: str, 前句們: list) -> str:
 
 def _一層裡有幾個(底: str, 表: list) -> tuple:
     積, 走過, 憑 = (1, set(), '')
-    while 底 not in 走過:
+    while not isinstance(底, list) and 底 not in 走過:
         走過.add(底)
         動 = [g for g in 表 if g[0] in ('移轉', '取分') and str(g[5]) == 底]
         率 = [g for g in 表 if g[0] == '率' and g[5] == 底]
@@ -638,6 +658,26 @@ def _後來只說一個(f: list, 底: str, 看) -> bool:
     問 = next((d['原問句'].lower() for d in 語.取欄(看.帳.行們, '問法')), '')
     return bool(re.search(f'\\b(?:she|he|(?:that|this|the|one) {re.escape(幹)})\\b', 問)) and (not any((字的用處(w) & {'另外的'} for g in 看.帳.事實 for _, _, w in 看.文們(g))))
 
+def _一人做的一筆(f: list, 底: str, 做的們: list, 表: list, 還有: list, 看) -> list:
+    from 事實種類 import 是性質
+    import 文法部件
+    格, 出 = ([x for x in f[3:] if not 是性質(x)], [])
+    種 = 文法部件.動型(看.原形(看.動詞(f)) or 看.動詞(f))[0]
+    裝著 = any((g[0] == '率' and g[4] == 底 and 看.同類(格[2], [g[5]]) for g in 表))
+    是東西 = 看.提過[底].類 not in ('人', '動物')
+    另一頭 = next((x for x in 格[:2] if x not in (底, '外')), '')
+    for i, (誰, 幾, 從) in enumerate(做的們):
+        來, 去 = 格[:2]
+        if 是東西 and 底 in (來, 去):
+            來, 去 = (誰, '外' if 去 == 底 else 去) if (來 == 底) == (裝著 or 種 == '用掉') and 來 == 底 else (來 if 來 != 底 else '外', 去 if 去 not in (底, '外') else 誰)
+        尾, 總 = (str(i or ''), f"裡每{f[1][1:].replace('.', '0')}{i or ''}")
+        率 = ['率', f'{f[1]}每{尾}', f[2], 總, 幾, 格[2], 格[3], 底, 從]
+        新 = ['移轉', f'{f[1]}共{尾}', f[2], 來, 去, 格[2], 總, *還有]
+        看.抄來源(f, 率, '每一個')
+        看.抄來源(f, 新, 看.角色(f))
+        出 += [率, 新]
+    return 出
+
 def 展開(f: list, 看) -> list | None:
     from 事實種類 import 性質, 分不清, 是性質
     if '每個' not in 性質(f):
@@ -662,6 +702,8 @@ def 展開(f: list, 看) -> list | None:
             raise 分不清(f'{看.叫(底)} 有幾個，兩次說的不一樣')
     elif (做了 := _做了幾個(f, 底, 看)):
         幾, 從 = 做了
+    elif not 有們 and f[0] == '移轉' and (做的們 := 各做了幾個(底, 表, 看)):
+        return _一人做的一筆(f, 底, 做的們, 表, 還有, 看)
     elif len(有們) > 1 or 動們:
         raise 分不清(f'{看.叫(底)} 有幾個，前後變過，每個指的是哪幾個沒說')
     else:

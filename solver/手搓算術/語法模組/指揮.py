@@ -98,10 +98,26 @@ def 解題(q: str) -> dict:
     if (m := re.search('(?<![\\d/.])\\d+/0+(?![\\d/]|\\.\\d)', q)):
         return 拒答(f'{m[0]} 不是一個數（不能除以 0）', '題目怪', '數量正規')
     with 一題內記住.開一題(), 模式.開(q) as q:
-        r = _解題本(數量正規.點幾(英文拆接.大數字(q)))
+        r = _解題本(問句讀法.問一份(數量正規.點幾(英文拆接.大數字(q))))
     if r.get('換過') and r.get('來源') == '描述入口':
         r['表'] = '\n'.join([*r['換過'], str(r.get('表') or '')])
-    return r
+    return {**r, '怎麼答的': 怎麼答的(r)}
+
+def 怎麼答的(r: dict) -> str:
+    if r.get('判') != '答':
+        return ''
+    if r.get('來源') != '描述入口':
+        return '舊版讀法'
+    if r.get('答者') == '認角色':
+        return '預測：只看數字（認角色）'
+    import 螺旋語 as 語
+    換們 = [d for x in r.get('換過') or () if 語.拆(x)[0] == '選' for d in [語.取欄([x], '選')[0]] if d['代號'] in ('這張表算的不是原題', '換了說法再算')]
+    if (換 := next((d for d in 換們 if d['代號'] == '這張表算的不是原題' or d['誰'] != '進門換說法'), None)):
+        return f"預測：換成像的題（{換['誰']}）"
+    if any((x.startswith('(') and (not x.startswith('(源')) for x in str(r.get('表') or '').splitlines())):
+        return '真讀題'
+    因 = str((r.get('過程') or {}).get('因') or '')
+    return f"預測：整題零件（{(因.removeprefix('整題零件：') if 因.startswith('整題零件：') else '沒記名字')}）"
 
 def _解題本(q: str) -> dict:
     q = 題文正規.去題號(q)
@@ -172,6 +188,8 @@ def _解一題(q: str) -> dict:
         return 擋下.擋(r, f'【規則守門】七格·{因}', 來源='七格')
     if r.get('判') == '答' and (因 := 出口檢查.花了錢卻沒人買(q)):
         return 擋下.擋(r, 因, '規則守門', '出口檢查·沒人買')
+    if r.get('判') == '答' and (因 := 出口檢查.除外的沒算(q, r)):
+        return 擋下.擋(r, 因, '規則守門', '出口檢查·除外')
     return r
 
 def _舊答(q: str) -> dict:

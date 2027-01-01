@@ -113,7 +113,7 @@ def _多長(m) -> str:
     return f'half a {單}' if 幾 == 'half' else f"{幾} {單}{('' if 幾 in ('one', '1') else 's')}"
 
 def 接著一截(題: str) -> str:
-    if not re.search('(?i)\\b(?:stretch|section|segment|leg|portion)\\b|\\bfollowed by\\b', 題) or not 題.isascii():
+    if not re.search('(?i)\\b(?:stretch|section|segment|leg|portion)\\b|\\bfollowed by\\b|\\bthen\\b', 題) or not 題.isascii():
         return 題
     import 基本
     import 題文正規
@@ -123,29 +123,42 @@ def 接著一截(題: str) -> str:
         行 = 基本.讀(句)
         動 = {d['號']: d['原形'] for d in 語.取欄(行, '動')}
         走 = {d['號'] for d in 語.取欄(行, '類') if d['類'] == '移動'} | {號 for 號, 原 in 動.items() if 同動作({'walk'}, {原})}
-        if 走 and 'have' not in 動.values() and (not 句.endswith('?')):
+        if not 句.endswith('?') and (兩截 := _路的兩截(句)) != 句:
+            句 = 兩截
+        elif 走 and 'have' not in 動.values() and (not 句.endswith('?')):
             句 = _接著的.sub(lambda m: f" and then {m['多']}" if _是長度(m['單']) else m[0], _一截.sub(_多長, 句))
-        elif not 句.endswith('?') and {'have', 'begin', 'start', 'feature', 'include'} & {*動.values()}:
-            句 = _路的兩截(句)
         出.append(句)
     return ' '.join(出)
-_兩截 = re.compile('(?i)\\b(?P<冠>an?) (?P<幾>\\d[\\d.]*|half|[a-z]+)[- ](?P<單>[a-z]+) (?P<截>stretch|section|segment|leg|portion|part),? followed by (?P<後>an? (?P<幾二>\\d[\\d.]*|half|[a-z]+)[- ](?P<單二>[a-z]+) (?:stretch|section|segment|leg|portion|part)|(?P<多>(?:half an?|an?|\\d[\\d.]*|[a-z]+) (?P<單三>[a-z]+)))(?=\\.)')
+_整條 = re.compile('(?P<頭>(?:An?|The) (?:[a-z-]+ ){0,4}?[a-z]+) (?:has|begins with|starts with|features|includes|consists of) (?P<身>.+)\\.')
+_接著 = re.compile(',? (?:and )?(?:is )?(?:followed by|then(?: by)?) |(?:,? and|,) (?=an? )')
 
 def _路的兩截(句: str) -> str:
-    from 兩個在動 import 數們 as 說的數
+    from 基本.查 import 字的用處
+    整 = _整條.fullmatch(句)
+    if not 整:
+        return 句
+    塊們 = [x for x in _接著.split(整['身']) if x]
+    只用和 = not re.search('\\bfollowed by\\b|\\bthen\\b', 整['身'])
+    多長 = [_一截多長(x) for x in 塊們]
+    if len(塊們) < 2 or not all(多長) or (只用和 and (not all((any(('一段路' in 字的用處(w) for w in re.findall('[a-z]+', x))) for x in 塊們)))):
+        return 句
+    import 詞形通用
+    from 數詞 import 第幾字
+    return ' '.join([f"{整['頭']} has {len(多長)} sections.", *(f"The {第幾字[i]} section is {幾} {詞形通用.生(單, 'n', '複')} long." for i, (幾, 單) in enumerate(多長, 1))])
 
-    def 寫(m):
-        單 = m['單二'] or m['單三']
-        一, 二 = (說的數(x) for x in (f"{m['幾']} {m['單']}", m['多'] or f"{m['幾二']} {單}"))
-        if not _是長度(m['單']) or not _是長度(單) or len(一) != 1 or (len(二) != 1):
-            return m[0]
-        return f"a {一[0][2]}-{m['單']} section and a {二[0][2]}-{_一個(單)} section"
-    兩 = _幾長.fullmatch(句)
-    if 兩 and _是長度(兩['單']) and (兩['單'].lower() == 兩['單二'].lower()):
-        return f"{兩['頭']} has a {兩['幾']}-{_一個(兩['單'])} section and a {兩['幾二']}-{_一個(兩['單'])} section."
-    return _兩截.sub(寫, 句)
-_一長 = 'an? (?:[a-z]+ ){0,3}?(?:stretch|section|segment|leg|portion|part) (?:of|measuring|that is) '
-_幾長 = re.compile(f'(?P<頭>(?:An?|The) (?:[a-z-]+ ){{0,3}}?[a-z]+) (?:has|begins with|starts with|features|includes|consists of) {_一長}(?P<幾>\\d[\\d.]*) (?P<單>[a-z]+)(?: long)?(?:,? followed by|,? and(?: then)?|,? then) {_一長}(?P<幾二>\\d[\\d.]*) (?P<單二>[a-z]+)(?: long)?\\.')
+def _一截多長(塊: str) -> tuple:
+    import 數
+    出, 字們 = ([], re.findall('\\d+(?:[./]\\d+)?|[a-z]+', 塊.lower()))
+    for i, w in enumerate(字們):
+        if not _是長度(w) or w in ('m', 'in'):
+            continue
+        半 = i >= 2 and 字們[i - 2] == 'half' and (字們[i - 1] in ('a', 'an')) or (i and 字們[i - 1] == 'half')
+        值 = '1/2' if 半 else 數.取值(字們[i - 1]) if i else None
+        出.append((值, _一個(w)))
+    數們 = [w for w in 字們 if w[0].isdigit()]
+    if 字們.count('half') > sum((值 == '1/2' for 值, _ in 出)):
+        return ()
+    return (str(出[0][0]), 出[0][1]) if len(出) == 1 and 出[0][0] is not None and (len(數們) <= 1) else ()
 
 def _一個(單: str) -> str:
     return 'foot' if 單.lower() == 'feet' else 'inch' if 單.lower() == 'inches' else 單.lower().removesuffix('s')

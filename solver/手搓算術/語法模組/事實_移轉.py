@@ -70,6 +70,8 @@ def _同一種動作(f, 要, 看) -> bool:
         return True
     if f[3] != '外' and '抽走' in 字的用處(乙) and (動作類(甲) == '拿到') and (getattr(看.提過.get(f[3]), '類', '') == '容器'):
         return True
+    if 甲 != 乙 and f[3] == '外' != f[4] and (要[3] == '外') and (乙 != 'borrow') and (__import__('文法部件').動型(甲, True)[0] == '交出去') and (__import__('文法部件').動型(乙)[0] == '拿到'):
+        return True
     return 甲 == 乙 or (甲 in 送 and (乙 in 送 or (乙 in _收到 and f[3] != '外'))) or (乙 == 'get' and f[4] != '外') or (甲 == 'sell' and 乙 == 'buy' and ('外' not in f[3:5]))
 
 def _問的(看):

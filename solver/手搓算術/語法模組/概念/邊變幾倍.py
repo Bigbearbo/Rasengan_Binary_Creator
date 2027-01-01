@@ -4,6 +4,7 @@ from fractions import Fraction as F
 import 尺寸句 as 法
 import 數詞
 import 螺旋語 as 語
+from 基本.查 import 用處的字
 幾倍 = {w: F(v) for w, v in 數詞.倍數詞.items()} | {'halve': F(1, 2)}
 
 def 看(行們: list) -> tuple | None:
@@ -25,10 +26,12 @@ def 看(行們: list) -> tuple | None:
     else:
         return None
     格們, 塊 = ([], set())
-    for x in [*誰(動['號'], '受'), *誰(動['號'], '主')]:
+    受主 = [*誰(動['號'], '受'), *誰(動['號'], '主')]
+    並 = [x for r in 語.取欄(行們, '並列') for x in r['號們'].split('、') if x in 詞 and x not in 受主]
+    for x in [*受主, *並]:
         if x not in 詞:
             continue
-        種 = '都' if 詞[x]['原形'] == 'dimension' and 詞[x]['單複'] == '多' else 法.說尺寸的字('屬').get(詞[x]['原形'])
+        種 = '都' if 詞[x]['原形'] == 'dimension' and 詞[x]['單複'] == '多' or _每條邊(詞[x], 行們, 數們) else 法.說尺寸的字('屬').get(詞[x]['原形'])
         if 種 not in ('長', '寬', '高', '都'):
             return None
         格們.append(種)
@@ -36,6 +39,11 @@ def 看(行們: list) -> tuple | None:
     if not 格們 or len(塊) > 1 or len({*格們}) != len(格們) or ('都' in 格們 and len(格們) > 1):
         return None
     return (格們, 倍, 詞[塊.pop()] if 塊 else None, 寫)
+
+def _每條邊(d: dict, 行們: list, 數們: list) -> bool:
+    每 = any((n['跟'] == d['號'] and n['原字'].lower() in {*用處的字('每一個'), *用處的字('全部')} for n in 數們))
+    稜 = d['原形'] == 'edge' or (d['原形'] == 'length' and any((m['號'] == d['號'] and m['修'].lower() in ('edge', 'side') for m in 語.取欄(行們, '修'))))
+    return 稜 and (每 or d['單複'] == '多')
 
 def 問(行們: list) -> str | None:
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}

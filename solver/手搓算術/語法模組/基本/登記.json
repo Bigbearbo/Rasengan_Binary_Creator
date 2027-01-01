@@ -644,6 +644,52 @@
   "gain",
   "allow"
  ],
+ "正好相反的樣子": [
+  [
+   "full",
+   "empty"
+  ],
+  [
+   "open",
+   "closed"
+  ],
+  [
+   "open",
+   "shut"
+  ],
+  [
+   "occupied",
+   "vacant"
+  ],
+  [
+   "occupied",
+   "empty"
+  ],
+  [
+   "broken",
+   "intact"
+  ],
+  [
+   "broken",
+   "whole"
+  ],
+  [
+   "clean",
+   "dirty"
+  ],
+  [
+   "wet",
+   "dry"
+  ],
+  [
+   "ripe",
+   "green"
+  ],
+  [
+   "new",
+   "old"
+  ]
+ ],
  "方位字": [
   "east",
   "west",
@@ -2041,6 +2087,20 @@
   "還留在那裡": [
    "remain",
    "stay"
+  ],
+  "裡面排滿": [
+   "solid",
+   "filled",
+   "array",
+   "formation"
+  ],
+  "裡面是空的": [
+   "hollow"
+  ],
+  "說加起來": [
+   "sum",
+   "total",
+   "combined"
   ],
   "說圖形": [
    "trapezoid",

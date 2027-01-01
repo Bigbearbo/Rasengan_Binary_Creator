@@ -102,7 +102,7 @@ def _認(題: str) -> tuple:
                 return ('', '')
             格(最近)['前' if m['前'] else '後'] = int(m['數'])
             用 += 1
-        if not re.search(f"(?i)\\b(?:{_們('前面')}|{_們('後面')})\\b", 段) and (m := re.search('(?i)(?:there (?:are|were) |(?:a|the) (?:line|row|queue) (?:of|with|has) |race (?:of|with) |^)(\\d+)(?: [a-z]+)?', 段)):
+        if not re.search(f"(?i)\\b(?:{_們('前面')}|{_們('後面')})\\b", 段) and (m := re.search('(?i)(?:there (?:are|were) |(?:a|the) (?:line|row|queue) (?:of|with|has) |race (?:of|with) |^)(\\d+)(?![a-z\\d])(?: [a-z]+)?', 段)):
             if 全 is not None:
                 return ('', '')
             全 = int(m[1])

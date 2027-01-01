@@ -215,6 +215,15 @@ def 變之前(問: str, 描述們) -> str:
     迄 = 切[0] + next((len(d['原字']) for d in 語.取欄(行, '字') if d['位'] == str(切[0])))
     return 問[:迄] + '?' if 變的 == [動們[1]['原形']] else 問
 
+def 多放前面(題: str) -> str:
+    if re.search('(?i)\\bcost\\?$', 題.rstrip()):
+        return 題
+
+    def 換(m):
+        多 = 'fewer' if m['多'].lower() == 'less' and m['物'].endswith('s') else m['多'].lower()
+        return f"{('How' if not m['頭'] else m['頭'] + 'how')} many {多} {m['物']} {m['助']}"
+    return re.sub('(?<![a-z] )(?:(?P<頭>[^.?!]*?, )?(?:by )?\\bhow) many (?P<物>[a-z]+(?: of [a-z]+)?) (?P<多>more|less|fewer) (?P<助>did|does|do|has|have|will)\\b', 換, 題, flags=re.I) if re.search('(?i)\\bhow many [a-z]+(?: of [a-z]+)? (?:more|less|fewer) (?:did|does|do|has|have|will)\\b', 題) else 題
+
 def _照那個快慢(句, 描述們):
     if not (m := re.fullmatch(f'x (?P<單>[a-z]+)(?: of [a-z]+)? (?P<動>[a-z]+)(?: out| down| away| off)?(?P<後> (?:in|after|during|every|each) [^.]+)\\.', 句)):
         return
@@ -226,7 +235,7 @@ def _照那個快慢(句, 描述們):
         yield (f"{('' if 誰[0].isupper() else 'The ')}{誰} {們[0][1][0]} x {m['單']}{m['後']}.", '出來的就是它流掉的')
 
 def _比另一個(句, 描述們):
-    if not (m := re.fullmatch('(?P<誰>(?:(?:The|His|Her) )?[A-Za-z]+(?: [a-z]+)?) (?P<述>(?:[a-z]+ x more [a-z]+(?: [a-z]+)?)|(?:is|was) x [a-z]+ [a-z]+er)\\.', 句)):
+    if not (m := re.fullmatch('(?P<誰>(?:(?:The|His|Her) )?[A-Za-z]+(?: [A-Za-z]+)?) (?P<述>(?:[a-z]+ x (?:more|fewer|less) [a-z]+(?: [a-z]+)?)|(?:is|was) x [a-z]+ [a-z]+er)\\.', 句)):
         return
     from 概念 import 行成事實
     名們 = {}
@@ -234,13 +243,15 @@ def _比另一個(句, 描述們):
         for f in 行成事實.讀(s):
             if f.startswith('空'):
                 return
-            if (種 := re.match('\\((做量|歲數|歲數比|量|量值|尺寸|比較) ', f)):
+            if re.match('\\(移轉 ', f) and len(f.split(' "')) != 3:
+                return
+            if (種 := re.match('\\((做量|移轉|歲數|歲數比|量|量值|尺寸|比較) ', f)):
                 for 名 in re.findall('"([^"]+)"', f)[:2 if 種[1] == '歲數比' else 1]:
                     名們.setdefault(名.lower(), 名)
     自 = re.sub('^(?:The|His|Her) ', '', m['誰']).lower()
     別 = [v for k, v in 名們.items() if k != 自]
     if 自 in 名們 and len(別) == 1:
-        yield (f"{m['誰']} {m['述']} than {('' if 別[0][0].isupper() else 'the ')}{別[0]}.", f'前面只有兩個，跟 {別[0]} 比')
+        yield (f"{m['誰']} {m['述'].replace(' x less ', ' x fewer ')} than {('' if 別[0][0].isupper() else 'the ')}{別[0]}.", f'前面只有兩個，跟 {別[0]} 比')
 
 def _跟另一件事比(句, _):
     if (m := re.fullmatch('(?P<誰>.+?) (?P<動>[a-z]+) (?P<後>x (?:more|fewer) [a-z ]+? than) (?P<底>[a-z]+)\\.', 句)) and (原 := 詞形.動詞原形(m['動'])) and (m['動'] == 詞形.同形(原, '過')) and (詞形.動詞原形(m['底']) == m['底'] != 原):

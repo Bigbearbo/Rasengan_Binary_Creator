@@ -12,6 +12,8 @@ def _一箱(文: str):
     for m in re.finditer('\\b(?:(?:into|in|to|as many|many|and|with) )(?:(?:the|his|her|full|complete|completely full|whole|small|big|large|new|empty) )*(?P<箱>[a-z]+)(?P<接> of | that (?:can |will |each )?(?:hold|holds|fit|fits|carry|carries|contain|contains) | holding | with | for )(?:exactly |only |just |up to )?(?P<n>\\d+)(?: [a-z]+)?(?: each| apiece| in each)?', 文):
         import 文法部件
         import 詞形
+        if 詞形.單(m['箱']) in _表['不是箱子']:
+            continue
         if m['接'] in (' of ', ' with ', ' for ') and (not {'容器', '一群人'} & {*文法部件.型別(詞形.幹(m['箱']) or m['箱'])}) and ((詞形.幹(m['箱']) or m['箱']) not in _表['也算箱子']):
             continue
         出.append(m)
@@ -40,6 +42,9 @@ def 先換(題: str, 問一題) -> str:
     if any((_有留著(x) for x in 題文正規.切句(題)[:-1])):
         return ''
     from .認角色 import 後面只講一份
+    import 出口檢查
+    if 出口檢查.說除了((題文正規.切句(題) or [''])[-1]):
+        return ''
     if 後面只講一份(題):
         return ''
     return _裝的那句(題, 問一題) or _每箱幾個(題, 問一題)

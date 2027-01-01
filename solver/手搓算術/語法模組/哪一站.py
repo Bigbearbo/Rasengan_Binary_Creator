@@ -196,6 +196,8 @@ def 照題(題: str) -> str:
         return 題
     刻 = '(?:(?:right|just|immediately|directly) )?(?P<刻>after|before|at|by|following)'
     q = re.fullmatch(f'(?P<問>How (?:many|much) .+?),? {刻} (?P<名>[^?]+)\\?', 問) or re.fullmatch(f'(?i:{刻}) (?P<名>[^,?]+), (?P<問>how (?:many|much) [^?]+)\\?', 問)
+    if q and q['刻'].lower() == 'by' and (re.fullmatch('(?:him|her|them)', q['名']) or (q['名'][:1].isupper() and __import__('句子成分').是人名(q['名'].split()[0]))):
+        return 題
     if not q or not _還有.search(q['問']) or re.search('\\b(?:than|total|altogether|in all|more|each|every)\\b|\\d', 問) or (re.search('\\b(?:did|got|gets?|goes|went)\\b', q['問']) and ' have' not in q['問']):
         return 題
     if len(re.findall(_數, 身[0])) != 1 or not (段們 := _拆站(身[1:])) or (not 2 <= len(段們) <= 6):

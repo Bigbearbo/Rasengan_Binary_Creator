@@ -760,6 +760,21 @@ def _船上的人(題: str) -> str:
             return 題
     return 題[:m.end(2)] + re.sub('\\b(\\d+ [a-z]+|were|are|was|is) (?:aboard|on board)\\b', f'\\1 on the {m[1]}', 後)
 
+def 說了等於沒說(題: str) -> str:
+
+    def 只提一次(字: str) -> bool:
+        return len(re.findall(f'(?i)\\b{re.escape(字)}', 題)) == 1
+    import 詞形
+    原 = lambda w: 詞形.動詞原形(w.lower()) or w.lower()
+    沒 = '|'.join(用處的字('一個都沒有'))
+    import 數
+    題 = 題 if len(數.吃數(題)) < 2 else re.sub(f'(?<=\\w),? (?:and|but) ([a-z]+)(?: [a-z]+)? (?:{沒})(?: of (?:them|it))?(?: [a-z]+)?(?=\\.)', lambda m: '' if sum((原(w) == 原(m[1]) for w in re.findall('[a-z]+', 題.lower()))) == 1 and (not re.search('\\b(?:how|what)\\b', 題[題.rfind('. ', 0, m.start()) + 1:m.start()], re.I)) else m[0], 題)
+    題 = re.sub(f"(?:(?<=^)|(?<=[.!?] ))(?:Starting|Beginning) (?:on |from )?({'|'.join(_表['一星期'])}), ([a-z])", lambda m: m[2].upper() if 只提一次(m[1]) else m[0], 題)
+    尾 = re.search(' (?:at the end of|by the end of|after) (?:the|those|these|all) (?P<幾>\\w+) (?P<單>[a-z]+)s\\?$', 題)
+    if 尾 and re.search(f"(?i)\\b(?:for|over|next|in|during) (?:the |a total of )?(?:next )?{尾['幾']} {尾['單']}s\\b", 題[:尾.start()]):
+        題 = 題[:尾.start()] + '?'
+    return 題
+
 def 不相干的拿掉(題: str) -> str:
     import 詞形
     import 題文正規
@@ -774,7 +789,7 @@ def 不相干的拿掉(題: str) -> str:
         return len(re.findall(f'(?i)\\b{re.escape(名)}(?:e?s)?\\b', 題)) == 1
     題 = re.sub(f"\\b(bought|buys?|purchased) (\\d+ [a-z ]+?), ([a-z]+ing) (?:a total of )?(\\$[\\d.,]*\\d|\\d[\\d.,]* {字式('錢的單位')})(?: in all| in total| altogether)?(?=[.,])", lambda m: m[0] if re.search('\\band\\b', m[2]) or 詞形.動詞原形(m[3]) not in 動作是('付錢') else f'{m[1]} {m[2]} for {m[4]}', 題)
     if not re.search('(?i)\\b(?:probability|chance|random|likely)\\b', 題):
-        題 = re.sub('(?<!\\bis)(?<!\\bare)(?<!\\bwas)(?<!\\bwere) without (?:any |an? |(?:his|her|their|the) )?([a-z]+)(?=[.,])', lambda m: '' if 只提一次(m[1]) else m[0], 題)
+        題 = re.sub('(?<!\\bis)(?<!\\bare)(?<!\\bwas)(?<!\\bwere),? without (?:any |an? |(?:his|her|their|the) )?([a-z]+)(?: or [a-z]+)?(?: any| it| them)?(?: out)?(?=[.,])', lambda m: '' if 只提一次(m[1]) else m[0], 題)
     題 = re.sub('\\b(?:a|another) ([a-z]+) of (\\d+ more)\\b', lambda m: m[2] if 只提一次(m[1]) else m[0], 題)
     入 = '|'.join((x for v in _表['加入離開'] for x in (v, *詞形.動詞變化(v).values())))
     題 = re.sub(f'\\b({入}) (?:the|his|her|their) ([a-z]+)( early)?(?=[.,])', lambda m: m[1] if 只提一次(m[2]) and len(re.findall(f'\\b(?:{入})\\b', 題)) == 1 else m[0], 題)

@@ -428,10 +428,10 @@ def _每個退多少(句: str, 底: list, 行們: list) -> str:
 def _加到那裡(句: str, 底: list, 行們: list) -> str:
     動們 = 語.取欄(底, '動')
     角 = [r for r in 語.取欄(底, '角') if 動們 and r['號'] == 動們[0]['號']]
-    if 句.endswith('?') or len(動們) != 1 or 動們[0]['原形'] != 'add' or (動們[0]['情形'] != '發生') or (not {'每', '久'} <= {r['角色'] for r in 角}) or any((r['角色'] in ('到', '處') for r in 角)):
+    if 句.endswith('?') or len(動們) != 1 or 動們[0]['原形'] != 'add' or (動們[0]['情形'] != '發生') or ('每' not in {r['角色'] for r in 角}) or any((r['角色'] in ('到', '處') for r in 角)):
         return ''
     物 = next((d for d in 語.取欄(底, '詞') for r in 角 if r['角色'] == '受' and r['誰'] == d['號']), None)
-    if 物 is None:
+    if 物 is None or (物['型別'] in ('度量', '錢', '時間') and (not any((r['角色'] == '久' for r in 角)))):
         return ''
     叫 = lambda w: 詞形.幹(w.lower()) or w.lower()
     有的 = {m[1] for x in 行們 if isinstance(x, str) and x.startswith('(源 ') and (' 持有 ' in x) and (m := re.search('\\(文 主@\\d+ "([^"]*)"\\)', x)) and (件 := re.search('\\(文 物@\\d+ "([^"]*)"\\)', x)) and (叫(件[1]) == 叫(物['原字']))}
@@ -749,6 +749,8 @@ def 答(描述: list, 問句: str, 行們: list, 回條們=()):
     幹 = lambda w: 詞形.幹(w.lower().split()[-1]) or w.lower().split()[-1]
     有誰 = {k: v for k in ('誰', '主人') if (v := (m.groupdict().get(k) or (k == '誰' and m.groupdict().get('誰二')) or '').lower().removeprefix('the ')) and v not in _代}
     if len(事們) != sum((x.startswith('(移轉 ') for x in 行們 if isinstance(x, str))):
+        if 種 == '沒找到' and (not 事們) and (sum((x.startswith('(移轉 ') for x in 行們 if isinstance(x, str))) == 1):
+            return None
         return 不說('有一次動了幾個，沒說') if 種 not in ('還了', '淨花退') else None
     是 = lambda 號, 格: 格 not in 有誰 or 字.get(號, '').lower() == 有誰[格]
     只看退錢, 種 = (種 == '淨花退', 種.removesuffix('退'))

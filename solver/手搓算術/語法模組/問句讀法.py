@@ -64,14 +64,40 @@ def 假設沒接上(q: str) -> str | None:
     if re.search('\\b(?:had|has|have) \\$?\\d[\\d,.]* (?:[a-z]+ )?(?:more|fewer|less)\\b(?!.*\\bthan\\b)', 子.group(1)) or (re.search('\\bwould\\b', m.group(1)) and re.search('\\d.*\\b(?:more|fewer|less)\\b.*\\bthan\\b', 子.group(1))) or (re.search('\\bwould\\b', m.group(1)) and re.search("\\b(?:not|never|no)\\b|n't\\b", 子.group(1))):
         return f'【不支援】問句的假設沒接上：if {子.group(1).strip()}'
     return None
+_一份 = '(?:(?:the )?(?:length|weight|amount|size) of )?(?:one|a|an|each|every) (?:of the )?(?P<物>[a-z]+)'
+
+def 問一份(q: str) -> str:
+    import 單位換算
+    m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*[.?])\\s*$', q)
+    if not m:
+        return q
+    問 = re.sub(',? if (?:every|each) [a-z]+ (?:takes|gets|has|holds|weighs|is) the same(?: time| length| amount| weight| size)?\\?$', '?', m.group(1))
+    單 = '(?P<單>[a-z]+)'
+    for 式 in (f'(?:Express|Give|State|Report|Write) {_一份} in {單}\\.', f'In {單}, how (?:long|much|heavy|tall|wide) (?:is|does) {_一份}(?: weigh)?\\?', f'What is {_一份} in {單}\\?', f'(?:What|How much) does {_一份} weigh in {單}\\?'):
+        g = re.fullmatch(式, 問)
+        if g and 單位換算.單位(g['單']):
+            問 = f"How many {g['單']} is each {g['物']}?"
+            break
+    else:
+        import 拔問
+        命 = '|'.join(拔問.命令詞())
+        g = re.fullmatch(f'(?:(?i:{命}|report|write) the amount (?:of [a-z]+ )?in (?:each|one) (?P<物>[a-z]+) in {單}\\.)', 問)
+        if g and 單位換算.單位(g['單']):
+            問 = f"How many {g['單']} are in each {g['物']}?"
+    if (g := re.fullmatch(f'How many {單} (?P<v>is|does) (?:one|a|an) (?P<物>[a-z]+)(?P<尾> weigh)?\\?', 問)):
+        if 單位換算.單位(g['單']):
+            問 = f"How many {g['單']} {g['v']} each {g['物']}{g['尾'] or ''}?"
+    return q[:m.start(1)] + 問 if 問 != m.group(1) else q
 
 def 假設子句入身(q: str) -> str:
+    q = re.sub('\\b([Hh]ow (?:many|much)(?: [a-z]+)?) (?:is|are) (?:that|this) (?=(?:per|each|every) [a-z]+\\?\\s*$)', '\\1 ', q)
     m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
     if not m:
         return q
     問 = m.group(1)
+    分 = '[^,?]*\\d[^,?]* (?:is|are) (?:split|divided|shared|cut|broken)'
     主 = '(?:[A-Z][a-z]+|he|she|they|we|I|He|She|They|We)'
-    g = re.match(f'^If (?P<c>{主} [^,?]*\\d[^,?]*), (?P<q>(?:how|what) [^?]*\\?)$', 問) or re.match(f'^(?P<q>(?:How|What) [^?]*?),? if (?P<c>{主} [^?]*\\d[^?]*)\\?$', 問)
+    g = re.match(f'^If (?P<c>{主} [^,?]*\\d[^,?]*|{分}\\b[^,?]*), (?P<q>(?:how|what) [^?]*\\?)$', 問) or re.match(f'^(?P<q>(?:How|What) [^?]*?),? if (?P<c>{主} [^?]*\\d[^?]*)\\?$', 問)
     if not g:
         return q
     c = 多幾個變得失(g.group('c'), g.group('q'))

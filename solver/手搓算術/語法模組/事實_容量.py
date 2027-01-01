@@ -64,6 +64,19 @@ def _是幾分之幾(v) -> bool:
 def _說(因):
     return (None, 因)
 
+def 撐得住幾個(要, 看) -> str | None:
+    import 單位換算
+    if 要[0] != '率' or 要[6] != 'x' or ['性質', '上限'] not in 要:
+        return None
+    是單位 = lambda o: o in 看.提過 and bool((u := 單位換算.單位(看.叫(o)))) and u.dim.startswith(('重量', '容量', '長度'))
+    限 = [f for f in 看.旁 if f[0] == '率' and ['性質', '上限'] in f and (f[3] == 要[3]) and 是單位(f[5])]
+    表 = [f for f in 看.帳.事實 if f not in 限 and 'x' not in map(str, f) and (['性質', '上限'] not in f)]
+    每 = [f for f in 表 if f[0] == '率' and f[4] == 要[5] and 是單位(f[5])] + [[*f[:3], '', *f[3:6]] for f in 表 if f[0] == '量' and f[3] == 要[5] and 是單位(f[4]) and any((isinstance(x, list) and x[1:2] == ['每個'] for x in f))]
+    if len(限) != 1 or len(每) != 1 or len(表) != 1:
+        return None
+    倍 = '1' if 限[0][5] == 每[0][5] else _換算(看.叫(每[0][5]), 看.叫(限[0][5]))
+    return f'下整 ({限[0][6]} * {倍}) ÷ {每[0][6]}' if 倍 else None
+
 def _單位(看, f) -> str:
     字 = next((字 for 格, _, 字 in 看.文們(f) if 格 == '物'), '').lower().partition(' of ')[0]
     return 詞形.幹(字) or 字
@@ -310,6 +323,8 @@ class _容量:
     def 要用幾個(self, 要):
         箱, 多 = (要[4], '多' in self.況(要))
         每 = self.每個裝(箱)
+        坐 = self._一人一位(箱, 每)
+        每 = [(坐[0], 箱)] if 坐 else 每
         if not 每 and (別 := self.只說了別的箱(箱)):
             return _說(題目沒說(f'沒說 {self.看.叫(箱)} 最多裝幾個，題目說的是 {別}'))
         if len(每) != 1:
@@ -318,7 +333,7 @@ class _容量:
             return _說('每個要剛好裝滿，要幾個才夠說不準')
         (幾, 物), = 每
         裝 = [f for f in self.看.同問 if f[0] == '裝載' and self.況(f)[0] == '要裝']
-        總 = self.要裝的(要, 物, 箱)
+        總 = [坐[1]] if 坐 else self.要裝的(要, 物, 箱)
         if not 總 and (別 := self.要裝別的(裝, 箱, 物)):
             return _說(題目沒說(f'要裝的是 {別}，題目只說每個 {self.看.叫(箱)} 裝幾個 {self.看.叫(物)}'))
         if len(總) != 1:
@@ -336,6 +351,21 @@ class _容量:
                 return _說('已經有幾個了，問的是全部要幾個還是另外要幾個分不清')
         self.不用剛好(箱)
         return (f'上整 {總[0]} ÷ {幾}', '')
+
+    def _一人一位(self, 箱, 每: list) -> tuple:
+        位 = [x for x in 每 if _是位子(x[1], self.看) or x[1] not in self.看.提過 or x[1] == 箱]
+        if any((f[0] not in ('量', '率') for f in self.看.帳.事實 if 'x' not in map(str, f) and f not in self.看.同問)):
+            return ()
+        if len(位) != 1 or not all((self.是人(o) for _, o in 每 if o != 位[0][1])):
+            return ()
+        問的 = {str(f[5]) for f in self.看.同問 if f[0] == '裝載' and self.況(f)[0] == '要裝' and self.是人(f[4])}
+        人們 = 問的 or {str(f[5]) for f in self.事們 if f[0] == '量' and self.是人(f[4])} | {str(n) for n, o in 每 if self.是人(o)}
+        人句 = [f for f in self.事們 if f[0] == '量' and self.是人(f[4])]
+        if not 問的 and len(人們) > 1 and all((f[1].split('.')[0] == 人句[0][1].split('.')[0] for f in 人句)) and all((str(f[5]).isdigit() for f in 人句)):
+            return (位[0][0], f"({' + '.join((str(f[5]) for f in 人句))})")
+        群 = {f[4] for f in self.事們 if f[0] == '量' and self.是人(f[4])} | {o for _, o in 每 if self.是人(o)}
+        別的 = [f for f in self.事們 if f[0] == '量' and (not self.是人(f[4])) and (not _是位子(f[4], self.看)) and (not self.同箱(箱, f[4])) and (not self.同箱(箱, f[3]))]
+        return (位[0][0], 人們.pop()) if len(人們) == 1 and (問的 or len(群) == 1) and (not 別的) else ()
 
     def 只說了別的箱(self, 箱) -> str:
         import 大類小類
@@ -516,9 +546,11 @@ class _容量:
         if len(等) == 1 and any((f[0] == '率' and self.同箱(箱, self.底(f), f) and (f[1].split('.')[0] == 等們[0][1].split('.')[0]) for f in self.事們)):
             return 等
         有 = [(p, g) for (p, o), g in self.有幾個(物) if not self.同箱(箱, p)]
-        if not 有 and self.是人(物) and {self.看.叫(物).lower(), 詞形.幹(self.看.叫(物).lower())} & {*字表()['泛稱的人']}:
+        if not 有 and (物 == 箱 or self.是位子(物) or (self.是人(物) and {self.看.叫(物).lower(), 詞形.幹(self.看.叫(物).lower())} & {*字表()['泛稱的人']})):
             人們 = {o for (p, o), _ in self.全部() if self.是人(o) and self.看.提過[o].多 and (not self.同箱(箱, p))}
             有 = [(p, g) for (p, o), g in self.全部() if o in 人們 and (not self.同箱(箱, p))] if len(人們) == 1 else []
+            if 有 and any((f[0] == '做量' and {詞形.幹(str(f[5]).lower())} & {詞形.幹(self.看.叫(o).lower()) for o in 人們} for f in self.事們)):
+                有 = []
         if 誰 and any((self.是主(p) for p, _ in 有)):
             實有主 = {f[3] for f in self.事們 if f[0] == '量' and self.是主(f[3]) and self.同類(物, f[4])} | {f[4] for f in self.事們 if f[0] == '移轉' and self.是主(f[4]) and self.同類(物, f[5])}
             無主 = [x for x in 有 if x[0] == '那裡' or (not self.是主(x[0]) and x[0] != '外')]
@@ -531,6 +563,10 @@ class _容量:
         要的 = [str(f[5]) for f in self.事們 if f[0] == '目標' and str(f[5]).isdigit() and self.同類(物, f[4]) and (not 誰 or f[3] == 誰)]
         return 等 + 要的 + [g for _, g in 有]
 
+    def 是位子(self, 物) -> bool:
+        from 占位讀者 import 是位子的字
+        return 物 in self.看.提過 and 詞形.幹(self.看.叫(物).lower()) in {詞形.幹(w) for w in 是位子的字()}
+
     def 另外說的(self, 物, 箱) -> str:
         叫 = lambda o: self.看.叫(o).lower() if o in self.看.提過 else ''
         名 = 叫(物)
@@ -538,7 +574,7 @@ class _容量:
         if not 名 or not 說 or len({f[1].split('.')[0] for f in 說}) != 1 or (not all((re.fullmatch('\\d+', str(f[-1] if f[0] != '做量' else f[6])) for f in 說))):
             return ''
         if all((f[0] == '量' for f in 說)) and len({self.看.帳.填.get(f[3], f[3]) for f in 說}) == 1:
-            泛 = {名, 詞形.幹(名)} & {*字表()['泛稱的人'], 'passenger'} and all((self.是人(f[4]) for f in 說))
+            泛 = ({名, 詞形.幹(名)} & {*字表()['泛稱的人'], 'passenger'} or 物 == 箱 or self.是位子(物)) and all((self.是人(f[4]) for f in 說))
             少說 = len(說) == 1 and (名.endswith(' ' + 叫(說[0][4])) or 叫(說[0][4]).endswith(' ' + 名)) and bool(叫(說[0][4]))
             if 少說 or (len(說) == 1 and 叫(說[0][4]).startswith(名 + ' of ')) or 泛 or (len(說) > 1 and all((叫(f[4]).endswith(' ' + 名) for f in 說))):
                 return ' + '.join((str(f[5]) for f in 說))

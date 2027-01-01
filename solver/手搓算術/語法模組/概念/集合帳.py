@@ -1489,7 +1489,8 @@ class 記:
             return (None, 題目沒說(f"{一位.是其中.數} 個 {一位.是其中.原} 一共有幾個說了，{(一位.原 if 一位.人名 else '這一個')} 有幾個 {叫} 沒說"))
         if not 剩 and self.用過 & {名 for 名, _ in 問們}:
             return (None, '用過的碗這類東西還在，不能當成少掉')
-        if 剩 and {名 for 名, _ in 問們} & {*self.只看過}:
+        發現 = any((__import__('是誰的')._是壞的(f'{w} {c.原}') for c in self.本.卡們 if c.原 in self.只看過 for w in c.樣))
+        if (剩 or 發現) and {名 for 名, _ in 問們} & {*self.只看過}:
             return (None, '一開始看過的那些沒有記進來')
         if (變 := next((f"{v['原字']} 過的還是不是 {樣}" for 樣 in {x for _, 樣們 in 問們 for x in 樣們} for j, _, v in self.做過 if (j, v['號']) not in self.換過樣 and v['情形'] == '發生' and 弄完的樣子.變不是(樣, v['原形'])), '')):
             return (None, f'{變}，這裡不會看')

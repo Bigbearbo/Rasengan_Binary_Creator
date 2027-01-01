@@ -543,7 +543,7 @@
   {
    "狀態": "說法=最少要幾個",
    "例": "What is the minimum number of buses needed to transport 278 students?／Find the smallest whole number of buses that can carry them all. → How many buses are needed to …",
-   "式": "^(?:What (?:is|was|would be)|[A-Z][a-z]+(?: out)?) the (?:minimum|smallest|least|fewest|lowest)(?: possible)?(?: whole)? number of ([a-z]+(?: (?!needed|required|necessary|that|to)[a-z]+)?)(?: that (?:is|are))?(?: (?:needed|required|necessary))?(?: (?:to|that (?:can|could|will)) ([a-z]+ (?:(?! so )[^?.])+))?(?: so [^?.]+)?[.?]$",
+   "式": "^(?:What (?:is|was|would be)|[A-Z][a-z]+(?: out)?) the (?:minimum|smallest|least|fewest|lowest)(?: possible)?(?: whole)? number of ([a-z]+(?: (?!needed|required|necessary|that|to)[a-z]+)?)(?: that (?:is|are))?(?: (?:needed|required|necessary))?(?: (?:to|that (?:can|could|will)) ([a-z]+ (?:(?! so )[^?.])+))?(?: so (?:(?!\\b(?:except|excluding|other than|but)\\b)[^?.])+)?[.?]$",
    "換": "How many {1} are needed{要2}?"
   },
   {

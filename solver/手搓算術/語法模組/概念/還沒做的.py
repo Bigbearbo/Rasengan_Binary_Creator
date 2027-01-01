@@ -63,6 +63,9 @@ def 缺什麼(題: str) -> str:
             return ''
         return f"題目沒說一共有幾個 {認['物']}"
     if not 認['做']:
+        from .塗掉幾成 import 塗
+        if any((0 < x[0] < 1 for x in 塗(題)[1])):
+            return ''
         return f"題目沒說 {認['物']} 做好了幾個"
     return '做好的比全部還多，數對不起來' if sum(map(int, 認['做'])) > int(認['全']) else ''
 

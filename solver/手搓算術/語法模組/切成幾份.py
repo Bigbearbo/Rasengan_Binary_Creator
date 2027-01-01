@@ -23,9 +23,17 @@ def 讀(句: str) -> list:
     受, 到, 處 = (料.誰(動們[0], 色) for 色 in ('受', '到', '處'))
     到 = 到 or [r['誰'] for r in 料.角 if 受 and r['號'] == 受[0] and (r['角色'] == '帶') and (r['依據'] == 'into')]
     數們 = [d for d in 料.數 if d['原字'].lower() not in ('a', 'an', 'the')]
-    if len(受) != 1 or len(數們) != 1 or (受[0] in 料.詞 and (料.詞[受[0]]['單複'] == '多' or 料.詞[受[0]]['型別'] in ('人', '錢', '時間'))) or (受[0] not in {**料.詞, **料.代}) or (受[0] in 料.代 and 料.代[受[0]]['原字'].lower() != 'it'):
+    幾分 = re.search('(?i)\\binto (halves|thirds|quarters|fourths|fifths|sixths|sevenths|eighths|ninths|tenths)\\b', 句)
+    if len(受) != 1 or len(數們) != (0 if 幾分 else 1) or (受[0] in 料.詞 and (料.詞[受[0]]['單複'] == '多' or 料.詞[受[0]]['型別'] in ('人', '錢', '時間'))) or (受[0] not in {**料.詞, **料.代}) or (受[0] in 料.代 and 料.代[受[0]]['原字'].lower() != 'it'):
         return []
-    d, 小, 幾 = (數們[0], None, None)
+    d, 小, 幾 = (數們[0] if 數們 else None, None, None)
+    if 幾分:
+        import 數詞
+        整 = 一句(句, '幾何量')
+        物 = 整.空('東西', int(料.代[受[0]]['位']), 料.代[受[0]]['原字']) if 受[0] in 料.代 else 整.名(*料.起迄(受[0]))
+        整.寫('切', 物, '沒寫', '等分', str(數詞.分母字[幾分[1].lower()]), 角色='切成幾份', 依=(整.名(幾分.start(1), 幾分.end(1)),))
+        import 幾何寫行
+        return 幾何寫行.交代(整)
     if d['值'] == '1/2' and (到 or 處):
         幾 = '2'
     elif len(到) == 1 and d['跟'] == 到[0] and d['值'].isdigit() and (int(d['值']) > 1) and {m['修'].lower() for m in 料.修 if m['號'] in (到[0], *料.誰(到[0], '內'), 動們[0])} & {*法._詞['一樣大']}:
@@ -42,10 +50,10 @@ def 讀(句: str) -> list:
         單 = int(每[0]['位'])
         筆.寫('切', 整, 筆.名(*小), 筆.名(單, 單 + len(每[0]['修'])), 數, 角色='切成每段多長')
         import 幾何寫行
-        return 幾何寫行._交代(筆)
+        return 幾何寫行.交代(筆)
     筆.寫('切', 整, 筆.名(*小) if 小 else '沒寫', '等分', 幾 if 幾 == '2' and d['值'] == '1/2' else 數, 角色='切成幾份', 依=(數,) if d['值'] == '1/2' and 數 is not None else ())
     import 幾何寫行
-    return 幾何寫行._交代(筆)
+    return 幾何寫行.交代(筆)
 _塊 = '(?:piece|part|section|half|halve|slice|portion|triangle)s?'
 
 def 說一塊(字: str, 問句: str) -> bool:

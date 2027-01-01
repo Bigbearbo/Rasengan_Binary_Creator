@@ -3,8 +3,8 @@ import re
 import 英文拆接
 import 詞形
 import 題文正規
-_問 = re.compile("(?i)^what (?P<種>fraction|part|percent|percentage) of (?P<冠>the |his |her |their |its |all the |all |(?:the )?[A-Z]?[a-z]+'s )?(?P<原>original |starting |initial )?(?P<物>[a-z-]+) (?P<後>[^?]+)\\?$")
-_不拆 = re.compile('(?i)\\b(?:remaining|rest|other|each|every|total|than|more|not|next|same|and|or)\\b')
+_問 = re.compile("(?i)^what (?:decimal )?(?P<種>fraction|part|percent|percentage) of (?P<冠>the |his |her |their |its |all the |all |(?:the )?[A-Z]?[a-z]+'s )?(?P<原>original |starting |initial )?(?P<物>[a-z-]+) (?P<後>[^?]+)\\?$")
+_不拆 = re.compile('(?i)\\b(?:remaining|rest|other|each|every|total|than|more|next|same|and|or)\\b')
 
 def _裡面的(物: str, 冠: str, 身: str) -> tuple:
     if (m := re.search(f'(?i)\\b(?P<前>(?:an?|the|one|his|her|their|its) (?:[a-z]+ )?{物}) (?P<是>(?:is|was|has been|had been) )?(?:cut|divided|sliced|split) into (?P<數>\\d+|[a-z]+) (?:equal |identical |even |same-size )?(?P<片>[a-z]+)(?=[.,])', 身)):
@@ -25,6 +25,42 @@ def _好幾個(物: str, 問: str) -> bool:
     import 螺旋語 as 語
     return any((d['原字'].lower() == 物.split()[-1].lower() and d['單複'] == '多' for d in 語.取欄(接基本行.基本行(問), '詞')))
 
+def _是做的(字: str, 問: str) -> bool:
+    import 接基本行
+    import 螺旋語 as 語
+    return 詞形.動詞原形(字.lower()) in ('be', 'do', 'have') or 字.lower() in ('is', 'are', 'was', 'were') or any((d['原字'].lower() == 字.lower() for d in 語.取欄(接基本行.基本行(問), '動')))
+
+def _表上幾筆(行們: list, 物: str) -> list | None:
+    import 看表
+    幹 = lambda w: 詞形.幹(w) or w
+    帳 = 看表.指揮帳(行們)
+    叫 = lambda o: str(帳.提過[o].字 if o in 帳.提過 else o).replace('·', ' ').lower().split()
+    出 = []
+    for f in 帳.事實:
+        格 = {'量': (4, 5), '做量': (5, 6), '移轉': (5, 6)}.get(f[0])
+        if f[0] in ('升降', '變價', '目標', '比較'):
+            return None
+        if 格 and 幹(叫(f[格[0]])[-1]) == 幹(物.lower().split()[-1]) and (str(f[格[1]]) != 'x'):
+            出.append((' '.join([*叫(f[格[0]])[:-1], 幹(叫(f[格[0]])[-1])]), str(f[格[1]])))
+    return 出
+
+def 表上的那一份(行們: list, 問: str):
+    m = _問.match(問)
+    樣 = re.fullmatch('(?:is|are|was|were) ([a-z-]+)', m['後']) if m else None
+    數們 = [n for 名, n in _表上幾筆(行們, m['物']) or [] if 樣 and 名.split()[:-1] == [樣[1]]]
+    return int(數們[0]) if len(數們) == 1 and 數們[0].isdigit() else None
+
+def 表上的全部(行們: list, 問: str, 份: str=''):
+    m = _問.match(問)
+    們 = _表上幾筆(行們, m['物']) if m else None
+    if not 們:
+        return None
+    整 = [n for 名, n in 們 if ' ' not in 名]
+    整 = [n for i, n in enumerate(整) if not (len(整) > 1 and i and (n == 份))]
+    if len(整) != 1 or 整[0] == 份 or any((' ' in 名 and n != 份 for 名, n in 們)) or (not 整[0].isdigit()):
+        return None
+    return int(整[0])
+
 def _一路(身: str, 物: str) -> list:
     句們 = 題文正規.切句(身)
     return [f"{' '.join(句們[:k])} How many {物} are there now?" for k in range(1, len(句們) + 1)]
@@ -41,7 +77,7 @@ def 拆問(題: str) -> tuple:
     if not 身 or not m or _不拆.search(問):
         return ()
     物, 後 = (m['物'], m['後'])
-    if ' ' in 後 and re.search(f'(?i)\\b\\d+ {物} {後.split()[0]}\\b', 身):
+    if ' ' in 後 and (not _是做的(後.split()[0], 問)) and re.search(f'(?i)\\b\\d+ {物} {後.split()[0]}\\b', 身):
         物, 後 = (f'{物} {後.split()[0]}', 後.split(' ', 1)[1])
     倍 = 100 if m['種'].lower().startswith('percent') else 1
     if 物 == 'money':
@@ -80,6 +116,19 @@ def 拆問(題: str) -> tuple:
 _其餘那段 = re.compile(',? and (?:then )?[a-z]+ (?:the rest|the others|all the others|the other [a-z]+)(?: [a-z]+)?(?=\\.)')
 _一群人 = ('class', 'team', 'choir', 'club', 'band', 'group', 'crew', 'troop', 'squad', 'camp')
 _做的 = '(?:did|does|do) (?P<誰>(?:the |his |her |their )?[A-Za-z]+(?: [A-Z][a-z]+)?) (?P<動>[a-z]+)'
+
+def 切成幾塊(題: str):
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    *身, 問 = 題文正規.切句(題)
+    問的 = {d['原形'] for d in 語.取欄(接基本行.基本行(問), '詞')}
+    出 = []
+    for 行 in map(接基本行.基本行, 身):
+        詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+        幾 = {d['跟']: d['值'] for d in 語.取欄(行, '數') if d['怎麼跟'] == '幾個'}
+        出 += [(詞[r['號']]['原形'], int(幾[r['誰']])) for r in 語.取欄(行, '角') if r['角色'] == '帶' and r['依據'] == 'into' and (r['號'] in 詞) and (詞[r['號']]['單複'] == '單') and 幾.get(r['誰'], '').isdigit()]
+    return 出[0][1] if len(出) == 1 and 出[0][0] in 問的 and (出[0][1] > 1) else None
 
 def _說不清(身: str) -> bool:
     from 基本.查 import 用處的字
@@ -162,7 +211,7 @@ def 別的問法(題: str) -> tuple:
         return ()
     if (人們 := _幾種人(身, 物, 後)):
         return ([f'{原身} {人們[0]}'], [f'{身} {人們[1]}'], 倍)
-    if ' ' in 後 and re.search(f'(?i)\\b\\d+ (?:[a-z]+ )?{物} {後.split()[0]}\\b', 身):
+    if ' ' in 後 and (not _是做的(後.split()[0], 問)) and re.search(f'(?i)\\b\\d+ (?:[a-z]+ )?{物} {後.split()[0]}\\b', 身):
         物, 後 = (f'{物} {後.split()[0]}', 後.split(' ', 1)[1])
     if not _好幾個(物, 問):
         if not (換 := _裡面的(物, m['冠'] or '', 原身)):

@@ -92,7 +92,7 @@ def 照題(題: str) -> str:
     改主: dict = {}
     for i in range(len(句們)):
         for 名, 拿, 尾, 位, 幾, 樣 in sorted(_那種(行[i], 句們[i]), key=lambda x: -x[3]):
-            if 是形狀(名) or 是形狀(f'right {名}'):
+            if 是形狀(名) or 是形狀(f'right {名}') or 尺寸句.圖形是哪種(名):
                 continue
             說 = _怎麼說的(行[i], 句們[i], 名, min(位, *(a for a, _ in 拿)), 樣)
             在 = i
@@ -103,7 +103,7 @@ def 照題(題: str) -> str:
                 continue
             if not (說['主'] or 說['後'] or 說['前']):
                 continue
-            if any((_用(w, '說形狀') for w in 說['前'].lower().split())) and any((d['原形'] in 尺寸句.說尺寸的字('屬') for d in 語.取欄(行[-1], '詞'))):
+            if (any((_用(w, '說形狀') for w in 說['前'].lower().split())) or any((d['原形'] in ('edge', 'side', 'base', 'height') for d in 語.取欄(行[在], '詞')))) and any((d['原形'] in 尺寸句.說尺寸的字('屬') for d in 語.取欄(行[-1], '詞'))):
                 continue
             if any(((別 := _怎麼說的(行[k], 句們[k], 名, len(句們[k]), 樣)) and 別['主'] and (別['前'] != 說['前']) for k in range(在))):
                 if not _問的是它幾個(句們[-1], 名):

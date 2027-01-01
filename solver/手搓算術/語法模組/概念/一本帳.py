@@ -867,6 +867,8 @@ def 先換(題: str, 問一題) -> str:
     from 常識 import 結果
     if __import__('一次拿幾成').問別種樣子(題):
         return ''
+    if __import__('本來在那裡').後來才說的地方(題文正規.切句(題)[:-1], (題文正規.切句(題) or [''])[-1]):
+        return ''
     if 結果.在說(題) == '比賽':
         return ''
     if re.search('(?i)\\b(?:bring|brings|bringing|brought|raising|raised) (?:it|them|the [a-z]+|his [a-z]+|her [a-z]+|their [a-z]+)(?: [a-z]+)? (?:up |down )?to (?:a total of )?\\$?\\d', 題):

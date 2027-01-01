@@ -238,7 +238,9 @@ def _說名字的(文: str) -> list:
     return []
 
 def 每件的筆(文: str) -> list:
-    if (m := re.fullmatch(f"(?i){字式('每一個')} (?P<物>[a-z]+) {字式('一件要多少')} (?P<錢>{_錢}) to (?P<名>[a-z]+)|it {字式('一件要多少')} (?P<錢二>{_錢}) to (?P<名二>[a-z]+) (?:{字式('每一個')}|an?|one) (?P<物二>[a-z]+)", 文.strip().rstrip('. '))):
+    if (m := re.fullmatch(f"(?i){字式('每一個')} (?P<物>[a-z]+) {字式('一件要多少')} (?P<錢>{_錢}) to (?P<名>[a-z]+)|(?:it {字式('一件要多少')}|(?P<收的人>[a-z]+(?: [a-z]+){{0,2}}) {字式('開價的動作')}) (?P<錢二>{_錢}) to (?P<名二>[a-z]+) (?:{字式('每一個')}|an?|one) (?P<物二>[a-z]+)", 文.strip().rstrip('. '))):
+        if m['收的人'] and 用處的字('不是在說樣子的').intersection(m['收的人'].lower().split()):
+            return []
         return [(_單物(m['物'] or m['物二']), m['錢'] or m['錢二'], _叫什麼(m['名'] or m['名二']))]
     if (m := re.fullmatch(f"(?i)it {字式('一件要多少')} (?P<錢>{_錢}) to (?P<名>[a-z]+) (?:the|an) (?:entire |whole )?order|(?P<名二>[a-z]+ing) the (?:entire |whole )?order {字式('一件要多少')} (?P<錢二>{_錢})", 文.strip().rstrip('. '))):
         return [('整單', m['錢'] or m['錢二'], _叫什麼(m['名'] or m['名二']))]

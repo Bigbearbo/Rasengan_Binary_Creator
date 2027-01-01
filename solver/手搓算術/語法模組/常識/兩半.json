@@ -98,6 +98,18 @@
    "unfinished"
   ],
   [
+   "completed",
+   "unfinished"
+  ],
+  [
+   "completed",
+   "incomplete"
+  ],
+  [
+   "finished",
+   "incomplete"
+  ],
+  [
    "broken",
    "unbroken"
   ],
@@ -319,6 +331,18 @@
   [
    "survive",
    "die"
+  ],
+  [
+   "accept",
+   "reject"
+  ],
+  [
+   "pass",
+   "reject"
+  ],
+  [
+   "approve",
+   "reject"
   ]
  ],
  "換得過去說明": "會從這個變成那個的樣子，中間可以還有別的：3 個 clean 變 dirty，clean 就少 3、dirty 多 3。不能拿來推「不是這個就是那個」。顏色不用列，查詞網。（視窗opus7號 12-25，計劃 11）",

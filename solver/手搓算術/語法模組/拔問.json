@@ -305,6 +305,14 @@
    "How many {物} does each {人} get?"
   ],
   [
+   "^What (?:is|was) (?P<誰>(?:the|his|her|their) [a-z]+|[A-Z][a-z]+)'s (?:equal )?(?:share|part|portion)\\?$",
+   "How many {物} does {誰} get?"
+  ],
+  [
+   "^What (?:is|was) (?P<誰>(?:the|his|her|their) [a-z]+|[A-Z][a-z]+)'s (?:total )?(?:earnings|pay|wages?)\\?$",
+   "How much money does {誰} get?"
+  ],
+  [
    "^What amount(?: of money)? (?:remains|is left(?: over)?|is remaining)\\?$",
    "How much is left?"
   ],

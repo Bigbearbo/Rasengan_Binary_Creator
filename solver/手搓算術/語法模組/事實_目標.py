@@ -195,6 +195,8 @@ class 目標(一種):
         if 要[0] == '做量' and 要[6] == 'x' and 有快慢:
             return None
         import 事實_配
+        if 事實_配.乘過了(f, 要, 看):
+            return None
         if 事實_配.是做法(f, 要, 看):
             return None
         if 要[0] == '率' and ' of ' in 看.叫(f[4]) and 拿('率').問那一批(要, 看.叫(f[4]), 看):

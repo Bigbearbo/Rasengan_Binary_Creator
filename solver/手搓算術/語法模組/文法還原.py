@@ -315,6 +315,8 @@ _先放 = ('is', 'are', 'was', 'were', 'will', 'can', 'could', 'would', 'should'
 def _直問(問: str) -> str:
     if re.match('^how [a-z]+(?: [a-z-]+){0,4}? (?:does|did|do)\\b', 問) or (re.match(f"^how (?:many|much)(?: [a-z-]+){{0,3}}? (?:{'|'.join(_先放)}|remain|remains)\\b", 問) and (not re.match(f"^how [a-z]+(?: [a-z-]+){{0,3}}? {_問主} (?:{'|'.join(_先放)})\\b", 問))):
         return _大(問) + '?'
+    if re.match(f"^how many of (?:the|his|her|their|these|those) [a-z]+(?: [a-z]+)? (?:{'|'.join(_先放)}|do|does|did)\\b", 問):
+        return _大(問) + '?'
     if not (k := _間式.match(問)):
         return ''
     k, 字們 = (k.groupdict(), f"{k['主']} {k['副'] or ''}{k['動']}{k['尾']}".split())
@@ -333,14 +335,31 @@ def _直問(問: str) -> str:
     if 動 in ('has', 'have', 'had') and 次 and (次 not in ('left', 'remaining')) and ('分' in _形(次)):
         return f'{頭} {動} {主}{中}{尾}?'
     if 動 in ('has', 'have') or (形 & {'三', '原'} and '過' not in 形):
-        return f"{頭} {('do' if _複(主) else 'does')} {主}{中} {_原(動)}{尾}?"
+        return f"{頭} {('do' if _複(主) or 動 == 'have' else 'does')} {主}{中} {_原(動)}{尾}?"
     if '過' in 形 or 動 == 'had':
         return f'{頭} did {主}{中} {_原(動)}{尾}?'
+    return ''
+_數目的 = re.compile(f"(?i)^(?:what (?:is|was|will be)|give|count|{'|'.join(_表['間接問頭'])}) the (?:total |combined |overall )?number of (?P<餘>[a-z].*?)[.?]$")
+
+def _數目問(餘: str) -> str:
+    if (m := re.match('^(?P<物>[a-z][a-z -]*?(?: \\d+)?(?: to \\d+(?: inclusive)?)?),? (?:that|who|which) (?P<後>.+)$', 餘)):
+        主 = re.match(f'^{_問主} [a-z]+', m['後']) and (not re.match(f"^(?:{'|'.join(_先放)}|has|have|had|do|does|did|not)\\b", m['後']))
+        return _直問(f"how many {m['物']} {m['後']}") if 主 else f"How many {m['物']} {m['後']}?"
+    if (m := re.match('^(?P<物>[a-z][a-z -]*?) there (?P<是>are|were)(?P<後> .+)?$', 餘)):
+        return f"How many {m['物']} {m['是']} there{m['後'] or ''}?"
+    if (直 := _直問(f'how many {餘}')):
+        return 直
+    if (m := re.match('^(?P<樣>[a-z]+) ones$', 餘)):
+        return f"How many are {m['樣']}?"
+    if (m := re.match('^(?P<物>[a-z][a-z -]*?) (?:in all|in total|altogether)$', 餘)):
+        return f"How many {m['物']} are there in all?"
+    if (m := re.match('^(?P<物>[a-z][a-z -]*?) (?P<樣>left|remaining|needed|required)(?P<後> .+)?$', 餘)):
+        return f"How many {m['物']} are {m['樣'].replace('remaining', 'left')}{m['後'] or ''}?"
     return ''
 
 def _做間接問(句們: list[str]) -> list | None:
     m = _間.match(句們[-1])
-    新 = _直問(m['問'][:1].lower() + m['問'][1:]) if m else ''
+    新 = _直問(m['問'][:1].lower() + m['問'][1:]) if m else _數目問(m['餘']) if (m := _數目的.match(句們[-1])) else ''
     return [(len(句們) - 1, [新], '間接問')] if 新 else None
 _幾個的 = re.compile(f"(?i)^(?:(?:what (?:is|was)|give|{'|'.join(_表['間接問頭'])}) )?the (?:total )?number of (?P<名>[a-z][a-z -]*?)(?P<今> now)?[.?]$")
 
@@ -1076,15 +1095,20 @@ def 加薪(題: str) -> str:
 def 值幾個那麼多(題: str) -> str:
     import 單位換算
     import 文法部件
+    換過份量 = False
 
     def 換(m):
         if m['物'].lower() in ('dollars', 'dollar'):
             return f"${m['幾']} worth of {m['什麼']}"
         一個 = m['物'].rstrip('s')
-        return m[0] if 單位換算.單位(m['物']) or '時間' in 文法部件.型別(一個) or '錢' in 文法部件.型別(一個) else f"{m['幾']} {m['物']}"
+        nonlocal 換過份量
+        if 單位換算.單位(m['物']) or '時間' in 文法部件.型別(一個) or '錢' in 文法部件.型別(一個):
+            return m[0]
+        換過份量 = True
+        return f"{m['幾']} {m['物']}"
     新 = re.sub("\\b(?P<幾>\\d[\\d,.]*) (?P<物>[a-z]+s)['’] worth of (?P<什麼>(?:[a-z]+ (?:tools|supplies|goods|materials|items|equipment|products|wax|dough|clay|paint|paper|cloth|fabric|wood)\\b)|[a-z]+)", 換, 題)
-    if 新 == 題:
-        return 題
+    if not 換過份量:
+        return 新
     *前們, 問 = 題文正規.切句(新) or ['']
     問 = re.sub('^(?:What is the (?:total )?number of|How many) ([a-z]+) (?:that )?can be [a-z]+(?: (?:from|with|out of|using) [a-z ]+?)?(?: (?:altogether|in all|in total|together))?\\?$', 'How many \\1 are there in total?', 問)
     return ' '.join([*前們, 問])
@@ -1124,7 +1148,10 @@ def 幾分寫數字(題: str) -> str:
     子 = {w: n for w, n in 數詞.個.items() if 0 < n < 10}
     式 = f"\\b({'|'.join(子)})[ -]({'|'.join(sorted(數詞.分母字, key=len, reverse=True))})(?= of (?:the|his|her|its|their|them|it|these|those|an?)\\b)"
     題 = re.sub('(?<![\\d.$])0?\\.(\\d\\d?)(?= of (?:the|his|her|its|their|an?) )', lambda m: f"{int(m[1].ljust(2, '0'))}%", 題)
-    return re.sub(式, lambda m: f'{子[m[1].lower()]}/{數詞.分母字[m[2].lower()]}', 題, flags=re.I)
+    題 = re.sub(式, lambda m: f'{子[m[1].lower()]}/{數詞.分母字[m[2].lower()]}', 題, flags=re.I)
+    if re.search('(?i)\\b(?:coins?|dimes?|nickels?|penn(?:y|ies)|cents?|dollars?|money|change)\\b|\\$', 題):
+        return 題
+    return re.sub(f"(?i)(?<=[a-z] )(?<!\\band )({'|'.join(子)})[ -]({'|'.join(sorted((w for w in 數詞.分母字 if w.endswith('s')), key=len, reverse=True))})(?=\\.)", lambda m: f'{子[m[1].lower()]}/{數詞.分母字[m[2].lower()]} of them' if 子[m[1].lower()] < 數詞.分母字[m[2].lower()] and len(re.findall(f'(?i)\\b{m[2][:-1]}', 題)) == 1 else m[0], 題)
 
 def 找回來(題: str) -> str:
     import 題文正規
@@ -1291,9 +1318,19 @@ def 那幾個人(題: str) -> str:
 
 def 直接問(題: str) -> str:
     句們 = 題文正規.切句(題.strip())
-    if len(句們) < 2 or not (做 := _做間接問(句們)):
+    if not 句們 or not (做 := _做間接問(句們)):
         return 題
     return ' '.join([*句們[:-1], *做[0][1]])
+
+def 條件搬前面(題: str) -> str:
+    *身, 問 = 題文正規.切句(題.strip()) or ['']
+    m = re.match('^(?P<問>[^,?]+?),? if (?P<若>[^,?]+)\\?$', 問) or re.match('^If (?P<若>[^,?]+), (?P<問>how [^?]+)\\?$', 問)
+    if not m or not re.match('(?i)how many\\b', m['問']) or re.search('\\b(?:would|could|should|might|had|were to|any|only|even)\\b', f"{m['若']} {m['問']}") or (' if ' in m['問']) or (not re.search('\\d|\\b(?:one|half|a third|a quarter|all but|they all|twice|as many|the same number)\\b', m['若'])):
+        return 題
+    若 = m['若']
+    if re.match('(?:he|she|it|they)\\b', 若) and (名 := re.search('\\b(?:does|do|did|will|can) ([A-Z][a-z]+)\\b', m['問'])) and (名[1] not in ' '.join(身)):
+        若 = 名[1] + re.sub('^[a-z]+', '', 若)
+    return ' '.join([*身, _大(若) + '.', _大(m['問']) + '?'])
 
 def 最多幾個(題: str) -> str:
     if not 題.isascii() or not (句們 := 題文正規.切句(題.strip())):
@@ -1672,7 +1709,27 @@ def _做午前後(句們: list[str]) -> list | None:
     大 = lambda m, 小: 'In the ' + 小 if m[1].isupper() else 'in the ' + 小
     出 = [(i, [後.sub(lambda m: 大(m, 'afternoon'), 前.sub(lambda m: 大(m, 'morning'), s))], '午前後') for i, s in enumerate(句們) if 前.search(s) or 後.search(s)]
     return 出
-_做們 = (_做省名, _做倍形, _做午前後, _做共用尾, _做插話, _做黏句, _做已有, _做兩時, _做早上, _做比, _做連字號, _做間接問, _做同做, _做倒裝, _做各有, _做條件, _做帶著, _做整體, _做因為, _做放走, _做其餘, _做其中, _做先後)
+
+def _做同時分詞(句們: list[str]) -> list | None:
+    import 詞形
+    式 = re.compile(',?\\s+\\bwhile\\s+([a-z]{3,}ing)\\b')
+    for i, s in enumerate(句們):
+        if not (m := 式.search(s)):
+            continue
+        ing = m.group(1)
+        原 = 詞形.動詞原形(ing) or ''
+        if not 原 or 原 == ing:
+            continue
+        if 原.endswith(('s', 'sh', 'ch', 'x', 'z', 'o')):
+            單 = 原 + 'es'
+        elif 原.endswith('y') and len(原) > 1 and (原[-2] not in 'aeiou'):
+            單 = 原[:-1] + 'ies'
+        else:
+            單 = 原 + 's'
+        新 = s[:m.start()] + f' and {單}' + s[m.end():]
+        return [(i, [新], '同時分詞')]
+    return None
+_做們 = (_做同時分詞, _做省名, _做倍形, _做午前後, _做共用尾, _做插話, _做黏句, _做已有, _做兩時, _做早上, _做比, _做連字號, _做間接問, _做同做, _做倒裝, _做各有, _做條件, _做帶著, _做整體, _做因為, _做放走, _做其餘, _做其中, _做先後)
 
 def 還原(題: str) -> tuple[str, list[tuple[str, str, str]]]:
     if '\n' in 題.strip() or not re.search('\\d', 題):

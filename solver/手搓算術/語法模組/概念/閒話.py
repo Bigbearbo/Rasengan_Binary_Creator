@@ -380,6 +380,16 @@ def 又做一次沒說多少(題: str) -> dict:
             return {'因': 因, '說了算': 因, **({} if 一樣 else {'題目沒說': True})}
     return {}
 
+def _說喜歡哪種(句: str, 問底: list) -> bool:
+    import 接基本行
+    底 = 接基本行.基本行(句)
+    動, 修 = (語.取欄(底, '動'), 語.取欄(底, '修'))
+    主 = {r['誰'] for r in 語.取欄(底, '角') if r['角色'] == '主'}
+    if {v['原形'] for v in 動} != {'be'} or len(動) != 1 or (not any((r['號'] in 主 and r['修'].lower() in ('favorite', 'favourite') for r in 修))):
+        return False
+    說到 = {r['修'].lower() for r in 修} | {d['原形'] for d in 語.取欄(底, '詞') if d['號'] not in 主 and d['型別'] != '人'}
+    return not 說到 & ({r['修'].lower() for r in 語.取欄(問底, '修')} | {d['原形'] for d in 語.取欄(問底, '詞')})
+
 def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
     行們 = _變完說了(行們)
     詞 = {d['號']: d for d in 語.取欄(問底, '詞')}
@@ -409,4 +419,4 @@ def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
             return d['丟的']
     問類 = {動作類(v) for v in 問動}
     別件 = lambda 句: 問類 <= {'交出去', '用掉', '放'} and bool(問類) and ({動作類(v['原形']) for v in 語.取欄(接基本行.基本行(句), '動')} == {'拿到'})
-    return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and d['為什麼'] != 因沒再變 and (not 只是想知道(接基本行.基本行(d['丟的']))) and (not 沒做(d['丟的'])) and (not 一次拿幾成.都還在(d['丟的'], 問底)) and (not 別件(d['丟的'])) and (not 多少沒說.別人的事(d['丟的'], 問底, 描述)) and (not _只是說道(d['丟的'])) and (not _早就說過(d, 問的)) and (not _還沒說多大(d['丟的'], 行們, 問的, [*描述])) and (not _先說有哪幾種(d['丟的'], [*描述])) and (問的 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())})), '')
+    return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and d['為什麼'] != 因沒再變 and (not 只是想知道(接基本行.基本行(d['丟的']))) and (not 沒做(d['丟的'])) and (not _說喜歡哪種(d['丟的'], 問底)) and (not 一次拿幾成.都還在(d['丟的'], 問底)) and (not 別件(d['丟的'])) and (not 多少沒說.別人的事(d['丟的'], 問底, 描述)) and (not _只是說道(d['丟的'])) and (not _早就說過(d, 問的)) and (not _還沒說多大(d['丟的'], 行們, 問的, [*描述])) and (not _先說有哪幾種(d['丟的'], [*描述])) and (問的 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())})), '')

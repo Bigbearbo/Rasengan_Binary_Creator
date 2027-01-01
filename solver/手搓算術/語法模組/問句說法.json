@@ -324,7 +324,7 @@
   {
    "類": "群體合計",
    "名": "combined或total物數_具名或代詞",
-   "式": "^What (?:is|was) the (?:combined|total) number of (?P<x>[a-z-]+(?: [a-z-]+)?) (?:of (?P<ab>[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+)|(?:that )?(?P<g>they|[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+) (?:have|had|own|owned))(?: now| in total| altogether)?\\?$",
+   "式": "^What (?:is|was) the (?:combined number|total number|combined total) of (?P<x>[a-z-]+(?: [a-z-]+)?) (?:of (?P<ab>[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+)|(?:that )?(?P<g>they|[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+) (?:have|had|own|owned))(?: now| in total| altogether)?\\?$",
    "檢": "非錢",
    "範本": "How many {x} do {who} have in total?"
   },

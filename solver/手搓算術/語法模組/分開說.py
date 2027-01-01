@@ -2010,6 +2010,9 @@ def 那是幾多(題: str) -> str:
         if not m or not d or re.search('\\d', m['前']) or 別拆.search(m['前'] + m['物'] + m['尾']):
             出.append(s)
             continue
+        if d is m and '這次說的｜跟成本比｜' in __import__('概念.漲跌', fromlist=['讀']).讀(s):
+            出.append(s)
+            continue
         物 = m['物'].strip()
         形 = 物.split()[-1] if 物.split()[-1:] and 物.split()[-1] in ('old', 'long', 'tall', 'high', 'wide', 'deep', 'heavy', 'away') else ''
         if d['差']:

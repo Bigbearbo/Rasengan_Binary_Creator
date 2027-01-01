@@ -167,6 +167,25 @@ def _其中幾個的(f, 看) -> list:
     _記(看)['開'].add(f[1])
     return 出
 
+@__import__('functools').lru_cache(None)
+def 正好相反(甲: str, 乙: str) -> bool:
+    from 基本.共用 import 表 as 本
+    甲, 乙 = (甲.lower().replace(' ', ''), 乙.lower().replace(' ', ''))
+    return any((x in (f'non-{y}', f'non{y}', f'un{y}', f'not{y}') or [x, y] in 本()['正好相反的樣子'] for x, y in ((甲, 乙), (乙, 甲))))
+
+def 反過來那些(f, 看, 表) -> list:
+    底 = 看.叫(f[4]).lower()
+    字們 = {底.removesuffix(底.split()[-1]).strip(), *(w.lower().rpartition(' ')[0] for 格, _, w in 看.文們(f) if 格 == '底')} - {''}
+    出 = []
+    for g in 表:
+        if g[0] != '份' or not str(g[6]).isdigit() or (not any((正好相反(w, str(g[5])) for w in 字們))) or (not _同名(看.叫(g[4]).lower(), 底.split()[-1])):
+            continue
+        有 = [h for h in 表 if h[0] == '量' and h[4] == g[4] and str(h[5]).isdigit()]
+        if len(有) == 1 and int(有[0][5]) >= int(g[6]):
+            看.弄完了 = {*getattr(看, '弄完了', ()), g[1]}
+            出.append([*有[0][:4], f[4], str(int(有[0][5]) - int(g[6])), *有[0][6:]])
+    return 出 if len(出) == 1 else []
+
 def _是那群裡的(名: str, 群: str, 看) -> bool:
     import 補空格
     if 名 not in 看.提過 or 看.提過[群].類 not in ('人', '一群人') or 看.提過[名].類 != '人' or (not 看.叫(名)[:1].isupper()):
@@ -454,8 +473,10 @@ class 率(一種):
         有們 = [g for g in 表 if g[0] in ('量', '移轉') and _數得(名(說(g)[0]), 名(底))]
         問的 = {g[1] for g in getattr(看, '同問', ())}
         有們 = [g for g in 有們 if g[1] not in 問的] or 有們
+        其餘的 = 反過來那些(f, 看, 表)
+        有們 = 其餘的 or 有們
         寫的 = lambda g, 哪格: {w for 格, _, 字 in 看.文們(g) if 格 == 哪格 for w in 字.lower().split()}
-        if 看.提過[物].類 in _裡面 and (樣 := (寫的(f, '底') & {'full', 'empty'})) and any((not 樣 & 寫的(g, '物') for g in 有們)):
+        if not 其餘的 and 看.提過[物].類 in _裡面 and (樣 := (寫的(f, '底') & {'full', 'empty'})) and any((not 樣 & 寫的(g, '物') for g in 有們)):
             raise 分不清(f"說的是 {'、'.join(樣)} 的 {名(底)} 才有 {每} 個，那樣的有幾個沒說")
         if not 有們:
             有們 = [g for g in (*getattr(看, '出', ()), *getattr(看, '還沒', ())) if g[0] in ('量', '移轉') and '裡' in g[1] and ('起' not in g[1]) and _數得(名(說(g)[0]), 名(底))]
@@ -1645,6 +1666,8 @@ class 率(一種):
                 return (f"{幾} * ({拿('價比')._價們(看, [要[4]])[要[4]][0]})", '')
         if (幾層 := self._裡面每層裝得下(要, 看)) is not None:
             return 幾層
+        if (幾 := __import__('事實_容量').撐得住幾個(要, 看)):
+            return (幾, '')
         因 = f'{看.叫(要[4])} 的 {看.叫(要[5])}：表上沒有這個率'
         return (None, 缺一格.價錢(因, 看.叫(要[4]), 看.叫(要[5])) if 看.提過[要[5]].類 == '錢' else 因)
 

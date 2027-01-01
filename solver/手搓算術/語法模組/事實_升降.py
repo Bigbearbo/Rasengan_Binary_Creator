@@ -114,7 +114,7 @@ class _格:
 def _是格(f, 看) -> bool:
     if f[0] == '量值' and f[5] == '各個':
         return False
-    return f[0] in ('量值', '升降', '尺寸') or (f[0] == '量' and (not 性質(f)) and (_哪類(看.叫(f[4])) == '重量') and (' of ' not in 看.叫(f[4])))
+    return f[0] in ('量值', '升降', '尺寸') or (f[0] == '量' and (not 性質(f)) and (看.叫(f[4]) is not None) and (_哪類(看.叫(f[4])) == '重量') and (' of ' not in 看.叫(f[4])))
 
 def _債帳進帳(f, 看):
     if f[0] != '移轉' or f[3] != '外' or f[4] == '外' or ('x' in map(str, f)):

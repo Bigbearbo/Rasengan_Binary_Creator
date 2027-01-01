@@ -90,6 +90,11 @@ def 收短(問句: str) -> str:
     if re.search('(?i)\\bsurface area\\b', 問句):
         問句 = re.sub('(?i),? (?:including|counting) (?:both )?(?:the |its )?(?:bottom and (?:the )?top|top and (?:the )?bottom|(?:top|bottom)|all (?:six |6 )?(?:faces|sides))(?=\\s*[?.]$)', '', 問句)
     問句 = re.sub('(?i)\\b(how many [a-z]+ of [a-z]+ (?:are|is|were|was)) (?:not used|unused|not needed)(?=\\s*\\?)', '\\1 left', 問句)
+    問句 = re.sub('(?i)^(how many (?:square )?tiles) cover (it|the [a-z]+)\\?$', '\\1 are needed to cover \\2?', 問句)
+    問句 = re.sub('(?i)\\b(?:exterior|outer|outside) (?=surface area\\b)', '', 問句)
+    問句 = re.sub('(?i)\\btotal face area\\b', 'total area', re.sub('(?i)(?<=s) (?:laid|placed) (?:down )?(?:without|with no) (?:any )?(?:gaps?|overlaps?)(?: or (?:gaps?|overlaps?))?(?=\\?)', '', 問句))
+    問句 = re.sub('(?i)^(how many [a-z]+ of [a-z]+) (?:cover|go along|go around|run along) (?:all )?(?:four|the four|its four|the) (?:edges|sides)\\?$', '\\1 are needed to go around it?', 問句)
+    問句 = re.sub('(?i)\\bthe sum of the (area|perimeter)s of ', 'the total \\1 of ', 問句)
     問句 = re.sub('(?i)^How long is each side of (the square)\\?$', 'What is the length of one side of \\1?', 問句)
     問句 = re.sub('(?i)^What is the length of each side\\?$', 'How long is each side?', 問句)
     問句 = re.sub('(?i)\\b(area|perimeter) (in (?:square )?[a-z]+) of (?:(\\d+) of (?:these|those)|(\\d+) (such|identical)) ([a-z]+(?: [a-z]+)?)(?=\\s*\\?)', lambda m: f"{m[1]} of {m[3] or m[4]} {m[5] or 'such'} {m[6]} {m[2]}", 問句)

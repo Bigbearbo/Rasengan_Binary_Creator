@@ -2597,6 +2597,19 @@
    ],
    "例": "Ben runs twice around its edge.＝(繞 … \"Ben\" runs 空1 2)：繞著什麼走幾圈；一圈多長去「尺寸」算（視窗opus8號 12-26）"
   },
+  "補到": {
+   "包": "核心",
+   "起": 6,
+   "參": [
+    "動的",
+    "向",
+    "看的",
+    "幾成",
+    "整個",
+    "幾個"
+   ],
+   "例": "x red chips must be added so that red chips make up half of the bag.＝(補到 … \"red chips\" 加 \"red chips\" 1/2 \"bag\" x)：加進（拿掉）幾個，某一種就佔全部的幾分之幾；說的是要做到的樣子，不進帳（視窗opus5號 01-01）"
+  },
   "沿邊": {
    "包": "核心",
    "起": 6,

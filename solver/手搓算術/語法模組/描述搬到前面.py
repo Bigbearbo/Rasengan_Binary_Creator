@@ -211,8 +211,11 @@ def 照題(題):
     return ' '.join([*身們, *述們, 問]) if 問 else 題
 _剩幾個 = re.compile(f",? (?:leaving|which leaves) (?:[A-Za-z]+(?: [a-z]+)? with )?how many (?P<物>[a-z-]+(?: [a-z-]+){{0,3}}?)(?: (?:{字式('剩下來')}))?(?: for [a-z ]+)?(?P<做> (?:in|on|inside) [^,?]+)?\\?$")
 _逗號接問 = re.compile('^(?P<說>[A-Z\\d][^?]*?)[,;] (?P<接>so |and |then )?(?P<問>(?:after [^,?]+, )?(?:how (?:many|much)|(?<=so )what)\\b[^?]*\\?)$')
+_插著說 = re.compile('^(?P<誰>(?P<冠>An?|The) (?P<名>[a-z]+(?: [a-z]+)?)), (?:which|that|who) (?P<甲>[^,?]+?)(?: and whose (?P<乙>[^,?]+))?, (?P<問>[a-z]+ (?:what|how (?:many|much)) [^,?]+\\?)$')
 
 def _逗號問(問: str) -> list:
+    if (插 := _插著說.match(問)):
+        return [f"{插['誰']} {插['甲']}.", *([f"Its {插['乙']}."] if 插['乙'] else []), f"The {插['名']} {插['問']}"]
     問 = _剩幾個.sub(lambda m: f", so how many {m['物']} are {min(用處的字('剩下來'))}{m['做'] or ''}?", 問)
     if not (m := _逗號接問.match(問)) or (not _有數(m['說']) and m['接'] != 'so ') or re.match('(?i)(?:if|when|after|once|suppose|assuming|given)\\b', m['說']):
         return [問]
@@ -276,6 +279,10 @@ def 圓周率放前面(全們: list) -> tuple:
         新[-1] = 新[-1].rstrip('.?') + '?'
     return (新, [f'Use {值們.pop()} for pi.'])
 _此刻 = '(?:right now|at the moment|at present|at this (?:point|time|moment)|as of (?:now|this moment|today))'
+
+def 有幾個是那樣(題: str) -> str:
+    from 基本.查 import 字式
+    return re.sub(f"(?:(?<=^)|(?<=[.!?] ))What (?:is|was) the (?:total )?number of ((?:[a-z]+ )?[a-z]+) (?:that|who|which) (?=(?!(?:{字式('每一個')})\\b)[a-z]+ [^?]*\\?$)", 'How many \\1 ', 題)
 
 def 說的是現在(題: str) -> str:
     import 拔問
@@ -741,4 +748,6 @@ def 隊名說短(題: str) -> str:
     return 題
 
 def 現在就是現在(題: str) -> str:
+    時 = '|'.join(單位換算.時間單位())
+    題 = re.sub(f'\\b(for|over|during|across) (?:a|an|one|the) (\\d+)-({時}) (?:week|workweek|school week|month|year|trip|course|shift|class|session|period|camp|tour|sale|festival|project|event|semester|term|season)\\b', '\\1 \\2 \\3s', 題, flags=re.I)
     return 題.replace('Right now, ', 'Now ').replace('Right now ', 'Now ')

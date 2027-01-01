@@ -499,6 +499,8 @@ def 沒說多少的進出(q, 問, 表, r) -> str:
         m = re.search(f"(?i)(?<!as )\\b{_或('不知多少')}(?: of (?:them|these|those|it|(?:the|his|her|their) ([a-z]+))| (?:more )?([a-z]+))", s)
         名 = m and (m[1] or m[2])
         if m and (not 名 or (物 and _同種(名, 物))) and (每句出事實._句向(s) or re.search(f"(?i)\\b{_或('離開')}\\b|\\b{_或('進來')}\\b", s)) and (not re.search(f"(?i)\\b{_或('沒發生')}\\b", s)):
+            if __import__('概念.多少沒說', fromlist=['在自己人中間']).在自己人中間(身, 問, s):
+                continue
             return f"「{s[:60]}」沒說幾個（原答 {r.get('答')}）：{問[:80]}"
     return ''
 _份字 = {'half': F(1, 2), 'a third': F(1, 3), 'one third': F(1, 3), 'a quarter': F(1, 4), 'one quarter': F(1, 4)}

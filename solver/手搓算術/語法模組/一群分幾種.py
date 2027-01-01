@@ -154,6 +154,8 @@ def 先換(題: str, 問一題) -> str:
     import 題文正規
     if re.search('(?i)(?:%|\\bpercent|\\d/\\d+|\\bhalf|\\b(?:third|quarter|fourth|fifth)s?) of the (?:other|others|remaining|rest|non-?[a-z]+)\\b', 題):
         return ''
+    if re.search('(?i)\\b([a-z]{2,}?)(?:e?s),? with [^.]* (?:in|on|at|inside) (?:each|every) \\1\\b|\\b\\d+ ([a-z]{2,}?)(?:e?s)\\. Each \\2 (?:has|holds|contains)\\b', 題):
+        return ''
     from 比例的說法 import _寫成數字
     import 走不同方向
     import 單位換算

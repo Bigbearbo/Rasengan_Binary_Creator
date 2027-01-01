@@ -23,18 +23,32 @@ def 照題(題: str) -> str:
         群 = 字表()['沒有名字的叫']['他們']
         return 代(題[:首.start()]) + (群 if 首[0][0] == 'W' else 群[0].lower() + 群[1:]) + 代(題[首.end():])
     頭 = re.match('[A-Za-z]+', 題)
-    if 頭 and 頭[0] != 'They' and (not 表.get(頭[0].lower(), {}).get('性別')) and (先 := next((m for m in re.finditer('[A-Za-z]+', 題) if 表.get(m[0].lower(), {}).get('性別')), None)) and (先[0] in ('he', 'she')):
+    if 頭 and 頭[0] != 'They' and (not 表.get(頭[0].lower(), {}).get('性別')) and (先 := next((m for m in re.finditer('[A-Za-z]+', 題) if 表.get(m[0].lower(), {}).get('性別')), None)) and (先[0] in ('he', 'she') or (先[0] in ('He', 'She') and (not _前面有活的(題[:先.start()])))):
         頭 = 先
     性 = 表.get(頭[0].lower(), {}).get('性別') if 頭 else None
     們 = bool(頭) and 頭[0] == 'They'
     if not (性 or 們) or (們 and re.search('(?i)\\b(?:he|she|his|her|him|we|us|our)\\b', 題)) or (not 們 and any((d.get('性別', 性) != 性 for w in re.findall('[a-z]+', 題.lower()) if (d := 表.get(w)) and '人' in d.get('類', ())))):
         return 題
     叫 = 字表()['沒有名字的叫']['他們' if 們 else 性]
+    import 句子成分
+    主人們 = {m[1] for m in re.finditer("\\b([A-Z][a-z]+)'s\\b", 題[:頭.start()]) if 句子成分.是人名(m[1])}
+    if len(主人們) == 1 and (not 們) and (not _前面有活的(題[:頭.start()])):
+        叫 = min(主人們)
+        return 題[:頭.start()] + 叫 + ("'s" if 頭[0] in ('His', 'Her') else '') + 題[頭.end():]
     if 們 and _有別的人(題) or (not 們 and (_前面有人(題, 頭.start()) or _問到名字(題) or re.search(f'\\b{叫}\\b', 題))):
         return 題
     的 = "'s" * (頭[0] in ('His', 'Her'))
     前 = re.sub('((?:^|[.?!] )[A-Z][a-z]+) $', '\\1, ', 題[:頭.start()])
     return 前 + 叫 + 的 + 題[頭.end():]
+
+def _前面有活的(前文: str) -> bool:
+    import 基本
+    for 句 in 題文正規.切句(前文):
+        行 = 基本.讀(句)
+        做的 = {r['誰'] for r in 語.取欄(行, '角') if r['角色'] == '主'}
+        if any((d['位'] and (not 句[int(d['位']) + len(d['原字']):].startswith("'s")) and (d['型別'] in ('人', '一群人', '動物') or (d['型別'] == '不明' and d['號'] in 做的)) for d in 語.取欄(行, '詞'))):
+            return True
+    return False
 
 def _前面有人(題: str, 到: int) -> bool:
     import 基本

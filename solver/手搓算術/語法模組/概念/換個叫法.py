@@ -79,7 +79,8 @@ def 都是那一種(行們: list, 問行們: list) -> list:
 
 def 收在那裡的(行們: list, 問行們: list) -> list:
     from 看表 import 事實們, 指揮帳
-    填 = 指揮帳([*行們, *問行們]).填
+    帳 = 指揮帳([*行們, *問行們])
+    填 = 帳.填
     問 = [f for f in 事實們(問行們) if f[0] == '量' and 'x' in f]
     有 = [f for f in 事實們(行們) if f[0] == '量']
     收 = {d['代號'] for d in 語.取欄(行們, '歸') if d['哪種'] in ('收在', '在哪')}
@@ -89,7 +90,7 @@ def 收在那裡的(行們: list, 問行們: list) -> list:
     換 = {}
     for h in 填.get(問[0][3], 問[0][3]).split('+'):
         們 = [f for f in 有 if f[4] == 問[0][4] and f'{h}=' in 裡.get(f[1].split('.')[0], '')]
-        if any((f[3] == h for f in 有)) or len(們) != 1 or 們[0][1] in 換:
+        if any((f[3] == h for f in 有)) or len(們) != 1 or 們[0][1] in 換 or (帳.提過[們[0][3]].類 == '人') if 們 and 們[0][3] in 帳.提過 else True:
             return 行們
         換[們[0][1]] = (們[0][3], h)
     return [y.replace(f' {換[k][0]} ', f' {換[k][1]} ', 1) if y.startswith('(量 ') and (k := y.split()[1]) in 換 else y for y in 行們]

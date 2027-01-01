@@ -10,7 +10,7 @@ from .試算_連乘 import 不乘, 切成
 _小 = {'small', 'smaller', 'little'}
 _大 = {'large', 'larger', 'big', 'bigger', 'original'}
 _拼成 = {'form', 'make', 'build', 'create', 'cover'}
-_合 = {'total', 'sum', 'combined'}
+_合 = 用處的字('說加起來')
 
 class _句:
 

@@ -6,6 +6,7 @@ from fractions import Fraction as F
 import 事實_容量
 import 螺旋語 as 語
 from 事實種類 import 一種, 分不清, 性質, 拿, 登記, 缺一格, 題目沒說
+from 基本.換寫 import 單複同形的
 from 基本.查 import 字的用處
 from 常識.兩半 import 另一半, 成敗相反, 還有別種
 
@@ -114,7 +115,7 @@ class 份(一種):
             主, 物 = (帳.填.get(上[3], 上[3]), 帳.填.get(上[4], 上[4]))
             return self.哪一群(上, 帳, 看) or ((主, 物, 上[1]) if 主 in {*帳.提過, '那裡'} and 物 in 帳.提過 else None)
         else:
-            同 = [x for x in 量們 if x[1] in 帳.提過 and 帳.提過[x[1]].多]
+            同 = [x for x in 量們 if x[1] in 帳.提過 and (帳.提過[x[1]].多 or (單複同形的(帳.提過[x[1]].字.split()[-1]) and (not any((g[1] == x[2] and g[5:6] == ['1'] for g in 前)))))]
             是 = next((o for o, d in 帳.提過.items() if _單(d.字.lower()) == _單(str(f[5]).lower())), None) if _餘(線[物]) and 看 is not None else None
             if 是 and len((大 := [x for x in 同 if x[1] != 是 and 看.算是(x[1], 是)])) == 1:
                 同 = 大
@@ -238,7 +239,9 @@ class 份(一種):
         import 事實_率
         if any((g[1] == f'{f[1]}裡空' for g in 看.出 or ())):
             return None
-        if (f[5].lower() in 占位讀者._表['空的'] or 看.原形(f[5].lower()) in 事實_率._倒空字()) and any((g[0] == '率' and f[4] in g[3:5] for g in 看.帳.事實)) and (not any((o == f[4] for _, o in 看.帳格(要)))):
+        幾個 = [int(g[5]) for g in (看.換(h, 看.帳.填) for h in 看.帳.事實) if g[0] == '量' and g[4] == f[4] and str(g[5]).isdigit()]
+        其餘扣過 = str(f[6]).isdigit() and len(幾個) > 1 and (max(幾個) - int(f[6]) in 幾個)
+        if not 其餘扣過 and (f[5].lower() in 占位讀者._表['空的'] or 看.原形(f[5].lower()) in 事實_率._倒空字()) and any((g[0] == '率' and f[4] in g[3:5] for g in 看.帳.事實)) and (not any((o == f[4] for _, o in 看.帳格(要)))):
             return f'{看.叫(f[4])} 有 {f[6]} 個是 {f[5]} 的，裡面的還不會扣'
         主們 = {看.換(g[3], 看.帳.填) for g in 看.帳.事實 if g[0] == '量' and g[1] != 要[1] and (g[3] != '外')}
         if 要[0] == '量' and f[5].lower() in 集合讀者.字表()['壞了的'] and any((g[0] == '率' and (f[4] == g[4] and 要[4] == g[5] or (f[4] == g[5] == 要[4] and len(主們) > 1 and (看.換(要[3], 看.帳.填) in 主們))) for g in 看.帳.事實)):
@@ -990,16 +993,21 @@ def _反面(找, 條: str, 主: str, 物: str, 提過: dict, 種們=()) -> bool:
 def _說是剩下的(f, 看) -> bool:
     return f[1] in 看.源們 and any((格 == '物' and re.match('(?i)(?:the )?(?:rest|remaining|remainder|others?)\\b', w) for 格, _, w in 看.文們(f)))
 
-def _剩下的幾成(份們: list, 看) -> list:
-    出, 用掉 = ([], F(0))
+def _剩下的幾成(份們: list, 看, 全=None) -> list:
+    出, 用掉, 用幾個 = ([], F(0), F(0))
     for f in 份們:
         值 = str(f[6])
         成 = F(值) if re.fullmatch('\\d+/\\d+', 值) else None
         if 成 is not None and _說是剩下的(f, 看):
-            if 用掉 is None or not 出:
+            if 用掉 is None and 用幾個 is not None and 出 and ((幾 := (成 * (全 - 用幾個))).denominator == 1) and (幾 >= 0) and (全 >= 用幾個):
+                f, 成 = ([*f[:6], str(幾), *f[7:]], None)
+                值 = str(幾)
+            elif 用掉 is None or not 出:
                 raise 分不清(f'剩下的 {值} 是幾個的 {值}，還不會算')
-            成 *= 1 - 用掉
-            f = [*f[:6], f'{成.numerator}/{成.denominator}', *f[7:]]
+            else:
+                成 *= 1 - 用掉
+                f = [*f[:6], f'{成.numerator}/{成.denominator}', *f[7:]]
+        用幾個 = None if 全 is None or 用幾個 is None or (成 is None and (not 值.isdigit())) else 用幾個 + (F(值) if 成 is None else 成 * 全)
         用掉 = 用掉 + 成 if 用掉 is not None and 成 is not None else None
         出.append(f)
     return 出
@@ -1061,7 +1069,8 @@ def _一群(事們, 找, 看, 主, 物, 份):
     from 看表 import 提
     from 集合讀者 import 字表
     提過 = 看.提過
-    份 = _剩下的幾成(份, 看)
+    整數 = [f[5] for f in 事們 if f[0] == '量' and (f[3], f[4]) == (主, 物) and str(f[5]).isdigit()]
+    份 = _剩下的幾成(份, 看, F(整數[0]) if len(整數) == 1 else None)
     名 = 提過[物].字 if 物 in 提過 else 物
     整 = [f for f in 事們 if f[0] == '量' and (f[3], f[4]) == (主, 物)]
     if not 整 and (合 := 幾種合起來([f for f in 事們 if f[0] == '量'], 物, 看.帳, 看)) and (合[0] == 主):

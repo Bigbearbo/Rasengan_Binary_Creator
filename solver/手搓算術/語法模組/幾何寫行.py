@@ -242,6 +242,7 @@ def _交代(筆):
         if d.字 == 'one' and d.位 not in 格 and 筆.句[:d.位].endswith(' of '):
             筆.用到('隨便一個', d.位, d.位 + 3)
     return 筆.行們
+交代 = _交代
 
 def _通用(句) -> list:
     if (行們 := (形狀的邊.讀(句) or 尺寸相比.讀(句) or 東西多大.讀(句))):
@@ -436,7 +437,7 @@ def _邊變幾倍(句: str) -> list[str]:
     數 = next((d for d in 筆.數 if d.位 == int(寫['位'])), None)
     誰 = 格(塊) if 塊 else 筆.空('東西')
     for 種 in 格們:
-        筆.寫('尺寸', 誰, 種 + '變', '沒寫', 數 or str(倍), 角色='尺寸', 依=(*(() if 數 else (格(寫),)), *(d for d in 筆.數 if d.字.lower() in ('both', 'all'))))
+        筆.寫('尺寸', 誰, 種 + '變', '沒寫', 數 or str(倍), 角色='尺寸', 依=(*(() if 數 else (格(寫),)), *(d for d in 筆.數 if d.字.lower() in {'both', *查.用處的字('全部'), *查.用處的字('每一個')})))
     return _交代(筆)
 
 def _稜架(句: str) -> list[str]:
@@ -553,14 +554,15 @@ def _折成形狀(句: str) -> list[str]:
     if not (得 := 折成形狀.看(接基本行.基本行(句))):
         return []
     筆 = 一句(句, '幾何量')
-    料, 形, 長 = 得
+    料, 形, 長, 幾個 = 得
     料 = 筆.空('東西') if not 料 else 筆.名(int(料['位']), int(料['位']) + len(料['原字'])) if '原形' in 料 else 筆.空('東西', int(料['位']), 料['原字'])
     形 = 筆.名(int(形['位']), int(形['位']) + len(形['原字']))
     數 = next((d for d in 筆.數 if d.位 == int(長[0]['位']))) if 長 else None
     if 長:
         單 = 筆.名(int(長[1]['位']), int(長[1]['位']) + len(長[1]['原字']))
         筆.寫('尺寸', 料, '長', 單.字, 數, 角色='尺寸', 依=(單,))
-    筆.寫('圍', 料, 形, 角色='圍起來', 依=tuple((d for d in 筆.數 if d is not 數)))
+    for _ in range(int(幾個['值']) if isinstance(幾個, dict) else 1):
+        筆.寫('圍', 料, 形, 角色={'每': '一個一個圍', '盡量': '圍到不夠'}.get(幾個 if isinstance(幾個, str) else '', '圍起來'), 依=tuple((d for d in 筆.數 if d is not 數)))
     return _交代(筆)
 
 def 讀(句: str) -> list[str]:

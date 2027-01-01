@@ -73,6 +73,8 @@ def _沒說的一批(句們: list, 們: list, 空: list) -> str:
             continue
         if 種 == '一些' and m['of'] and re.search('\\band [A-Z]', 問):
             continue
+        if 種 == '一些' and __import__('概念.多少沒說', fromlist=['在自己人中間']).在自己人中間([*句們[:-1]], 句們[-1], 句們[i]):
+            continue
         每 = re.match('(?i)[^,.;<]*?\\b(?:each|every)\\b[^,.;<]*?<(\\d+)>|(?i:[^,.;<]*?) with <(\\d+)> [a-z ]+? (?:in|on|to) each', 空[i][迄 - 1:]) if 種 == '一些' else None
         if 每 and _末(們[int(每[1] or 每[2])].名) == 物 and (名 != 物):
             return f'{原}：幾個沒說'

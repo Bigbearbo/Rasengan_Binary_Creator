@@ -6,6 +6,19 @@ from contextvars import ContextVar
 import 載入
 表們 = ('常識/打怪.json',)
 _開的: ContextVar[frozenset] = ContextVar('開的模式', default=frozenset())
+_舊版: ContextVar = ContextVar('舊版讀法', default=None)
+
+def 用舊版() -> bool:
+    import os
+    return _舊版.get() if _舊版.get() is not None else os.environ.get('舊版讀法', '0') == '1'
+
+@contextmanager
+def 舊版(要: bool):
+    記 = _舊版.set(bool(要))
+    try:
+        yield
+    finally:
+        _舊版.reset(記)
 
 def 開了哪些() -> frozenset:
     return _開的.get()

@@ -271,19 +271,22 @@ def _他的盒子裡也有(要, 看) -> list:
     import 文法部件
     import 是誰的
     人, 物 = (要[3], 要[4])
-    if '合計' not in 看.問法 or 人 not in 看.提過 or 物 not in 看.提過 or 看.哪天(要):
+    if 人 not in 看.提過 or 物 not in 看.提過 or 看.哪天(要):
         return []
     表 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
     算 = lambda o: o == 物 or (o in 看.提過 and 是誰的.算在裡面(o, 物, 看.提過))
     有 = [g for g in 表 if g[0] == '量' and 算(g[4]) and (g[5] != 'x')]
     是人 = 看.提過[人].類 == '人'
+    if '合計' not in 看.問法 and (是人 or 物 in {g[4] for g in 有} or len({g[4] for g in 有}) < 2):
+        return []
     歸 = {d['代號'] for d in 語.取欄(看.帳.行們, '歸') if d['哪種'] == '誰的' and d['值'].lower() == (看.叫(人).lower() if 是人 else '代詞 its')}
     if not 是人 and {g[3] for g in 有} - 歸 != {人}:
         return []
     收著 = lambda h: not 是人 or 看.提過[h].類 == '容器' or (看.提過[h].類 in ('物品', '家具') and (not {'地方', '地點', '建築', '組織', '人', '一群人', '動物'} & {*文法部件.型別(看.叫(h).split()[-1].lower())}))
     if any((g[0] == '比較' and g[3] in 歸 and (g[4] == 人) and (g[5] == 物) and 收著(g[3]) for g in 表)):
         raise 分不清(題目沒說(f'{看.叫(人)} 的盒子裡是又有幾個，還是比他多幾個'))
-    if len([g for g in 有 if g[3] == 人]) != 1 or any((g[0] not in ('量', '目標') and any(map(算, g[3:])) for g in 表 if all((isinstance(x, str) for x in g[3:])))):
+    自己 = [g[4] for g in 有 if g[3] == 人]
+    if not 自己 or (len(自己) > 1 and (物 in 自己 or len({*自己}) != len(自己))) or any((g[0] not in ('量', '目標') and any(map(算, g[3:])) for g in 表 if all((isinstance(x, str) for x in g[3:])))):
         return []
     return list(dict.fromkeys((g[3] for g in 有 if g[3] in 歸 and g[3] in 看.提過 and 收著(g[3]))))
 
