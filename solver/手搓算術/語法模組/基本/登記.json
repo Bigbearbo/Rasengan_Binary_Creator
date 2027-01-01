@@ -2159,6 +2159,23 @@
    "unused",
    "uneaten"
   ],
+  "做工拿到錢的動作": [
+   "earn",
+   "make",
+   "pay",
+   "receive",
+   "get",
+   "collect"
+  ],
+  "工錢的名字": [
+   "pay",
+   "wage",
+   "rate",
+   "salary",
+   "earnings",
+   "earning",
+   "income"
+  ],
   "又做一次": [
    "again",
    "又",
@@ -2357,6 +2374,26 @@
   "on",
   "at",
   "inside"
+ ],
+ "開場的介詞": [
+  "in",
+  "at",
+  "on",
+  "inside",
+  "near",
+  "during",
+  "before",
+  "after",
+  "by",
+  "behind",
+  "under",
+  "outside",
+  "beside",
+  "along",
+  "throughout",
+  "around",
+  "across",
+  "within"
  ],
  "在的介詞": [
   "between",

@@ -178,6 +178,13 @@ def _省了什麼(句: str, 底: str) -> str:
         句 = f'{句[:尾]} {底}{句[尾:]}'
     return 句
 
+def _最後那個不一定滿(底們: list, 底: str) -> bool:
+    import 螺旋語 as 語
+    from 基本.查 import 字的用處
+    名 = lambda 行: {d['號'] for d in 語.取欄(行, '詞') if d['原形'] == 底}
+    問最後 = any(('最後那幾段' in 字的用處(m['修'].lower()) for m in 語.取欄(底們[-1], '修') if m['號'] in 名(底們[-1])))
+    return 問最後 and (not any((n['跟'] in 名(行) and n['值'].isdigit() and (n['值'] != '1') for 行 in 底們 for n in 語.取欄(行, '數'))))
+
 def 第幾個也是(題: str) -> str:
     import 接基本行
     import 題文正規
@@ -199,6 +206,8 @@ def 第幾個也是(題: str) -> str:
     底 = d['底']
     後 = [_省了什麼(x, 底) for x in 句們[k + 1:]]
     點 = []
+    if _最後那個不一定滿(底們, 底):
+        return 題
     if any((re.search(f'(?i)\\b(?:one|other|another|each|every) {底}\\b|\\bthe others?\\b', x) for x in 後)):
         return 題
     for x in 後:
@@ -231,7 +240,7 @@ def 問其中一個(題: str) -> str:
     if 接基本行.中文題(題):
         return 題
     *前們, 問 = 題文正規.切句(題)
-    if not __import__('概念.照規律', fromlist=['說一步']).說一步(' '.join(前們)) and (點 := re.search('(?i)\\bthe (?:first|second|third|fourth|last) ([a-z]+)(?=\\?| (?:now|left))', 問)) and (not re.search(f'(?i)\\b{點[0][4:]}\\b', ' '.join(前們))) and re.search(f'(?i)\\beach {點[1]}\\b', 前們[-1] if 前們 else ''):
+    if not _最後那個不一定滿([接基本行.基本行(x) for x in (*前們, 問)], (re.search('(?i)\\bthe (?:first|second|third|fourth|last) ([a-z]+)', 問) or [0, ''])[1]) and (not __import__('概念.照規律', fromlist=['說一步']).說一步(' '.join(前們))) and (點 := re.search('(?i)\\bthe (?:first|second|third|fourth|last) ([a-z]+)(?=\\?| (?:now|left))', 問)) and (not re.search(f'(?i)\\b{點[0][4:]}\\b', ' '.join(前們))) and re.search(f'(?i)\\beach {點[1]}\\b', 前們[-1] if 前們 else ''):
         問 = f'{問[:點.start()]}one {點[1]}{問[點.end():]}'
     問行 = list(接基本行.基本行(問))
     詞 = {d['號']: d for d in 語.取欄(問行, '詞')}

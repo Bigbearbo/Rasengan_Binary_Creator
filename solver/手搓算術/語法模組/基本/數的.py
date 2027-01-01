@@ -272,7 +272,10 @@ def 問數(句, 文, 行們):
             出.append(語.行('數', 'x', 句[t.idx:文[t.i + 1].idx + len(文[t.i + 1].text)], t.idx, 號(文[t.i + 1]), '程度', '問數'))
         if t.text.lower() == 'what' and t.head.lemma_ == 'be' and ((主 := next((c for c in t.head.children if c.dep_ in ('nsubj', 'attr') and c != t and (c.i > t.i) and (號(實(c)) in 有) and (c.text != '%')), None)) is not None):
             出.append(語.行('數', 'x', t.text, t.idx, 號(主) if 號(主) in 有 else 號(實(主)), '是多少', '問數'))
+    編號位 = {t.idx for t in 文 if len(t.text) == 1 and t.pos_ == 'SYM' and t.text.isupper() and (t.dep_ == 'appos') and (號(t.head) in 有)}
     for m in re.finditer('\\b(?:how (?:many|much)|x)\\b', 句, re.I):
+        if m[0] == 'X' and m.start() in 編號位:
+            continue
         跟, 怎 = _跟(文, m.start(), m.end(), 有)
         後 = next((t for t in 文 if t.idx >= m.end()), None)
         滿 = 後 is not None and 後.text.lower() in 表()['整組的字'] and (後.i + 1 < len(文))

@@ -398,6 +398,8 @@ def 先換(題: str, 問一題=None) -> str:
                 if not (數 := _寫(格.值)) or (m['的數'] and 比 not in 說過的) or (not 格.名 >= _名(前)):
                     return ''
                 原 = 前們[比.句 - 1]
+                if 比.句 != k and re.search('\\bthan\\b', 原):
+                    return ''
                 if not 比.物 and (什麼 := re.match('How many ([a-z]+)', 問)):
                     出.append(f'{數} {什麼[1]} {段}')
                     continue

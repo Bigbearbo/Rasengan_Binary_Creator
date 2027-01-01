@@ -323,6 +323,8 @@ def 答(題: str) -> tuple:
         return (None, '')
     if 沒說幾個.一起做的問多久(題):
         return (None, '')
+    if re.search('(?i)\\b(?:multiples? of|divisible)\\b[^.?]*\\?$', 題.strip()):
+        return (None, '')
     if 裝滿幾份.料不合(題) or 裝滿幾份.問的沒提過(題):
         return (None, '')
     if 裝滿幾份.只知道至少(題):

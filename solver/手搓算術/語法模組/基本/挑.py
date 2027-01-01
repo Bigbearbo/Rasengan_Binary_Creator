@@ -150,6 +150,10 @@ def 挑(句: str, 行們: list) -> tuple:
             們.remove('地方')
         if len(們) < 2 or (not 原 and '時間' not in 們):
             continue
+        if 原 == '地方' and '人' in 們 and 句子成分.是人名(m[0]) and (比 := re.match(' (?:is|was|will be) .*?\\b(?:years? old\\b|(?:ahead|behind|older|younger|taller|shorter|faster|slower|heavier|lighter)(?: than| of)? (?P<誰>[A-Z][a-z]+)\\b)', 句[m.end():])) and (not 比['誰'] or (句子成分.是人名(比['誰']) and '地方' not in 多義的.候選(比['誰']))):
+            當[m.start()] = '人'
+            出.append((m.start(), '人', '推的', '跟人比、講歲數', ' '.join(們)))
+            continue
         型, 怎, 因 = 挑一個(lambda k: 基本.照著讀(句, 當={**當, m.start(): k}), m.start(), 們, 原)
         if 原 == '地方' and 型 == '人' and (not 句子成分.是人名(m[0])) and ('在做事' not in 因):
             continue
@@ -159,6 +163,7 @@ def 挑(句: str, 行們: list) -> tuple:
             出.append((m.start(), 型 or 原, 怎, 因, ' '.join(們)))
     return (當, 出)
 _人造 = {'車', '容器', '家具', '穿戴', '讀物', '東西'}
+_搬得動 = {'東西', '讀物', '食物', '穿戴', '植物', '不明', '容器'}
 _一個一個的 = {'人', '動物', '車', '容器', '家具', '穿戴', '讀物'}
 
 def _前面換掉的(詞: dict, 行們: list) -> dict:
@@ -196,6 +201,17 @@ def _冷門的(詞: dict, 行們: list) -> dict:
                 出[h] = ('東西', '身上的，不是單位')
     return 出
 
+def _裡面放過東西(詞: dict, 行們: list) -> dict:
+    角, 數 = (語.取欄(行們, '角'), {d['跟']: d for d in 語.取欄(行們, '數') if d['怎麼跟'] == '幾個' and d['位'] != ''})
+    類 = {d['號']: d['類'] for d in 語.取欄(行們, '類')}
+    搬 = {r['號'] for r in 角 if r['角色'] == '受' and 類.get(r['號']) in ('放', '拿到', '移動', '做') and (r['誰'] in 詞) and (詞[r['誰']]['型別'] in _搬得動) and (r['誰'] in 數 or 詞[r['誰']]['單複'] == '多')}
+    出 = {}
+    for r in 角:
+        h = r['誰']
+        if h in 詞 and r['號'] in 搬 and (r['依據'] in ('into', 'of', 'from')) and (r['角色'] in ('到', '從')) and (詞[h]['型別'] in ('東西', '不明') or (詞[h]['型別'] in ('食物', '飲料') and 數.get(h, {}).get('原字') == 'one') or ((r['依據'] != 'from' or 數.get(h, {}).get('原字') == 'one') and 詞[h]['型別'] == '讀物') or (詞[h]['型別'] == '地方' and 數.get(h, {}).get('原字') == 'one')):
+            出[h] = '拿出來的地方' if r['角色'] == '從' else '放到裡面'
+    return 出
+
 def 挑普通字(句: str, 行們: list) -> list:
     from 基本 import 多義的
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
@@ -210,6 +226,9 @@ def 挑普通字(句: str, 行們: list) -> list:
     冷 = _冷門的(詞, 行們)
     for h, (型, _) in 冷.items():
         候[h] = [*dict.fromkeys([*(候.get(h) or [詞[h]['型別']]), 型])]
+    放 = {h: 因 for h, 因 in _裡面放過東西(詞, 行們).items() if h not in 冷}
+    for h in 放:
+        候[h] = [*dict.fromkeys([*(候.get(h) or [詞[h]['型別']]), '容器'])]
     候 = {h: v for h, v in 候.items() if h in 詞 and h not in 換了 and 詞[h]['原字'].islower() and (len(v) > 1) and 詞[h]['原形'].isalpha()}
     先 = [(int(詞[h]['位']), 型, '類別', 因, ' '.join(dict.fromkeys([詞[h]['型別'], 型]))) for h, (型, 因) in 換了.items() if 型 != 詞[h]['型別']]
     if not 候:
@@ -267,8 +286,8 @@ def 挑普通字(句: str, 行們: list) -> list:
         return ('', '')
     定 = {}
     for h, 們 in 候.items():
-        留, (型, 因) = (剩(h), 冷.get(h) or 類別(h, 候[h]))
-        留 = [*留, 型] if h in 冷 else 留
+        留, (型, 因) = (剩(h), 冷.get(h) or (h in 放 and ('容器', 放[h])) or 類別(h, 候[h]))
+        留 = [*留, 型] if h in 冷 or h in 放 else 留
         定[h] = ('沒定', 型, 因 + '，可是單複數不合') if 型 and 型 not in 留 else ('類別', 型, 因) if 型 else ('單複數', 留[0], '數得出個' if 詞[h]['單複'] == '多' or (數.get(h) and 數[h][0]['值'] != 'some') else '數不出個') if len(留) == 1 and 平常[h] != '不明' else None
     for 們 in ([h for h in d['號們'].split('、') if h in 詞] for d in 語.取欄(行們, '並列')):
         for h in (h for h in 們 if h in 候):

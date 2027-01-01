@@ -1,13 +1,32 @@
 # -*- coding: utf-8 -*-
 import 整理_一群裡的一個
+import 整理_兩地相距
 import 整理_單價
+import 整理_工錢
 import 整理_裡面的
 import 整理_那堆
+import 螺旋語 as 語
 from 概念 import 換個叫法
+
+def 新增支們():
+    return [整理_工錢]
 
 def 整理(行們):
     行們 = 換個叫法.後面叫短了(行們)
     行們 = 整理_裡面的.收起(行們)
     行們 = 整理_一群裡的一個.收(行們)
     行們 = 整理_那堆.補(行們)
-    return [*行們, *整理_單價.補(行們)]
+    行們 = [*行們, *整理_兩地相距.補(行們)]
+    行們 = [*行們, *整理_單價.補(行們)]
+    import 交接
+    from 概念 import 字條
+    for m in 新增支們():
+        名 = m.__name__
+        try:
+            if getattr(m, '交接版', None) != 交接.版()['起']:
+                raise ValueError('沒登記交接版')
+            新, _ = 字條.收發(lambda 回: m.補(交接.投影(行們, 新版=True), 回), lambda 條, 另表: 交接.回字條(條, 行們, 另表, 名))
+            行們 = 交接.合入(行們, 新, 名)
+        except ValueError as e:
+            行們 = [*行們, 語.行('丟', 名, str(e), '整理')]
+    return 行們

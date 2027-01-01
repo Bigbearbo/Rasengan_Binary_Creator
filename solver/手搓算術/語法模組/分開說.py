@@ -278,11 +278,42 @@ def 那幾雙(句: str, 帳) -> list:
         return []
     物 = sorted(說過)[0].lower()
     return [(段([(句[:m.end()], 0), (' of ' if m['組'] == 'pair' else ' ', None), (物, None), (句[m.end():], m.end())]), [])]
-_因 = re.compile('^Because (?P<甲>[^,]+), (?P<乙>[^,]+)\\.$')
+_因 = re.compile('^(?:Because|(?P<別>Since|As)) (?P<甲>[^,]+), (?P<乙>.+)\\.$')
+_緊接著 = re.compile('(?:^|(?<=[.!?] ))(?:Right|Just|Shortly|Soon|Immediately|Long) (?P<字>before|after) ')
+
+def 緊接著(題: str) -> str:
+    return _緊接著.sub(lambda m: m['字'].capitalize() + ' ', 題)
 _已 = re.compile('^Having (?P<動>[a-z]+) (?P<甲>[^,]+), (?P<主>(?:the )?[A-Za-z]+) (?P<乙>[^,]+)\\.$')
 
+def _有人做事(話: str) -> bool:
+    import 接基本行
+    行 = 接基本行.基本行(話[0].upper() + 話[1:] + '.')
+    return bool(語.取欄(行, '動')) and any((r['角色'] == '主' for r in 語.取欄(行, '角'))) and (not 語.取欄(行, '數'))
+_一群裡幾個 = re.compile('^(?P<群>(?:An?|The|His|Her|My|Our) (?:[a-z]+ )?(?:class|team|group|club|choir|band|crew|troop|squad|office)) (?:of (?P<全>\\d+) (?P<物>[a-z]+) (?P<有>has|had)|(?P<有二>has|had) (?P<全二>\\d+) (?P<物二>[a-z]+),? with) (?P<幾>\\d+) (?:(?P<同>[a-z]+) )?(?P<樣>absent|present|missing|sick|away|injured)(?P<尾>(?: (?:today|now|yesterday|on [A-Z][a-z]+|this [a-z]+))?)\\.$')
+
+def 一群裡幾個怎樣(句: str) -> list:
+    if not (m := _一群裡幾個.match(句)) or (m['同'] and m['同'] != (m['物'] or m['物二'])):
+        return []
+    二 = '' if m['物'] else '二'
+    有, 物 = (m['有' + 二], m['物' + 二])
+    return [(段([(m['群'], 0), (' ', None), (有, m.start('有' + 二)), (' ', None), (m['全' + 二], m.start('全' + 二)), (' ', None), (物, m.start('物' + 二)), ('.', None)]), []), (段([(m['幾'], m.start('幾')), (' ', None), (物, m.start('物' + 二)), (' are ' if 有 == 'has' else ' were ', None), (m['樣'] + m['尾'], m.start('樣')), ('.', None)]), [('物', 物, m.start('物' + 二))])]
+_插一句 = re.compile('(?:^|(?<=[.!?] ))(?P<前>[A-Z][^.!?—–]*?) ?[—–] ?(?P<裡>[^.!?—–]*\\d[^.!?—–]*?) ?[—–] ?(?P<後>[a-z][^.!?—–]*)\\.')
+
+def 破折號裡的一句(題: str) -> str:
+
+    def 換(m):
+        頭 = m['裡'].split(', ')[0]
+        import 接基本行
+        行 = 接基本行.基本行(頭 + '.')
+        成句 = 頭[:1].isupper() and 語.取欄(行, '數') and (len(語.取欄(行, '動')) == 1) and any((r['角色'] == '主' for r in 語.取欄(行, '角')))
+        名們 = [w[0] for x in re.split(',? and |, ', m['裡']) if (w := x.split())]
+        數 = 接基本行.基本行(m['前'] + '.') if 成句 else []
+        前 = f"{', '.join(名們[:-1])}{',' * (len(名們) > 2)} and {名們[-1]}" if len(名們) > 1 and all((w[:1].isupper() for w in 名們)) and ([d['值'] for d in 語.取欄(數, '數')] == [str(len(名們))]) else m['前']
+        return f"{前} {m['後']}. {m['裡']}." if 成句 else m[0]
+    return _插一句.sub(換, 題) if '—' in 題 or '–' in 題 else 題
+
 def 因為(句: str) -> list:
-    if (m := _因.match(句)):
+    if (m := _因.match(句)) and (not m['別'] and ',' not in m['乙'] or _有人做事(m['甲'])):
         return [(段([(m['甲'][0].upper() + m['甲'][1:], m.start('甲')), ('.', None)]), []), (段([(m['乙'][0].upper() + m['乙'][1:], m.start('乙')), ('.', None)]), [])]
     if (m := _已.match(句)) and (m['主'][0].isupper() or m['主'].startswith('the ') or m['主'] in ('he', 'she', 'they', 'it')):
         import 切先後
@@ -938,11 +969,13 @@ def 一樣多就是平分(句: str) -> list:
 def 一共放後面(句: str) -> list:
     import 螺旋語 as 語
     from 基本 import 讀
+    if (全 := re.match('([A-Z][a-z]*(?: [a-z]+)?) of (?=\\d)', 句)) and 句.endswith('.') and any((d['位'] == '0' and d['原字'] == 全[1] for d in 語.取欄(讀(句), '字') if d['號'] in {r['誰'] for r in 語.取欄(讀(句), '角') if r['角色'] == '共'})):
+        return [(段([(句[全.end():], 全.end())]), [])]
     頭, 逗, 後 = 句.partition(', ')
     if not 逗 and (字 := next((d for r in 語.取欄(讀(句), '角') if r['角色'] == '共' for d in 語.取欄(讀(句), '字') if d['號'] == r['誰'] and d['位']), None)):
         尾 = int(字['位']) + len(字['原字'])
         頭, 逗, 後 = (句[:尾], ' ', 句[尾 + 1:])
-    if not 逗 or len(頭.split()) > 2 or (not 後.endswith('.')) or (',' in 後) or (' and ' in 後) or (not re.search('\\d', 後)):
+    if not 逗 or 後.startswith('of ') or len(頭.split()) > 2 or (not 後.endswith('.')) or (',' in 後) or (' and ' in 後) or (not re.search('\\d', 後)):
         return []
     行 = 讀(句)
     字位 = {d['號']: int(d['位']) for d in 語.取欄(行, '字') if d['位']}
@@ -1140,6 +1173,45 @@ _接著的字 = re.compile('(?i),? (?:followed by|plus|and(?: then)?|then|and al
 def _那裡有幾個在做(句: str, 迄: int) -> list:
     是 = re.match('\\d+ (?:[a-z]+ )*?[a-z]+(?P<是> (?:are|were)) (?=[a-z]+ing\\b|in\\b|at\\b|on\\b)', 句[:迄])
     return ['there', 是.span('是'), ' ', (0, 是.start('是')), (是.end('是'), 迄)] if 是 else [(0, 迄)]
+_兩個人起頭 = re.compile('(?:^|, )(?:[Bb]oth )?(?=[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+ [a-z])')
+
+def 各放自己的(句: str) -> list:
+    from 基本 import 讀
+    頭 = [m for m in _兩個人起頭.finditer(句)][:1]
+    if 句.rstrip().endswith('?') or not 頭:
+        return []
+    起, 尾 = (頭[0].end(), re.search(',? and then (?=[A-Z]|(?:an?|the|he|she) )|, then (?=[A-Z]|(?:an?|the|he|she) )', 句[頭[0].end():]))
+    身 = 句[起:起 + 尾.start()] + '.' if 尾 else 句[起:]
+    行們 = 讀(身)
+    詞, 角 = ({d['號']: d for d in _有位的(行們, '詞')}, 語.取欄(行們, '角'))
+    動們, 代 = (_有位的(行們, '動'), {d['號']: d for d in _有位的(行們, '代')})
+    if len(動們) != 1:
+        return []
+    誰 = lambda 號, *色: [r['誰'] for r in 角 if r['號'] == 號 and r['角色'] in 色]
+    動, 號 = (動們[0], 動們[0]['號'])
+    人們 = [詞[x] for x in 誰(號, '主') if x in 詞]
+    物們, 器們 = (誰(號, '受'), [詞[x] for x in 誰(號, '到', '處') if x in 詞 and 詞[x]['型別'] == '容器' and (詞[x]['單複'] == '單')])
+    屬們 = [代[x] for 物 in 物們 for x in 誰(物, '屬') if x in 代 and 代[x]['線索'] == '多']
+    全 = [n for n in 語.取欄(行們, '數') if n['跟'] in 物們 and 查.數是(n, '全部')]
+    if len(人們) < 2 or any((d['型別'] != '人' or d['單複'] != '單' or (not d['原字'][:1].isupper()) for d in 人們)) or (not len(物們) == len(屬們) == len(器們) == 1) or (len([n for n in 語.取欄(行們, '數') if n['跟'] in 物們]) != len(全)):
+        return []
+    動起, 屬起, 器起 = (int(動['位']), int(屬們[0]['位']), int(器們[0]['位']))
+    屬尾 = 屬起 + len(屬們[0]['原字'])
+    介 = re.search(' (?:into|in) (?=[a-z ]*$)', 身[屬尾:器起])
+    if not 動起 < 屬起 < 器起 or not 介:
+        return []
+    斷 = 屬尾 + 介.end()
+    修 = [w for w in 身[斷:器起].split() if w.lower() not in ('a', 'an', 'one', 'the', 'same', 'single', 'empty')]
+    做 = 'puts' if {d['類'] for d in 語.取欄(行們, '類') if d['號'] == 號} & {'做', '用掉'} else _一個人(動['原字'])
+    一個 = 'one' in 身[斷:器起].split()
+    前 = re.sub('(?i)(?:, )?(?:both )?$', '', 句[:起])
+    出 = [(段([(前, 0), ('.', None)]), [])] if 前 else []
+    for k, d in enumerate(人們):
+        名, 位 = (d['原字'], int(d['位']))
+        塊 = [(名, 起 + 位), (' ', None), (做, 起 + 動起), (身[動起 + len(動['原字']):屬起], 起 + 動起 + len(動['原字']))]
+        塊 += [*([] if 身[:屬起].endswith(' of ') else [('of ' if 全 else 'all of ', None)]), (f"{名}'s", None), (身[屬尾:斷], 起 + 屬尾), (' '.join(['one' if 一個 and (not k) else 'the', *修, '']), None)]
+        出.append((段([*塊, *([(身[器起:-1], 起 + 器起), ('.', None)] if 尾 else [(身[器起:], 起 + 器起)])]), [('主', 名, 起 + 位)]))
+    return [*出, (段([('Then ', None), (句[起 + 尾.end():], 起 + 尾.end())]), [])] if 尾 else 出
 
 def 兩個每一個(句: str) -> list:
     import 螺旋語 as 語
@@ -1286,6 +1358,8 @@ def 接著又一段(句: str) -> list:
     迄 = lambda x: int(x['物']['位']) + len(x['物']['原字'])
     中 = _接著的字.fullmatch(句[迄(甲):乙['起']])
     if not 中 or 甲['物']['原形'] != 乙['物']['原形'] or (not 迄(甲) <= 乙['起']) or (not re.fullmatch(' (?:an? )?|-', 句[甲['起'] + len(甲['字']):int(甲['物']['位'])])) or (not re.fullmatch(' (?:an? )?|-', 句[乙['起'] + len(乙['字']):int(乙['物']['位'])])):
+        return []
+    if ',' in 句[迄(甲):乙['起']] and any((v['位'] == str(迄(乙) + 1) and v['情形'] == '發生' for v in 動)):
         return []
     頭, 尾 = (句[:甲['起']], 句[迄(乙):])
     頭 = re.sub('(?i)(?<= )an? $', '', 頭)
@@ -1563,6 +1637,37 @@ def _每在句尾(句: str, 行們: list, 詞們: list, 數們: dict, 每們: li
         return []
     動迄 = int(動['位']) + len(動['原字'])
     return [(段([('Each', int(每['位'])), (' ', None), (主['原形'], int(主['位'])), (' had ' if 動['原字'] == 'had' else ' has ', None), (句[動迄:int(每['位'])].strip(), 動迄 + 1), ('.', None)]), [])]
+_每個的字 = f"(?:{字式('每一個')})"
+_尾每個 = re.compile(f'^(?P<身>.*?\\S),? (?:with |and )?(?:there (?:are|were) )?(?P<幾>[a-z0-9]+)(?: (?P<物>[a-z]+))? (?P<每>(?:in|on|inside) {_每個的字}(?: one)?(?: of (?:them|the [a-z]+))?|to (?:an?|{_每個的字})|{_每個的字})(?: (?P<箱>[a-z]+))?\\.$')
+_尾同數 = re.compile(f'^(?P<身>.*\\S), the same number (?P<每>(?:in|on|to) {_每個的字}.*)$')
+
+def 後面說每個(句: str) -> list:
+    from 基本 import 讀
+    if (m := _尾同數.match(句)):
+        return [(段([(m['身'], 0), (', with the same number ', m.end('身')), (句[m.start('每'):], m.start('每'))]), [])]
+    if 句.rstrip().endswith('?') or not (m := _尾每個.match(句)) or (m['每'].startswith('to ') and (not m['箱'])):
+        return []
+    import 詞形
+    身 = m['身'].rstrip(',')
+    行們 = 讀(身 + '.')
+    詞 = {d['號']: d for d in _有位的(行們, '詞')}
+    箱們 = [詞[n['跟']] for n in _有位的(行們, '數') if n['值'].isdigit() and int(n['值']) > 1 and (n['跟'] in 詞) and (詞[n['跟']]['單複'] == '多')]
+    箱 = next((d for d in 箱們 if int(d['位']) + len(d['原字']) == len(身)), None)
+    if not 箱 or len([x for x in 箱們 if x['原形'] == 箱['原形']]) != 1 or 箱['型別'] in ('人', '一群人', '時間', '錢', '單位') or (m['箱'] and (詞形.單(m['箱']) or m['箱']) != 箱['原形']):
+        return []
+    數們 = {d['位']: d for d in _有位的(讀(句), '數')}
+    if not (幾 := 數們.get(str(m.start('幾')))) or not 幾['值'].isdigit():
+        return []
+    物 = m['物'] if (詞形.單(m['物'] or '') or m['物']) != 箱['原形'] else None
+    補的 = not 物
+    if not 物:
+        動 = {d['號'] for d in _有位的(行們, '動')}
+        有數 = {n['跟'] for n in _有位的(行們, '數')}
+        受 = [詞[r['誰']] for r in 語.取欄(行們, '角') if r['號'] in 動 and r['角色'] == '受' and (r['誰'] in 詞) and (r['誰'] not in 有數) and (詞[r['誰']]['單複'] == '多')]
+        if len(受) != 1:
+            return []
+        物 = 受[0]['原字']
+    return [(段([(身, 0), ('.', None)]), []), (段([('Each ', m.start('每')), (箱['原形'], int(箱['位'])), (' has ', None), (m['幾'], m.start('幾')), (' ', None), (物, None if 補的 else m.start('物')), ('.', None)]), [])]
 
 def 每個帶著(句: str) -> list:
     import 詞形

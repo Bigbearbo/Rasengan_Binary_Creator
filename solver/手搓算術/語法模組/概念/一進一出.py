@@ -144,8 +144,9 @@ def _別人做(片們: list, 尾: str, 誰: str, 處: str, 物: str, 多: bool=F
         return '出' if 尾 == 'outside' else '進'
     from 大類小類 import _是一種 as 是
     from 文法部件 import 動型, 走動
-    if (片們[0].split() or [''])[-1:] and _原形(片們[0]) in ('drop off', 'deliver', 'pick up') and 是(處, 'vehicle') and (人 not in 移轉字.字['來拿的人']) and (not _是人(物)):
-        return '進' if _原形(片們[0]) == 'pick up' else '出'
+    運 = next((原 for 片 in 片們 if (原 := _原形(片)) in ('drop off', 'deliver', 'pick up')), '')
+    if 運 and 哪 != '這裡' and 是(處, 'vehicle') and (人 not in 移轉字.字['來拿的人']) and (not (誰 and _是人(物))):
+        return '進' if 運 == 'pick up' else '出'
     if 哪 == '不清':
         return ''
     if re.fullmatch(f'for the (?:[a-z]+ )?{re.escape(處)}', 原尾) and 誰 and (_原形(片們[-1]) in 移轉字.地方字('放進來') or 動型(_原形(片們[-1]))[0] in ('做出', '用錢換進來')):

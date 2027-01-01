@@ -35,6 +35,7 @@ def _複(主: str) -> bool:
 
 def _大(s: str) -> str:
     return s[:1].upper() + s[1:]
+大寫開頭 = _大
 
 def _小(主: str) -> str:
     return 主 if re.fullmatch(_人, 主) and 主.lower() not in ('he', 'she', 'they', 'it') else 主[:1].lower() + 主[1:]
@@ -1320,7 +1321,10 @@ def 直接問(題: str) -> str:
     句們 = 題文正規.切句(題.strip())
     if not 句們 or not (做 := _做間接問(句們)):
         return 題
-    return ' '.join([*句們[:-1], *做[0][1]])
+    新 = [*做[0][1]]
+    if re.search('\\btotal number of\\b', 句們[-1]) and 新 and (m := re.fullmatch('(How many .+? (?:did|do|have) they [a-z]+) to [a-z]+\\?', 新[-1])):
+        新[-1] = f'{m[1]} in all?'
+    return ' '.join([*句們[:-1], *新])
 
 def 條件搬前面(題: str) -> str:
     *身, 問 = 題文正規.切句(題.strip()) or ['']

@@ -869,6 +869,8 @@ def 先換(題: str, 問一題) -> str:
         return ''
     if __import__('本來在那裡').後來才說的地方(題文正規.切句(題)[:-1], (題文正規.切句(題) or [''])[-1]):
         return ''
+    if (m := re.search('\\b(?:in|on|inside) (?:the|her|his|their) ([a-z]+) ([a-z]+)(?: [a-z ]+)?\\?$', 題)) and any((w != m[1] for w in re.findall(f'(?i)\\b(?:an?|the|another|her|his|their) ([a-z]+) {m[2]}\\b', 題))):
+        return ''
     if 結果.在說(題) == '比賽':
         return ''
     if re.search('(?i)\\b(?:bring|brings|bringing|brought|raising|raised) (?:it|them|the [a-z]+|his [a-z]+|her [a-z]+|their [a-z]+)(?: [a-z]+)? (?:up |down )?to (?:a total of )?\\$?\\d', 題):

@@ -83,6 +83,8 @@ def _已經在(寫, 號, 動, n, 單, 誰或什麼) -> bool:
 
 def _還剩(寫, 號, 動, n, 單, 誰或什麼) -> bool:
     料 = 寫.料
+    if 動['原形'] == 'remain' and 動['情形'] == '發生' and (n['值'] != 'x') and (料.誰(號, '主') == [單['號']]) and (not 料.誰(號, '受')) and (not any((r['號'] == 號 and r['角色'] in ('從', '到') for r in 料.角))):
+        return _寫(寫, _哪件(寫, 單), '止', n, 單, 動)
     剩 = any((r['號'] == 號 and r['角色'] == '剩' for r in 料.角)) or any((_尾巴(料, k, 單) == '剩' for k in 料.動 if k != 號))
     if n['值'] == 'x' or not 剩 or 料.誰(號, '受') != [單['號']]:
         return False

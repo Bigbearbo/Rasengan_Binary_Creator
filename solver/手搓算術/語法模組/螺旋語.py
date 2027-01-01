@@ -46,7 +46,11 @@ def 拆信(信: str) -> tuple[dict, list[str]]:
     號, 包們 = _認格式(行們[0])
     內 = [x for x in 行們[1:] if x.strip()]
     現 = 版本表()['現行格式']
-    return (包們, 內 if 號 == 現 else [_換格式(x, 號, 現) for x in 內])
+    內 = 內 if 號 == 現 else [_換格式(x, 號, 現) for x in 內]
+    交接 = 版本表().get('交接', {})
+    if 交接 and (交接['包'] in 包們 or _有交接(內)) and (包們.get(交接['包']) != 交接['起']):
+        raise ValueError('不支援或沒宣告交接版')
+    return (包們, 內)
 
 def _換格式(x: str, 從: int, 到: int) -> str:
     舊, 新 = (格式(從), 格式(到))
@@ -142,15 +146,22 @@ def 行(種: str, *值) -> str:
 def 事實詞(行們: list[str]) -> list[str]:
     出 = []
     for x in 行們:
-        if 種類(x) == '事實' and (m := re.match('(?:t[\\d.]+ )?([^\\s(（]+)', x)):
+        if 種類(x) == '事實' and (m := re.match('(?:t[\\d.]+ )?\\(?([^\\s(（)]+)', x)):
             出.append(m[1])
     return 出
+
+def _有交接(行們):
+    擴 = 版本表().get('交接', {})
+    return 擴 and (any((種類(x) in 擴['出版本的行'] for x in 行們)) or any((d['線索'].startswith(f"{擴['包']}v") for d in 取欄(行們, '字條'))))
 
 def 組信(行們: list[str]) -> str:
     高 = {'核心': 1}
     for w in 事實詞(行們):
         if (v := 詞版(w)):
             高[v[0]] = max(高.get(v[0], 0), v[1])
+    交接 = 版本表().get('交接', {})
+    if 交接 and _有交接(行們):
+        高[交接['包']] = 交接['起']
     現 = 版本表()['現行格式']
     頭 = ([f'格式v{現}'] if 現 != 1 else []) + [f'{k}v{v}' for k, v in 高.items()]
     return '\n'.join([格式()['行頭']['版'] + ' '.join(頭), *行們])

@@ -256,6 +256,8 @@ def 照題(題: str) -> str:
     裝 = bool(停) and (not 接) and (bool(起) or (len(做) == 1 and 做[0][3] == 1 and bool(_有('裝著', 去天(做[0][4])) or _有('整段的說法', 去天(做[0][4])) or any((_有('裝著', 去天(x[4])) or re.match('(?i) (?:has|had) ', x[4]) for x in 停)))))
     if 停 and (not 裝) and (not 接) and (not 起) and (len(做) == 1) and re.match('(?i)^\\s*and\\s+(?:takes?|took|rests?|rested|pauses?|paused|stops?|stopped|cools?|cooled)\\b', 停[0][4]):
         接 = True
+    if 裝 and (not 起) and _有('放的', 做[0][4]) and all((re.search('(?i)\\b(?:pauses?|paused|pausing|stops?|stopped) (?:it|the) ', x[4]) for x in 停)) and (not re.search('(?i)\\b(?:is|was) (?:it|the [a-z]+)\\b|\\b(?:last|run)\\?$', 問)):
+        return ' '.join((f'The worker {_寫成[x[0]]} for {x[2]}.' for x in 件)) + f' How many {單} does it take in all?'
     if 停 and (not (裝 or 接 or len(做) > 1 or (len(做) == 1 and 做[0][3] > 1))) and 做:
         return 題
     要 = '做' if 扣 else _問什麼(問, 同 | {*re.findall('[a-z]+', ' '.join(事[0] if 事 else []))}, 裝 or bool(起) or (any((x[3] > 1 for x in 做)) and bool(停)))

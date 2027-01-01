@@ -65,7 +65,7 @@ def _一句短(句: str) -> dict:
             return None
         if 句[:int(數們[0]['位'])] not in ('', 'There are ', 'There were '):
             物, 動們 = (詞[數們[0]['跟']], [d for d in 語.取欄(行, '動') if d['情形'] in ('發生', '沒說')])
-            if len(動們) != 1 or 物['型別'] == '時間' or (not 物['位']) or (not re.fullmatch('(?: of [a-z]+)?\\.', 句[int(物['位']) + len(物['原字']):])) or (len([m for m in re.findall('[\\w-]+', 句) if _數字(m) is not None]) != 1):
+            if len(動們) != 1 or 物['型別'] == '時間' or (not 物['位']) or (not re.fullmatch('(?: of [a-z]+)?(?: (?:on|along|in) (?:a|an|the) [a-z]+)?\\.', 句[int(物['位']) + len(物['原字']):])) or (len([m for m in re.findall('[\\w-]+', 句) if _數字(m) is not None]) != 1):
                 return None
             return {'名': 物['原形'], '幾': int(數們[0]['值']), '一個': '', '人': False, '做': 動們[0]['原形']}
         return {'名': 詞[數們[0]['跟']]['原形'], '幾': int(數們[0]['值']), '一個': '', '人': False}
@@ -154,6 +154,10 @@ def 要先求(題: str) -> dict:
     import 題文正規
     from 概念 import 花時間的是哪件事
     題 = 花時間的是哪件事.每個花多久(題)
+
+    def _拆並列(m):
+        return f"{m['主']}{m['前']}{m['處']}. {re.sub('^An? ', 'The ', m['主'])} {m['動']}{m['後']}" if 詞形.動詞原形(m['動'].lower()) else m[0]
+    題 = re.sub(f"(?:^|(?<=[.!?] ))(?P<主>(?:An?|The|[A-Z][a-z]+|He|She|They|It)(?: [a-z]+)?)(?P<前> [a-z]+ \\d+ [a-z]+(?: [a-z]+)?)(?P<處> (?:on|along|in) (?:a|an|the) [a-z]+) and (?P<動>[a-z]+)(?P<後> [^.?]+\\b(?:{字式('每一個')}) [a-z]+\\.)", _拆並列, 題)
     from .每一個都這樣 import 問其中一個
     *身, 問 = 題文正規.切句(問其中一個(題)) or ['']
     身 = [_盒說兩次(x) for x in 身]

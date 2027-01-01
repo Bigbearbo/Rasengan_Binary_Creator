@@ -163,6 +163,8 @@ def _夾一份(句: str) -> list:
     return 出
 
 def _說的是一份(m) -> bool:
+    if _原形(m['物'].split()[-1]) == _原形(m['份']):
+        return False
     動 = m['動'].split()[-1].lower()
     if re.match(f" {m['每'].split()[0].lower()} (?:an?|the) ", m['處'] or '') and m['每'].split()[0].lower() in ('in', 'on', 'into', 'onto') and (not re.search(_每, m['每'])):
         return False
@@ -407,7 +409,7 @@ def 全部平分(題: str) -> str:
     import 題文正規
     *身, 問 = 題文正規.切句(題.strip()) or ['']
     問的 = re.match(f'(?i)how many (?P<物>{_樣}[a-z]+) (?:.*\\b)?{_每} (?P<份>{_樣}[a-z]+)\\b', 問)
-    if not 問的 or not 身:
+    if not 問的 or not 身 or {*re.findall('[a-z]+', 問.lower())} & {*用處的字('一開始')}:
         return 題
     物, 份 = (_末(問的['物']), {_原形(w) for w in 問的['份'].lower().split()})
     新 = []

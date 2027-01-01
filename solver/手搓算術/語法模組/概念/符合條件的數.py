@@ -22,6 +22,9 @@ def _式們(類: str) -> tuple:
     位名 = '|'.join(sorted(數詞.位名, key=len, reverse=True))
     return tuple(((項, re.compile(f"(?:(?<=\\s)|^){式.replace('@', 位名)}(?=\\s|,|$)")) for 項, 式 in 字表()[類]))
 
+def 問的是號碼(問: str) -> bool:
+    return bool(re.search(字表()['問號碼'], re.sub('(?i)^what (?:fraction|part|percent|percentage) of (?:the|these|those)', 'how many', 問).rstrip('?').lower()))
+
 def _換成串(句: str, 底: list) -> tuple:
     數們 = sorted(((int(d['位']), d['原字'], F(d['值'])) for d in 語.取欄(底, '數') if d['位'] and d['值'].replace('/', '').isdigit() and (d['原字'].lower() not in ('a', 'an', 'one', 'twice', 'half', 'both', 'double', 'none', 'no'))))
     串, 尾, 值, 位 = ('', 0, [], [])
@@ -40,6 +43,7 @@ def _換成串(句: str, 底: list) -> tuple:
     for 式 in 字表()['就是它']:
         串 = re.sub(f'(?i)(?<!\\bone )(?<!\\btwo )(?<!# )\\b{式}\\b', 'it', 串)
     串 = re.sub('(?i)\\b(digits?) of (?:the|this|that|my|his|her) (?:original |exact )?number(?= is | are )', '\\1', 串)
+    串 = re.sub('(?i)\\bsuccessive (?=(?:[a-z]+ ){0,2}(?:numbers|integers)\\b)', 'consecutive ', 串)
     return (' '.join(串.lower().rstrip('.?!').replace(',', ' , ').split()).replace(' ,', ','), 值, 位)
 
 class _讀者:
@@ -79,6 +83,11 @@ def _幾倍(字: str, 值: list) -> tuple:
 def _配全部(r: _讀者) -> None:
     位名 = 數詞.位名
 
+    def 編號(項, m, v, 用):
+        幾, 到 = (v[:-2], v[-1] - v[-2] + 1)
+        r.寫('編號' if not 幾 or 幾[0] == 到 else '沒讀', *v[-2:], 名=' '.join(_字們(m[1].replace('#', ' '))), 誰='', 用=用, 起=m.start())
+        return True
+
     def 群(項, m, v, 用):
         if 項 in ('其中', '另外'):
             r.誰們.append((m.start(), m.end(), {'其中': '一個', '另外': '另一個'}[項]))
@@ -90,10 +99,23 @@ def _配全部(r: _讀者) -> None:
         return True
 
     def 範圍(項, m, v, 用):
-        r.寫(項, *v, 用=用, 起=m.start())
+        if 項 == '夾中':
+            r.寫('大於', v[0], 用=用[:1], 起=m.start())
+            r.寫('小於', v[1], 用=用[1:2], 起=m.start())
+        elif 項 == '含一頭':
+            後 = v[2] == v[1]
+            if not 後 and v[2] != v[0]:
+                return False
+            r.寫('介', v[0] - (not 後), v[1] + 後, 用=用, 起=m.start())
+            r.寫('至多' if 後 else '至少', v[2], 用=用[2:], 起=m.start())
+        else:
+            r.寫(項, *v[:2], 用=用, 起=m.start())
         return True
 
     def 整除(項, m, v, 用):
+        if 項 in ('任倍', '都不倍', '剛一倍', '倍但不'):
+            r.寫(項, *v, 用=用, 起=m.start())
+            return True
         for i, x in zip(用, v):
             r.寫(項, x, 用=[i], 起=m.start())
         return True
@@ -175,7 +197,7 @@ def _配全部(r: _讀者) -> None:
             名 = re.match('# ((?!when|if|to|after|once|on|in|at|for)[a-z]+)', r.原串[r.號[成]:])
             r.寫('捨到', r.值[位], r.值[成], next((g.strip() for g in m.groups() if g), ''), 名=名[1] if 名 else '', 用=用, 起=m.start())
         return True
-    for 類, 做 in (('位', 位), ('餘', 餘), ('分組', 分組), ('群', 群), ('兩數', 兩數), ('捨', 捨), ('整除', 整除), ('範圍', 範圍), ('樣', 樣), ('誰', 誰)):
+    for 類, 做 in (('編號', 編號), ('位', 位), ('餘', 餘), ('分組', 分組), ('群', 群), ('兩數', 兩數), ('捨', 捨), ('整除', 整除), ('範圍', 範圍), ('樣', 樣), ('誰', 誰)):
         r.配(類, 做)
     if r.號 and r.串[r.號[0]] == '#' and (r.值[0] == 2) and {'和', '積', '差'} & {x[2] for x in r.誰們} and (not any(('｜有幾個｜' in 行 for _, 行 in r.行))) and all((r.號[0] < x[0] for x in r.誰們)):
         r.寫('有幾個', 2, '幾個', 用=[0], 起=r.號[0])
@@ -220,8 +242,13 @@ def 讀(句: str, 底: list) -> list:
         if 求 and re.search('\\b(?:on|in) it$', 問串):
             求 = 語.改(求, 何='它')
         名字 = '、'.join(sorted({d['憑'] for d in 語.取欄(底, '提到') if d['怎麼'] == '名字'}))
+        問 = 語.拆(求)[1] if 求 else {}
+        多的 = {*_字們(r.串[len(前):])} - {*字表()['可有可無'], *字表()['數幾個的字'], *_命令(), *問.get('名', '').split()}
+        出 += [語.行('符合', '問有沒讀的', '、'.join(sorted(多的)), '', '', '', '', '', '')] if 多的 else []
         return [*出, 語.改(求, 數=名字)] if 求 else []
     名字 = '、'.join(sorted({d['憑'] for d in 語.取欄(底, '提到') if d['怎麼'] == '名字'}))
+    if 出 and (編 := re.match('(?:the |all |some |his |her )*([a-z]+)(?: [a-z ]+)? (?:is|are|were) numbered(?: consecutively)? (?:from )?~+$', r.串.strip())):
+        出.append(語.行('符合', '編號', 編[1], '', '', '', '', '', ''))
     if 名字 and 出:
         出.append(語.行('符合', '說的是', 名字, '', '', '', '', '', ''))
     if 要哪個:
@@ -289,7 +316,12 @@ def _讀問(剩字: list, 問串: str, 何: str, 緊接條件: bool) -> str:
         return 語.行('求符合', 何, '', '', '')
     if (m := re.search('^at (least|most) how many (?:whole )?([a-z]+)', 問串)):
         return 語.行('求符合', {'least': '最小', 'most': '最大'}[m[1]], m[2], '', '')
-    if 原字[:2] == ['how', 'many']:
+    if (m := re.match(f"(?:what is|{'|'.join([*_命令(), 'count'])}) the number of (?=(?:[a-z]+ ){{0,3}}(?:numbers|integers|multiples|factors|divisors|primes)\\b)", 問串)):
+        原字 = ['how', 'many', *_字們(問串[m.end():])]
+    if 原字[:1] == ['count'] or 原字[:2] == ['how', 'many']:
+        原字 = ['how', 'many', *(w for w in 原字[1:] if w not in ('all', 'the', 'how', 'many'))] if 原字[0] == 'count' else 原字
+        if (m := re.search(表['問號碼'], ' '.join((w for w in re.split('[ ~]+', 問串) if w)))):
+            return 語.行('求符合', '號幾個', m[1], '', '')
         if any((w.startswith('whole-') for w in 原字[2:])):
             return 語.行('求符合', '幾個', '', '', '')
         後 = [w for w in 原字[2:] if w not in ('even', 'odd', 'whole', 'positive', 'prime', 'different')]
@@ -300,6 +332,9 @@ def _讀問(剩字: list, 問串: str, 何: str, 緊接條件: bool) -> str:
                 break
             段.append(w)
         if 名 in ('numbers', 'integers', 'multiples', 'factors', 'divisors', 'primes'):
+            本來 = {*m[0].split()} if (m := re.search('\\bcould (?:it|the (?:exact |actual |original )?(?:number|count)) of [a-z]+(?: [a-z]+)? be\\b', 問串)) else set()
+            if {*剩字} - {*表['可有可無'], *表['數幾個的字'], *_命令(), *本來}:
+                return ''
             return 語.行('求符合', '幾個', '', '', '')
         if re.search('\\b(?:in|on|at|from) each [a-z]+$|\\beach [a-z]+ (?:has|have|hold|get|buy|bought)$', 問串):
             return 語.行('求符合', '都', ' '.join(段), '', '')
@@ -340,6 +375,12 @@ def _合(d: dict, n, 含頭尾: bool) -> bool:
             return len({*str(n)}) == 1
         case '倍數':
             return n % 甲 == 0
+        case '任倍' | '都不倍' | '剛一倍':
+            return (n % 甲 == 0) + (n % 乙 == 0) in {'任倍': (1, 2), '都不倍': (0,), '剛一倍': (1,)}[項]
+        case '倍但不':
+            return n % 甲 == 0 and n % 乙 != 0
+        case '不倍':
+            return n % 甲 != 0
         case '因數':
             return 甲 % n == 0
         case '餘':
@@ -441,7 +482,21 @@ def _兩個(們: list):
 def _算(求: dict, 們: list) -> tuple:
     if 求['何'] == '它':
         求 = {**求, '何': next(({'大': '最大', '小': '最小', '中': '中間'}[d['誰']] for d in reversed(們) if d['誰'] in ('大', '小', '中')), '那個')}
+    沒讀的 = [d['甲'] for d in 們 if d['項'] == '問有沒讀的']
+    們 = [d for d in 們 if d['項'] != '問有沒讀的']
+    編 = [d for d in 們 if d['項'] == '編號']
+    if (求['何'] == '號幾個') != (len(編) == 1) or (編 and (not any((_同(w, 求['名']) or (len(求['名']) > 3 and w.endswith(求['名'])) for w in 編[0]['名'].split())))):
+        raise ValueError('不是一個一號，或問的不是那些號碼')
+    if 編:
+        求 = {**求, '何': '幾個', '名': ''}
+        們 = [{**d, '項': '到' if d['項'] == '編號' else d['項'], '名': ''} for d in 們]
     群 = [d for d in 們 if d['項'] == '有幾個']
+    if (編 := [d['甲'] for d in 們 if d['項'] == '編號']):
+        們 = [d for d in 們 if d['項'] != '編號']
+        if 求['何'] == '那個' and 求['名']:
+            if len(編) != 1 or 沒讀的 or (not _同(編[0], 求['名'])):
+                raise ValueError('問的和編了號的不是同一種東西，或問的有字沒讀懂')
+            求 = {**求, '何': '幾個', '名': ''}
     if 求['何'] == '那個' and (要的 := next((d['甲'] for d in 們 if d['項'] == '要的是'), '')):
         求 = {**求, '何': 要的}
     if any((d['項'] == '動過' for d in 們)):

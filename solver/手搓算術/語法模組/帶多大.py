@@ -46,6 +46,8 @@ def _一條多長(句: str, 尾: int) -> list:
         return []
     m = 們[0]
     單 = m['單'] if m['單'].endswith('s') or m['單'] == 'feet' else {'foot': 'feet', 'inch': 'inches'}.get(m['單'], m['單'] + 's')
+    if not 單位換算.單位(單) or len(m['單']) <= 2:
+        單 = m['單']
     一 = 段([('The ', None), (m['主'], m.start('主')), (' is ', None), (m['數'], m.start('數')), (' ', None), (單, m.start('單') if 單 == m['單'] else None), (' long.', None)])
     冠 = [(句[m.start('冠'):m.end('冠')] + ' ', m.start('冠'))]
     if m['冠'].lower() in ('a', 'an') and re.search(f"\\b(?:into\\b|{'|'.join(sorted(法._詞['分開']))})", 句[:尾]):

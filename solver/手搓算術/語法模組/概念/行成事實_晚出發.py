@@ -39,7 +39,7 @@ def 讀(寫, 誰或什麼) -> bool:
     格 = lambda 色: [r for r in 料.角 if r['號'] == 號 and r['角色'] == 色]
     原 = lambda x: {'原形': '', '原字': '', **(料.詞.get(x) or 料.字.get(x) or 料.代.get(x) or {})}
     是時 = lambda x: 料.詞.get(x, {}).get('型別') == '時間'
-    晚 = [r for r in 格('量') if 是時(r['誰']) and 原(r['依據'])['原字'].lower() == 'later'] or [r for r in 格('時') if 是時(r['誰']) and r['依據'].lower() == 'after']
+    晚 = [r for r in 格('量') if 是時(r['誰']) and 原(r['依據'])['原字'].lower() in ('later', 'afterward', 'afterwards')] or [r for r in 格('時') if 是時(r['誰']) and r['依據'].lower() == 'after']
     是長 = lambda x: any((單位換算.倍(料.詞.get(x, {}).get('原形', ''), u) for u in ('meter', 'inch')))
     快 = [{'誰': x} for x in 料.詞 if 是長(x)]
     每, 主 = ([r for r in 料.角 if r['角色'] == '每' and 是長(r['號'])], 格('主'))

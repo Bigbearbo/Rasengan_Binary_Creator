@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import importlib
+import inspect
 import re
 from fractions import Fraction as F
 import 螺旋語 as 語
@@ -20,11 +21,16 @@ def 填(名: str, 題: str, 誰來答) -> tuple:
     宣 = 宣告()[名]
     讀 = _叫(宣['讀'])
     句們 = _拆如果([x.strip() for x in 題文正規.切句(題) if x.strip()], lambda x: 讀(x, 基本.讀(x)))
+    原讀, 卡們 = (讀, [])
+    if '卡們' in inspect.signature(讀).parameters:
+        from . import 跟前面
+        卡們 = 語.取欄(跟前面.全卡片([基本.讀(x) for x in 句們]), '卡片')
+        讀 = lambda x, y, k=len(句們): 原讀(x, y, [d for d in 卡們 if d['數位'].endswith(f'@{k}')])
     問行 = 讀(句們[-1], 基本.讀(句們[-1])) if 句們 else []
     if not any((語.種類(x) in (*宣['要'], '不懂') for x in 問行)):
         return (None, '不歸它', [])
     底 = [基本.讀(x) for x in 句們]
-    全 = [*(讀(x, y) for x, y in zip(句們[:-1], 底)), 問行]
+    全 = [*(讀(x, y, k) if 卡們 else 讀(x, y) for k, (x, y) in enumerate(zip(句們[:-1], 底), 1)), 問行]
     if (要有 := 宣.get('前面要有')) and (not any((語.種類(x) in 要有 for y in 全[:-1] for x in y))):
         return (None, '不歸它', [])
     行們 = [語.改(x, 位=' '.join((f'{w}@{k}' for w in 語.拆(x)[1]['位'].split()))) if '位' in 語.拆(x)[1] else x for k, y in enumerate(全, 1) for x in y]

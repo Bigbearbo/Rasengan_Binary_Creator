@@ -169,6 +169,16 @@
  ],
  "問": [
   [
+   "(?:By how many|How many) (?P<單>(?:square |cubic )?＜名＞) (?:does|did|will|do) (?P<甲>its|their|the) (?P<哪>volume|area|perimeter)(?P<乙> of the ＜名＞)? (?:increase|grow|go up)(?: by)?\\?",
+   "What is the increase in \\g<甲> \\g<哪>\\g<乙> in \\g<單>?",
+   "By how many cubic feet does its volume increase?"
+  ],
+  [
+   "(?:By how much|How much) (?:does|did|will|do) (?P<甲>its|their|the) (?P<哪>volume|area|perimeter)(?P<乙> of the ＜名＞)? (?:increase|grow|go up)(?: by)?\\?",
+   "What is the increase in \\g<甲> \\g<哪>\\g<乙>?",
+   "By how much does the area increase?"
+  ],
+  [
    "How much (?:longer|greater|larger|bigger) is (?P<甲>the [a-z]+)'s (?P<哪>perimeter|area) than (?P<乙>the [a-z]+)'s(?: (?P=哪))?\\?",
    "How much larger is the \\g<哪> of \\g<甲> than the \\g<哪> of \\g<乙>?",
    "How much longer is the rectangle's perimeter than the square's?"

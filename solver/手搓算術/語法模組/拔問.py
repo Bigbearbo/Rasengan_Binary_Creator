@@ -209,6 +209,11 @@ def 放x(問句: str) -> list:
         return []
     if (m := re.fullmatch('(?i)how many ((?:[a-z-]+ ){0,2}[a-z]+s) (is|are|was|were) ((?:still )?(?:in|on|at|inside|beside|under|near|behind)\\b.*)', 量)):
         return [_大(f'x {m[1]} {m[2]} {m[3]}')]
+    if (m := re.fullmatch('(?i)how many ([a-z]+) ([a-z]+) (is|are|was|were) (.+?)( in total| altogether)?', 量)):
+        import 單位換算
+        import 尺寸句
+        if (單 := 單位換算.單位(m[1].lower())) and 單.dim.startswith('長度') and (m[2].lower() in 尺寸句.說尺寸的字('形')):
+            return [_大(f"{m[4]} {m[3]} x {m[1]} {m[2]}{m[5] or ''}")]
     if (m := re.fullmatch("(?i)(?:(.+?)(?:'s|(?<=s)')|(his|her|their)) (?:current |present )?age( .+)?", 量)):
         主 = m[1] or 誰的[m[2].lower()]
         return [_大(f"{主} {('are' if 主 == 'they' else 'is')} x years old{m[3] or ''}")]

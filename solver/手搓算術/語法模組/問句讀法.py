@@ -85,7 +85,7 @@ def 問一份(q: str) -> str:
         if g and 單位換算.單位(g['單']):
             問 = f"How many {g['單']} are in each {g['物']}?"
     if (g := re.fullmatch(f'How many {單} (?P<v>is|does) (?:one|a|an) (?P<物>[a-z]+)(?P<尾> weigh)?\\?', 問)):
-        if 單位換算.單位(g['單']):
+        if (量 := 單位換算.單位(g['單'])) and 量.dim != 單位換算.單位('dollar').dim:
             問 = f"How many {g['單']} {g['v']} each {g['物']}{g['尾'] or ''}?"
     return q[:m.start(1)] + 問 if 問 != m.group(1) else q
 

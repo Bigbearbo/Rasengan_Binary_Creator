@@ -65,6 +65,34 @@ def _合做的當一個(句: str, 行: list) -> tuple:
                 return (留, {主[0]: 名字(起, 句[起:迄])})
     return (行, {})
 
+def 開場到哪(句: str, 行們: list) -> int:
+    from 基本.共用 import 表
+    尾 = 句.find(',')
+    if 尾 < 0 or 句.split(' ', 1)[0].lower() not in 表()['開場的介詞']:
+        return 0
+    動位, 數位 = ([int(d['位']) for d in 語.取欄(行們, 種) if d['位']] for 種 in ('動', '數'))
+    return 尾 if 動位 and min(動位) > 尾 and (not 數位 or min(數位) > 尾) else 0
+
+def _開場放一邊(句: str, 行們: list) -> list:
+    if not (尾 := 開場到哪(句, 行們)):
+        return 行們
+    號們 = {d['號'] for 種 in ('詞', '字') for d in 語.取欄(行們, 種) if d['位'] and int(d['位']) < 尾}
+    return [x for x in 行們 if not (語.種類(x) in ('疑', '沒讀') and 語.拆(x)[1]['號'] in 號們)]
+
+def _倒進去就是放(行們: list) -> list:
+    容, 角們 = ({d['號'] for d in 語.取欄(行們, '詞') if d['型別'] == '容器'}, 語.取欄(行們, '角'))
+    放們 = {r['號'] for r in 角們 if r['角色'] == '到' and r['依據'] == 'into' and (r['誰'] in 容)} & {r['號'] for r in 角們 if r['角色'] == '受'}
+    放們 &= {d['號'] for d in 語.取欄(行們, '類') if d['類'] in ('用掉', '做')}
+    if not 放們:
+        return 行們
+    出 = []
+    for x in 行們:
+        種, d = (語.種類(x), 語.拆(x)[1] if 語.種類(x) in ('類', '角') else {})
+        if 種 == '角' and d['號'] in 放們 and (d['角色'] == '變成'):
+            continue
+        出.append(語.改(x, 類='放') if 種 == '類' and d['號'] in 放們 else x)
+    return 出
+
 def _除了寫成一種(行們: list) -> list:
     角, 數 = (語.取欄(行們, '角'), 語.取欄(行們, '數'))
     for r in (r for r in 角 if r['角色'] == '除外'):
@@ -98,7 +126,7 @@ class _料:
     def _傳(self, 句: str, 只開):
         import 接基本行
         from . import 傳行
-        self.句, (self.行, self.合) = (句, _合做的當一個(句, 帶到哪裡.待在那裡(_除了寫成一種(list(接基本行.基本行(句))))))
+        self.句, (self.行, self.合) = (句, _合做的當一個(句, 帶到哪裡.待在那裡(_倒進去就是放(_開場放一邊(句, _除了寫成一種(list(接基本行.基本行(句))))))))
         發 = [語.改(x, 值=_當作的數) if 語.種類(x) == '數' and 語.拆(x)[1]['值'] == 'x' else x for x in self.行]
         self.桌 = 傳行.傳([句], 基本們=[發], 只開=只開)
         取 = lambda 種: 語.取欄(self.行, 種)
@@ -575,6 +603,9 @@ def _進出(寫, d, 份=None, 除=()) -> None:
         寫.用字(('into', 'onto'), '放到哪')
     if 料.類.get(d['動號']) == '放' and any((r['號'] == d['動號'] and r['角色'] in ('從', '到') and (r['誰'] in (d['來'], d['去'])) for r in 料.角)):
         寫.用字(('into', 'onto', 'out'), '從哪到哪')
+    for x in {*料.誰(d['動號'], '從'), *料.誰(d['動號'], '受')} - {d['來'], d['去'], d['物']} if d['動'].endswith(' off') and d['來'] == '沒寫' else ():
+        寫.用字(('off', 'from', 'of', 'out'), '從哪到哪')
+        寫.筆.用到('從哪掉的', *料.起迄(x))
     for x in 料.誰(d['動號'], '主'):
         if x in 料.代 and x not in (d['來'], d['去'], d['物']):
             寫.筆.用到('動手的人', int(料.代[x]['位']), int(料.代[x]['位']) + len(料.代[x]['原字']))
@@ -591,7 +622,7 @@ def _進出(寫, d, 份=None, 除=()) -> None:
 
 def _從哪到哪的字(寫, 動號, 兩頭) -> None:
     for r in 寫.料.角:
-        if r['號'] == 動號 and r['角色'] in ('到', '從') and (r['誰'] in 兩頭) and (r['依據'] in ('into', 'of', 'from', 'to')):
+        if r['號'] == 動號 and r['角色'] in ('到', '從') and (r['誰'] in 兩頭) and (r['依據'] in ('into', 'of', 'from', 'to', 'off')):
             寫.用字((r['依據'], 'out') if r['依據'] == 'of' else (r['依據'],), '從哪到哪')
 
 def _上下車的人(料, d) -> bool:
@@ -896,7 +927,7 @@ def _手上(寫, 號, 物, 數) -> None:
         主 = [*主, *跟著]
         寫.用字(('with',), '帶著')
     那裡有 = len(主) > 1 and 類 == '是' and all((any((r['號'] == 動 and r['角色'] == '主' and (r['誰'] == k) and (r['依據'] == '在那裡') for r in 料.角)) for k in 主))
-    if len(主) > 1 and (類 == '有' or 那裡有) and 料.誰(動, '共'):
+    if len(主) > 1 and (類 == '有' or 那裡有) and (料.誰(動, '共') or (那裡有 and 數['值'] == 'x')):
         寫.筆.寫('加總', 寫.數(數), [(寫.人(k), 物) for k in 主], 角色='持有', 時=寫.時 or '沒說', 依=_前面那幾個(寫))
         寫.用字(_合計的字, '合起來')
         return
@@ -922,7 +953,7 @@ def _手上(寫, 號, 物, 數) -> None:
         for k in 主:
             寫.筆.用到('分隊的人', *(料.起迄(k) if k in 料.詞 else (int(料.代[k]['位']), int(料.代[k]['位']) + len(料.代[k]['原字'])) if k in 料.代 else (0, 0)))
         return
-    if (色 == '受' and (類 in ('做', '移動') or (類 == '不明' and 料.動[動]['原字'].isascii() and (料.動[動]['情形'] in _算數的) and (料.詞.get(號, {}).get('型別') not in ('時間', '度量', '錢', '人'))) or (類 == '放' and (not 料.誰(動, '到')) and (not 料.放進(動)) and (料.動[動]['原形'] != 'leave') and (len(主) == 1) and (主[0] != '空')) or (類 == '做出' and 料.詞.get(號, {}).get('型別') == '讀物')) or 移轉部件.給了誰(料.行, 動) == 號) and 主 and (主[0] in {**料.詞, **料.代}):
+    if (色 == '受' and (類 in ('做', '移動') or (類 == '用掉' and bool(料.誰(動, '久')) and (料.動[動]['情形'] in _算數的) and (料.詞.get(號, {}).get('型別') not in ('時間', '錢', '人')) and (not 料.誰(動, '到')) and (not 料.誰(動, '從')) and (not 料.誰(動, '比'))) or (類 == '不明' and 料.動[動]['原字'].isascii() and (料.動[動]['情形'] in _算數的) and (料.詞.get(號, {}).get('型別') not in ('時間', '度量', '錢', '人'))) or (類 == '放' and (not 料.誰(動, '到')) and (not 料.放進(動)) and (料.動[動]['原形'] != 'leave') and (len(主) == 1) and (主[0] != '空')) or (類 == '做出' and 料.詞.get(號, {}).get('型別') == '讀物')) or 移轉部件.給了誰(料.行, 動) == 號) and 主 and (主[0] in {**料.詞, **料.代}):
         if 料.動[動]['原形'] == 'carry' and 主[0] in 料.詞 and _載得了(料, 主[0]):
             寫.筆.寫('裝載', 寫.物(主[0]), 物, 寫.數(數), 角色='載著')
             return
@@ -1147,7 +1178,7 @@ def _只是那時候(寫, 動, 跟) -> bool:
     鐘 = [n for n in 料.數 if n['位'] in 寫.哪一點的]
     別的 = [n for n in 料.數 if n['位'] not in 寫.哪一點的 and (not 查.數是(n, '一個'))]
     問 = any((n['值'] == 'x' for n in 料.數))
-    if len(鐘) != 1 or (問 and (料.誰(動, '時') != [鐘[0]['跟']] or not any((d['動'] == 動 and d['方向'] == '在' for d in 料.桌.取('過'))) or {r['依據'].lower() for r in 料.角 if r['號'] == 動 and r['角色'] == '時'} != {'at'})) or (not any((料.跟的數(x) in 別的 for x in [*料.誰(動, '受'), *料.誰(動, '主'), *料.誰(動, '次')]))):
+    if len(鐘) != 1 or (問 and (料.誰(動, '時') != [鐘[0]['跟']] or not any((d['動'] == 動 and d['方向'] == '在' for d in 料.桌.取('過'))) or {r['依據'].lower() for r in 料.角 if r['號'] == 動 and r['角色'] == '時'} != {'at'})) or (not any((料.跟的數(x) in 別的 for x in [*料.誰(動, '受'), *料.誰(動, '主'), *料.誰(動, '次'), *料.誰(動, '樣')]))):
         return False
     尾 = int(鐘[0]['位']) + len(鐘[0]['原字'])
     寫.筆.用到('哪一個', int(鐘[0]['位']), 尾)
@@ -1164,7 +1195,7 @@ def _事刻(寫, 動, 方向, 數, 跟='', 單位='無') -> None:
     v, 主 = (料.動[動], 料.誰(動, '主'))
     小詞 = [m for m in 料.修 if m['號'] == 動 and m['位'] and (f"{v['原形']} {m['修'].lower()}" in 表['出發的說法'])]
     端 = {'從': '起', '到': '止'}.get(方向) or ('起' if 小詞 or v['原形'] in 表['開始'] else '止' if v['原形'] in 表['結束'] or (v['原形'] in 表['到了才是結束'] and 料.誰(動, '到')) else '')
-    if not 端 and 方向 == '在' and (單位 == '無') and v['原字'].isascii() and (not 料.誰(動, '次')) and (not any((料.跟的數(x) for x in 料.誰(動, '受')))):
+    if not 端 and 方向 == '在' and (單位 == '無') and v['原字'].isascii() and (not 料.誰(動, '次')) and (not any((料.跟的數(x) for x in [*料.誰(動, '受'), *料.誰(動, '樣')]))):
         端 = '刻'
     if not 端 and 方向 == '在' and (單位 == '無') and v['原字'].isascii() and _只是那時候(寫, 動, 跟):
         return
@@ -2244,7 +2275,18 @@ def _趟(寫, d) -> None:
         if 數們[0]['值'] == 'x' and _這次多幾個(寫, 數們[0]['跟'], 數們[0]):
             return
         值格 = 寫.筆.空('數', int(序時[1]['位']), 序時[1]['修']) if 序時 else 寫.數(數們[0])
-        寫.件[d['動']] = 寫.筆.寫('做量', 誰, 做, 單['原字'].replace(' ', '·'), 值格, 角色=('其中停' if 其中 else _走還是做(寫, d, 單['原字'])) + _做的是什麼(寫, d) + ('·合計' if 數們[0]['值'] == 'x' and 料.誰(d['動'], '共') else '·另次' if _另一次(寫, d) else '·再來' + '·照舊' * _快慢照舊(料, 數們[0]) if _再來(寫, d) else '·一共' if d['哪種'] == '久' and 料.誰(d['動'], '共') else ''), 依=tuple(依))
+        付薪 = ''
+        if d['情形'] == '停著':
+            from .一趟 import 是停
+            for x in 料.誰(d['動'], '受'):
+                if x in 料.詞 and 是停(料.詞[x]['原形'].lower(), 'n'):
+                    物 = 料.詞[x]
+                    依.append(名字(int(物['位']), 物['原字']))
+                    for m in 料.修:
+                        if m['號'] == x and m['位'] and (m['修'].lower() in ('unpaid', 'paid')):
+                            依.append(名字(int(m['位']), m['修']))
+                            付薪 = '·不付薪' if m['修'].lower() == 'unpaid' else '·付薪'
+        寫.件[d['動']] = 寫.筆.寫('做量', 誰, 做, 單['原字'].replace(' ', '·'), 值格, 角色=('其中停' if 其中 else _走還是做(寫, d, 單['原字'])) + 付薪 + _做的是什麼(寫, d) + ('·合計' if 數們[0]['值'] == 'x' and 料.誰(d['動'], '共') else '·另次' if _另一次(寫, d) else '·再來' + '·照舊' * _快慢照舊(料, 數們[0]) if _再來(寫, d) else '·一共' if d['哪種'] == '久' and 料.誰(d['動'], '共') else ''), 依=tuple(依))
         if d['情形'] == '停著':
             from .一趟 import _是停樣
             for x in 料.誰(d['動'], '樣'):
@@ -3929,6 +3971,8 @@ def 讀(句: str, 只開=None) -> list:
     if __import__('概念.行成事實_水流', fromlist=['只說方向']).只說方向((寫 := _寫(_料(句))), _誰或什麼):
         return _旁的話(寫)
     行們 = _讀一句(句, 只開)
+    if 行們 and (not 語.取欄(行們, '不懂')) and any((x.startswith('(') for x in 行們)) and (尾 := 開場到哪(句, 底)):
+        行們 = [*行們, 語.行('用', '地方、時候', f'{句[:尾]}@0', '行成事實')]
     if (not 行們 or 語.取欄(行們, '不懂') or (any((x.startswith('(做率 ') for x in 行們)) and (not any((x.startswith('(做流 ') for x in 行們))))) and __import__('概念.行成事實_每次進出', fromlist=['讀']).讀((寫 := _寫(_料(句))), _誰或什麼, _讀一句):
         return _旁的話(寫)
     整份 = __import__('概念.行成事實_整份', fromlist=['記'])
@@ -4126,7 +4170,7 @@ def _讀整句(寫, 只開=None) -> list:
                 寫.筆.用到('動作', int(m['位']), int(m['位']) + len(m['修']))
         for d in 料.數:
             問人 = any((n['值'] == 'x' and 料.詞.get(n['跟'], {}).get('型別') in ('人', '一群人') for n in 料.數)) and (not any((r['角色'] == '共' for r in 料.角)))
-            if d['值'] == 'both' and (not 問人) and any((n['值'] == 'x' for n in 料.數)) and (d['跟'] in 料.詞) and (料.詞[d['跟']]['單複'] == '多') and any((d['跟'] in [*料.誰(v, '處'), *料.誰(v, '主')] and 料.類.get(v) in ('是', '有') for v in 料.動)):
+            if d['值'] in ('both', 'all') and (not 問人) and any((n['值'] == 'x' for n in 料.數)) and (d['跟'] in 料.詞) and (料.詞[d['跟']]['單複'] == '多') and any((d['跟'] in [*料.誰(v, '處'), *料.誰(v, '主')] and 料.類.get(v) in ('是', '有') for v in 料.動)):
                 寫.用過.add(int(d['位']))
                 寫.筆.行們[:] = [f'''{x[:-1]} (文 依@{d['位']} "{d['原字']}"))''' if x.startswith('(源 ') else x for x in 寫.筆.行們]
                 寫.用字(('together', 'combined'), '合起來')

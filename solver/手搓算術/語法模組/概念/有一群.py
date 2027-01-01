@@ -67,7 +67,7 @@ def 一句(料: 查行, k: int) -> list:
     形 = {d['號']: d['情形'] for d in 料.動們}
     原形 = {d['號']: d['原形'].lower() for d in 料.動們}
     義 = {d['號']: d['依據'].split()[-1] for d in 料.全部('類') if d['依據']}
-    裝得下 = {d['數位'] for d in 語.取欄(容量.讀(料.行們), '容量') if d['哪種'] != '也許滿'}
+    裝得下 = {d['數位'] for d in 語.取欄(容量.看行(料.行們), '容量') if d['哪種'] != '也許滿'}
     平 = [h for h, d in 料.卡.items() if _是平均((d.get('原形') or d['原字']).lower())]
     掛 = [h for h in 平 if 料.角.get(h) or any((d['誰'] == h for d in 料.全部('角')))]
     散 = bool(平) and (not 掛)

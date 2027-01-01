@@ -7,6 +7,13 @@
   "(?:his|her|its|my|your|[a-z]+'s) (?:age|number|count|total|score)",
   "(?:the |his |her |their )[a-z]+ count"
  ],
+ "編號": [
+  [
+   "編號",
+   "^([^#]*(?:#[^#]*)??)\\b(?:numbered|labeled|labelled|marked|(?:with|have|has)(?: the)? numbers)\\b(?: (?:consecutively|sequentially|in order|with|the|numbers))*(?: from)? # (?:(?!to|through)(?:[a-z]+ ){1,3})?(?:to|through) #"
+  ]
+ ],
+ "問號碼": "^how many (?:of (?:the|these|those) )?(?:[a-z]+ )?([a-z]+) (?:have|has|had|show|shows|showed|display|bear|carry|contain|are marked with|are labeled with|are numbered with) (?:a |an )?(?:even |odd |prime |whole )*(?:numbers?|multiples?|primes?|factors?|divisors?)\\b",
  "群": [
   [
    "連續",
@@ -85,12 +92,48 @@
  ],
  "範圍": [
   [
+   "夾中",
+   "(?:lie |lies |fall |falls |are |is )?(?:strictly |exclusively )between # and #"
+  ],
+  [
+   "夾中",
+   "(?:lie |lies |fall |falls |are |is )?between # and #,? \\(?(?:exclusive|not including (?:#|either)(?: (?:and|or) #)?(?: end| endpoint)?)\\)?"
+  ],
+  [
+   "含一頭",
+   "between # and #,? \\(?including #\\)?"
+  ],
+  [
+   "到",
+   "(?:lie |lies |fall |falls |are |is )?between # and #,? \\(?(?:inclusive|including (?:both|# and #|the (?:ends|endpoints)|both (?:ends|endpoints)))\\)?"
+  ],
+  [
+   "至多",
+   "(?:less|fewer|smaller) than or equal to #"
+  ],
+  [
+   "至少",
+   "(?:more|greater|larger) than or equal to #"
+  ],
+  [
+   "至多",
+   "(?:not exceeding|(?<!add )(?<!adds )(?<!adding )(?<!sum )(?<!sums )up to(?: and including)?|(?:that |which )?(?:do|does) not exceed|(?:no|not) (?:greater|larger|more) than) #"
+  ],
+  [
+   "至少",
+   "(?:no|not) (?:less|smaller|fewer) than #"
+  ],
+  [
    "介",
    "(?:somewhere |falls |lies )?(?:in )?between # and #"
   ],
   [
    "到",
    "from # (?:to|through) #"
+  ],
+  [
+   "到",
+   "(?<=numbered )# (?:to|through) #"
   ],
   [
    "大於",
@@ -126,6 +169,38 @@
   ]
  ],
  "整除": [
+  [
+   "剛一倍",
+   "(?:evenly |exactly )?(?:divisible by|(?:a )?multiples? of) (?:either )?# or (?:by |of )?#,? but not (?:by |of )?both"
+  ],
+  [
+   "剛一倍",
+   "(?:evenly )?(?:divisible by|(?:a )?multiples? of) exactly one of # (?:and|or) #"
+  ],
+  [
+   "任倍",
+   "(?:evenly |exactly )?(?:divisible by|(?:a )?multiples? of) (?:either |at least one of )?# (?:or|and/or) (?:by |of |multiples of |divisible by )?#(?:,? (?:or|including) (?:by |of )?(?:(?:the )?(?:numbers|those|ones|multiples) (?:that are )?(?:divisible by|(?:multiples )?of) )?both)?(?! or|, or)"
+  ],
+  [
+   "任倍",
+   "(?:evenly )?(?:divisible by|(?:a )?multiples? of) at least one of # and #"
+  ],
+  [
+   "都不倍",
+   "(?:evenly )?(?:divisible by|(?:a )?multiples? of) neither # nor (?:by |of )?#"
+  ],
+  [
+   "都不倍",
+   "(?:neither|not) (?:evenly )?(?:divisible by|(?:a )?multiples? of) (?:either )?# n?or (?:by |of |(?:a )?multiples? of |divisible by )?#"
+  ],
+  [
+   "倍但不",
+   "(?:evenly )?(?:divisible by|(?:a )?multiples? of) #,? but (?:are |is )?not (?:divisible )?(?:by |(?:a )?multiples? )?(?:of )?#"
+  ],
+  [
+   "不倍",
+   "not (?:evenly )?(?:divisible by|(?:a )?multiples? of) #(?! or| nor| and)"
+  ],
   [
    "倍數",
    "(?:evenly |exactly )?divisible (?:evenly |exactly )?by (?:both )?#(?:(?:, #)*,? and (?:by )?#)?"
@@ -507,6 +582,44 @@
   "different",
   "using",
   "all"
+ ],
+ "數幾個的字": [
+  "how",
+  "many",
+  "what",
+  "count",
+  "numbers",
+  "integers",
+  "multiples",
+  "factors",
+  "divisors",
+  "primes",
+  "values",
+  "value",
+  "exist",
+  "do",
+  "does",
+  "inclusive",
+  "possible",
+  "could",
+  "would",
+  "will",
+  "satisfy",
+  "meet",
+  "conditions",
+  "list",
+  "set",
+  "range",
+  "numbered",
+  "were",
+  "was",
+  "then",
+  "such",
+  "from",
+  "counting",
+  "prime",
+  "even",
+  "odd"
  ],
  "危險": [
   "not",

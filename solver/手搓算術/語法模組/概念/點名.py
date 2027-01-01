@@ -11,6 +11,10 @@ def _說那裡(句: str) -> bool:
     import 接基本行
     return any((d['原形'] == 'be' for d in 語.取欄(接基本行.基本行(句), '動')))
 
+def _原因裡的(句: str, 物: str, 別行: list) -> bool:
+    import 接基本行
+    return any((d['怎麼連'].startswith('因為') for d in 語.取欄(接基本行.基本行(句), '連'))) and (not any((isinstance(y, str) and y.startswith('(') and (not y.startswith('(源')) and (物 in y.rstrip(')').split()) for y in 別行)))
+
 def _是補的(行們: list) -> set:
     return {d['代號'] for d in 語.取欄([x for x in 行們 if isinstance(x, str)], '填') if _補的 in d['依據']}
 
@@ -26,9 +30,10 @@ def 沒接上(行們: list, 問行們: list, 表: str='') -> str:
     乘過 = lambda 句, v: any((d['原句'] == 句 and f'＝{v}×' in str(d['補的']) for d in 語.取欄([x for x in 行們 if isinstance(x, str)], '拆')))
     if 補 and (not 問那裡):
         原 = _句們(行們)
+        一共的 = {(r[1], r[2]) for x in 行們 if isinstance(x, str) and (r := re.match('\\(率 S(\\d+)\\.\\S+ t\\d+ \\d[\\d./]* (\\S+) \\S+ (?:空|k)\\d+', x))}
         for x in 行們:
             m = isinstance(x, str) and re.match('\\(量 S(\\d+)\\.\\S+ t\\d+ (\\S+) (\\S+) (\\d[\\d./]*)', x)
-            if m and m[2] in 補 and (x.split()[1] not in 算了) and (句 := 原.get(m[1], '')) and (Fraction(m[4]) not in 用 or 別筆(m[4], x)) and (not _說那裡(句)) and (not 乘過(句, m[4])):
+            if m and m[2] in 補 and ((m[1], m[3]) not in 一共的) and (x.split()[1] not in 算了) and (句 := 原.get(m[1], '')) and (Fraction(m[4]) not in 用 or 別筆(m[4], x)) and (not _說那裡(句)) and (not 乘過(句, m[4])) and (not _原因裡的(句, m[3], [y for y in [*行們, *問行們] if y != x])):
                 return f'這句的 {m[4]} 沒讀到是誰的，也沒算進去：{句[:90]}'
     return ''
 

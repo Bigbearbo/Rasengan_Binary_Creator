@@ -222,6 +222,9 @@ def _那樣的沒說(身: list, 問: str) -> str:
     from 文法部件 import 型別
     if '人' in 型別(物) and all(('人' in 型別(x[3]) for x in 做的)):
         return ''
+    import 單位換算
+    if 做的 and all((單位換算.倍(x[3], 物) for x in 做的)):
+        return ''
     if 物 in 說過 or not 做的 or (not all((x[1] == 動 or (類 == '有' and 活的) for x in 做的))):
         return ''
     from 詞網帳 import wn

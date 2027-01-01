@@ -215,6 +215,8 @@ def 幾個到一組(句: str) -> list:
     if 句[int(省[0]['位']) + len(省[0]['原字']):].rstrip('. ') != f" to {句[int(省[0]['位']) + len(省[0]['原字']) + 4:].split(' ')[0]} {組[0]['原字']}":
         return []
     幾, 物 = 有[0]
+    if 物['原形'] == 組[0]['原形']:
+        return []
     頭句 = f"There are {幾['原字']} {物['原字']}." if int(幾['位']) <= 4 else 句[:int(省[0]['位'])].rstrip(' ,') + '.'
     return [頭句, f"Each {組[0]['原字']} has {省[0]['原字']} {物['原字']}."]
 _非 = re.compile('^(?P<問>How [a-z]+) non-(?P<非>[a-z]+) (?P<物>[a-z]+) (?P<是>are|were) (?:there|left)(?P<尾>(?: in all| in total| altogether)?)\\?$')

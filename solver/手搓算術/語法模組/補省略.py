@@ -286,7 +286,7 @@ def _切(s: str):
             新 = '主動'
         elif m['接'] in (', and ', ' and ', ', ') and (_比的一件(左, s[m.end():]) or (比過 and m['接'] != ', ' and _是數(右[0]) and (_數後(右, 0)[1] == len(右)))):
             新, 比過 = ('主動', True)
-        elif _數接動(右) and _是數(左[0]):
+        elif _數接動(右) and (_是數(左[0]) or (m['接'] == ', and ' and any(map(_是數, 左)) and (_動(右[1])[1] == '過'))):
             新 = ''
         elif len(右) == 1 and (動 := _動(右[0])) and (動[1] in ('三', '過')) and ('自己就是回來' in 字的用處(動[0])):
             新 = '主'
@@ -335,11 +335,29 @@ def 補(句: str) -> list:
     if len(們) < 2 or len({m[1] for m in 們}) != 1:
         們 = [m for m in _第幾號.finditer(句) if _是編號(m[1])]
         if not 們:
-            return _補好(句)
+            return _開場各補(句, _補好(句))
     代 = {m[0]: m[1] + 'abcdefghij'[i] * (len(m[0]) - len(m[1])) for i, m in enumerate(們[:10])}
     換 = lambda t, 表: functools.reduce(lambda x, k: x.replace(k, 表[k]), 表, t)
     回 = {v: k for k, v in 代.items()}
     return [(段([(換(t, 回), p) for t, p in x.塊]) if hasattr(x, '塊') else 換(x, 回), [(甲, 換(乙, 回), 位) for 甲, 乙, 位 in 連]) for x, 連 in _補好(re.sub('\\b[A-Za-z]+ \\d+\\b', lambda m: 代.get(m[0], m[0]), 句))]
+
+def _開場各補(句: str, 好: list) -> list:
+    if len(好) > 1 or 句.rstrip().endswith('?'):
+        return 好
+    import 接基本行
+    import 螺旋語 as 語
+    尾 = 句.find(',')
+    if 尾 < 0 or 句.split(' ', 1)[0].lower() not in 在的字()['開場的介詞'] or ' and ' in 句[:尾]:
+        return 好
+    段行 = 接基本行.基本行(句[:尾] + '.')
+    if any((語.取欄(段行, 種) for 種 in ('動', '數'))):
+        return 好
+    起 = 尾 + 1 + len(句[尾 + 1:]) - len(句[尾 + 1:].lstrip())
+    們 = _補好(句[起].upper() + 句[起 + 1:])
+    if len(們) < 2:
+        return 好
+    移 = lambda 位: None if 位 is None else 位 + 起
+    return [(段([(句[:起], 0), *((t, 移(p)) for t, p in x.塊)]), [(甲, 乙, 移(位)) for 甲, 乙, 位 in 連]) for x, 連 in 們]
 
 def _補好(句: str) -> list:
     出 = []

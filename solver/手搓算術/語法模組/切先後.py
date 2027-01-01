@@ -25,6 +25,9 @@ def _動(w: str):
     r = 詞形.查動詞(w) if re.fullmatch('[a-z]+', w) else None
     return (r['原形'], r['形']) if r else None
 
+def 過去跟原來一樣(動: str) -> bool:
+    return _過去(動) == 動
+
 def _過去(原: str) -> str:
     return 詞形.動詞變化(原)['過']
 
@@ -97,7 +100,7 @@ def _補代(塊: _塊們, 名: str, 位: int, 他們: set, 連: list) -> None:
 
 def _數後的物(文: str):
     出 = []
-    for m in re.finditer(f'(?<![\\w.$]){_數}(?!\\w)', 文):
+    for m in re.finditer(f'(?<![\\w.$:]){_數}(?!\\w|:\\d)', 文):
         if m[0].startswith('$') or '/' in m[0] or re.match(f' (?:{_時單}|times|as|percent)\\b|%', 文[m.end():]):
             continue
         字 = [m[0], *補省略._詞(文[m.end():])]

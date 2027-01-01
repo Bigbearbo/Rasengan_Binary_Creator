@@ -692,6 +692,8 @@ class _升降類(一種):
         格們 = _同一個(q, 格們, 看)
         單位 = {_單(g.單) for g in 格們} - {''}
         _同句歷時 = lambda f: f[0] == '做量' and f[5] in __import__('基本.查', fromlist=['用處的字']).用處的字('一段時間') and any((g[0] == '升降' and g[1].split('.')[0] == f[1].split('.')[0] and (g[3] == f[3]) and (g[6] in ('從', '到')) for g in 事們))
+        if any((g.f[1].endswith('整重') for g in 格們)):
+            事們 = [f for f in 事們 if f[0] not in ('量', '裝載', '率') or f[3] != q.量]
         for f in 事們:
             if not _是格(f, 看) and (not (f[0] == '移轉' and f[5] == 要[3] and (str(f[6]) == '1') and (要[0] == '尺寸' or _哪類(q.單) == '長度'))) and (not _剪接(f, 看)) and (not _長胖長高(f, 看)) and (not _債帳進帳(f, 看)) and (not _一直長過(f, 看)) and (not _同句歷時(f)) and (f[0] != '做') and (not (f[0] == '配' and 看.角色(f).endswith('·記了'))) and (not any((_另外寫的(f, x, 看) for x in 看.帳.事實))) and (q.名們 & {*攤(f[3:])} or 單位 & {_單(看.叫(x) if x in 看.提過 else str(x)) for x in 攤(f[3:])}):
                 raise 分不清('這個量還有別的事，先後或加減還不會算')

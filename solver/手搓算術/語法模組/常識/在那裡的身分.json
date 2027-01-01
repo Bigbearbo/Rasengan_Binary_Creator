@@ -1,5 +1,5 @@
 {
- "說明": "待在那個地方就是的身分：走進茶館的遊客就是 patron，上車的學生就是 passenger（視窗opus6號 12-28）。在那裡做事的不算；貓狗不是人，本來就不算；看不出來的（樂手）說不知道。男孩、學生這種平常人在 描述入口.json「泛稱的人」",
+ "說明": "待在那個地方就是的身分：走進茶館的遊客就是 patron，上車的學生就是 passenger（視窗opus6號 12-28）。在那裡做事的不算；貓狗不是人，本來就不算；看不出來的（樂手）說不知道。搭車的人 are picked up＝上了車（總指揮 2027-01-01；例 2 passengers are picked up at the second stop）。男孩、學生這種平常人在 描述入口.json「泛稱的人」",
  "身分": [
   "patron",
   "customer",
@@ -15,6 +15,11 @@
   "client",
   "swimmer",
   "skater"
+ ],
+ "搭車的人": [
+  "passenger",
+  "rider",
+  "commuter"
  ],
  "也是平常人": [
   "tourist",

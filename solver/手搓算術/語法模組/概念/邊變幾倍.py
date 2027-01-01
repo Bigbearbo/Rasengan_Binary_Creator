@@ -45,6 +45,20 @@ def _每條邊(d: dict, 行們: list, 數們: list) -> bool:
     稜 = d['原形'] == 'edge' or (d['原形'] == 'length' and any((m['號'] == d['號'] and m['修'].lower() in ('edge', 'side') for m in 語.取欄(行們, '修'))))
     return 稜 and (每 or d['單複'] == '多')
 
+def 問差(行們: list) -> tuple | None:
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    角 = 語.取欄(行們, '角')
+    頭 = [h for h, d in 詞.items() if d['原形'] in ('increase', 'rise', 'growth') and any((r['角色'] == '主' and r['誰'] == h for r in 角))]
+    if len(頭) != 1 or not any((n['值'] == 'x' for n in 語.取欄(行們, '數'))):
+        return None
+    格 = [r['誰'] for r in 角 if r['號'] == 頭[0] and r['角色'] == '處' and (r['依據'] == 'in') and (r['誰'] in 詞)]
+    種 = [(法.說尺寸的字('屬').get(詞[x]['原形']), x) for x in 格]
+    if len(種) != 1 or 種[0][0] not in ('面積', '體積', '周長'):
+        return None
+    塊 = [詞[r['誰']] for r in 角 if r['號'] == 種[0][1] and r['角色'] in ('內', '屬') and (r['誰'] in 詞)]
+    單 = [詞[r['誰']] for r in 角 if r['角色'] == '處' and r['誰'] in 詞 and (詞[r['誰']]['型別'] in ('度量', '單位'))]
+    return (種[0][0], 塊[0] if len(塊) == 1 else None, 單[0] if 單 else None)
+
 def 問(行們: list) -> str | None:
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
     動們 = [v for v in 語.取欄(行們, '動') if v['原形'] == 'multiply']

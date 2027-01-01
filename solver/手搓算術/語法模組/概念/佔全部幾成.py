@@ -3,8 +3,16 @@ import re
 import 英文拆接
 import 詞形
 import 題文正規
-_問 = re.compile("(?i)^what (?:decimal )?(?P<種>fraction|part|percent|percentage) of (?P<冠>the |his |her |their |its |all the |all |(?:the )?[A-Z]?[a-z]+'s )?(?P<原>original |starting |initial )?(?P<物>[a-z-]+) (?P<後>[^?]+)\\?$")
+_問 = re.compile("(?i)^what (?:decimal )?(?P<種>fraction|part|percent|percentage) of (?P<冠>the |these |those |his |her |their |its |all the |all |(?:the )?[A-Z]?[a-z]+'s )?(?P<原>original |starting |initial )?(?P<物>[a-z-]+) (?P<後>[^?]+)\\?$")
 _不拆 = re.compile('(?i)\\b(?:remaining|rest|other|each|every|total|than|more|next|same|and|or)\\b')
+
+def _問的放最後(題: str) -> str:
+    import 描述搬到前面
+    *身, 問 = 題文正規.切句(題) or ['']
+    import 數詞
+    if 身 and (m := re.match('After ([^,\\d]+), (what .+\\?)$', 問)) and re.search('\\d', 身[-1]) and (not {*m[1].split()} & {*數詞.個, 'half', 'another', 'each', 'every', 'all'}):
+        return ' '.join([*身, m[2][0].upper() + m[2][1:]])
+    return 描述搬到前面.照題(題) if ',' in 問 and (not _問.match(問)) else 題
 
 def _裡面的(物: str, 冠: str, 身: str) -> tuple:
     if (m := re.search(f'(?i)\\b(?P<前>(?:an?|the|one|his|her|their|its) (?:[a-z]+ )?{物}) (?P<是>(?:is|was|has been|had been) )?(?:cut|divided|sliced|split) into (?P<數>\\d+|[a-z]+) (?:equal |identical |even |same-size )?(?P<片>[a-z]+)(?=[.,])', 身)):
@@ -47,7 +55,7 @@ def _表上幾筆(行們: list, 物: str) -> list | None:
 def 表上的那一份(行們: list, 問: str):
     m = _問.match(問)
     樣 = re.fullmatch('(?:is|are|was|were) ([a-z-]+)', m['後']) if m else None
-    數們 = [n for 名, n in _表上幾筆(行們, m['物']) or [] if 樣 and 名.split()[:-1] == [樣[1]]]
+    數們 = [n for 名, n in 樣 and _表上幾筆(行們, m['物']) or [] if 名.split()[:-1] == [樣[1]]]
     return int(數們[0]) if len(數們) == 1 and 數們[0].isdigit() else None
 
 def 表上的全部(行們: list, 問: str, 份: str=''):
@@ -70,10 +78,48 @@ def _有了又(身: str) -> str:
     def 換(m):
         return f"{m['誰']} {m['有']} {m['幾']}. {('The ' if m['冠'] else '')}{m['名']} {m['做']}" if 詞形.動詞原形(m['做'].split()[0]) else m[0]
     return re.sub('(?:^|(?<=[.] ))(?P<誰>(?P<冠>An? |The )?(?P<名>[A-Za-z]+)) (?P<有>has|had) (?P<幾>\\d+ [a-z]+(?: [a-z]+)?),? and (?P<做>(?!has\\b|had\\b)[a-z]+(?:s|ed|ld|ve|st)\\b[^.]*\\.)', 換, 身)
+_還在 = '(?: (?P<在>left|still|remaining|now))?(?: (?:in|inside|on) (?:the|his|her|their|its) (?:[a-z]+ ){1,3}?)?'
+_問現在 = re.compile(f'(?i)^what (?P<種>fraction|part|percent|percentage) of (?:all )?the (?P<物>[a-z-]+(?: (?!left|still|remaining|now|in|inside|on|are|is)[a-z-]+)?){_還在}(?:,? )?(?:are|is)(?: now)? (?P<樣>[a-z-]+(?: [a-z-]+)?)\\?$')
+
+def _動了幾個(句: str) -> list:
+    import 接基本行
+    import 螺旋語 as 語
+    行 = 接基本行.基本行(句)
+    詞, 另外 = ({d['號']: d['原字'].lower() for d in 語.取欄(行, '詞')}, {d['號'] for d in 語.取欄(行, '提到') if d['怎麼'] == '另外'})
+    修 = lambda 號: ' '.join((d['修'].lower() for d in 語.取欄(行, '修') if d['號'] == 號))
+    return [(f"{修(d['跟'])} {詞[d['跟']]}".strip(), int(d['值']), d['跟'] in 另外) for d in 語.取欄(行, '數') if d['原字'].isdigit() and d['跟'] in 詞]
+
+def 各種現在(題: str) -> tuple:
+    *身, 問 = 題文正規.切句(_問的放最後(英文拆接.大數字(題.strip()))) or ['']
+    m = _問現在.match(問)
+    兩樣 = re.search('\\b\\d+ ([a-z-]+(?: [a-z-]+)?) and \\d+ ([a-z-]+(?: [a-z-]+)?)(?= (?:in|on|inside|for|at)\\b|[.,])', 身[0]) if 身 and m else None
+    if not 兩樣:
+        return ()
+    種們 = [兩樣[1], 兩樣[2]]
+    號 = [i for i, x in enumerate(種們) if m['樣'] in (x, x.split()[0]) or (x.split()[0] == x and m['樣'].split()[-1] == x)]
+    後來 = [x for 句 in 身[1:] for x in _動了幾個(句)]
+    if len(號) != 1 or 種們[0] == 種們[1] or (not 後來) or any((not any(({*名.split()} >= {*k.split()} for k in 種們)) for 名, _, _ in 後來)):
+        return ()
+    本 = sum((int(x) for x in re.findall('\\d+', 兩樣[0])))
+    可能 = {本}
+    for _, n, 多 in 後來:
+        可能 = {t + d for t in 可能 for d in ((n,) if 多 else (n, -n))}
+    return ([f"{' '.join(身)} How many {k} are there now?" for k in 種們], 號[0], 100 if m['種'].lower().startswith('percent') else 1, 可能)
+
+def _現在這種(物: str, 後: str, 身: str) -> tuple:
+    m = re.fullmatch('(?:is|are) (?P<種>[a-z-]+)(?: now)?|(?:is|are) now (?P<種二>[a-z-]+)', 後)
+    種 = m and (m['種'] or m['種二'])
+    名 = 種 and next((x for x in (f'{種} {物}', 種) if re.search(f'(?i)\\b\\d+ {x}\\b', 身)), None)
+    if not 名 or (名 == 種 and (not 種.endswith('s'))):
+        return ()
+    return (f'{身} How many {名} are there now?', f'{身} How many {物} are there now?')
 
 def 拆問(題: str) -> tuple:
-    *身們, 問 = 題文正規.切句(英文拆接.大數字(題.strip())) or ['']
+    *身們, 問 = 題文正規.切句(_問的放最後(英文拆接.大數字(題.strip()))) or ['']
     身, m = (_有了又(' '.join(身們)), _問.match(問))
+    from . import 符合條件的數
+    if 身 and m and 符合條件的數.問的是號碼(問):
+        return (f"{身} How many {m['物']} {m['後']}?", f"{身} How many {m['物']} have a number?", [], 100 if m['種'].lower().startswith('percent') else 1, True)
     if not 身 or not m or _不拆.search(問):
         return ()
     物, 後 = (m['物'], m['後'])
@@ -102,6 +148,8 @@ def 拆問(題: str) -> tuple:
             後 = 'have' + 後[3:]
     if 後.split()[0] in ('did', 'does', 'do') and re.search('\\b(?:have|own|be)\\b(?! left)', 後):
         return ()
+    if (現在 := _現在這種(物, 後, 身)):
+        return (*現在, [], 倍, True)
     if (種 := re.fullmatch('(?:is|are|was|were) (?P<它>[a-z]+)', 後)) and re.search(f"\\b\\d+ {種['它']}\\b", 身) and 種['它'].endswith('s'):
         return (f"{身} How many {種['它']} were there at first?", f'{身} How many {物} were there at first?', [] if m['原'] else _一路(身, 物), 倍, 清楚)
     if (段 := re.search(' (?:in|on|during) (?:the )?(?:[a-z]+|[A-Z][a-z]+day|[A-Z][a-z]+)$', 後)) and 後.split()[0] in ('did', 'were', 'was') and (len(re.findall(f'\\b\\d+ {物}\\b', 身)) > 1) and re.search(f'{re.escape(段[0])}\\b', 身):
@@ -193,7 +241,7 @@ def _全部怎麼問(身: str, 物: str, 問誰: str, 事們: list) -> list:
 
 def 別的問法(題: str) -> tuple:
     from 概念 import 一張考卷
-    *身們, 問 = 題文正規.切句(一張考卷.照題(英文拆接.大數字(題.strip()))) or ['']
+    *身們, 問 = 題文正規.切句(一張考卷.照題(_問的放最後(英文拆接.大數字(題.strip())))) or ['']
     m = _問.match(問)
     if not 身們 or not m or _不拆.search(問) or _說不清(' '.join(身們).replace('the others', '').replace('the other', '')):
         return ()

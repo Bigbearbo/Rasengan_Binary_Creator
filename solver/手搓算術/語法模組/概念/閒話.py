@@ -44,10 +44,14 @@ def 天天這樣(底: list) -> set:
 def 是(句: str, 底: list) -> bool:
     import 數詞
     每 = 天天這樣(底)
+    為了 = bool(re.match('To [a-z]+ ', 句)) and len((動們 := 語.取欄(底, '動'))) == 1 and (動們[0]['位'] == '3')
+    每 |= {'one'} if 為了 else set()
     if 句.endswith('?') or not 語.取欄(底, '動') or (any((n['原字'].lower() not in (*數詞.冠, *每) for n in 語.取欄(底, '數'))) and (not 只是想知道(底)) and (not 數都是名字(底))):
         return False
     if re.search('\\d', 句) and (not 數都是名字(底)) or re.search('(?i)^if\\b', 句):
         return False
+    if 為了:
+        return True
     if any((t.get('怎麼') == '另外' for t in 語.取欄(底, '提到'))):
         return False
     全, 幹 = _量詞表()
@@ -80,7 +84,7 @@ def 沒再變(句: str, 底: list) -> bool:
     from 數詞 import 倍數詞, 分母字, 冠
     動們, 字 = (語.取欄(底, '動'), re.findall('[a-z]+', 句.lower()))
     用 = {k for w in 字 for k in 字的用處(w)}
-    if 全留著(句, 底):
+    if 全留著(句, 底) or 放著沒變(句, 底):
         return True
     if len(動們) == 2 and 動們[0]['情形'] == '沒做' and (not 句.endswith('?')) and (not 語.取欄(底, '數')) and (not {*字} & _有例外) and (not 有動作的(動們[1]['原形'])) and any((r['號'] == 動們[1]['號'] and r['寫的'] == '借主語' for r in 語.取欄(底, '角'))):
         return True
@@ -95,6 +99,21 @@ def 沒再變(句: str, 底: list) -> bool:
     if '其餘' in 用 and 'still' in 字 and ('全部' not in 用):
         return not 有動作的(動['原形']) and 動['情形'] == '發生'
     return (沒人做(句) or 動['情形'] == '沒做') and '全部' not in 用
+
+def 放著沒變(句: str, 底: list) -> bool:
+    from 基本.查 import 用處的字
+    from 數詞 import 冠
+    動們, 詞 = (語.取欄(底, '動'), {d['號']: d for d in 語.取欄(底, '詞')})
+    if 句.endswith('?') or len(動們) != 1 or 動們[0]['原形'] not in (*用處的字('留著'), 'store') or (動們[0]['情形'] != '發生'):
+        return False
+    角 = [r for r in 語.取欄(底, '角') if r['號'] == 動們[0]['號']]
+    受 = [r['誰'] for r in 角 if r['角色'] == '受']
+    處 = [r for r in 角 if r['角色'] == '處' and r.get('依據') in ('in', 'on', 'at', 'inside', 'under')]
+    代 = {d['號']: d['原字'].lower() for d in 語.取欄(底, '代')}
+    字們 = {d['原字'].lower() for d in 語.取欄(底, '字')}
+    if not (受 and 處) or 字們 & _有例外 or any((d['原字'].lower() not in 冠 for d in 語.取欄(底, '數'))):
+        return False
+    return all((代.get(h, 詞.get(h, {}).get('原字', '').lower()) in ('them', 'it') for h in 受))
 
 def 全留著(句: str, 底: list) -> bool:
     import 是誰的

@@ -30,6 +30,10 @@ class 夾:
         d = self.回.get(self.號們[話, 線索], {'答': 缺資料, '為什麼': '沒有人回'})
         return (None, d['為什麼']) if d['答'] == 缺資料 else (d['答'], '')
 
+    def 索取(self, 號: str, 欄: str, 種: str='事實欄') -> tuple:
+        import 交接
+        return self.問(號, 交接.線索(種, 欄))
+
     def 幾個(self, 話: str):
         答, 因 = self.問(話, '有幾個')
         if 因.startswith('兩邊'):

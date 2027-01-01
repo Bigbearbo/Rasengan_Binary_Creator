@@ -52,6 +52,18 @@ def _界(料: 查行, 數) -> set:
 def _說了現在(料: 查行, 動: dict) -> bool:
     return 動['原字'].lower().endswith('ing') or any((d['原字'].lower() in _字()['現有副詞'] for d in 料.全部('字')))
 
+def _人去裝(料: 查行, 動: dict, 受: list, 處: list) -> str:
+    箱 = _裝的(料, [*處, *料.誰(動['號'], '到')])
+    if not 箱 or 料.型別(箱) == '地方' or (not any((數是(n, '一個') for n in 料.數.get(箱, [])))) or (動['情形'] not in ('能', '發生')):
+        return ''
+    件 = next((x for 頭 in 受 if (x := _幾個(料, 頭)) and x[0]['值'] != 'x'), None)
+    return 箱 if 件 and (_界(料, 件[0]) == {'最多'} or (動['情形'] == '能' and (not _界(料, 件[0])))) else ''
+
+def _沒有一個(料: 查行, 動: dict, 主: list, 受: list) -> str:
+    if 動['情形'] != '能' or len(主) != 1 or (not any((數是(n, '沒有') for n in 料.數.get(主[0], [])))) or 料.是人(主[0]):
+        return ''
+    return 主[0] if any(((x := _幾個(料, 頭)) and _界(料, x[0]) == {'不只'} for 頭 in 受)) else ''
+
 def _一件(料: 查行, 動: dict) -> list:
     號, 字 = (動['號'], 動['原形'].lower())
     if 料.誰(號, '每') or 料.誰(號, '比'):
@@ -60,9 +72,13 @@ def _一件(料: 查行, 動: dict) -> list:
     能 = 動['情形'] in ('能', '不能')
     裝, 本來 = (字 in _字()['裝'], 字 in _字()['本來就是裝得下'])
     頭們, 箱, 依 = ([], '', 動['原字'])
+    人裝 = _人去裝(料, 動, 受, 處)
+    沒個 = _沒有一個(料, 動, 主, 受) if 裝 or 本來 else ''
     空間 = [x for x in 受 if 料.卡.get(x, {}).get('原形', '').lower() in _字()['空間'] and (not any((n['值'].isdigit() and (not 數是(n, '一個')) for n in 料.數.get(x, []))))]
     if len(空間) == 1 and 動['情形'] == '發生':
         頭們, 箱, 依 = (料.誰(空間[0], '內') + 料.誰(號, '為') + 料.誰(號, '到'), _裝的(料, 主), 料.字(空間[0]))
+    elif 沒個 or 人裝:
+        頭們, 箱 = (受, 沒個 or 人裝)
     elif (裝 or 本來) and any((料.數.get(x) for x in 受)):
         頭們 = 受
         箱 = _裝的(料, 處) if any((料.是人(x) or (料.是代(x) and (not 料.卡[x]['線索'].startswith('東西'))) for x in 主)) else _裝的(料, 主)
@@ -83,6 +99,9 @@ def _一件(料: 查行, 動: dict) -> list:
             if 進 and (箱 or (not 處 and (not (裝 and 主 and (頭 in 受))))):
                 出.append(語.行('容量', 箱 or '空', '還能', 物, 數['值'], 單位, 數['位'], 依))
             continue
+        if not 又 and 箱 and (箱 in (沒個, 人裝)):
+            出.append(語.行('容量', 箱, '上限', 物, 數['值'], 單位, 數['位'], 依))
+            continue
         if 又 or not 箱 or (料.類.get(號) in ('移動', '放') and 字 not in _字()['裝'] and (字 not in _字()['擺'])):
             continue
         if 動['情形'] == '能' and 界 <= {'最多'} or (動['情形'] == '不能' and 界 == {'不只'}) or (動['情形'] == '發生' and (空間 and 界 <= {'最多'} or (本來 and 裝 and (字 != 'fit') and (界 <= {'最多'})) or (裝 and 界 == {'最多'}))):
@@ -91,11 +110,30 @@ def _一件(料: 查行, 動: dict) -> list:
             出.append(語.行('容量', 箱, '也許滿', 物, 數['值'], 單位, 數['位'], 依))
     return 出
 
-def 讀(行們: list) -> list:
+def 看行(行們: list) -> list:
     料 = 查行(行們)
     出 = [x for 動 in 料.動們 for x in _一件(料, 動)]
     同 = [(d['誰'], d['哪種'], 料.卡.get(d['物'], {}).get('原形', '')) for d in 語.取欄(出, '容量')]
     return 出 if len(set(同)) == len(同) else []
+
+def 做了又能裝(句: str) -> list:
+    if 句.rstrip().endswith('?') or not 句.isascii():
+        return []
+    import 接基本行
+    import 拆兩句
+    行 = 接基本行.基本行(句)
+    動們 = sorted((d for d in 語.取欄(行, '動') if d['位'].isdigit()), key=lambda d: int(d['位']))
+    if len(動們) != 2 or (動們[0]['情形'], 動們[1]['情形']) != ('發生', '能'):
+        return []
+    (前, 後), 角 = (動們, 語.取欄(行, '角'))
+    誰 = lambda d: {r['誰'] for r in 角 if r['號'] == d['號'] and r['角色'] == '主'}
+    一, 二 = (int(前['位']), int(後['位']))
+    字們 = sorted(((int(d['位']), int(d['位']) + len(d['原字'])) for 種 in ('詞', '字', '代', '動') for d in 語.取欄(行, 種) if d['位'].isdigit() and int(d['位']) < 二))
+    縫 = 句[字們[-1][1]:二].split() if 字們 else []
+    限 = [int(d['數位']) for d in 語.取欄(看行(行), '容量') if d['哪種'] == '上限']
+    if not 誰(前) & 誰(後) or len(縫) != 2 or len(限) != 1 or (限[0] < 二):
+        return []
+    return 拆兩句.寫(句, [(0, 字們[-1][1])], [(0, 一), (句.rindex(縫[1], 0, 二), len(句))])
 
 def 照題(題: str) -> str:
     import 接基本行
@@ -117,7 +155,7 @@ def _換成裝得下(句: str, 料: 查行) -> tuple:
     if len(料.動們) != 1 or len(數們) != 1 or (not 料.動們[0]['位']) or 料.句裡有('每一個') or _說了現在(料, 料.動們[0]):
         return ('', {})
     動, 數 = (料.動們[0], 數們[0])
-    件們 = [d for d in 語.取欄(讀(料.行們), '容量') if d['值'] == 數['值']]
+    件們 = [d for d in 語.取欄(看行(料.行們), '容量') if d['值'] == 數['值']]
     主, 原 = (料.誰(動['號'], '主'), 動['原形'].lower())
     頭 = 句[:int(動['位'])] + 'can '
     if 件們 and 件們[0]['哪種'] == '上限' and (原 == 'have'):

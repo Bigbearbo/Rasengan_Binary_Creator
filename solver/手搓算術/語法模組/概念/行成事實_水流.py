@@ -13,12 +13,15 @@ def _找(句: str) -> list:
         字們.append((w.lower(), 位, 位 + len(w)))
         位 += len(塊) + 1
     名詞 = {int(d['位']) for d in 語.取欄(行, '詞') if d['位']}
+    代詞 = {int(d['位']) for d in 語.取欄(行, '代') if d['位']}
     順, 逆, 流, 停 = (查.用處的字(k) for k in ('順著流', '逆著流', '會流的東西', '沒在流'))
     出 = []
     for i, (w, 起, 迄) in enumerate(字們):
         前 = [x[0] for x in 字們[:i]][::-1]
         if w in 流 and 起 in 名詞 and 前[:1] and (前[0] in {'the'} | 查.用處的字('一個')) and (len(前) > 1) and (向 := ('順流' if 前[1] in 查.用處的字('跟著流') else '逆流' if 前[1] in 查.用處的字('對著流') else '')):
             出.append((字們[i - 2][1], 迄, 向))
+        elif w == 'it' and 起 in 代詞 and 前[:1] and (向 := ('順流' if 前[0] in 查.用處的字('跟著流') else '逆流' if 前[0] in 查.用處的字('對著流') else '')):
+            出.append((字們[i - 1][1], 迄, 向))
         elif w in 順 | 逆 and 起 not in 名詞:
             出.append((起, 迄, '順流' if w in 順 else '逆流'))
         elif w == 'direction' and 前[:1] and (向 := {'same': '順流', 'opposite': '逆流'}.get(前[0])) and (在 := [k for k, (x, *_) in enumerate(字們) if x in 流 and k > 1 and (字們[k - 2][0] == 'on')]):

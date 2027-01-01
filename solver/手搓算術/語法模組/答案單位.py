@@ -67,6 +67,9 @@ def _單(w):
         return w[:-1] if len(w) > 3 and w.endswith('s') and (not w.endswith('ss')) else w
 _只複數 = {'tongs', 'scissors', 'pants', 'trousers', 'jeans', 'shorts', 'glasses', 'goggles', 'pliers', 'tweezers', 'binoculars', 'clothes', 'leggings', 'pajamas', 'shears', 'tights'}
 
+def 只寫複數(字: str) -> bool:
+    return 字.lower() in _只複數
+
 def _複(w):
     if not w or w in ('people', 'money', 'percent', 'children', 'feet') or w.endswith(('ware', 'ing', 'fish', 'sheep', 'deer')):
         return w

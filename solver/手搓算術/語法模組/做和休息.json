@@ -68,6 +68,20 @@
   "till",
   "through"
  ],
+ "放的說明": "放出來看、聽的東西：說幾分鐘是它自己多長，按暫停不算在裡面（視窗opus11號 2027-01-01）",
+ "放的": [
+  "movies?",
+  "films?",
+  "songs?",
+  "videos?",
+  "episodes?",
+  "cartoons?",
+  "documentary",
+  "audiobooks?",
+  "podcasts?",
+  "recordings?",
+  "clips?"
+ ],
  "裝著說明": "停的那一段在裡面：說的是整段多長，不是真的做了多久",
  "裝著": [
   "including",

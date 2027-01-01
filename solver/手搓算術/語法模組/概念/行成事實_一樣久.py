@@ -12,19 +12,19 @@ def 找(句: str) -> tuple:
     import 基本
     行 = 基本.讀(句)
     字們 = sorted({int(d['位']): d['原字'] for 種 in ('字', '詞', '動', '代') for d in 語.取欄(行, 種) if d['位']}.items())
-    一樣, 多少, 時 = (查.用處的字('一模一樣'), 查.用處的字('有多長的那個長'), 查.用處的字('沒寫多久的一段'))
+    一樣, 多少, 時 = (查.用處的字('一模一樣') | {'equal'}, 查.用處的字('有多長的那個長'), 查.用處的字('沒寫多久的一段'))
     出 = []
     for i, (位, w) in enumerate(字們):
         後 = 字們[i + 1:]
         if w.lower() in 一樣 and 後:
             頭 = 句[:位].removesuffix('exact ').removesuffix('very ')
-            介 = next((h for h in _頭 if 頭.lower() == f'{h} the ' or 頭.lower().endswith(f' {h} the ')), '')
+            介 = next((f'{h} {冠}' for h in _頭 for 冠 in ('the', *sorted(查.用處的字('一個'))) if 頭.lower() == f'{h} {冠} ' or 頭.lower().endswith(f' {h} {冠} ')), '')
             尾, 又 = (後[0], 後[1] if len(後) > 1 else (-1, ''))
             if 尾[1].lower() in 多少 | {'time'} and 句[尾[0] + len(尾[1]):又[0]] in (' of ', ' ') and (又[1].lower() in 時 or _是時間單位(又[1])):
                 尾 = 又
             if not 介 or (尾[1].lower() not in 時 and (not _是時間單位(尾[1]))):
                 continue
-            起 = len(頭) - len(f'{介} the ')
+            起 = len(頭) - len(f'{介} ')
         elif w.lower() == 'long' and i and 句[:位].lower().endswith((' for just as ', ' for as ', ' for equally ')):
             起, 尾 = (句[:位].lower().rindex(' for ') + 1, (位, w))
         else:

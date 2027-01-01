@@ -141,6 +141,9 @@ def 幾個半單位(句) -> list:
     return 出
 _每什麼 = {'hourly': 'hour', 'daily': 'day', 'weekly': 'week', 'monthly': 'month', 'yearly': 'year'}
 
+def 每什麼(字: str) -> str:
+    return _每什麼.get(字.lower(), '')
+
 def 幾次每(句) -> list:
     次 = _或([k for k, v in 數詞.次數詞.items() if v >= 2])
     出 = []

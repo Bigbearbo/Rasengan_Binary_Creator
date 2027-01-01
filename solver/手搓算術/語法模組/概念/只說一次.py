@@ -70,7 +70,7 @@ def _拿(句: str, 別: str, 述: str) -> str:
             continue
         elif 式 is _地尾 and re.search('\\b(?:is|are|was|were)(?: [a-z]+)?$|\\bthe [a-z]+$|, [a-z]+ing [^,]+$', 餘):
             continue
-        elif not _是地方(名) or re.search('\\b(?:at|in|inside|from|to|into)\\b(?! (?:all|total|first|least|most|once)\\b)', f'{餘} {別}') or _幹(名) in map(_幹, _字(別)):
+        elif not _是地方(名) or re.search('\\b(?:at|in|inside|from|to|into)\\b(?! (?:all|total|first|least|most|once)\\b)', f'{餘} {別}') or any((_幹(w) == _幹(名) for w in _字(別))) or any(('地方' in 型別(_幹(w)) for w in re.findall('(?i)\\b(?:an?|the|his|her|their) ([a-z]+)', 別))):
             continue
         if len(餘.split()) < 3:
             continue

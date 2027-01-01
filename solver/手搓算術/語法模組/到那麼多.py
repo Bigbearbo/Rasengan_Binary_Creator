@@ -38,6 +38,17 @@ def _往哪(片: str) -> int:
     向 = {_動詞向(w) for w in re.findall('[a-z]+', 片)} - {0} if not 多 else set()
     return 向.pop() if len(向) == 1 else 0
 
+def _送(片: str, 整: str) -> int:
+    if not _有('送', 片):
+        return 0
+    if re.search(f"(?i)\\b(?:is|are) (?:{'|'.join(_字()['送'])})\\b", 片):
+        return 1 if not re.search('(?i)\\b(?:ship|from|out)', 片) else -1 if not re.search('(?i)\\bto\\b', 片) else 0
+    頭 = re.sub('(?i)^(?:(?:and|but|while|every|each) |(?:the|an?) )+', '', 片.strip()).split()
+    主 = re.match('(?:The |An? )?((?:[a-z]+ )*?[A-Za-z]+) (?:has|have|had|holds?|contains?|starts?|begins?)\\b', 整)
+    if not 頭 or _有('送', 頭[0]) or 頭[0].lower() in ('it', 'he', 'she') or (主 and 頭[0].lower() == 主[1].split()[-1].lower()):
+        return -1
+    return 1 if re.search('(?i)\\b(?:deliver|bring|brought)', 片) else 0
+
 def _別人(片: str) -> str:
     import 文法部件
     m = re.match("(?:every [a-z]+, )?(?:[Hh]is|[Hh]er|[Tt]heir|[Mm]y|[A-Z][a-z]+'s) ([a-z]+)", 片.strip())
@@ -89,7 +100,7 @@ def _聽(身: str, 問: str) -> dict | None:
         if u[2]:
             出['質'].add(u[2])
         if (每 := re.search(f"(?i)\\b(?:per|{字式('每一個')}|an?) {_時()}\\b", 片)):
-            向 = _本來就有的(片, u[1], 問, _誰的份(片, _往哪(片)))
+            向 = _本來就有的(片, u[1], 問, _誰的份(片, _往哪(片) or _送(片, 整)))
             if not 向 or '❓' in 整[:m.start()]:
                 return None
             出['變'].append((向, 寫))

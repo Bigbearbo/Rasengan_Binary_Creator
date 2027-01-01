@@ -627,23 +627,28 @@ def 箱子們就是那裡(表: list, 要: list, 帳) -> tuple:
         return (表, 要)
     是群 = {d['代號']: d['值'] for d in 語.取欄(帳.行們, '歸') if d['哪種'] == '裡的一個'}
     if 要[3] in 是群 and (not any((x.號 == 要[3] for x in 帳.提到們[0][1]))):
-        要 = [*要[:3], *好幾個箱子放在(帳, 箱=是群[要[3]])[:1], *要[4:]]
+        要 = [*要[:3], *好幾個箱子放在(帳, 箱=是群[要[3]].split('+')[0])[:1], *要[4:]]
         if len(要) != 6:
             return (表, 要)
     裝們 = [f for f in 表 if f[0] == '率' and len(f) > 6 and (f[5] == 要[4])]
+    if '+' in 要[3] and {*要[3].split('+')} == {f[4] for f in 裝們} and (len((共 := {x for f in 裝們 for x in 好幾個箱子放在(帳, 箱=f[4])})) == 1):
+        要 = [*要[:3], *共, *要[4:]]
+    問的 = 帳.提過.get(要[3])
+    if 問的 and 問的.多 and (' ' not in 問的.字) and 裝們 and (要[3] not in {f[4] for f in 表 if f[0] == '率'}) and all((f[4] in 帳.提過 and 詞頭(帳.提過[f[4]].字) == 詞頭(問的.字) for f in 裝們)) and (len((共 := {x for f in 裝們 for x in 好幾個箱子放在(帳, 箱=f[4])})) == 1):
+        要 = [*要[:3], *共, *要[4:]]
     for 率 in 裝們:
         箱 = 率[4]
         處 = 好幾個箱子放在(帳, 箱=箱)
         別箱 = {f[4] for f in 裝們 if f[4] != 箱 and 好幾個箱子放在(帳, 箱=f[4]) == 處}
         箱們 = {箱} | {h for h, g in 是群.items() if g == 箱}
         別們 = 別箱 | {h for h, g in 是群.items() if g in 別箱}
-        箱們 = 箱們 | (別們 if 要[3] in 處 else set())
+        箱們 = 箱們 | (別們 | {h for h, g in 是群.items() if {*g.split('+')} <= {箱, *別箱}} if 要[3] in 處 else set())
         搬 = [f for f in 表 if f[0] == '移轉' and f[5] == 要[4] and {*箱們, *處} & {*f[3:5]}]
-        一個 = 帳.提過[箱].字.isascii() and any((x.號 == 箱 and (not x.多) for x in 帳.提到們[0][1])) if 箱 in 帳.提過 else True
+        一個 = 帳.提過[箱].字.isascii() and {x.多 for x in 帳.提到們[0][1] if x.號 == 箱} == {False} if 箱 in 帳.提過 else True
         每個都搬 = any((isinstance(x, list) and x[1] == '每個' for f in 搬 for x in f))
         if len(處) != 1 or 要[3] not in (箱, *處) or 一個 or 每個都搬 or (not 搬 and (not str(率[3]).isdigit())):
             continue
-        頭 = lambda h: 詞頭(帳.提過[h].字) if h in 帳.提過 and 帳.提過[h].類 == '容器' else ''
+        頭 = lambda h: 詞頭(帳.提過[h].字) if h in 帳.提過 and 帳.提過[h].類 != '人' else h
         if 要[3] == 箱 and any((頭(x) == 頭(箱) for f in 表 if f[0] == '移轉' and f[5] == 要[4] for x in f[3:5] if x not in 箱們 | 別們)) and (頭(箱) in {頭(x) for x in 別箱}):
             raise 分不清(f'{帳.提過[要[4]].字} 放進哪一種 {頭(箱)}，沒說')
         if 要[3] == 箱 and 別們:
@@ -708,8 +713,11 @@ def _不知從哪拿的(人, 物, f, 事們, 提過, 有量, 看) -> bool:
 
 def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: str, 兩頭=False):
     import 看表
+    import 螺旋語 as 語
     from 基本.查 import 動作類
     (人, 物), 提過 = (問的, 看.提過)
+    if any((d['代號'] in f[3:5] and d['哪種'] == '裡的一個' and (人 == '那裡' or 人 in d['值'].split('+')) for d in 語.取欄(看.帳.行們, '歸'))):
+        return None
     if 人 in 提過 and 人 not in f[3:5] and (提過[人].類 != '人') and (f[3] == '外' and _在外面(f, 人, 看) or (f[3] in 提過 and f[4] != '外' and 補空格.是地方(詞頭(提過[f[3]].字)) and (詞頭(提過[f[3]].字) != 詞頭(提過[人].字)))):
         return None
     if (f[3] == '外' or (人 not in f[3:5] and f[3] in 提過 and (提過[f[3]].類 == '人') and (not any((g[0] == '移轉' and g[3:6] == [f[4], 人, f[5]] and _是還回去(g, 看) for g in 事們))))) and any((g[0] == '移轉' and g[3:6] == [f[4], 人, f[5]] and (int(g[2][1:]) > int(f[2][1:])) for g in 事們)):
@@ -768,7 +776,7 @@ def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: st
             return f'{提過[f[5]].字} {兩個地方走的}，本來各有幾個，沒說'
     平分 = any((g[1] == f[1] and ['性質', '均分'] in g for g in 看.帳.事實))
     for p in () if 兩頭 or 平分 or (f[3] == '外' and 從地上撿(f, 看)) or (提過.get(人) and 提過[人].類 == '人' and _他自己的(f, 看)) else 動:
-        if 提過[p].類 == '物品' and (not _像別家(詞頭(提過[p].字))):
+        if 提過[p].類 == '物品' and (not _像別家(詞頭(提過[p].字))) and (not (p == f[3] and f[4] == '外' and 看.角色(f).endswith('·off'))):
             continue
         if p == f[4] and f[3] in 提過 and (提過[f[3]].類 == '人') and ((f[3], f[5]) in 手上) and (人 not in f[3:5]) and (人 in 提過) and (提過[人].類 != '人') and any((g[0] == '移轉' and g[4] == f[3] and (g[5] == f[5]) for g in 事們)):
             continue

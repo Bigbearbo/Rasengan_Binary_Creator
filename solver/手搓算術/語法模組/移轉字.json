@@ -522,6 +522,17 @@
   "engrave",
   "cook"
  ],
+ "自己掉下來": [
+  "fall",
+  "drop",
+  "slip",
+  "tumble",
+  "peel",
+  "roll",
+  "slide",
+  "blow",
+  "chip"
+ ],
  "走去": [
   "go",
   "walk",

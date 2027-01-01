@@ -14,6 +14,7 @@ from fractions import Fraction as F
 成組詞 = {'pair': 2, 'pairs': 2, 'couple': 2, 'score': 20, 'trio': 3, 'quartet': 4, 'quintet': 5, 'sextet': 6}
 第幾 = {'first': 1, 'second': 2, **{w: v for w, v in 分母值.items() if w not in ('half', 'quarter')}}
 第幾字 = ('', *第幾, 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth')
+第幾 |= {w: n for n, w in enumerate(第幾字) if n}
 大分母值 = {**{w: k for k, w in enumerate(第幾字) if k > 10}, **{w[:-1] + 'ieth': v for w, v in 十.items()}, 'hundredth': 100, 'thousandth': 1000, **{f'{a}-{w}': v + k for a, v in 十.items() for k, w in enumerate(第幾字[1:10], 1)}}
 分數值 = {w: F(1, v) for w, v in 分母值.items()}
 分母字 = {x: v for w, v in 分母值.items() for x in (w, 'halves' if w == 'half' else w + 's')}

@@ -84,6 +84,9 @@ def _先發生(述) -> bool:
     if not (re.match('[a-z]+ing\\b', 述) and re.search(f" at {_數}\\S* [a-z]+(?:/| (?:{字式('每一個', '一個')}) )[a-z]+$", 述)) and re.search('^(?:[a-z]+ )?(?:\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) (?:more |full )?(?:second|minute|hour|day|week|month|year)s?\\b|\\bfor \\S+ (?:\\S+ )?(?:second|minute|hour|day|week|month|year)s?\\b', 述):
         return False
     import 詞形
+    if (做 := re.match(f'(?:{_數})\\S* (?:[a-z-]+ ){{1,6}}?(?:is|are|was|were) ([a-z]+)\\b', 述)) and 做[1].endswith(('ed', 'en', 'ld', 'nt', 'pt', 'ut')) and 詞形.動詞原形(做[1]):
+        return True
+    import 詞形
     m = re.match(f'{_主} ([a-z]+)\\b', 述)
     return len(述.split()) >= 3 and (述.split()[0].endswith('ing') or bool(m and 詞形.動詞原形(m[1]) and (not (re.match('(?!1 )\\d+ ', 述) and 詞形.單((前 := 述[:m.start(1)].split()[-1])) == 前))) or bool((短 := re.match('\\S+ ([a-z]+) ([a-z]+)\\b', 述)) and 詞形.單(短[1]) != 短[1] and 詞形.動詞原形(短[2])))
 

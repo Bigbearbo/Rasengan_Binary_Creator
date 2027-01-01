@@ -616,14 +616,29 @@ def _問幾吋卻答幾條(q, 問, 表, r) -> str:
     return ''
 
 def 說除了(問: str) -> str:
+    return 拿掉除了(問)[0]
+
+def 拿掉除了(問: str) -> tuple:
     import 載入
-    m = re.search(f"(?i)\\b(?:{'|'.join(載入.表('休息日.json')['除外'])}|(?:all|every)(?: [a-z]+){{1,2}} but) (?:for )?(?:the )?(\\d+|{數詞.串(數詞.整數詞())})\\b", 問)
-    return '' if not m else m[1] if m[1].isdigit() else str(數詞.整數詞()[m[1].lower()])
+    數 = f'(\\d+|{數詞.串(數詞.整數詞())})'
+    除 = '|'.join(載入.表('休息日.json')['除外'])
+    for 式, 換 in ((f'(?i)\\b(all|every) but {數} of (?=the )', '\\1 '), (f'(?i)\\b((?:all|every)(?: [a-z]+){{1,2}}),? (?:but|{除}) (?:for )?(?:the )?{數}\\b(?= (?:can|could|will|to|of them|in|on|at)\\b|[?.,]|$)', '\\1'), (f'(?i)\\b(?:{除}|(?:all|every)(?: [a-z]+){{1,2}} but|all but) (?:for )?(?:the )?{數}\\b', '')):
+        if (m := re.search(式, 問)):
+            字 = m[m.lastindex]
+            return (字 if 字.isdigit() else str(數詞.整數詞()[字.lower()]), 問[:m.start()] + m.expand(換) + 問[m.end():] if 換 else '')
+    return ('', 問)
 
 def 除外的沒算(q: str, r: dict) -> str:
-    問, 表 = ((題文正規.切句(q.strip()) or [q])[-1], '\n'.join((x for x in str(r.get('表') or '').split('\n') if '｜' not in x)))
-    幾 = 說除了(問)
-    return f"問句說除了 {幾} 個，沒算到（原答 {r.get('答')}）：{問[:80]}" if 幾 and (not re.search(f'(?<![\\w.]){幾}(?![\\w.])', 表)) else ''
+    *身, 問 = 題文正規.切句(q.strip()) or [q]
+    if not (幾 := 說除了(問)):
+        return ''
+    行們 = [re.sub('@\\d+', '', x) for x in str(r.get('表') or '').split('\n') if '｜' not in x and (not x.startswith('(源'))]
+    數 = lambda 字: {*re.findall('(?<![\\w.])\\d+(?![\\w.])', 字)}
+    搬走 = set().union(*(數(x) for x in 行們 if '移轉' in x))
+    總 = set().union(*(數(x.split('、')[0]) for x in 行們 if re.search('\\b量\\(|^\\(量|總共', x)))
+    扣好 = {str(int(x) - int(幾)) for x in 數(' '.join(身)) if int(x) > int(幾)}
+    搬走 |= set().union(*(數(x) for x in 行們 if x.startswith('(份 ') and '(性質 非)' in x))
+    return '' if 幾 in 搬走 or 總 & 扣好 else f"問句說除了 {幾} 個，沒算到（原答 {r.get('答')}）：{問[:80]}"
 _平常 = '(?:usual|normal|planned|expected|scheduled|average)'
 
 def _比平常多卻沒說平常(q, 問, 表, r) -> str:

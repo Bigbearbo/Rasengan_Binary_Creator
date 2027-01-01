@@ -262,7 +262,8 @@ class 移轉(一種):
             return ('', [])
         主, 物 = next(iter(堆))
         收 = 人 != 換(f[3])
-        從堆裡 = lambda g: 換(g[3]) == 主 or (g[3] == '外' != g[4] and 換(g[4]) != 主)
+        自己沒有 = lambda g: 主 == '那裡' and 換(g[3]) in 看.帳.提過 and (g[4] == '外') and (not any((h[0] in ('移轉', '取分') and 換(h[4]) == 換(g[3]) for h in 前)))
+        從堆裡 = lambda g: 換(g[3]) == 主 or 自己沒有(g) or (g[3] == '外' != g[4] and 換(g[4]) != 主)
         自己用 = 收 and any((g[4] == '外' and 換(g[3]) == 主 and 看.帳.提過.get(主) and (看.帳.提過[主].類 == '人') for g in 動)) and any((g[0] == '取分' for g in 動))
         return (主, 動) if 主 != 人 and (not 自己用) and all((人 not in (換(g[3]), 換(g[4])) and 同(換(g[5]), 物) and (not 收 or 從堆裡(g)) for g in 動)) else ('', [])
 

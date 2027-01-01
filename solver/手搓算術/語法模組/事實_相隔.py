@@ -257,6 +257,13 @@ class 相隔(一種):
             return (None, '一開始誰在前面、前面多遠，沒說清楚')
         後 = 乙 if 前 is 甲 else 甲
         一時, 縮 = (f"({_名(後, '速')} - {_名(前, '速')})", 後.速[1] - 前.速[1])
+        if '碰面' in 要 and _單位(要[-2])[0] == '長':
+            原問 = next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')
+            走的 = re.search('\\b(?:does|did|will|must|do) (?P<誰>.+?) (?:travel|go|run|walk|drive|ride|cover|swim|fly|cycle|have to)\\b', 原問)
+            誰們 = [t for t in (前, 後) if 走的 and 看.叫(t.主).lower() == re.sub('^(?:the|a) ', '', 走的['誰'].lower())]
+            if len(誰們) != 1 or 縮 <= 0 or 看.同問:
+                return (None, '誰走了多遠，沒認出來' if 縮 > 0 else 題目沒說('後面那個沒有比較快，追不上'))
+            return (f"{_名(誰們[0], '速')} * ({起} / {一時}) / ({_單位(要[-2])[1]})", '')
         if '碰面' in 要:
             return (f'{起} / {一時} / ({_單位(要[-2])[1]})', '') if 縮 > 0 and (not 看.同問) else (None, '問什麼時候追上，又說了別的時間' if 看.同問 else 題目沒說('後面那個沒有比較快，追不上'))
         if len(過) != 1 or len(看.同問) != 1:

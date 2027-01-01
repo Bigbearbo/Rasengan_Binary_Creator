@@ -2,6 +2,7 @@
 import re
 import 螺旋語 as 語
 import 詞形
+import 載入
 from 基本.查 import 鈔票, 用處的字, 查行, 看不懂 as 不會
 from 移轉字 import 動詞表, 字
 from 讀者寫行 import 一句, 數字
@@ -241,6 +242,11 @@ class 句料(查行):
             走 = '去那裡' if 依 & {'into', 'onto'} and (not 依 & {'of', 'off', 'from'}) else '離開' if 依 and 依 <= {'of', 'out of', 'off'} else ''
         if not 走 and 主 and (not 受) and (self.類.get(v['號']) == '做') and {'off', 'away'} & {*小} and (v['原形'] not in 字['off不是離開']) and self.數.get(主[0]):
             片, 走 = (f"{v['原形']} {next((x for x in 小 if x in ('off', 'away')))}", '離開')
+        貼著的 = {x for x in 受 if {'off'} & {*小} and (not self.數.get(x))}
+        if not 走 and 主 and (v['原形'] in 字['自己掉下來']) and self.數.get(主[0]) and (not {*受} - 貼著的) and (not self.誰(v['號'], '到')) and (v['情形'] in ('發生', '沒說')) and (貼著的 or any((r['角色'] == '從' and r['依據'].lower() in ('of', 'out of', 'off', 'from') and (self.型別(r['誰']) not in ('時間', '度量', '錢')) and (not self.數.get(r['誰'])) for r in self.角.get(v['號'], [])))):
+            片, 走, 受 = (f"{v['原形']} off", '離開', [])
+            if any((n['怎麼跟'] == '其中' for n in self.數[主[0]])):
+                self.角[v['號']] = [r for r in self.角[v['號']] if r['角色'] != '從']
         if not 走 or len(主) != 1 or 主[0] == '空' or (self.型別(主[0]) in ('時間', '度量', '錢', '地方')) or (not (self._一個人(主[0]) and (v['原形'] == 'get' or v['原形'] in 字['上下車'] or (not self.字(主[0])[:1].isupper())) or any((n['怎麼跟'] in ('幾個', '其中', '省略') for n in self.數.get(主[0], []))))):
             return None
         if self._只是一個(主[0]) and any((r['角色'] == '時' and r['依據'] == 'at' and self.數.get(r['誰']) for r in self.角.get(v['號'], []))):
@@ -501,6 +507,10 @@ def _寫(記, 料, v, 原, 向) -> None:
         主, 向 = ([], '失')
     elif not 向 or (被 and (not 到) and (not 從) and (向 != '多了') and (頭 in 字['看不出進出的被動']) and (原 not in 字['還'])):
         raise 不會(原)
+    if 被 and 原 == 'pick up' and (not 到) and (not 從) and isinstance(受[0], str) and 料.是人(受[0]):
+        if 料.卡.get(受[0], {}).get('原形') not in 載入.表('常識/在那裡的身分.json')['搭車的人']:
+            raise 不會(原)
+        向 = '多了'
     if 料.類.get(號) == '做出' and any((n['怎麼跟'] == '其中' for x in 受 if isinstance(x, str) for n in 料.數.get(x, []))):
         raise 不歸我
     if 被 and 向 == '得' and (not 到) and (not 從) and (料.類.get(號) == '做出') and (not (isinstance(受[0], str) and 料.是人(受[0]))):

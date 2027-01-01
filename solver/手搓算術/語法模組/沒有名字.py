@@ -31,6 +31,8 @@ def 照題(題: str) -> str:
         return 題
     叫 = 字表()['沒有名字的叫']['他們' if 們 else 性]
     import 句子成分
+    if not 們 and 頭[0] in ('His', 'Her') and (頭.start() == 0) and (同句 := _後面才說名字(題)):
+        return 同句 + "'s" + 題[頭.end():]
     主人們 = {m[1] for m in re.finditer("\\b([A-Z][a-z]+)'s\\b", 題[:頭.start()]) if 句子成分.是人名(m[1])}
     if len(主人們) == 1 and (not 們) and (not _前面有活的(題[:頭.start()])):
         叫 = min(主人們)
@@ -40,6 +42,16 @@ def 照題(題: str) -> str:
     的 = "'s" * (頭[0] in ('His', 'Her'))
     前 = re.sub('((?:^|[.?!] )[A-Z][a-z]+) $', '\\1, ', 題[:頭.start()])
     return 前 + 叫 + 的 + 題[頭.end():]
+
+def _後面才說名字(題: str) -> str:
+    import 基本
+    import 句子成分
+    名們 = {w for w in re.findall('\\b([A-Z][a-z]+)\\b', 題) if 句子成分.是人名(w)}
+    句 = 題文正規.切句(題)[0]
+    if len(名們) != 1 or (名 := min(名們)) not in re.findall('\\b[A-Z][a-z]+\\b', 句):
+        return ''
+    人 = [d for d in 語.取欄(基本.讀(句), '詞') if d['型別'] == '人' and d['位'] and (句[:int(d['位'])] in ('His ', 'Her '))]
+    return 名 if 人 and f"{名}'s" not in 句 else ''
 
 def _前面有活的(前文: str) -> bool:
     import 基本

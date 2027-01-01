@@ -69,6 +69,9 @@ def 先算(題: str, 問一題) -> str:
     if not 題.isascii():
         return ''
     *身, 問 = 題文正規.切句(題) or ['']
+    除幾, 問 = 出口檢查.拿掉除了(問)
+    if 除幾 and (not 問):
+        return ''
     寫 = re.search('(?i)\\b(\\d+)-(?:seat|passenger|person) ', 問)
     問 = 問.replace(寫[0], '', 1) if 寫 else 問
     if not (種 := _問哪種(問)):
@@ -78,8 +81,6 @@ def 先算(題: str, 問一題) -> str:
         文 = re.sub(f'(?i){式}', '', 文)
     文 = re.sub('\\bNo ([a-z]+) (?:may|can|could) (carry|hold|seat|take) more than ', 'Each \\1 can \\2 ', 文)
     身 = [re.sub('(?<=\\d) and (?=\\d)', ' ', _寫成數字(x)) for x in 題文正規.切句(文)]
-    if 出口檢查.說除了(問):
-        return ''
     if _有('不碰', ' '.join(身)) or re.search('\\d', 問) or (not (得 := _認(身, 種))):
         return ''
     if 寫 and (not 得['份']):
@@ -99,6 +100,10 @@ def 先算(題: str, 問一題) -> str:
         if not 坐了 or int(坐了) >= int(總):
             return ''
         總 = _問數(問一題, f'Tom has {總} marbles. Tom loses {坐了} marbles. How many marbles does Tom have now?')
+    if 除幾 and 總:
+        if int(除幾) >= int(總):
+            return ''
+        總 = _問數(問一題, f'Tom has {總} marbles. Tom loses {除幾} marbles. How many marbles does Tom have now?')
     if not 總:
         return ''
     新 = f"Tom has {總} marbles. A box can hold {得['份']} marbles. How many boxes are needed to hold all the marbles?"

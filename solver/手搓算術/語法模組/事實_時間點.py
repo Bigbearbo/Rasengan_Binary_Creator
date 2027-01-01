@@ -124,6 +124,8 @@ class _歲數類(一種):
         問 = re.sub('(?i)^how many years has (.+?) been (?:open|around|there|in business)\\?$', 'How old is \\1?', 問)
         if (m := (re.fullmatch('(?i)how old is (.+?)\\?', 問) if 問 != 問句.strip() else None)):
             return [f'{大(m[1])} is x years old.']
+        if (m := re.fullmatch('(?i)(?:in|after) how many (?:more )?years will (?:the (?:sum|total) of their ages|their (?:combined|total) ages?) be (\\d+)\\?', 問)):
+            return [f'After x years they will be {m[1]} years old in total.']
         if (m := re.fullmatch('(?i)(?:(?:in|after) )?how many (?:more )?years(?: (?:from now|from today|in the future|into the future|later))? will (?P<誰>.+?) (?P<動>be|turn|reach|celebrate|mark|have) (?P<餘>.+?)\\?', 問)) or (m := re.fullmatch('(?i)how many (?:more )?years(?: (?:are there|is it|will it be|are left|remain))? (?:until|till|before) (?:(?P<誰>.+?) (?P<動>is|turns|reaches|celebrates|marks) )?(?P<餘>.+?)\\?', 問)):
             滿 = re.search('\\d(?:st|nd|rd|th) (?:anniversary|birthday)$', m['餘'])
             if 滿 or (m['誰'] and re.match('\\d', m['餘'])):
@@ -132,7 +134,7 @@ class _歲數類(一種):
             return [f'After x years {m[1]} will be {m[2]}.']
         if (m := re.fullmatch('(?i)in (?:what|which) year (was|will) (.+?)(?: be)? (\\d.*?|(?:\\w+ times|twice|half) as old as .+?)\\?', 問)):
             return [f"{大(m[2])} {('will be' if m[1].lower() == 'will' else 'was')} {m[3]} in the year x."]
-        if (m := re.fullmatch('(?i)how many years ago was (.+?) (\\d.*? years old|(?:\\w+ times|twice|half) as old as .+?)\\?', 問)):
+        if (m := re.fullmatch('(?i)how many years ago was (.+?) (\\d+(?:.*? years old)?|(?:\\w+ times|twice|half) as old as .+?)\\?', 問)):
             return [f'X years ago {m[1]} was {m[2]}.'.replace('X', 'x', 1)]
         if (m := re.fullmatch('(?i)how (?:many years |much )(older|younger) (is|was|will) ([^,?]+?)(?: be)? than ([^,?]+)\\?', 問)):
             return [f"{大(m[3])} {('will be' if m[2].lower() == 'will' else m[2])} x years {m[1]} than {m[4]}."]

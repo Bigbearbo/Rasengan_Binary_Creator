@@ -102,6 +102,18 @@
  ],
  "寫法": [
   [
+   "\\b([Ee])(?:very|ach) (edge|side) length (?=is|was)",
+   "\\1ach \\2 "
+  ],
+  [
+   "\\b(gives?|gave) (the rest|the remaining [a-z]+|them) to (\\d+|[a-z]+) ([a-z]+) to (?:divide|share|split) (?:it |them )?(equally|evenly)(?: among themselves)?(?=[.,])",
+   "\\1 \\2 to \\3 \\4 \\5"
+  ],
+  [
+   "(?:^|(?<=[.?] ))An? (?:large |big |larger )?cube with (?:edges|sides|an edge|a side) of (\\d+ [a-z]+) is (?:built|made|formed|put together) (?:using|from|of|out of|with) (?:small(?:er)? )?cubes with (?:edges|sides|an edge|a side) of (\\d+ [a-z]+)\\.",
+   "A cube has edges of \\1. It is cut into small cubes with edges of \\2."
+  ],
+  [
    "\\b(\\d+(?:\\.\\d+)?)\\s*yrs\\b",
    "\\1 years"
   ],
@@ -615,6 +627,102 @@
   ]
  ],
  "敘述": [
+  [
+   "(?:[Tt]wo|2) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>) and (?P<乙><數>) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "The first {群|單} {動|三} {甲} {物}. The second {群|單} {動|三} {乙} {物}"
+  ],
+  [
+   "(?:[Tt]hree|3) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>),? and (?P<丙><數>) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "The first {群|單} {動|三} {甲} {物}. The second {群|單} {動|三} {乙} {物}. The third {群|單} {動|三} {丙} {物}"
+  ],
+  [
+   "(?:[Ff]our|4) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>), (?P<丙><數>),? and (?P<丁><數>) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "The first {群|單} {動|三} {甲} {物}. The second {群|單} {動|三} {乙} {物}. The third {群|單} {動|三} {丙} {物}. The fourth {群|單} {動|三} {丁} {物}"
+  ],
+  [
+   "(?:[Ff]ive|5) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>), (?P<丙><數>), (?P<丁><數>),? and (?P<戊><數>) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "The first {群|單} {動|三} {甲} {物}. The second {群|單} {動|三} {乙} {物}. The third {群|單} {動|三} {丙} {物}. The fourth {群|單} {動|三} {丁} {物}. The fifth {群|單} {動|三} {戊} {物}"
+  ],
+  [
+   "(?P<杯>(?:An?|The) (?:[a-z0-9-]+ )?[a-z]+)(?: of [a-z ]+?)? contains (?P<份><份>) (?P<料>[a-z]+(?: [a-z]+)?)(?: by (?:weight|volume|mass))?",
+   "{份} of {杯|那小} is {料}",
+   "(?i)\\bof {料}\\b"
+  ],
+  [
+   "(?P<頭>(?:[A-Z][^,]*, )?)the (?:[a-z]+ )?thermometer (?:read|reads|showed|shows|said) (?P<度>-?<數> degrees?(?: [A-Z][a-z]+)?[^.]*)",
+   "{頭}the temperature was {度}"
+  ],
+  [
+   "(?:An?|The) [a-z ]+ (?:recorded|reported|measured|had|showed) a temperature of (?P<度>-?<數> degrees?[^.]*)",
+   "The temperature was {度}"
+  ],
+  [
+   "(?:[A-Z][^.]*, )?(?:an?|the|[A-Z][a-z]+) [a-z ]*?(?:caused|made|causes|makes) the (?P<量>temperature|water level|level|price|height) (?:to )?(?P<動>drop|fall|rise|increase|decrease|climb|sink) (?P<後>(?:by )?[^.]+)",
+   "The {量} {動|過} {後}"
+  ],
+  [
+   "(?P<誰>(?:(?:The|An?) )?[A-Z]?[a-z]+(?: [A-Z][a-z]+)?) (?:combines|gathers|collects|takes|moves|empties|removes|pools|mixes|combined|gathered|collected|took|moved|emptied|removed|pooled|mixed) (?:all (?:of )?the|every) (?P<物>[a-z]+)(?: (?:off|from|out of) (?:those|the|these) [a-z]+)? and (?P<動>[a-z]+) (?:them|an equal number of [a-z]+) (?:(?:equally|evenly) )?(?P<後>(?:into|onto|among|across|between|in|on) [^.]+)",
+   "{誰} {動} all the {物|複} equally {後}"
+  ],
+  [
+   "(?P<前>.+ (?:gives?|gave) .+), (?:splitting|dividing|sharing) (?:them|it) (?P<等>equally|evenly)(?: so [^.]*)?",
+   "{前} {等}"
+  ],
+  [
+   "(?P<前>(?:[A-Z][^.,]*, )?(?:[A-Z][a-z]+ )?[A-Z]?[a-z]+ (?:kept|keeps|took|takes|ate|eats|used|uses|gave|gives) <數>) of (?:his|her|their|its|the) (?:favorite |best |own )(?P<後>[a-z]+)(?: in (?:an?|the) [a-z ]+)?",
+   "{前} {後}"
+  ],
+  [
+   "(?P<前>(?:[A-Z][^.,]*, )?[A-Z]?[a-z]+(?: [A-Z][a-z]+)? (?:took|takes|used|uses) <份> of the [a-z]+) to (?:make|bake|cook|build|prepare|decorate) [^.\\d]*",
+   "{前}"
+  ],
+  [
+   "(?:The )?[Ss]mall(?:er)? cubes (?:each )?have (?P<邊>edges|sides) of (?P<小><數> [a-z]+)",
+   "The cube is cut into small cubes with edges of {小}",
+   "(?i)\\bhow many (?:small(?:er)? )?cubes\\b[^?]*\\b(?:fit|fill|needed|used|make|build|form)\\b"
+  ],
+  [
+   "(?P<誰>(?:The |An? )?[A-Za-z]+) (?P<動>divides?|divided|splits?|shares?|shared) (?:the (?:entire|whole) (?:collection|amount|lot|batch|pile|stash|supply)|everything) (?P<等>equally|evenly) (?P<後>.+)",
+   "{誰} {動} all the {物} {等} {後}",
+   "\\b\\d+ (?P<物>[a-z]+s)\\b"
+  ],
+  [
+   "(?P<前>.+?),? with each (?P<群>[a-z]+) having (?P<後>.+)",
+   "{前}. Each {群} has {後}"
+  ],
+  [
+   "(?P<杯>An?|The) (?P<大><數>)[- ](?P<單>[a-z]+) cube is (?:built|made|formed|made up|put together) (?:of|from|out of|using|with) (?P<小><數>)[- ][a-z]+ cubes",
+   "A cube has edges of {大} {單}. It is cut into small cubes with edges of {小} {單}"
+  ],
+  [
+   "The (?P<群>[a-z]+) (?P<動>share|split|divide|shared|divided) (?P<物>the rest|(?:the|all(?: of)? the) [a-z]+(?: [a-z]+)?) (?P<等>equally|evenly)(?: among themselves)?",
+   "{幾|大} {群} {動} {物} {等}",
+   "\\b(?P<幾>\\d+|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en|[Tt]welve) {群}\\b"
+  ],
+  [
+   "(?P<頭>.+ (?:gives?|gave) (?P<物>the rest|(?:the|all(?: of)? the) [a-z]+(?: [a-z]+)?)) to the (?P<群>[a-z]+) (?P<等>equally|evenly)",
+   "{頭} to {幾|小} {群} {等}",
+   "\\b(?P<幾>\\d+|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en|[Tt]welve) {群}\\b"
+  ],
+  [
+   "(?P<數><數>) (?P<做的人>[a-z]+) (?P<動>eat|ate|take|took|drink|drank|use|used|buy|bought|receive|received) (?P<份><份>) (?P<後>of (?:the|a) [^.]+)",
+   "The {做的人} {動} {份} {後}",
+   "(?is)^(?!.*\\b(?:each|per|every) {做的人|單}\\b)"
+  ],
+  [
+   "(?P<杯>(?:An?|The) (?:[a-z-]+ )?[a-z]+)(?: of [a-z]+)? (?P<是>is|was) (?P<份><份>) (?P<料>[a-z]+)",
+   "{份} of {杯|那小} {是} {料}",
+   "(?i)\\b(?:of |\\d+ |has |have |many |much ){料}\\b"
+  ],
+  [
+   "(?P<杯>(?:An?|The) (?:[a-z-]+ )?[a-z]+)(?: of [a-z]+)? (?P<是>is|was) (?P<份><份>) (?P<料>[a-z]+) and (?P<後>(?:contains|has|holds|uses|includes|contained|had) [^.]+)",
+   "{杯} {後}. {份} of {杯|那小} {是} {料}"
+  ],
+  [
+   "(?P<料>[A-Z][a-z]+) (?P<是>is|was) (?P<份><份>) of (?P<杯>(?:an?|the) (?:[a-z-]+ )?[a-z]+)",
+   "{份} of {杯|那小} {是} {料|小}",
+   "(?i)\\bof {料|小}\\b"
+  ],
   [
    "(?P<誰>(?:An?|The) [a-z]+|<名>)'s (?P<遠><數>)[- ](?P<單>mile|kilometer|meter) (?:journey|trip|ride|drive|flight|walk) (?:lasts|takes|took|lasted) (?P<久><數> (?:hours?|minutes?))",
    "{誰} travels {遠} {單|複} in {久}"
@@ -1614,6 +1722,35 @@
   ]
  ],
  "問句": [
+  [
+   "(?P<頭>What (?:is|was) the (?:total |combined )length of )(?:all )?(?:the )?(?P<幾><數>) (?:[a-z-]+ ){0,2}(?P<物>[a-z]+s)\\b(?P<尾>[^?\\d]*\\?)",
+   "{頭}the {物}{尾}",
+   "(?i)\\b{幾} (?:[a-z-]+ ){0,2}{物}\\b"
+  ],
+  [
+   "(?P<頭>How (?:much|many (?:dollars|cents)) (?:does|did)) (?:1|one|a|each) (?P<單>[a-z]+) of (?:this|the|that) [a-z]+ cost\\?",
+   "{頭} a {單} cost?"
+  ],
+  [
+   "(?P<頭>How many )<數>[- ](?:centimeter|inch|meter|foot|millimeter)s?[- ]cubes (?P<後>[^?]+\\?)",
+   "{頭}small cubes {後}",
+   "(?i)\\bcubes\\b"
+  ],
+  [
+   "What is the (?:total )?(?:weight|mass) of (?P<杯>(?:the|an?|this) [a-z]+)\\?",
+   "How much does {杯} weigh?",
+   "(?i)\\d (?:grams?|kilograms?|ounces?|pounds?|tons?|milligrams?) of\\b"
+  ],
+  [
+   "What is the (?:unit )?price per (?P<單>[a-z]+)\\?",
+   "How much does a {單} cost?",
+   "(?i)\\b\\d+[- ]?[a-z]+ [a-z]+ (?:of [a-z]+ )?costs? "
+  ],
+  [
+   "(?P<前>.*\\b(?:<數>|[a-z]+)) such (?:pieces|ones)(?P<尾>.*)",
+   "{前} such {物|複}{尾}",
+   "^(?:An?|One) (?P<物>[a-z]+) is "
+  ],
   [
    "(?P<頭>(?:At most |At least )?[Hh]ow many )(?:whole|complete|entire) (?P<後>[^?]+\\?)",
    "{頭}{後}"

@@ -96,6 +96,8 @@ def _變(字: str, 怎麼: str) -> str:
         return 字.lower()
     if 怎麼 == '那':
         return re.sub('^(?:[Aa]n?|[Tt]he) ', 'The ', 字)
+    if 怎麼 == '那小':
+        return re.sub('^(?:[Aa]n?|[Tt]he) ', 'the ', 字)
     if 怎麼 in ('其餘', '多出'):
         from fractions import Fraction
         剩 = 100 - (Fraction(字[:-1]) if 字.endswith('%') else Fraction(字) * 100)

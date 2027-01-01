@@ -64,6 +64,8 @@ def 幾號到幾號(句: str) -> str:
         頭 = 句[起:int(詞['位'])].partition(' ')[0]
         if 起 and 頭.endswith('ed') and (not any((int(d['位']) < 起 for d in 動們))):
             起 += len(頭) + 1
+        if 'numbered' in 夾 and (前數 := [n['值'] for n in 語.取欄(行, '數') if n['跟'] == 詞['號'] and n['位'] and (int(n['位']) < int(詞['位']))]):
+            return f'{句[:_尾(詞)]}{句[_尾(乙):]}' if 前數 == [str(int(乙['原字']) - int(甲['原字']) + 1)] else ''
         名 = 句[起:_尾(詞)]
         名 = 名[0].lower() + 名[1:] if not 起 else 名
         return f"{句[:起]}{int(乙['原字']) - int(甲['原字']) + 1} {名}{句[_尾(乙):]}"
@@ -202,8 +204,11 @@ def 照題(題: str) -> str:
     if not re.search('\\d (?:through|thru|to) (?:number )?\\d|\\bare numbered\\b', 題) or 接基本行.中文題(題):
         return 題
     *身, 問 = 題文正規.切句(題)
+    from 概念.符合條件的數 import 問的是號碼
+    if 問的是號碼(問):
+        return 題
     出 = []
-    挑號 = 只用幾號(' '.join(身))
+    挑號 = 只用幾號(' '.join(身)) or bool(re.search('(?i)\\b(?:multiples?|divisible|divided|digits?|even|odd|prime)\\b', 問))
     for i, x in enumerate(身):
         片 = _編號先理順(x)
         新 = 幾號到幾號(片[-1])
@@ -562,5 +567,6 @@ def 到那時就是現在(題: str) -> str:
         return 題
     if m['那'] or (前 := re.compile(f'(?i),? (?:before|by) {刻}(?:[- ]?time)?\\b')).search(文):
         文 = 文 if m['那'] else 前.sub('', re.sub(f'(?i)(^|[.!?] )(?:before|by) {刻}(?:[- ]?time)?, ([a-z0-9])', lambda x: x[1] + x[2].upper(), 文))
-        return f'{文} {問[:m.start()]}?'
+        後 = ' after that' if re.match('(?i)what (?:is|was)\\b', 問) and re.search('\\d', 文) else ''
+        return f'{文} {問[:m.start()]}{後}?'
     return 題

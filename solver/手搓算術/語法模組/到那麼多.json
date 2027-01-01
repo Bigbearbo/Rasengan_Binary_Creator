@@ -106,9 +106,13 @@
   "grows?",
   "grew",
   "climbs?",
-  "ascends?"
+  "ascends?",
+  "refills?",
+  "replenish(?:es)?",
+  "restocks?"
  ],
  "少的": [
+  "draws?(?= \\d+ (?:gallon|liter|pint|quart|cup)s?)",
   "shorter",
   "lower",
   "smaller",
@@ -193,6 +197,15 @@
   "stores?",
   "stored",
   "savings"
+ ],
+ "送說明": "自己送出去是變少；別人送來是變多（視窗opus11號 2027-01-01）",
+ "送": [
+  "delivers?",
+  "delivered",
+  "ships?",
+  "shipped",
+  "brings?",
+  "brought"
  ],
  "點數說明": "玩遊戲、身體裡看不見的量，講一個字就是幾點",
  "點數": [

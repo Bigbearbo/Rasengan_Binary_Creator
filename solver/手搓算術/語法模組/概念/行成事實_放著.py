@@ -58,6 +58,8 @@ def 讀(寫, _誰或什麼=None) -> bool:
     if (件 := _一件(寫, 動, v)) is None:
         return False
     來, 去, 物, 數, 角色 = 件
+    if any((n['跟'] in (來, 去) and n['原字'].lower() == 'one' and (料.詞[n['跟']]['型別'] == '容器') for n in 料.數)):
+        return False
     寫.筆.寫('移轉', 寫.人(來), 寫.人(去), 寫.物(物), 寫.數(數), 角色=f"{v['原形']}·{角色}")
     寫.筆.用到('放著', 0, len(料.句))
     return True

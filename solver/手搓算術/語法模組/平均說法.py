@@ -133,6 +133,13 @@ def 照題(題: str) -> str:
     except (KeyError, ValueError, IndexError):
         return 題
 
+def _平均說得出(題: str, 句: str) -> str:
+    問 = 題文正規.切句(題)[-1]
+    if re.search('(?i)\\b(?:known|given|listed)\\b', 問) and re.search(f'(?i)\\b{_均}\\b', 句) and (not _串.search(句)):
+        return '問的是寫出來的那幾個，平均用不到'
+    return ''
+照題.說得出 = _平均說得出
+
 def _照題(題: str) -> str:
     *前們, 問 = 題文正規.切句(題)
     if len(前們) > 3 or not re.search(f'(?i)\\b{_均}\\b|\\bevenly\\b', 題) or _不碰.search(re.sub('(?i)\\bif (?=(?:his|her|the)\\b)', '', re.sub('(?i)^if the [a-z]+ were shared evenly\\b', '', 問) if 'evenly' in 問 else ' '.join([*前們, re.sub('(?i)\\btotal\\b|\\bsum of the (?=(?:[a-z]+ )?known\\b)', '', 問)]))):

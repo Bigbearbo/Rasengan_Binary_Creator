@@ -49,7 +49,7 @@ def _只說裝得下(句: str, 問還能: bool) -> bool:
     import 基本
     import 螺旋語 as 語
     from 概念 import 容量
-    return any((d['哪種'] == '上限' or 問還能 for d in 語.取欄(容量.讀(基本.讀(句)), '容量')))
+    return any((d['哪種'] == '上限' or 問還能 for d in 語.取欄(容量.看行(基本.讀(句)), '容量')))
 
 def 起始沒提到補零再算(q, 簿):
     import 每句出事實

@@ -114,10 +114,12 @@ def 怎麼答的(r: dict) -> str:
     換們 = [d for x in r.get('換過') or () if 語.拆(x)[0] == '選' for d in [語.取欄([x], '選')[0]] if d['代號'] in ('這張表算的不是原題', '換了說法再算')]
     if (換 := next((d for d in 換們 if d['代號'] == '這張表算的不是原題' or d['誰'] != '進門換說法'), None)):
         return f"預測：換成像的題（{換['誰']}）"
+    因 = str((r.get('過程') or {}).get('因') or '')
+    if 因.startswith('整題零件：'):
+        return f"預測：整題零件（{因.removeprefix('整題零件：')}）"
     if any((x.startswith('(') and (not x.startswith('(源')) for x in str(r.get('表') or '').splitlines())):
         return '真讀題'
-    因 = str((r.get('過程') or {}).get('因') or '')
-    return f"預測：整題零件（{(因.removeprefix('整題零件：') if 因.startswith('整題零件：') else '沒記名字')}）"
+    return '預測：整題零件（沒記名字）'
 
 def _解題本(q: str) -> dict:
     q = 題文正規.去題號(q)

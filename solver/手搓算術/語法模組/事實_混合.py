@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import json
 import re
+from fractions import Fraction as F
 from pathlib import Path
 import 換成問的單位
 from 事實種類 import 一種, 分不清, 攤, 登記
@@ -11,6 +12,15 @@ _餘 = '其餘'
 def _料名(字: str) -> str:
     m = _單位式.match(字)
     return ' '.join((w for w in (m[2] if m else 字).lower().split() if w not in _表['形容']))
+
+def _已佔滿(整, 有, 成) -> bool:
+    try:
+        全 = F(str(整[0][5]))
+        數 = [F(str(f[5])) for f, _ in 有]
+        率 = [F(str(f[5])) for f, _ in 成]
+        return 全 > 0 and all((n >= 0 for n in 數)) and all((0 <= r <= 1 for r in 率)) and (sum(數) + 全 * sum(率) == 全)
+    except (ValueError, ZeroDivisionError, IndexError):
+        return False
 
 class _混帳:
 
@@ -58,7 +68,7 @@ class _混帳:
         名們 = [n for _, n in 有 + 成]
         if len(整) > 1 or len(set(名們)) != len(名們) or (成 and (not 整)) or (not 名們):
             raise 分不清('這一杯本來有什麼，沒說清楚')
-        self.杯們[杯] = 名們 + ([_餘] if 整 else [])
+        self.杯們[杯] = 名們 + ([_餘] if 整 and (not _已佔滿(整, 有, 成)) else [])
         for f, n in 有:
             self.寫('量', 0, 杯, self.料(n), f[5])
         if 整:
@@ -118,7 +128,8 @@ class _混帳:
         self.動 = None
         新 = self.號('杯', 'C', '容器')
         self.t += 1
-        self.杯們[新] = list(dict.fromkeys([*(n for n in self.杯們[甲] + self.杯們[乙] if n != _餘), _餘]))
+        原料 = self.杯們[甲] + self.杯們[乙]
+        self.杯們[新] = list(dict.fromkeys((n for n in 原料 if n != _餘))) + ([_餘] if _餘 in 原料 else [])
         for n in self.杯們[新]:
             self.寫('量', 0, 新, self.料(n), '0')
         for 舊 in (甲, 乙):
@@ -131,6 +142,7 @@ class _混帳:
     def 抄回(self, 杯, 末, 處們):
         看, 變過 = (self.看, self.t > 0)
         已有 = {tuple(f[3:5]) for f in 看.帳.事實 if f[0] == '量' and 'x' not in 攤(f)}
+        正名 = {m[2].lower() for x in 看.提過.values() if (m := _單位式.match(x.字))}
         for 物, x in list(看.提過.items()):
             if 物.startswith('混') or x.類 == '人':
                 continue
@@ -138,6 +150,8 @@ class _混帳:
             if m and {_表['單位'][m[1].lower()]} != self.單們:
                 continue
             名 = _料名(x.字)
+            if m and m[2].lower() != 名 and (名 in 正名):
+                continue
             們 = self.杯們[杯] if 名 in _表['混的東西'] else [名] if 名 in self.杯們[杯] and 名 not in getattr(self, '補過', ()) else []
             for 處 in 處們 if 們 else ():
                 if (處, 物) in 已有 and (not 變過) or 處 == 物:
@@ -177,6 +191,8 @@ def _攤開(看, f, 抄=True):
             單 = (_單位式.match(看.叫(g[4])) or [None, 看.叫(g[4])])[1].lower()
             if 單 not in _表['單位'] or (g[3] in 看.提過 and 看.提過[g[3]].類 == '人'):
                 raise 分不清(f'{看.叫(g[3])} 的 {看.叫(g[4])} 是不是在那一杯裡，沒說')
+            if (名 := 看.叫(g[4]).lower().split())[-1] in _表['混的東西'] and len(名) > 3:
+                raise 分不清(f'{看.叫(g[4])} 裡面各有多少，沒說')
             帳.單們.add(_表['單位'][單])
             處們.add(g[3])
             底.append((['混', g[1], g[2], g[3], g[4], g[5]], ['有']))
@@ -233,12 +249,16 @@ class 混(一種):
     def 找(self, 要, 事們, 看):
         if 要[0] == '量':
             return (' + '.join(dict.fromkeys((f'{f[3]}.{f[4]}@t{看.現}' for f in 事們 if f[0] == '量' and f[3] in ({要[3]} if 要[3] not in ('那裡', '外') else {g[3] for g in 事們 if g[0] == '量'})))), '')
-        if 要[2] == 't0':
-            return (None, '問的是一開始，還沒做')
         種 = 看.源們[要[1]][4].split('·')[0]
+        起初 = 要[2] == 't0'
+        if 起初 and 種 not in ('問成', '問份', '問量'):
+            return (None, '問的是一開始，還沒做')
         述, _ = _分(看)
         f = 述[0][0] if 述 else 要
         帳, 杯, 問, 處們 = _攤開(看, f)
+        if 起初 and 帳.動 is None:
+            return (None, '問的是混合前哪一杯，還沒讀到')
+        時 = 0 if 起初 else 帳.t
         同 = [x for x in 問 if x[0][1] != 要[1]]
         if 種 in ('問成', '問份'):
             名 = _料名(帳.字(要))
@@ -246,16 +266,16 @@ class 混(一種):
                 return (None, f'這一杯沒說有多少 {名}')
             if not 述:
                 事們 += 帳.行
-            return (f"{('100 * ' if 種 == '問成' else '')}{帳.格(杯, 名)} / ({' + '.join((帳.格(杯, n) for n in 帳.杯們[杯]))})", '')
+            return (f"{('100 * ' if 種 == '問成' else '')}{帳.格(杯, 名, 時)} / ({' + '.join((帳.格(杯, n, 時) for n in 帳.杯們[杯]))})", '')
         if 種 == '問量':
             if _料名(帳.字(要)) not in 帳.杯們[杯] or _料名(帳.字(要)) in getattr(帳, '補過', ()):
                 return (None, '這一杯沒說有這種東西')
             名, 處 = (_料名(帳.字(要)), 看.叫(要[3]).lower())
             if 處 in ('portion', 'bucket'):
-                return (帳.倒掉[名], '') if 處 == 'portion' and 帳.倒掉 else (None, '倒出來的那份沒說')
+                return (帳.倒掉[名], '') if not 起初 and 處 == 'portion' and (名 in 帳.倒掉) else (None, '倒出來的那份沒說')
             if 處 != '外' and 要[3] not in _叫杯(看, 處們):
                 return (None, f'不知道 {處} 是不是那一杯')
-            return (帳.格(杯, 名), '')
+            return (帳.格(杯, 名, 時), '')
         if 種 in ('加', '去') and (not 同):
             中 = [g for g, r in 述 if r[0] == 種 and _料名(帳.字(g)) == _料名(帳.字(要))]
             return (str(中[0][5]), '') if len(中) == 1 else (None, '表上沒有這件事' if not 中 else '說了不只一次')

@@ -10,12 +10,13 @@ def _或(詞們):
 _單 = '(?:' + '|'.join(sorted([*_表['單位'], 'mL', 'L'], key=len, reverse=True)) + ')\\b'
 _混 = _或(_表['混的東西'])
 _容 = '(?P<容>[a-z]+(?: [a-z]+)?)'
-_料 = '[a-z]+(?: (?!mixture|solution|drink|and|with|is|are|by|in|to|for|so|until|must)[a-z]+)?'
+_尾副詞 = 'now|today|thoroughly'
+_料 = f'[a-z]+(?: (?!mixture|solution|drink|and|with|is|are|by|in|to|for|so|until|must|(?:{_尾副詞})\\b)[a-z]+)?'
 _成 = '(?:\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)? percent|x%|x percent|half|\\d+/\\d+|(?:a|one|two|three) (?:half|third|quarter|fourth|fifth|tenth)s?)'
 _數 = '(?:\\d+(?:,\\d{3})*(?:\\.\\d+)?(?: \\d+/\\d+|/\\d+)?|x|one|two|three|four|five|six|seven|eight|nine|ten)'
 _形 = f"(?:{_或(_表['形容'])} )*"
 _冠 = '(?:(?i:a|an|the|one|another|this|that) )?'
-_尾 = '(?: by (?:volume|weight|mass))?(?: (?:now|today|in the sun|thoroughly))?'
+_尾 = f'(?: by (?:volume|weight|mass))?(?: (?:{_尾副詞}|in the sun))?'
 _後 = '(?:,? (?:after|and|then) (?:mixing|stirring|mix|stir)(?: (?:thoroughly|well|evenly|it))*)?'
 _到 = [f'to (?:make|get|reduce|dilute|bring|turn)(?: (?:it|the {_混}))?(?: to)?(?: an?)? (?P<到成>{_成}) (?P<到料>{_料})(?: {_混})?', f'to make (?P<到料>{_料}) (?P<到成>{_成}) of (?:the )?(?:{_混}|it)', f'(?:so that|until|so) (?P<到料>{_料}) (?:makes up|is|makes) (?P<到成>{_成}) of (?:the )?(?:{_混}|it)', f'(?:so that|until|so|to make it so) (?:the {_混}|it) (?:is|becomes|contains) (?P<到成>{_成}) (?P<到料>{_料})']
 
@@ -29,7 +30,9 @@ _加 = [_編(f"(?:(?P<量>{_數}) (?:(?P<單>{_單}) of )?)?{_形}(?P<料>{_料}
 _去 = [_編(f"(?:(?P<量>{_數}) (?:(?P<單>{_單}) of )?){_形}(?P<料>{_料}) (?:{_助} {_或(_表['倒'])}|{_或(_表['蒸'])})(?: without removing (?:any )?[a-z]+)?{_後到}")]
 _倒 = [_編(f"{_冠}(?P<量>{_數}) (?P<單>{_單})(?: (?:portion|of (?:it|the {_混})))? {_助} {_或(_表['倒'])}"), _編(f"(?P<成>{_成})(?: of (?:it|the {_混}))? {_助} {_或(_表['倒'])}"), _編(f'(?:Remove|Pour out|Drain|Take out) (?P<成>{_成})(?: of (?:it|the {_混}))?'), _編(f'(?:Remove|Pour out|Drain|Take out) (?P<量>{_數}) (?P<單>{_單})(?: of (?:it|the {_混}))?')]
 _問份 = _編(f'(?P<x>x) of the mixture is (?P<料>{_料})')
-_問成 = [_編(f'The (?:new |resulting |final |total )?(?P<料>[a-z]+) percentage (?:now )?is (?P<x>x)'), _編(f'(?P<x>x) percent(?: of (?:the )?(?:(?:new|resulting|final) )?(?:{_混}|it))? is (?P<料>{_料})')]
+_問濃度單 = '(?:in|as) (?:%|percent|(?:a )?percentage)'
+_問濃度杯 = f'(?: (?:of|in) (?:the )?(?:(?:new|resulting|final) )?{_混})?'
+_問成 = [_編(f'The (?:new |resulting |final |total )?(?P<料>{_料}) concentration{_問濃度杯} {_問濃度單} (?:now )?is (?P<x>x)'), _編(f'The (?:new |resulting |final |total )?concentration of (?P<料>{_料}){_問濃度杯} {_問濃度單} (?:now )?is (?P<x>x)'), _編(f'The (?:new |resulting |final |total )?(?P<料>[a-z]+) percentage (?:now )?is (?P<x>x)'), _編(f'(?P<x>x) percent(?: of (?:the )?(?:(?:new|resulting|final) )?(?:{_混}|it))? is (?P<料>{_料})')]
 _問量 = _編(f'(?P<x>x) (?:{_單} of )?{_形}(?P<料>{_料}) (?:is|remains?|is left)(?: left)?(?: in (?:the |that )?(?P<處>it|[a-z]+))?')
 
 def _小(s: str) -> str:
@@ -41,7 +44,7 @@ def _交代(筆, m) -> list:
         們 += [(到, a)] if a > 到 else []
         到 = max(到, b)
     for a, b in [*們, (到, len(筆.句))]:
-        for w in re.finditer('[A-Za-z]+', 筆.句[a:b]):
+        for w in re.finditer('[A-Za-z]+|%', 筆.句[a:b]):
             筆.用到('一杯東西怎麼了', a + w.start(), a + w.end())
     return 筆.行們
 

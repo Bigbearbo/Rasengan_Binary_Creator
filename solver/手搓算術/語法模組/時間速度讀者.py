@@ -341,6 +341,11 @@ def _收尾(r) -> list:
         if m.end() in 器:
             蓋住(*m.span())
     場 = [(m.start(), (m['甲'] or m['乙'] or m['丙']).lower()) for m in _場合.finditer(句) if not re.fullmatch('(?i)(?:pace|end|start|' + _表['可以不管'] + ')', m['甲'] or '') and (not any(蓋[m.start():m.end()])) and (not 蓋住(m.start(), m.end()))]
+    if any((x.startswith('(源 ') and ' 停 ' in x for x in r.筆.行們)):
+        from 詞網帳 import wn
+        for m in re.finditer('(?i)\\bto ([a-z]+)[.]?$', 句):
+            if not any(蓋[m.start():m.end()]) and wn.synsets(m[1].lower(), 'v'):
+                蓋住(*m.span())
     剩 = ''.join((' ' if c else x for x, c in zip(句, 蓋)))
     if (字 := re.findall("[A-Za-z0-9$%][A-Za-z0-9'’-]*", re.sub('(?i)' + _表['可以不管'], ' ', 剩))):
         return r.筆.不懂(字[0])

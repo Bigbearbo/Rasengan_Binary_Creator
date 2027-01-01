@@ -424,6 +424,13 @@ def _邊變幾倍(句: str) -> list[str]:
     import 接基本行
     from 概念 import 邊變幾倍
     底 = 接基本行.基本行(句)
+    if (差 := 邊變幾倍.問差(底)):
+        筆 = 一句(句, '幾何量')
+        種, 塊, 單 = 差
+        m = re.search(' in ((?:square |cubic )?[a-z]+) is x\\.$', 句) if 單 else None
+        依 = (筆.名(*m.span(1)),) if m else ()
+        筆.寫('尺寸', 筆.名(int(塊['位']), int(塊['位']) + len(塊['原字'])) if 塊 else 筆.空('東西'), 種 + '差', m[1].replace(' ', '_') if m else '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='尺寸', 依=依)
+        return _交代(筆)
     問的 = 邊變幾倍.問(底)
     得 = None if 問的 else 邊變幾倍.看(底)
     if not 問的 and (not 得):

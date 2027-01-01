@@ -135,7 +135,10 @@ def 照題(題: str) -> str:
         一排, 餘 = (bool(輪), 餘 + 另餘)
     if not 輪 and (not 餘) and any((w in 問 for w in ('multiple', 'divisible'))) and (中 := _號碼的(_句(問))):
         多 = 生(中[0], 'n', '複')
-        return 照題(' '.join([*原句, f'{多.capitalize()} whose numbers are multiples of {中[1]} are red.', f'How many {多} are red?']))
+        if any((re.match(f'(?i)(?:the |all )*{多}\\b[a-z ]* (?:are|were) numbered\\b', x) for x in 原句)):
+            return 題
+        換 = ' '.join([*原句, f'{多.capitalize()} whose numbers are multiples of {中[1]} are red.', f'How many {多} are red?'])
+        return 新 if (新 := 照題(換)) != 換 else 題
     if not 輪 or len(餘) > 1 or (len(輪) > 1 and (len({(x[0], *x[3:5]) for x in 輪}) > 1 or not all((x[6] and (not x[7]) for x in 輪)))) or (sum((x[5] for x in 輪)) > 輪[0][4]):
         return 題
     if not 餘 and len(輪) == 1 and (not 輪[0][2]) and any((d['修'].lower() == f'un{輪[0][1]}' for x in (*原句[輪[0][0] + 1:], 問) for d in _句(x).修)):

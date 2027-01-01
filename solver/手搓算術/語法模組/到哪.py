@@ -316,6 +316,7 @@ def _有的動作() -> frozenset:
     return frozenset(('have', 'be', 'own', 'hold', 'contain'))
 
 def 排時候(描述: list, 料, 表上: list, 問一開始=True, 搬來: int=0) -> tuple:
+    import 切先後
     import 接基本行
     from 事實種類 import 拿
     from 看表 import _比較早
@@ -349,7 +350,7 @@ def 排時候(描述: list, 料, 表上: list, 問一開始=True, 搬來: int=0)
         for d in 語.取欄(行, '動'):
             if any((r['號'] == d['號'] and r['角色'] == '到' and (r['誰'] in 物) for r in 語.取欄(行, '角'))):
                 放上.add(d['原形'])
-            態.setdefault(d['原形'], set()).add('過去' if d['號'] in 先做 else '' if 中 else d['時態'])
+            態.setdefault(d['原形'], set()).add('過去' if d['號'] in 先做 else '' if 中 else '現在' if d['時態'] == '過去' and d['原字'] == d['原形'] and (not 切先後.過去跟原來一樣(d['原形'])) else d['時態'])
             明說.setdefault(d['原形'], []).append(d['號'] in 先做 or any((r['號'] == d['號'] and r['角色'] == '時' and (r['誰'] in 日子) for r in 語.取欄(行, '角'))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))))
             更早.setdefault(d['原形'], []).append(d['時態'] == '更早' and (not re.match('(?i)(?:\\d+|[a-z]+) of (?:them|these|those)\\b', 描述[第幾])) and (第幾 < len(描述) - 搬來) and (not any((r['號'] == d['號'] and r['角色'] == '時' and (r['依據'] == 'by') for r in 語.取欄(行, '角')))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))) or (d['號'] not in 類有 and _在那以前(句, 行)))
             if (d['號'] in 類有 or d['原形'] in _有的動作()) and (中 or d['時態'] == '現在'):
@@ -403,13 +404,14 @@ def 排時候(描述: list, 料, 表上: list, 問一開始=True, 搬來: int=0)
                 return ({}, '現在有幾個寫在前面，後面的事是在那以前還是以後，看不出來')
             continue
         名 = 標們[f[1]][1]
+        都用現在式 = {'現在'} in 態.values() and all((時 <= {'現在', ''} or 切先後.過去跟原來一樣(w) for w, 時 in 態.items()))
 
         def 邊(g):
             標 = {向 for v in map(str, g[3:]) for 向, n in 寫.get((動名(g), v), ()) if n == 名}
             日 = 料.哪天(g) if 名 in 天 else set()
             if 標 == {'往後'} or any((_比較早(名, d) for d in 日)):
                 return '後'
-            return '前' if 標 == {'往前'} or 名 in 日 or any((_比較早(d, 名) for d in 日)) or (名 in _旁邊說到(料, g[1].split('.')[0])) or _是這個動作(名, 動名(g)) else '?'
+            return '前' if 標 == {'往前'} or 名 in 日 or any((_比較早(d, 名) for d in 日)) or (名 in _旁邊說到(料, g[1].split('.')[0])) or _是這個動作(名, 動名(g)) else '後' if 都用現在式 else '?'
         們 = [(邊(g), 幾(g)) for g in 後]
         前 = [t for b, t in 們 if b == '前']
         if any((b == '?' for b, _ in 們)) or (前 and any((b == '後' and t < max(前) for b, t in 們))):

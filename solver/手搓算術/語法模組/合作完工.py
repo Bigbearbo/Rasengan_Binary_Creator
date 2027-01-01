@@ -42,7 +42,7 @@ def 讀表(q: str):
         return '不歸'
     問 = m問.group(0).strip()
     身 = s[:m問.start()].strip()
-    句們 = [x.strip() for x in re.split('(?<=[.!])\\s+', 身) if x.strip()]
+    句們 = [y.strip() for x in 題文正規.切句(身) for y in re.split(',?\\s+and\\s+(?=[A-Z])', x) if y.strip()]
     單位 = _式(表.get('時長單位') or [])
     情態 = _式(表.get('情態詞') or [])
     單獨 = _式(表.get('單獨詞') or [])

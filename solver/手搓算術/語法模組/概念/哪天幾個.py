@@ -73,32 +73,44 @@ def _併(們: list) -> tuple:
 def _寫(天: set) -> str:
     return ','.join(map(str, sorted(天)))
 
-def _誰(底: list, 位: int=10 ** 9) -> str:
-    import 螺旋語 as 語
-    from 基本.查 import 字的用處
-    主 = {r['誰'] for r in 語.取欄(底, '角') if r['角色'] == '主'}
-    們 = [(int(d['位']), d['原字']) for d in 語.取欄(底, '詞') if d['號'] in 主] + [(int(d['位']), '他們' if d['線索'] == '多' else '她' if '女' in d['線索'] else '他' if '男' in d['線索'] else '') for d in 語.取欄(底, '代') if d['號'] in 主]
-    近 = max((x for x in 們 if x[0] < 位), default=(0, ''))[1]
-    名 = {d['號']: d['原字'] for d in 語.取欄(底, '詞') if d['號'] in 主}
-    一起 = next((g for d in 語.取欄(底, '並列') for g in [[名[x] for x in d['號們'].split('、') if x in 名]] if len(g) > 1 and 近 in g), [])
-    每個字 = {d['號'] for d in 語.取欄(底, '用處') if d['哪種'] == '每一個'}
-    代們 = {d['號'] for d in 語.取欄(底, '代')}
-    各 = any((d['角色'] == '每' and d['誰'] in 每個字 for d in 語.取欄(底, '角'))) or any((d['怎麼跟'] == '其中' and d['跟'] in 代們 and ('每一個' in 字的用處(d['原字'].lower())) for d in 語.取欄(底, '數')))
-    多 = 一起 or 近 == '他們' or any((d['原字'] == 近 and d['單複'] == '多' for d in 語.取欄(底, '詞')))
-    return ('各 ' if 各 and 多 else '') + ('、'.join(一起) or 近)
+class _這句的卡:
 
-def _做(底: list, 位: int=10 ** 9) -> str:
-    import 螺旋語 as 語
-    動們 = [d['原形'].lower() for d in sorted(語.取欄(底, '動'), key=lambda d: int(d['位'])) if int(d['位']) < 位]
-    if 動們[-1:] == ['be']:
-        return next((d['原形'].lower() for r in 語.取欄(底, '角') if r['角色'] == '樣' for d in 語.取欄(底, '字') if d['號'] == r['誰']), 'be')
-    return 動們[-1] if 動們 else ''
+    def __init__(self, 底: list, 卡們=()):
+        import 螺旋語 as 語
+        from . import 跟前面
+        self.底, self.卡 = (底, {int(d['數位'].split('@')[0]): d for d in 卡們 or 語.取欄(跟前面.全卡片([底]), '卡片')})
 
-def _物(底: list, 號: str) -> str:
-    import 螺旋語 as 語
-    return next((d['原形'].lower() for d in 語.取欄(底, '詞') if d['號'] == 號), '')
+    def _近(self, 位) -> dict:
+        return self.卡.get(位) or self.卡.get(max(self.卡, default=0), {})
 
-def 讀(句: str, 底=None) -> list:
+    def 誰(self, 位=None) -> str:
+        import 螺旋語 as 語
+        from 基本.查 import 字的用處
+        名 = self._近(位).get('誰', '')
+        主 = {r['誰'] for r in 語.取欄(self.底, '角') if r['角色'] == '主'}
+        代們 = {d['號']: d for d in 語.取欄(self.底, '代')}
+        if not 名 and (not self.卡) and (len((獨 := [d['原字'] for d in 語.取欄(self.底, '詞') if d['號'] in 主])) == 1):
+            名 = 獨[0]
+        if 名 == '疑':
+            線 = next((代們[h]['線索'] for h in 主 if h in 代們), '')
+            名 = '他們' if 線 == '多' else '她' if '女' in 線 else '他' if '男' in 線 else ''
+        每個字 = {d['號'] for d in 語.取欄(self.底, '用處') if d['哪種'] == '每一個'}
+        各 = any((d['角色'] == '每' and d['誰'] in 每個字 for d in 語.取欄(self.底, '角'))) or any((d['怎麼跟'] == '其中' and d['跟'] in 代們 and ('每一個' in 字的用處(d['原字'].lower())) for d in 語.取欄(self.底, '數')))
+        幾隻 = next((d['原字'] for d in 語.取欄(self.底, '詞') if d['號'] in 主 and d['單複'] == '多' and 名 and (名.lower() == d['原形'].lower())), '')
+        名, 多 = (幾隻 or 名, '、' in 名 or 名 == '他們' or bool(幾隻))
+        return '各 ' * (各 and 多) + 名
+
+    def 做(self, 位=None) -> str:
+        import 螺旋語 as 語
+        做 = self._近(位).get('做什麼', '')
+        if 做 == 'be':
+            return next((d['原形'].lower() for r in 語.取欄(self.底, '角') if r['角色'] == '樣' for d in 語.取欄(self.底, '字') if d['號'] == r['誰']), 做)
+        return 做
+
+    def 物(self, 位) -> str:
+        return self._近(位).get('東西', '')
+
+def 讀(句: str, 底=None, 卡們=()) -> list:
     import 休息日
     import 先算再問
     import 接基本行
@@ -107,22 +119,22 @@ def 讀(句: str, 底=None) -> list:
     from 基本.查 import 字的用處
     from . import 分到兩處
     底, 文 = (底 or 接基本行.基本行(句), ' '.join(先算再問.句們(句)))
-    天們 = _天們(底, str(句))
+    天們, 卡 = (_天們(底, str(句)), _這句的卡(底, 卡們))
     if 句.rstrip().endswith('?') or 拔問.是問(句):
-        return _求(底, 天們, str(句))
+        return _求(底, 天們, str(句), 卡)
     詞們 = 語.取欄(底, '詞')
     時間 = {d['號'] for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() not in ('minute', 'hour')}
     數們 = [d for _, d in sorted(((int(d['位']), d) for d in 語.取欄(底, '數') if d['跟'] not in 時間 and re.fullmatch('\\d+(?:\\.\\d+)?\\*?', d['值']) and (d['原字'].lower() not in ('a', 'an'))))]
     週 = [d for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() == 'week']
-    誰, 外 = (_誰(底, min((int(d['位']) for d in 數們), default=10 ** 9)), [x for x in 天們 if x[2]])
-    寫 = lambda 多少, 哪, 物, 種, 做, 跟='', 數=None: 語.行('日量', 多少, 哪, 物, _誰(底, int(數['位'])) if 數 else 誰, 種, 做, 跟, *((數['原字'], 數['位']) if 數 else ('', '')))
+    誰, 外 = (卡.誰(min((int(d['位']) for d in 數們), default=None)), [x for x in 天們 if x[2]])
+    寫 = lambda 多少, 哪, 物, 種, 做, 跟='', 數=None: 語.行('日量', 多少, 哪, 物, 卡.誰(int(數['位'])) if 數 else 誰, 種, 做, 跟, *((數['原字'], 數['位']) if 數 else ('', '')))
     休 = 休息日.說休息的位(文)
     歇 = [x for x in 天們 if x[1] and len(x[1]) < 7 and (not x[2]) and (0 <= 休 < x[0])] if 休 > max((int(d['位']) for d in 數們), default=0) else []
     if 歇 and any((x[1] and len(x[1]) == 7 and (x[0] < 休) for x in 天們)):
         天們 = [x for x in 天們 if x not in 歇] if 數們 else 歇
     else:
         歇 = []
-    幾什麼 = lambda d: 連[1] if (連 := re.match('\\d+-([a-z]+) (?=[a-z])', 文[int(d['位']):])) else _物(底, d['跟'])
+    幾什麼 = lambda d: 連[1] if (連 := re.match('\\d+-([a-z]+) (?=[a-z])', 文[int(d['位']):])) else 卡.物(int(d['位']))
     剩位 = [int(d['位']) for d in 語.取欄(底, '用處') if d['哪種'] == '其餘']
     if 剩位 and (not any((x[1] is None for x in 天們))):
         if (別 := _剩的是別人的(底, 剩位[0])):
@@ -137,7 +149,7 @@ def 讀(句: str, 底=None) -> list:
     if not 天們:
         幾週 = {d['跟']: d['值'] for d in 語.取欄(底, '數')}
         if len(數們) == 1 and len(週) == 1 and (幾週.get(週[0]['號'], '1') == '1'):
-            return [寫(數們[0]['值'], '', _物(底, 數們[0]['跟']), '整週', _做(底, int(數們[0]['位'])), '', 數們[0])]
+            return [寫(數們[0]['值'], '', 卡.物(int(數們[0]['位'])), '整週', 卡.做(int(數們[0]['位'])), '', 數們[0])]
         有 = {d['號'] for d in 語.取欄(底, '類') if d['類'] in ('有', '是')}
         只有 = len(數們) == 1 and all((d['號'] in 有 for d in 語.取欄(底, '動')))
         return [寫(數們[0]['值'], '', 幾什麼(數們[0]), '全部' if 只有 else '別的', '', '', 數們[0])]
@@ -148,14 +160,14 @@ def 讀(句: str, 底=None) -> list:
     if 幾天:
         if len(幾天) != 1 or len(數們) != 1 or len(天們) != 1:
             return [語.行('不懂', 我, '那幾天一共多少，看不出來', '')]
-        return [寫(數們[0]['值'], '', _物(底, 數們[0]['跟']), f'共{幾天[0]}天', _做(底, int(數們[0]['位'])), '', 數們[0])]
+        return [寫(數們[0]['值'], '', 卡.物(int(數們[0]['位'])), f'共{幾天[0]}天', 卡.做(int(數們[0]['位'])), '', 數們[0])]
     比 = {d['誰'] for d in 語.取欄(底, '角') if d['角色'] == '比'}
     if any((d['哪種'] in ('又一份', '沒說幾個', '比多少') for d in 語.取欄(底, '用處'))) and (not any((d['怎麼跟'] == '倍' for d in 數們))):
         比位 = {int(d['位']) for d in 詞們 if d['號'] in 比}
         甲, 乙 = ([x for x in 天們 if x[0] not in 比位], [x for x in 天們 if x[0] in 比位])
         if len(數們) == len(甲) == len(乙) == 1 and 甲[0][1] and 乙[0][1] and (len(乙[0][1]) == 1):
             號 = '-' if any((d['原形'].lower() in ('fewer', 'less') for d in 語.取欄(底, '字'))) else '+'
-            return [寫(號 + 數們[0]['值'], _寫(甲[0][1]), _物(底, 數們[0]['跟']), '那天', _做(底, int(數們[0]['位'])), _寫(乙[0][1]), 數們[0])]
+            return [寫(號 + 數們[0]['值'], _寫(甲[0][1]), 卡.物(int(數們[0]['位'])), '那天', 卡.做(int(數們[0]['位'])), _寫(乙[0][1]), 數們[0])]
         return [語.行('不懂', 我, '那天多幾個還是一共幾個，不接', '')]
     界 = [0, *(int(d['位']) for d in 數們), 10 ** 9]
     格 = [[x for x in 天們 if 甲 <= x[0] < 乙] for 甲, 乙 in zip(界, 界[1:])]
@@ -190,7 +202,7 @@ def 讀(句: str, 底=None) -> list:
             種 = '不懂' if 合 and any((len(x[1]) == 7 for x in 天們 if x[1])) else f"共{len(哪.split(','))}天" if 合 else '每天' if any((x[1] and len(x[1]) == 7 for x in 天們)) else 種
             if 種 == '不懂':
                 return [語.行('不懂', 我, '每天這麼多還是那幾天一共，看不出來', '')]
-        出.append(寫(d['值'].rstrip('*') + ('*' if 倍 else ''), 哪, '' if 倍 else _物(底, d['跟']), 種, _做(底, int(d['位'])), '', d))
+        出.append(寫(d['值'].rstrip('*') + ('*' if 倍 else ''), 哪, '' if 倍 else 卡.物(int(d['位'])), 種, 卡.做(int(d['位'])), '', d))
     if any((g and i not in 用 for i, g in enumerate(格))):
         return [語.行('不懂', 我, '有一天是哪個數的，沒對上', '')]
     if 歇:
@@ -240,27 +252,27 @@ def _只有這幾天(底: list) -> bool:
 def 算到哪天(問: str) -> bool:
     return bool(re.search('(?i)\\b(?:by (?:the )?end of|up to|through)\\b', 問))
 
-def _求(底: list, 天們: list, 文: str='') -> list:
+def _求(底: list, 天們: list, 文: str, 卡: _這句的卡) -> list:
     import 螺旋語 as 語
     from 基本.查 import 字的用處
     詞們, 幾 = (語.取欄(底, '詞'), {d['跟']: d for d in 語.取欄(底, '數')})
     問們 = [k for k, d in 幾.items() if d['值'] == 'x' and d['原字'].lower() in ('how many', 'how much') and (d['怎麼跟'] in ('幾個', '省略'))]
     if len(問們) != 1:
         return []
-    物 = _物(底, 問們[0])
+    物 = 卡.物(int(幾[問們[0]]['位']))
     import 休息日
     期 = [d for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() not in ('day', 'weekday', 'weekend') and (休息日.第幾天(d['原形']) is None) and (d['號'] != 問們[0])]
     週 = [d for d in 期 if d['原形'].lower() == 'week']
     if len(週) != len(期) or len(週) > 1 or any((x[2] for x in 天們)):
         return []
-    誰 = _誰(底)
+    誰 = 卡.誰(int(幾[問們[0]]['位']))
     比 = {d['誰'] for d in 語.取欄(底, '角') if d['角色'] == '比'}
     if 比:
         比位 = {int(d['位']) for d in 詞們 if d['號'] in 比}
         甲, 乙 = ([x for x in 天們 if x[0] not in 比位], [x for x in 天們 if x[0] in 比位])
         if 週 or len(甲) != 1 or len(乙) != 1 or (None in (甲[0][1], 乙[0][1])):
             return []
-        return [語.行('求日量', '差', _寫(甲[0][1]), _寫(乙[0][1]), '1', 物, 誰, _做(底))]
+        return [語.行('求日量', '差', _寫(甲[0][1]), _寫(乙[0][1]), '1', 物, 誰, 卡.做(int(幾[問們[0]]['位'])))]
     if any((d['哪種'] in ('又一份', '比多少', '其餘') for d in 語.取欄(底, '用處'))):
         return []
     n = '1'
@@ -278,7 +290,7 @@ def _求(底: list, 天們: list, 文: str='') -> list:
         哪 = _寫(set(range(max(天們[0][1]) + 1)))
     else:
         哪 = _寫(set().union(*(x[1] for x in 天們))) if 天們 else _寫(set(range(7)))
-    return [語.行('求日量', '共', 哪, '', n, 物, 誰, _做(底))]
+    return [語.行('求日量', '共', 哪, '', n, 物, 誰, 卡.做(int(幾[問們[0]]['位'])))]
 
 def 補(行們: list, 回條們=()) -> list:
     import 螺旋語 as 語

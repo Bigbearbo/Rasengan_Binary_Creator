@@ -104,7 +104,7 @@ def 說一步(文: str) -> bool:
 def _名(段: str) -> list:
     出 = [(m.start(), '日', 日.index(m[0])) for m in re.finditer('|'.join(日), 段)]
     出 += [(m.start(), '月', 月.index(m[0])) for m in re.finditer('\\b(?:' + '|'.join(月) + ')\\b', 段)]
-    出 += [(m.start(), '第', 數詞.第幾[m[1].lower()]) for m in re.finditer('\\b(' + '|'.join(數詞.第幾) + ')\\b(?! \\d)', 段, re.I)]
+    出 += [(m.start(), '第', 數詞.第幾字.index(m[1].lower())) for m in re.finditer('\\b(' + '|'.join(filter(None, 數詞.第幾字)) + ')\\b(?! \\d)', 段, re.I)]
     出 += [(m.start(), '第', int(m[1])) for m in re.finditer('\\b(\\d+)(?:st|nd|rd|th)\\b', 段)]
     出 += [(m.start(), '第', int(m[2])) for m in re.finditer('\\b([a-z]+) (\\d+)\\b', 段, re.I) if _是格子(m[1].lower())]
     return sorted(出)

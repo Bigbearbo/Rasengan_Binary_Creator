@@ -640,6 +640,9 @@ def _兩個受詞(文):
             是, 性[t.i] = (文[t.i - 1], ('NOUN', 'NN'))
             改[t.i], 改[後.i], 改[是.i] = ((後.i, 'compound'), (是.i, 'attr'), (是.i, 'ROOT'))
             改.update({c.i: (是.i, 'nsubj' if c.dep_ == 'nsubjpass' else c.dep_) for c in t.children if c.i not in (後.i, 是.i)})
+        if t.tag_ == 'VB' and t.dep_ == 'conj' and (物.lemma_ == 'be') and (物.tag_ in ('VBP', 'VBZ', 'VBD')) and (t.i > 2) and (文[t.i - 1].text == 'and') and ((鄰 := 文[t.i - 2]).tag_ == 'NN') and (鄰.dep_ == 'pobj') and (not any((c.dep_ in ('dobj', 'aux') for c in t.children))):
+            改[t.i], 改[t.i - 1], 性[t.i] = ((鄰.i, 'conj'), (鄰.i, 'cc'), ('NOUN', 'NN'))
+            改.update({c.i: (物.i, c.dep_) for c in t.children if c.dep_ == 'advmod'})
         if t.text.lower() == 'left' and t.dep_ == 'acl' and (物.dep_ == 'dobj') and (物.head.lemma_ == 'have') and (t.i == max((c.i for c in (t, *物.children)))):
             for c in t.children:
                 if c.dep_ == 'prep' and c.i > t.i and any((k.dep_ == 'pobj' and 是時間(k) for k in c.children)):

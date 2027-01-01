@@ -149,7 +149,7 @@ def _省了的(前: _前面, 不要: str='', 跟著: str='') -> str:
 
 def 平常問(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
-    if not 身 or not re.match(f"(?:What|How|By how|In|{'|'.join((w.capitalize() for w in 拔問.命令詞()))}|Express|Give|Report|State)\\b", 問):
+    if not 身 or not re.match(f"(?:What|How|By how|By what percent(?:age)?|In|{'|'.join((w.capitalize() for w in 拔問.命令詞()))}|Express|Give|Report|State)\\b", 問):
         return 題
     if (m := re.fullmatch('(?:Unfortunately|Sadly|Luckily|Fortunately|However|But|So), ((?!if\\b)[^,]*\\b(?:had|has|have|were|was|are|is)\\b[^,]*), (how (?:many|much) .*)', 問)):
         身, 問 = ([*身, m[1][0].upper() + m[1][1:] + '.'], m[2][0].upper() + m[2][1:])
@@ -231,10 +231,11 @@ def _照事改(問: str, 前: _前面) -> str:
             return ''
         過 = 'were' if m['動'] in ('is', 'are') else 詞形.動詞變化(_幹動(m['動'])).get('過') if _幹動(m['動']) in 前.做了 else ''
         return f"What percent of the {m['物']} {過}{m['尾']}?" if 過 and 過 != m['動'] else ''
-    if re.fullmatch('by what percent(?:age)? (?:of (?:its|the) (?:original|initial|starting) (?:price|value|cost) )?(?:does|did|has) (?:the|its) (?:price|value|cost) (?:increase|rise|go up)d?', 文):
-        return 'What is the percent increase?'
-    if re.fullmatch('by what percent(?:age)? (?:of (?:its|the) (?:original|initial|starting) (?:price|value|cost) )?(?:does|did|has) (?:the|its) (?:price|value|cost) (?:decrease|fall|drop|go down)d?', 文):
-        return 'What is the percent decrease?'
+    它的價 = '(?:(?:the|its) (?:price|value|cost)|it)'
+    if (m := re.fullmatch(f'by what percent(?:age)?(?: of (?:its|the) (?:original|initial|starting) (?:price|value|cost))? (?:(?:does|did|has|is|was) {它的價}|has {它的價} been) (?P<動>[a-z]+)(?: (?P<向>up|down))?', 文)):
+        動 = _幹動(m['動'])
+        向 = next((做 for 做, 們 in (('increase', ('increase', 'rise', 'raise', 'go up', 'mark up', 'climb', 'grow')), ('drop', ('decrease', 'fall', 'drop', 'reduce', 'lower', 'cut', 'discount', 'go down', 'mark down', 'decline'))) if f"{動} {m['向'] or ''}".strip() in 們), '')
+        return f'By what percentage does the price {向}?' if 向 and {'price', 'cost'} & {*前.字們} else ''
     不在 = '|'.join(載入.表('份與整體.json')['不在了'])
     if (m := re.fullmatch(f'(?P<頭>how many|what percent of the|what percentage of the) (?P<物>[a-z]+) are (?:{不在})(?: now)?', 文)):
         事 = [s for s in 前.身 if re.search('\\d', s) and (not re.match('There (?:is|are|was|were)\\b', s)) and (not re.search('\\b(?:has|have|had)\\b', s))]

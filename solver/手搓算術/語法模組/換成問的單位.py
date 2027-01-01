@@ -310,6 +310,8 @@ def 照問的(事們, 要, 提過) -> list:
     if not 問:
         問 = _問那種東西(事們, 物們, 要, 提過)
         return [[問.get(x, x) if isinstance(x, str) else x for x in f] for f in 事們] if 問 else 事們
+    if any((re.search('整\\d+$', str(f[1])) and f[4] == 問 for f in 事們)):
+        return 事們
     問單, 問質 = 單和質(提過[問].字)
     同類 = {h: (n, 質) for h in {h for f in 事們 if not 拿(f[0]).不進帳 for h in 物們(f)} - {問} for 單, 質 in [單和質(提過[h].字)] if 單 and (n := 倍(單, 問單))}
     幾種 = len({問質, *(質 for _, 質 in 同類.values())} - {''})

@@ -357,6 +357,9 @@ def _整個的幾成(問句: str) -> str:
     return f'How many parts of {m[1]} {m[3]}?' if re.match('(?:does|did|do|has|have|remains?)\\b', m[3]) else ''
 
 def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
+    if re.match('(?i)how many years ago (?:was|were) .+? (?:\\d+(?: years? old)?|(?:\\S+ times|twice|half) as old as .+)\\??$', 問句.strip()):
+        return None
+    問句 = re.sub('(?i)^(how many (?:minute|hour|second|day|week)s .+) in all\\?$', '\\1 in total?', 問句.strip())
     出 = _還原(問句, 前文, 省物)
     return 出 if 出 is not None or not 省物 else _問的就是做事的(問句)
 _多大問 = re.compile('(?i)how many (?P<量>[a-z]+) (?P<樣>[a-z]+) (?P<是>is|are|was|were) (?P<誰>[^,?]+?)(?P<尾> (?:(?:right|just|shortly) )?(?:before|after|when)\\b[^,?]*)?\\??')

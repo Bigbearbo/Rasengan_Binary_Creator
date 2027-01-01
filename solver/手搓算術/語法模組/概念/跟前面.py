@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import functools
+import 休息日
 import 是誰的
 import 螺旋語 as 語
 from 基本.查 import 查行, 用處的字
@@ -39,35 +40,52 @@ class 堆:
 
     def 裝得下(self, 小) -> bool:
         return (小.物 == self.物 or 是一種(小.物, self.物) or (集合.總稱(self.物) == 'thing' and 小.型 not in ('人', '一群人', '動物'))) and self.樣 <= 小.樣
+_指著的 = {'that', 'this', 'these', 'those'}
 
 class _讀:
 
     def __init__(self, 底: list):
-        self.堆們, self.說過誰, self.動過, self.行們 = ([], [], [], [])
+        self.堆們, self.說過誰, self.動過, self.行們, self.做過 = ([], [], [], [], [])
+        self.說過句, self.叫過 = ([], {})
         for k, 行 in enumerate(底, 1):
             self._一句(k, 查行(行))
+            self.說過句.append(k)
 
     def _誰(self, 料, v):
-        出 = set()
-        for h in 料.誰(v['號'], '主'):
+        出, 主們 = (set(), 料.誰(v['號'], '主'))
+        量們 = [h for h in 主們 if h in 料.卡 and 料.型別(h) in ('時間', '度量')]
+        for h in [h for h in 主們 if h not in 量們] or 主們:
             if h == '空' or h not in 料.卡:
                 出 |= {'那裡'}
             elif 料.是代(h):
                 多 = '多' in 料.卡[h].get('線索', '') or 料.字(h).lower() in ('they', 'we')
                 人們 = list(dict.fromkeys((x for 們 in self.說過誰 for x in 們)))
-                if not 人們 or (not 多 and len(人們) > 1 and (len({x for x in self.說過誰[-1]}) != 1)):
+                性 = next((p for 字, p in (('男', 'he'), ('女', 'she')) if 字 in 料.卡[h].get('線索', '')), '')
+                近們 = [x for x in self.說過誰[-1] if not self._不會是(x, 性)] if self.說過誰 and (not 多) else []
+                像 = [x for x in 人們 if not self._不會是(x, 性)]
+                問 = any((n['值'] == 'x' for n in 料.全部('數')))
+                if not 人們 or (not 多 and len(像) > 1 and (問 or len(近們) != 1)) or (not 多 and (not 像)):
                     return None
-                出 |= {*人們} if 多 else {人們[-1]} if len(人們) == 1 else {*self.說過誰[-1]}
+                出 |= {*人們} if 多 else {像[0]} if len(像) == 1 else {*近們}
             else:
-                出 |= {self._叫什麼(料, h)}
+                if (len(self.說過句), h) not in self.叫過:
+                    self.叫過[len(self.說過句), h] = self._叫什麼(料, h)
+                出 |= {self.叫過[len(self.說過句), h]}
         return None if None in 出 else frozenset(出)
+
+    @staticmethod
+    def _不會是(名: str, 代: str) -> bool:
+        import 補空格
+        return bool(代) and 補空格.不會是他(名.title(), 代)
 
     def _叫什麼(self, 料, h):
         底名 = 料.卡[h].get('原形', 料.字(h)).lower()
-        樣 = sorted({m['修'].lower() for m in 料.修.get(h, [])} | {n['值'].lower() for n in 料.數.get(h, []) if n['怎麼跟'] == '編號'})
+        樣 = sorted({m['修'].lower() for m in 料.修.get(h, []) if 休息日.第幾天(m['修']) is None} | {n['值'].lower() for n in 料.數.get(h, []) if n['怎麼跟'] == '編號'})
         名 = ' '.join([*樣, 底名])
         同名 = list(dict.fromkeys((x for 們 in self.說過誰 for x in 們 if x == 底名 or x.endswith(' ' + 底名))))
         怎麼 = {d['怎麼'] for d in 料.全部('提到', 號=h)}
+        if '名字' in 怎麼 and 料.型別(h) == '人':
+            return 底名
         if '另外' in 怎麼 or ('新的' in 怎麼 and 名 in 同名):
             return f'另{len(self.說過誰)} {底名}'
         if '前面的' in 怎麼 and (not 樣) and 同名:
@@ -78,8 +96,9 @@ class _讀:
         比們, 比位 = self._比出來的(k, 料)
         for v in 料.動們:
             誰 = self._誰(料, v)
-            if 誰 and 誰 != {'那裡'}:
+            if 誰 and 誰 != {'那裡'} and (not 誰 <= _指著的):
                 self.說過誰.append(sorted(誰))
+            self.做過.append((k, int(v['位']), 誰, ('沒 ' if v['情形'] == '沒做' else '') + v['原形'].lower()))
             有數 = False
             for h in [x for 角 in ('受', '量') for x in 料.誰(v['號'], 角) if x in 料.卡]:
                 數們 = [n for n in 料.數.get(h, []) if n['怎麼跟'] in ('幾個', '其中') and n['原字'].lower() not in ('a', 'an', 'the') and n['值'].isdigit() and (n['位'] not in 比位)]
@@ -174,6 +193,29 @@ def 卡片(底: list) -> list:
     關 = {d['數位']: d for d in 語.取欄(讀了.行們, '跟前面')}
     串 = lambda xs: '、'.join(xs)
     return [語.行('卡片', x.址, 串(sorted(x.誰 - {'那裡'})), '' if x.做 == '在' else x.做, x.物, 串(sorted(x.樣)), str(x.幾), 串(x.天名), 串(sorted(x.處)), 關[x.址]['關係'], 關[x.址]['前面']) for x in 讀了.堆們 if x.址 in 關]
+
+def 全卡片(底: list) -> list:
+    讀了 = _讀(底)
+    卡們 = 卡片(底)
+    有了 = {d['數位'] for d in 語.取欄(卡們, '卡片')}
+    for k, 行 in enumerate(底, 1):
+        料 = 查行(行)
+        倍的 = {n['跟'] for n in 料.全部('數') if n['怎麼跟'] == '其中'}
+        動們, 詞 = ([x for x in 讀了.做過 if x[0] == k], {d['號'] for d in 料.全部('詞')})
+        for n in 料.全部('數'):
+            if not n['位']:
+                continue
+            前 = n['跟'] in 倍的 and n['怎麼跟'] != '其中'
+            跟它的 = {int(v['位']) for v in 料.動們 for 角 in ('受', '量', '主') if n['跟'] in 料.誰(v['號'], 角)}
+            後面的 = [x for x in 動們 if x[1] in 跟它的] or 動們
+            _, _, 誰, 做 = max((x for x in 動們 if x[1] < int(n['位']) and (not (n['值'] == 'x' and 跟它的 - {x[1]}))), key=lambda x: x[1], default=後面的[0] if 後面的 and (not 前) else (k, 0, frozenset(), ''))
+            if f"{n['位']}@{k}" in 有了:
+                卡們 = [語.改(x, 做什麼=做) if d['數位'] == f"{n['位']}@{k}" and (not d['做什麼']) else x for x, d in zip(卡們, 語.取欄(卡們, '卡片'))]
+                continue
+            h = n['跟']
+            卡們.append(語.行('卡片', f"{n['位']}@{k}", '疑' if 誰 is None else '、'.join(sorted(誰 - {'那裡'})), 做, 料.卡[h].get('原形', 料.字(h)).lower() if h in 詞 else '', '、'.join(sorted((m['修'].lower() for m in 料.修.get(h, [])))), n['值'], '', '', '沒比', ''))
+    名 = {d['原字'].lower(): d['原字'] for 行 in 底 for d in 語.取欄(行, '詞') if d['型別'] == '人' and d['原字'][:1].isupper() and (d['位'] != '0') or (d['型別'] == '人' and '名字' in {t['怎麼'] for t in 語.取欄(行, '提到') if t['號'] == d['號']})}
+    return [語.改(x, 誰='、'.join((名.get(w, w) for w in d['誰'].split('、')))) for x, d in zip(卡們, 語.取欄(卡們, '卡片'))]
 
 def 多算了(底: list, 答: str) -> str:
     們, 值 = (語.取欄(讀(底), '跟前面'), lambda 址: next((int(n['值']) for n in 語.取欄(底[int(址.split('@')[1]) - 1], '數') if n['位'] == 址.split('@')[0] and n['值'].isdigit()), 0))

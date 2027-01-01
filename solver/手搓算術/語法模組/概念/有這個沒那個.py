@@ -16,6 +16,7 @@ def 照題(題: str) -> str:
             if 尾:
                 句 = f"{m['幾']} of the {群} with {m['甲']} {尾}."
         出.append(句)
-    if (m := _問.fullmatch(問)) and re.search(f"\\b(?:have|had|with) (?:[a-z]+ )?{re.escape(m['甲'].split()[-1])}\\b", ' '.join(身)):
+    那群 = (m := _問.fullmatch(問)) and f" of the {m['群']} with {m['甲']} " in ' '.join(出)
+    if 那群 and re.search(f"\\b(?:have|had|with) (?:[a-z]+ )?{re.escape(m['甲'].split()[-1])}\\b", ' '.join(身)):
         問 = f"How many of the {m['群']} with {m['甲']} do not have {m['乙']}?"
     return ' '.join([*出, 問])

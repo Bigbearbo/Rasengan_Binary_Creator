@@ -69,6 +69,8 @@ class 份(一種):
         from 讀者寫行 import 字表 as 取分字表
         if 代 == f[4] and 字.lower() in 取分字表()['同一批的字'] and (上 := next((g for g in reversed([g for g in 看.帳.事實 if g[1] != f[1]]) if g[0] == '份'), None)) and any((格 == '依' for 格, _, _ in 看.文們(上))) and (上[1].split('.')[0] != f[1].split('.')[0]):
             return (None, f'{字} 是全部，還是 {上[5]} 的那幾個，分不清')
+        if 代 == f[3] and (not 字) and any(_料的量(f, 看)):
+            return (f[4], '一塊東西裡有幾成是什麼：說的就是它自己')
         群 = self.哪一群(f, 看.帳, 看)
         同物 = [g for g in 看.帳.事實 if g[1] != f[1] and any((看.帳.填.get(o, o) == f[4] for o in g[3:] if isinstance(o, str)))]
         if not 群 and 代 == f[3] and 同物 and all((g[0] == '份' and 看.帳.填.get(g[3], g[3]) == '那裡' for g in 同物)):
@@ -146,7 +148,7 @@ class 份(一種):
         import 那是多少
         if 看.問 and 那是多少.指前面(f) and (那是多少.換過來(f, 看) is None):
             return [['量', *f[1:3], '那裡' if str(f[3]).startswith('空') else f[3], f[4], 'x']]
-        return 事實_容量.佔位的(f, 看)
+        return _整塊多重(f, 看) or 事實_容量.佔位的(f, 看)
 
     def 整理(self, 事們, 要, 看):
         if 拿('全是').接手(要, 事們, 看):
@@ -247,6 +249,36 @@ class 份(一種):
         if 要[0] == '量' and f[5].lower() in 集合讀者.字表()['壞了的'] and any((g[0] == '率' and (f[4] == g[4] and 要[4] == g[5] or (f[4] == g[5] == 要[4] and len(主們) > 1 and (看.換(要[3], 看.帳.填) in 主們))) for g in 看.帳.事實)):
             return 題目沒說(f'{f[5]} 的那 {f[6]} 個 {看.叫(f[4])} 是哪幾個、裡面的還算不算，沒說')
         return None
+
+def _同料(甲: str, 乙: str) -> bool:
+    return [_單(w) for w in str(甲).lower().split()] == [_單(w) for w in str(乙).lower().split()]
+
+def _料的量(f, 看) -> tuple:
+    import 換成問的單位
+    料們, 整們 = ([], [])
+    for g in (看.換(h, 看.帳.填) for h in 看.帳.事實 if h[0] in ('量', '裝載', '量值') and h[1] != f[1]) if f[4] in 看.提過 and (not 看.問) and (str(f[6]).count('/') == 1) else ():
+        if not re.fullmatch('\\d+(?:[./]\\d+)?', (幾 := str(g[7] if g[0] == '量值' else g[5]))):
+            continue
+        單, 質 = 換成問的單位.單和質(str(g[6]).strip('"') if g[0] == '量值' else 看.叫(g[4]))
+        if 單 and (g[3] == f[4] and (not 質 or _同料(質, f[5])) or _同料(質, 看.叫(f[4]))):
+            (料們 if 質 and _同料(質, f[5]) else 整們).append((F(幾), 單, g[3]))
+    return (料們, 整們)
+
+def _整塊多重(f, 看) -> list:
+    import 換成問的單位
+    料們, 整們 = _料的量(f, 看)
+    if f[3] not in (f[4], '那裡') or len(料們) + len(整們) != 1:
+        return []
+    (幾, 單, 處), 質 = ((料們 or 整們)[0], '' if 料們 else str(f[5]).lower())
+    值 = str(幾 / F(f[6]) if 料們 else 幾 * F(f[6]))
+    問滿 = {h[4] for h in 看.帳.事實 if h[0] == '裝載' and h[-1] == 'x'}
+    叫 = {o: 換成問的單位.單和質(看.叫(o)) for o in 看.提過}
+    出 = [['裝載' if o in 問滿 else '量', f'{f[1]}整{i}', f[2], 處, o, 值] for i, o in enumerate((o for o, (u, c) in 叫.items() if u == 單 and (_同料(c, 質) if 質 else not c)))]
+    出 += [['量', f'{f[1]}整塊{i}', f[2], '那裡', o, 值] for i, o in enumerate((o for o, (u, c) in 叫.items() if 料們 and u == 單 and _同料(c, 看.叫(f[4]))))]
+    出 += [['量值', f'{f[1]}整重', f[2], f[4], '無', '重', 單, 值]] if 料們 else []
+    for g in 出:
+        看.抄來源(f, g, {'量': '持有', '裝載': '也許滿'}.get(g[0], '是多少'))
+    return 出
 
 def _同一堆(事們: list, 看) -> list:
     名 = lambda o: 看.提過[o].字.lower() if o in 看.提過 else ''
