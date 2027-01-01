@@ -26,6 +26,14 @@ def 同一樣(前: dict, 後: dict) -> dict:
             出[h] = 像[0]
     return 出
 
+def _第幾句(f: list) -> int:
+    return int(f[1][1:].split('.')[0])
+
+def _分的是同一樣(份: list, 名: str) -> bool:
+    from 大類小類 import 屬於
+    樣, 修 = (str(份[5]).strip('"').lower().split(), 名.lower().split()[:-1])
+    return bool({*樣} & {*修}) or (any((屬於(w, 'color') for w in 樣)) and any((屬於(w, 'color') for w in 修)))
+
 def 後面叫短了(行們: list) -> list:
     import re
     from 看表 import 指揮帳
@@ -40,9 +48,20 @@ def 後面叫短了(行們: list) -> list:
         先 = {k: min((int(f[1][1:].split('.')[0]) for f in 帳.事實 if k in f[3:6])) if 事們[k] else 0 for k in 事們}
         if 事們[h] and 事們[h] == 事們[像[0]] and (事們[h] <= {('移轉', True), ('量', False)}) and (len(事們[h]) == 1) and (先[像[0]] <= 先[h]):
             換[h] = 像[0]
-    return [re.sub('|'.join(map(re.escape, 換)) + '(?![A-Z0-9])', lambda m: 換[m[0]], y) for y in 行們] if 換 else 行們
+    補主, 也叫 = ({}, [])
+    for h, x in 帳.提過.items():
+        有們 = [f for f in 帳.事實 if f[0] == '量' and f[4] != h and (f[4] in 帳.提過) and (' ' in (y := 帳.提過[f[4]].字.lower())) and (' of ' not in y) and (詞形.單(y.split()[-1]) in (詞形.單(x.字.lower()), x.字.lower()))]
+        裡 = [f for f in 帳.事實 if h in f[3:6]]
+        if ' ' not in x.字 and h not in 換 and (len(有們) == 1) and 裡 and all((f[0] == '份' and f[4] == h and (_第幾句(f) > _第幾句(有們[0])) and (not _分的是同一樣(f, 帳.提過[有們[0][4]].字)) for f in 裡)):
+            換[h] = 有們[0][4]
+            也叫.append(語.行('歸', 有們[0][4], '也叫', x.字.lower(), f'原來＝{h[:-1]}・{h[-1]}', '換個叫法'))
+            補主 |= {f[3]: 有們[0][3] for f in 裡 if 帳.填.get(f[3]) == '那裡' and 有們[0][3] in 帳.提過}
+    if 補主:
+        行們 = [語.行('填', d['代號'], 補主[d['代號']], '分的就是前面說過有幾個的那一種', '', '讀者指揮') if y.startswith('填｜') and (d := 語.取欄([y], '填')[0])['代號'] in 補主 else y for y in 行們]
+    return [re.sub('|'.join(map(re.escape, 換)) + '(?![A-Z0-9])', lambda m: 換[m[0]], y) for y in 行們] + 也叫 if 換 else 行們
 
 def 都是那一種(行們: list, 問行們: list) -> list:
+    行們 = 收在那裡的(行們, 問行們)
     import re
     from 大類小類 import 是一種
     from 看表 import 指揮帳, 換空格
@@ -58,6 +77,23 @@ def 都是那一種(行們: list, 問行們: list) -> list:
         return 行們
     return [re.sub('|'.join(map(re.escape, sorted(裝))) + '(?![A-Z0-9])', 物, x) for x in 行們]
 
+def 收在那裡的(行們: list, 問行們: list) -> list:
+    from 看表 import 事實們, 指揮帳
+    填 = 指揮帳([*行們, *問行們]).填
+    問 = [f for f in 事實們(問行們) if f[0] == '量' and 'x' in f]
+    有 = [f for f in 事實們(行們) if f[0] == '量']
+    收 = {d['代號'] for d in 語.取欄(行們, '歸') if d['哪種'] in ('收在', '在哪')}
+    裡 = {f"S{d['號']}": d['提到'] for d in 語.取欄(行們, '句')}
+    if len(問) != 1 or any((f[4] == 問[0][4] and f[1] not in 收 for f in 有)) or sum((f[4] == 問[0][4] for f in 有)) < 2:
+        return 行們
+    換 = {}
+    for h in 填.get(問[0][3], 問[0][3]).split('+'):
+        們 = [f for f in 有 if f[4] == 問[0][4] and f'{h}=' in 裡.get(f[1].split('.')[0], '')]
+        if any((f[3] == h for f in 有)) or len(們) != 1 or 們[0][1] in 換:
+            return 行們
+        換[們[0][1]] = (們[0][3], h)
+    return [y.replace(f' {換[k][0]} ', f' {換[k][1]} ', 1) if y.startswith('(量 ') and (k := y.split()[1]) in 換 else y for y in 行們]
+
 def _複名(字: str) -> str:
     from 事實行說話 import 複
     頭, 中, 裡 = 字.partition(' of ')
@@ -70,6 +106,8 @@ def _脫掉(字: str, 前: dict, 表: list) -> str:
     if not 後 or ' '.join(後) not in {y.字.lower() for y in 前.values()} or any(({*y.字.lower().split()} & {頭, *兩半.另一半(頭)} for y in 前.values())):
         return ''
     買來的 = 查.動作類(詞形.動詞原形(頭) or 頭) in ('拿到', '用錢換進來') and any((g[0] == '移轉' and g[3] == '外' for g in 表))
+    if 頭 in 兩半.好的字() and (any((g[0] == '份' for g in 表)) or any((y.字.lower().endswith(' ' + ' '.join(後)) for y in 前.values()))):
+        return ''
     return ' '.join(後) if 買來的 or 頭 in 兩半.好的字() else ''
 
 def 問句改叫(空句: str, 前帳, 後帳) -> str:
@@ -112,12 +150,14 @@ def 每樣都算(看, 人: str, 物: str, 格們: list) -> str:
     return ' + '.join((f'{人}.{o}@t{看.現}' for o in 有))
 
 def _幾樣合起來(看, 人: str, 物: str, 格們: list) -> str:
+    from 大類小類 import 是一種
     頭, 裡 = _拆名(看.叫(物))
     if not 裡:
         return ''
+    大 = 詞形.單(裡[-1])
     同單位 = {o for _, o in 格們 if o in 看.提過 and 詞形.單(_拆名(看.叫(o))[0]) == 詞形.單(頭) and _拆名(看.叫(o))[1]}
-    合 = {o for o in 同單位 if _拆名(看.叫(o))[1][-1] == 裡[-1] and len(_拆名(看.叫(o))[1]) > len(裡)}
-    處們 = [p for p in dict.fromkeys((p for p, _ in 格們)) if 人 in (p, '那裡') and p in 看.提過 and (看.提過[p].類 not in ('人', '一群人')) and (合 <= {o for q, o in 格們 if q == p})]
+    合 = {o for o in 同單位 if 詞形.單(_拆名(看.叫(o))[1][-1]) == 大 and len(_拆名(看.叫(o))[1]) > len(裡) or (len(裡) == 1 and 詞形.單(_拆名(看.叫(o))[1][-1]) != 大 and 是一種(詞形.單(_拆名(看.叫(o))[1][-1]), 大))}
+    處們 = [p for p in dict.fromkeys((p for p, _ in 格們)) if 人 in (p, '那裡') and p in 看.提過 and (看.提過[p].類 not in ('人', '一群人') or (p == 人 and all((詞形.單(_拆名(看.叫(o))[1][-1]) != 大 for o in 合)))) and (合 <= {o for q, o in 格們 if q == p})]
     if len(合) < 2 or 合 != 同單位 or len(處們) != 1:
         return ''
     裡面的 = [f for f in 看.事們 if f[0] in ('量', '移轉') and 處們[0] in f[3:5] and {*合} & {*map(str, f[4:6])}]

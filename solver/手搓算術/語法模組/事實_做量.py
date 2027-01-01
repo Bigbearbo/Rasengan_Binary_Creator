@@ -331,7 +331,7 @@ def 配趟(事們, 角色) -> list:
             末 = 組們[-1] if 組們 and 組們[-1][0] == 鍵 else None
             地們 = [{x for x in r if x[:1] == '地'} for r in (角, 末[1][-1][1])] if 末 and 種 in 末[2] else [0, 0]
             又一個速度 = 末 and 種 == '速' and ('速' in 末[2]) and (角[0] == '走' == 末[1][-1][1][0])
-            if not 末 or 又一個速度 or (all(地們) and 地們[0] != 地們[1]) or ('另次' in 角) or ('加上' not in 角 and '接著' in 角 and ('接著' not in 末[1][-1][1] or 種 in 末[2])):
+            if not 末 or 又一個速度 or (all(地們) and 地們[0] != 地們[1]) or ('另次' in 角) or ('加上' not in 角 and any((x in 角 and (x not in 末[1][-1][1] or 種 in 末[2]) for x in ('接著', '再來')))):
                 末 = (鍵, [], set())
                 組們.append(末)
             末[1].append((f, 角))
@@ -459,7 +459,7 @@ def 配趟(事們, 角色) -> list:
                 if 回程 and 前:
                     t.同長 = '長'
                     t.量['長'] = f'段{前[-1].號}長'
-                elif not 速 and set(新) == {'時'} and 前 and 前[-1].速 and (not 不能乘(前[-1])) and _同動作(前[-1].動, {動.lower()}):
+                elif not 速 and (not (再來 and (not any(('照舊' in r for _, r in 組))))) and (set(新) == {'時'}) and 前 and 前[-1].速 and (not 不能乘(前[-1])) and _同動作(前[-1].動, {動.lower()}):
                     t.速 = 前[-1].速
         for t in 中:
             t.回程, t.接 = (t.回程 or 回程, t.接 or 回程 or 接著 or 再來)
@@ -1272,6 +1272,8 @@ class 做量(_做):
             if 種 in ('長', '時') and all((t.類 == '走' for t in 中)) and _問最後一段(看):
                 return (f'{_名(中[-1], 種)} / ({倍})', '')
             return (None, f'{誰} 做了 {len(中)} 趟，不知道問哪一趟')
+        if 種 != '時' and 中 and any((t2.主 == 中[0].主 and t2.接 and ('時' in t2.量) and (not t2.速) and (種 not in t2.量) and _同動作(中[0].動, t2.動) for t2 in 配趟(事們, 看.角色) if t2.號 not in {t.號 for t in 中})):
+            return (None, 題目沒說(f'{誰} 有一段做多快，沒說'))
         if 種 == '時' and any((_有一段沒說多久(t, 事們, 看) for t in 中)):
             return (None, 題目沒說(f'{誰} 有一段做多久，沒說'))
         if len(人們) > 1 and any((種 in t.共 for t in 中)):
@@ -2303,7 +2305,8 @@ def 只有停著沒說做多久(事們: list, 問們: list, 填: dict, 源: dict
             continue
         有做 = any((g[0] == '做量' and len(g) >= 7 and (g[3] == 主) and (_單位(g[5])[0] == '時') and (_角(g) != '停') for g in 事))
         有鐘 = any((g[0] == '事刻' and len(g) >= 6 and (g[3] == 主) for g in 事))
-        if 有做 or 有鐘:
+        有路 = any((g[0] == '做量' and len(g) >= 7 and (g[3] == 主) and (_單位(g[5])[0] == _單位(f[5])[0]) and ('x' not in map(str, g)) for g in 事))
+        if 有做 or 有鐘 or 有路:
             continue
         if any((g[0] == '做量' and len(g) >= 7 and (g[3] == 主) and (_單位(g[5])[0] != '時') for g in 問事)) or any((g[0] == '移轉' and len(g) >= 7 and (g[4] == 主) and (_單位(g[5])[0] != '時') for g in 問事)) or any((g[0] == '份' and len(g) >= 7 and (g[3] == 主) and (_單位(g[4])[0] != '時') for g in 問事)):
             return '只有停著的時間，沒說做了多久'

@@ -65,7 +65,7 @@ def _一句短(句: str) -> dict:
             return None
         if 句[:int(數們[0]['位'])] not in ('', 'There are ', 'There were '):
             物, 動們 = (詞[數們[0]['跟']], [d for d in 語.取欄(行, '動') if d['情形'] in ('發生', '沒說')])
-            if len(動們) != 1 or 物['型別'] == '時間' or (not 物['位']) or (句[int(物['位']) + len(物['原字']):] != '.') or (len([m for m in re.findall('[\\w-]+', 句) if _數字(m) is not None]) != 1):
+            if len(動們) != 1 or 物['型別'] == '時間' or (not 物['位']) or (not re.fullmatch('(?: of [a-z]+)?\\.', 句[int(物['位']) + len(物['原字']):])) or (len([m for m in re.findall('[\\w-]+', 句) if _數字(m) is not None]) != 1):
                 return None
             return {'名': 物['原形'], '幾': int(數們[0]['值']), '一個': '', '人': False, '做': 動們[0]['原形']}
         return {'名': 詞[數們[0]['跟']]['原形'], '幾': int(數們[0]['值']), '一個': '', '人': False}

@@ -22,6 +22,7 @@ def 說的樣子(句: str) -> str:
     行 = 接基本行.基本行(句)
     字們 = [(int(d['位']), d['原字'].lower()) for 種 in ('字', '詞', '動') for d in 語.取欄(行, 種) if d['位'].isdigit()] + [(int(d['位']), d['修'].lower()) for d in 語.取欄(行, '修') if d['位'].isdigit()]
     中 = {_表()['樣子'][w] for _, w in 字們 if w in _表()['樣子']}
+    中 = 中 or {_表()['樣子'][r['誰']] for r in 語.取欄(行, '角') if r['角色'] == '變成' and r['誰'] in _表()['樣子']}
     return 中.pop() if len(中) == 1 else ''
 
 def 誰弄壞的(句: str) -> tuple:
@@ -88,6 +89,7 @@ def 問好的(問: str, 前文: str) -> str:
 def 照句(句: str) -> list:
     if 句.rstrip().endswith('?') or not 句.isascii() or ',' in 句 or (not (樣 := 說的樣子(句))):
         return []
+    from .動作 import 看
     import 接基本行
     行 = 接基本行.基本行(句)
     數 = [n for n in 語.取欄(行, '數') if n['值'][:1].isdigit() and n['原字'].lower() not in ('a', 'an')]
@@ -99,9 +101,11 @@ def 照句(句: str) -> list:
     動們 = [d for d in 語.取欄(行, '動') if d['位'].isdigit() and any((r['號'] == d['號'] and r['誰'] == 數[0]['跟'] for r in 角))]
     if 主 is None or not 動們 or 主.get('型別') in ('人', '一群人', '時間', '錢', '度量') or any((d['情形'] not in ('發生', '不知道') for d in 動們)):
         return []
-    if any((d['類'] == '用掉' and d['號'] in {v['號'] for v in 動們} for d in 語.取欄(行, '類'))):
+    if any((d['類'] == '用掉' and v['號'] == d['號'] and (看(v['原形'].lower()).自己 == '離開') for d in 語.取欄(行, '類') for v in 動們)):
         return []
-    if any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處'))) or any((d['原形'].lower() in _表()['弄成這樣'] and any((r['號'] == d['號'] and r['角色'] == '主' and (r['誰'] == 數[0]['跟']) for r in 角)) and (not any((r['號'] == d['號'] and r['角色'] == '受' for r in 角))) for d in 動們)):
+    if any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處'))) or any((d['原形'].lower() in _表()['弄成這樣'] and 看(d['原形'].lower()).自己 == '離開' and any((r['號'] == d['號'] and r['角色'] == '主' and (r['誰'] == 數[0]['跟']) for r in 角)) and (not any((r['號'] == d['號'] and r['角色'] == '受' for r in 角))) for d in 動們)):
+        return []
+    if any((d['原形'].lower() not in _表()['弄成這樣'] and (看(d['原形'].lower()).東西 == '沒了' or d['類'] in ('用掉', '交出去', '移動')) for d in ({**v, '類': next((c['類'] for c in 語.取欄(行, '類') if c['號'] == v['號']), '')} for v in 語.取欄(行, '動')))):
         return []
     尾 = int(主['位']) + len(主['原字'])
     首 = min(動們, key=lambda d: int(d['位']))
@@ -122,3 +126,28 @@ def 照句(句: str) -> list:
         return []
     新 = [(0, 尾), ' are ', 樣]
     return [] if 句.strip().rstrip('.').lower() == f'{句[:尾]} are {樣}'.lower() else 拆兩句.寫(句, 新)
+
+def 只留樣子(句: str) -> list:
+    if 句.rstrip().endswith('?') or not 句.isascii() or ',' in 句:
+        return []
+    import 拆兩句
+    import 接基本行
+    from 常識 import 兩半
+    行 = 接基本行.基本行(句)
+    數 = [n for n in 語.取欄(行, '數') if n['值'][:1].isdigit() and n['原字'].lower() not in ('a', 'an')]
+    是 = [d for d in 語.取欄(行, '動') if d['原形'] == 'be' and d['位'].isdigit() and (d['情形'] == '發生')]
+    if len(數) != 1 or 數[0]['位'] != '0' or (not 是) or any((d['原字'].lower() in 用處的字('不是在說樣子的') for 種 in ('字', '數', '旁') for d in 語.取欄(行, 種))):
+        return []
+    起 = int(是[0]['位']) + len(是[0]['原字']) + 1
+    字們, 位 = ([], 起)
+    for w in 句[起:].rstrip('.').split(' '):
+        字們.append((w, 位))
+        位 += len(w) + 1
+    k = next((i for i, (w, _) in enumerate(字們) if 兩半.另一半(w) or any((w in 對 for 對 in 兩半.換得過去的對()))), None)
+    if k is None or not all((w.endswith('ly') or w in 用處的字('不是在分哪一種') or w in 用處的字('收場時還在的') for w, _ in 字們[:k])):
+        return []
+    後 = [w for w, _ in 字們[k + 1:]]
+    if not (字們[:k] or 後) or (後 and (not (後[0] == 'with' or (後[0] in 用處的字('接兩件事') and len(後) > 1 and (not 兩半.另一半(後[1]))) or 後 == ['tight']))):
+        return []
+    樣, 在 = 字們[k]
+    return 拆兩句.寫(句, [(0, 起), (在, 在 + len(樣))])

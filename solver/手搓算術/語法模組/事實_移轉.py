@@ -221,6 +221,12 @@ def _沒說樣子(f, 要, 看) -> bool:
         return False
     return any((g[0] == '移轉' and g[1] != 要[1] and (g[3] == '外') and (換(g[4]) in 人們) and (換(g[5]) == 物) and (看.動詞(g) == 看.動詞(要)) for g in 看.帳.事實))
 
+def _分的就是這種(g, 物, 看) -> bool:
+    if g[0] != '份' or 物 not in 看.提過:
+        return False
+    樣 = str(g[5]).strip('"').lower().split()
+    return not 樣 or not 樣[0].isalpha() or 樣[0] in 看.叫(物).lower().split()
+
 @登記
 class 移轉(一種):
     名, 是事件, 搬東西, 重播欄 = ('移轉', True, True, ('給方', '收方', '物品', '值'))
@@ -638,7 +644,7 @@ class 移轉(一種):
                     if (人, 物) in 有量 and (人, f[5]) not in 有量:
                         return [[*f[:5], 物, *f[6:]]]
         for 人, 物 in 看.帳格(要):
-            if 人 in f[3:5] and 物 != f[5] and (not any((g[0] == '份' for g in 看.帳.事實))) and ({物, f[5]} <= {*看.提過}) and ((人, 物) in 有量) and ((人, f[5]) not in 有量) and (' of ' not in 看.提過[f[5]].字) and 看.提過[f[5]].字.lower().endswith(' ' + 看.提過[物].字.lower()):
+            if 人 in f[3:5] and 物 != f[5] and (not any((_分的就是這種(g, f[5], 看) for g in 看.帳.事實))) and ({物, f[5]} <= {*看.提過}) and ((人, 物) in 有量 | 早) and ((人, f[5]) not in 有量) and (' of ' not in 看.提過[f[5]].字) and 看.提過[f[5]].字.lower().endswith(' ' + 看.提過[物].字.lower()):
                 return _兩頭叫法不同(f, 人, 物, 有量 | 早, 看)
         if len((大 := [物 for 人, 物 in 看.帳格(要) if 人 in f[3:5] and 物 != f[5] and ((人, 物) in 有量) and ((人, f[5]) not in 有量) and (是誰的.算在裡面(f[5], 物, 看.提過) or 是誰的.說過在裡面(f[5], 物, 看.帳))])) == 1 and (not 是誰的.分過別群(大[0], 看)):
             return _兩頭叫法不同(f, next((p for p, o in 看.帳格(要) if o == 大[0] and p in f[3:5])), 大[0], 有量 | 早, 看)

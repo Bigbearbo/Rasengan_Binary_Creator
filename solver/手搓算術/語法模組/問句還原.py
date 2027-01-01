@@ -293,7 +293,7 @@ def _換成描述(問句: str, 前文: str) -> str:
     k = 動.i + 1
     if k + 1 < len(文) and 文[k].text.lower() == 'to' and (文[k + 1].pos_ == 'VERB') and (原 not in ('get', 'take', 'cost')) and (not _自己有幾個(原, 前文)) and (k + 2 == len(文) or 結果.原字(文[k + 2].text) in 結果.對錯字() or 文[k + 2].pos_ in ('ADP', 'ADV', 'PART', 'SCONJ', 'CCONJ', 'PUNCT') or (文[k + 2].dep_ in ('prt', 'advmod', 'npadvmod', 'mark'))):
         述, k = (f'{述} to {文[k + 1].text}', k + 2)
-    if k < len(文) and (文[k].dep_ == 'prt' and 文[k].text.lower() not in ('in', 'on', 'at') or 文[k].text.lower() == 'home' or (文[k].text.lower() in _表()['附在動詞後'] and (not (k + 1 < len(文) and 文[k + 1].dep_ in ('det', 'poss'))))):
+    if k < len(文) and (not (文[k].text.lower() == 'up' and k + 1 < len(文) and (文[k + 1].text.lower() == 'to'))) and (文[k].dep_ == 'prt' and 文[k].text.lower() not in ('in', 'on', 'at') or 文[k].text.lower() == 'home' or (文[k].text.lower() in _表()['附在動詞後'] and (not (k + 1 < len(文) and 文[k + 1].dep_ in ('det', 'poss'))))):
         述, k = (f'{述} {文[k].text}', k + 1)
     if 原 in ('take', 'cost') and 主.text.lower() == 'it' and (到 := next((t.i for t in 文[k:] if t.text.lower() == 'to'), None)) and (到 > k) and (文[k].pos_ in ('DET', 'NOUN', 'PROPN', 'PRON', 'ADJ', 'NUM')):
         述, k = (f'{述} {_接(文[k:到])}', 到)
@@ -470,7 +470,7 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
         副 += 後[n] + ' '
         n += 1
     動, 尾 = (後[n].lower(), 後[n + 1:])
-    附 = ' ' + 尾.pop(0) if 尾 and 尾[0] in d['附在動詞後'] and (len(尾) < 2 or 尾[1].lower() not in d['限定詞']) else ''
+    附 = ' ' + 尾.pop(0) if 尾 and 尾[0] in d['附在動詞後'] and (not (尾[0].lower() == 'up' and len(尾) >= 2 and (尾[1].lower() == 'to'))) and (len(尾) < 2 or 尾[1].lower() not in d['限定詞']) else ''
     if 尾 and 尾[-1] in d['懸空介詞']:
         附 += ' ' + ' '.join(尾)
         尾 = []

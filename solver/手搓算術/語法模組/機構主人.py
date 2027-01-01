@@ -10,6 +10,9 @@ def _載():
         _表 = json.loads((Path(__file__).parent / '英文階梯' / '概念表_分' / '機構主人.json').read_text(encoding='utf-8'))
     return _表
 
+def 是機構(名: str) -> bool:
+    return 名.lower() in _載()['機構']
+
 def 是店(名: str) -> bool:
     return (名.lower().split() or [''])[-1] in _載()['機構']
 
@@ -317,6 +320,7 @@ def 補東西(題: str) -> str:
     新 = []
     for s in 身:
         位 = sorted((int(d['位']) + len(d['原字']) for d in 語.取欄(基本.讀(s), '數') if d['位'] and ':' not in d['原字'] and (d['怎麼跟'] == '省略' or (d['怎麼跟'] == '幾個' and s[int(d['位']) + len(d['原字']):].split()[:1] and (s[int(d['位']) + len(d['原字']):].split()[0].strip('.,') in 表['提供_後面不是東西']))) and (not re.search('[$#]\\s*$', s[:int(d['位'])]))), reverse=True)
+        成 = {int(d['位']) + len(d['原字']): '/' in d['值'] for d in 語.取欄(基本.讀(s), '數') if d['位']}
         for p in 位:
             if re.search(f"(?i)\\b(?:{'|'.join(分開說._裡面的是())})\\b[^,.]*\\b(?:is|was|of) \\d+$", s[:p]):
                 continue
@@ -328,7 +332,7 @@ def 補東西(題: str) -> str:
                 continue
             if (m := re.match(' (?:more|fewer|less|extra|new|additional)\\b', s[p:])):
                 p += m.end()
-            s = f'{s[:p]} {物}{s[p:]}'
+            s = f"{s[:p]} {('of the ' if 成.get(p) else '')}{物}{s[p:]}"
         s = re.sub('(?<=[a-z] )(\\d+) of them(?=[.,]| (?:in|on|at|to|by|before|after)\\b)', f'\\1 {物}', s)
         新.append(s)
     return ' '.join([*新, 問]) if 新 != 身 else 題

@@ -143,6 +143,11 @@ def 再算(題: str):
 def _逐句讀(題: str) -> dict:
     import 描述入口
     r = 描述入口.解(題)
+    if r['判'] != '答' and (not 說了算(r)):
+        import 換了還分得出
+        from 概念 import 名字說短
+        if (短 := 名字說短.照題(題)) != 題 and (not 換了還分得出.丟了(名字說短.照題, 題, 短)) and (not 換了還分得出.變成真的(題, 短)) and ((再 := 描述入口.解(短))['判'] == '答'):
+            return {**再, '換簡單': 短}
     if (換 := _換簡單(題, r)):
         import 標準說法
         import 換了還分得出
@@ -365,6 +370,10 @@ def _問完再挑(題: str, 解, 逐句: dict | None=None) -> tuple:
         from 概念 import 佔幾成問
         選手 |= {'佔幾成問': lambda q: 佔幾成問.答(q, lambda x: 逐句答(x)[0]), '先算再問': lambda q: 先算再問.答幾成(q, 解)}
     候 = {名: 得 for 名, 算 in 選手.items() if (得 := 算(題))[0] is not None}
+    if not 候 and 逐句 is None:
+        from 概念 import 語序放正
+        if (補 := 語序放正.先補好(題)) != 題:
+            候 = {名: 得 for 名, 算 in 選手.items() if (得 := 算(補))[0] is not None}
     整 = {名: 得 for 名, 得 in 候.items() if not 分不完.是餘行(得[1])}
     候 = 整 if 整 or 逐句 is not None else 候
     if not 候:

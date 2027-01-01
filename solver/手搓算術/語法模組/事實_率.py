@@ -1224,9 +1224,21 @@ class 率(一種):
             return None
         人們 = {*人.split('+')}
         直接 = any((o in 看.同類(物, [o]) and (要[0] == '量' or f[0] == '移轉') for f in 事們 for p, o in 看.帳格(f) if p == 人 or p in 人們))
-        中 = []
+        中, 壞了 = ([], [])
         for f in 率們:
             甲, 乙, 裝 = (名(f[5]), 名(物), 名(f[7]).split(' of ')[1:])
+            if 甲.endswith(' ' + 乙) and (整 := next((g for g in 率們 if 名(g[5]) == 乙 and g[7:9] == f[7:9]), None)):
+                if _句號(整[1]) == _句號(f[1]):
+                    raise 分不清(題目沒說(f'{乙} 和 {甲} 是分開的還是包在裡面'))
+                from 事實_份 import 說了就不在
+                from 份與整體 import 說不在
+                from 常識 import 兩半
+                樣 = 甲[:-len(乙)].strip()
+                if '剩下' in 看.問法 and (說不在(樣) or 說了就不在(樣)):
+                    壞了.append(str(f[3]))
+                elif '剩下' in 看.問法 and 樣 in 兩半.壞的字():
+                    raise 分不清(題目沒說(f'{樣} 的還算不算剩下的'))
+                continue
             別批 = 要[0] == '量' and 甲.endswith(' ' + 乙) and (not any((_同名(名(g[5]), 乙) and g[8] == f[8] for g in 率們 if g is not f)))
             if not (別批 or (_同名(甲, 乙) and (' of ' not in 乙 or ' of ' in 甲)) or (裝 and 乙 == f'{甲} of {裝[0]}')) or f[7] == 物 or f[1].endswith('每'):
                 continue
@@ -1251,7 +1263,7 @@ class 率(一種):
             return (None, f'{名(物)} 有散的，又有裝在 {名(中[0][0][7])} 裡的，還不會合起來')
         if 要[0] == '量' and any((g[0] == '移轉' and g[1] != 件[1] and _數得(名(g[5]), 名(f[7])) for f, 件 in 中 for g in 事們)):
             return (None, f'{名(中[0][0][7])} 動過，裡面的要重算')
-        return (' + '.join((str(f[3]) for f, _ in 中)), '')
+        return (' + '.join((str(f[3]) for f, _ in 中)) + ''.join((f' - {x}' for x in 壞了)), '')
 
     @staticmethod
     def _裡面好幾種(要, 進, 率們, 看):

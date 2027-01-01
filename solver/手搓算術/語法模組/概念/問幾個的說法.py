@@ -34,6 +34,21 @@ def _換(問: str, 前: str) -> str:
     return ''
 _是誰的 = {'her': 'she', 'his': 'he', 'their': 'they'}
 
+def _說過的那兩個(身: str, 裝的: str) -> str:
+    import 題文正規
+    import 接基本行
+    行們 = [接基本行.基本行(句) for 句 in 題文正規.切句(身)]
+    if any((d['型別'] in ('人', '一群人', '動物') and d['單複'] == '多' or d['型別'] == '人' for 行 in 行們 for d in 語.取欄(行, '詞') if d['原字'].lower() != 裝的)):
+        return ''
+    們 = {d['原字'] for 行 in 行們 for d in 語.取欄(行, '詞') for n in 語.取欄(行, '數') if n['跟'] == d['號'] and n['值'] == '2' and (n['怎麼跟'] == '幾個') and (d['單複'] == '多')}
+    return 們.pop() if len(們) == 1 else ''
+
+def _最後的箱子(身: str) -> str:
+    import 題文正規
+    import 接基本行
+    箱們 = {d['原形'] for 句 in 題文正規.切句(身) for d in 語.取欄(接基本行.基本行(句), '詞') if d['型別'] == '容器' and d['單複'] == '單'}
+    return 箱們.pop() if len(箱們) == 1 else ''
+
 def _換名目(問: str, 身: str) -> str:
     字 = 問.rstrip('?.').split()
     低 = [w.lower() for w in 字]
@@ -44,10 +59,19 @@ def _換名目(問: str, 身: str) -> str:
         return f'How many {低[k + 1]} are not {低[k][4:]}?'
     if len(低) == 4 and 低[:3] == ['how', 'many', 'are'] and (詞形.單(低[3]) != 低[3]) and (not re.search(f'\\b(?:are|were) {re.escape(低[3])}\\b(?! and)', 身.lower())) and (低[3] in 身.lower().replace('.', ' ').replace(',', ' ').split()):
         return f'How many {低[3]} are there?'
+    if 低[:2] == ['how', 'many'] and 'neither' in 低 and ('nor' in 低) and (低[低.index('neither') - 1] in ('are', 'were')):
+        n, r = (低.index('neither'), 低.index('nor'))
+        if r == n + 3 and len(低) == r + 3 and (低[n + 2] == 低[r + 2]) and (詞形.單(低[n + 2]) != 低[n + 2]):
+            return ' '.join([*(字[:n] if 低[2] == 低[n + 2] else [*字[:2], 低[n + 2], *字[2:n]]), 'neither', 字[n + 1], 'nor', 字[r + 1]]) + '?'
     物 = 低[2] if 低[:2] == ['how', 'many'] else 低[低.index('of') + 1] if 低[:2] == ['what', 'is'] and 'number' in 低[:5] and ('of' in 低[:6]) else ''
     if not 物 or 詞形.單(物) == 物:
         return ''
-    if 低[-1] == 'collection' and (j := (len(低) - 1)) > 2 and (低[j - 2] == 'in') and ('collection' not in 身.lower()):
+    if 'they' in 低[3:5] and any((w in 低 for w in ('hold', 'contain', 'seat', 'store'))) and (們 := _說過的那兩個(身, 物)):
+        k = 低.index('they')
+        return ' '.join([*字[:k], 'the two', 們, *字[k + 1:]]) + '?'
+    if 低[-1] == 'inside' and 'are' in 低[2:5] and (箱 := _最後的箱子(身)):
+        return ' '.join([*字[:-1], 'in the', 箱]) + '?'
+    if 'collection' in (低[-1], 低[-2] if 低[-1] == 'now' else '') and (j := (len(低) - 1 - (低[-1] == 'now'))) > 2 and (低[j - 2] == 'in') and ('collection' not in 身.lower()):
         誰 = 字[j - 1]
         if 誰.endswith("'s"):
             return f'How many {物} does {誰[:-2]} have?'

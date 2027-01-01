@@ -30,7 +30,14 @@ def 速率全名(文):
     if not 縮:
         return 文
     式 = '(?<![A-Za-z/])(' + '|'.join((re.escape(k) for k in sorted(縮, key=len, reverse=True))) + ')(?![A-Za-z/])'
-    return re.sub(式, lambda m: 縮[m[1]], 文)
+    新 = re.sub(式, lambda m: 縮[m[1]], 文)
+    if 新 == 文:
+        return 文
+
+    def 全(m):
+        u = 單位(數後單位(m['u'])) if m['u'] in 單位表.fixed_table().after_number else None
+        return f"{m['n']} {u.english[0 if m['n'] == '1' else 1]}" if u else m[0]
+    return re.sub("(?<![\\w.$,/])(?P<n>\\d+(?:\\.\\d+)?) (?P<u>[A-Za-z])(?![\\w/'])", 全, 新)
 
 def 英文單位們():
     return [u.english[0] for u in _表().by_canon.values() if u.english[0].isascii()]

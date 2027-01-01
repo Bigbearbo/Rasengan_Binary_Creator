@@ -176,7 +176,9 @@ def 沒說過(題: str) -> str:
     時 = [None if q['靜'] and _還在(g['何時'], q['何時']) else 比何時(q['何時'], g['何時']) for g in 事們]
     if 時 and all((x is False for x in 時)) and (not any((_提過時候(s, q['何時']) for s in 身))):
         import 那段幾天
-        from 概念 import 一列數第幾個
+        from 概念 import 一列數第幾個, 哪天幾個
+        if 哪天幾個.算到哪天(問):
+            return ''
         if any((那段幾天.在那幾天裡(句, 問) for 句 in 身)):
             return ''
         if 一列數第幾個.說得出那格(題):

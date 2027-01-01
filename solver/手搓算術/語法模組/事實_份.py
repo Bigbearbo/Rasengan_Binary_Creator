@@ -187,7 +187,7 @@ class 份(一種):
         份們 = [f for f in 事們 if f[0] == '份']
         for f in 份們:
             處 = 看.提過[f[3]].字.lower().split()[-1:] if f[3] in 看.提過 and 看.提過[f[3]].類 != '人' else []
-            if 處 and (上 := next((g for g in 份們 if g[1] != f[1] and g[4] == f[4] and (看.原形(處[0]) in {看.原形(w) for w in str(g[5]).lower().split()})), None)):
+            if 處 and (not any((h[0] == '量' and h[3:5] == f[3:5] for h in 事們))) and (上 := next((g for g in 份們 if g[1] != f[1] and g[4] == f[4] and (看.原形(處[0]) in {看.原形(w) for w in str(g[5]).lower().split()})), None)):
                 raise 分不清(f'{f[5]} 說的是 {上[5]} 的那一份裡的，還不會接著分')
         事們, 走光 = _拿走的就是那一份(事們, 份們, 看)
         if '剩下' in 看.問法 and (壞 := next((f for f in 份們 if f[5].lower() in 字表()['壞了的'] and f[1] not in 走光 and ((f[3], f[4]) in _帳格(要) or (f[3] == '那裡' and f[4] in {o for _, o in _帳格(要)}))), None)):
@@ -652,7 +652,7 @@ def _待著就在那裡(事們: list, 要, 看) -> list:
     return [合, *(f for f in 事們 if f not in 份們)]
 
 @lru_cache(None)
-def _說了就不在(動: str) -> bool:
+def 說了就不在(動: str) -> bool:
     from 詞網帳 import wn
     離 = {'leave.v.01', 'leave_office.v.01', 'drop_out.v.01', 'reject.v.01', 'remove.v.01', 'extinguish.v.04', 'exclude.v.01', 'disqualify.v.01', 'get_rid_of.v.01', 'expel.v.01', 'withdraw.v.01'}
     return any((h.name() in 離 for x in wn.synsets(動.replace(' ', '_'), 'v')[:3] for h in (x, *x.hypernyms())))
@@ -687,7 +687,7 @@ def _走的都不在了(事們: list, 份們: list, 走光: set, 要, 看) -> tu
     if 要[4] != 物 or 要[3] not in (主, '那裡') or any((f[1] in 走光 or _非(f) or f[5] in ('都', '都不') or (str(f[6]) in ('其餘', 'x')) for f in 份們)) or any((f[0] not in ('份', '量') for f in 事們)) or (sum((f[0] == '量' and f[4] == 物 for f in 事們)) != 1):
         return (事們, 份們, 要)
     import 份與整體
-    走 = [份與整體.說不在(str(f[5])) or _說了就不在(看.原形(str(f[5]).split()[0].lower())) for f in 份們]
+    走 = [份與整體.說不在(str(f[5])) or 說了就不在(看.原形(str(f[5]).split()[0].lower())) for f in 份們]
     if 現在 and (not all(走)):
         return (事們, 份們, 要)
     if not any(走):
@@ -852,6 +852,10 @@ def _其餘都不是(事們: list, 看) -> list:
     return 事們
 
 def _兩種都不是(事們, 份們, 要, 看) -> tuple:
+    分的 = [f for f in 份們 if f[3:5] == 要[3:5] and (not _非(f)) and (f[5] not in _兩樣的)]
+    if 要[0] == '份' and 要[5] == '都不' and (len(分的) == len([f for f in 份們 if f[3:5] == 要[3:5]]) == 2) and _說是剩下的(分的[1], 看) and ('x' not in (分的[0][6], 分的[1][6])) and ('其餘' not in (分的[0][6], 分的[1][6])):
+        新 = ['份', f'{要[1]}餘', 分的[0][2], *要[3:5], 'other', '其餘']
+        return ([*事們, 新], [*份們, 新], ['份', *要[1:5], 'other', 要[6]])
     if 要[0] != '份' or not _非(要) or (not (m := re.fullmatch('(?i)([a-z]+) n?or ([a-z]+)', str(要[5])))):
         return (事們, 份們, 要)
     同樣 = [f for f in 份們 if f[3:5] == 要[3:5] and _非(f) and (f[6] == '其餘') and (str(f[5]).lower() == str(要[5]).lower())]

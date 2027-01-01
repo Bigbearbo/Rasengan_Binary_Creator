@@ -38,6 +38,8 @@ def _串(行, 動, 往多) -> list | None:
             種 = 'C'
         elif w in ('times', 'the', 'that', 'this', 'its', 'of'):
             continue
+        elif len(w) == 1 and 出 and (出[-1][0] == 'N') and (行.卡[出[-1][1]]['位'] < 位 < 行.卡[出[-1][1]]['位'] + len(行.卡[出[-1][1]]['字'])):
+            continue
         elif w in ('as', 'than'):
             種 = {'as': 'A', 'than': 'T'}[w]
         elif w in ('many', 'much'):

@@ -130,7 +130,7 @@ def _單獨一盒(身: list, 問: str) -> str:
     if not 後 and re.search(f'\\b(?:in all|altogether|in total|combined)\\b|\\b(?:in|on) (?:both|the two) {盒}', 問):
         問 = re.sub(f' (?:in|on) (?:both|the two) {盒}[a-z]*(?: (?:in all|altogether|in total|combined))?\\?$', ' there in all?', 問)
         新後 = ['']
-    if 新後 == 後 or any((re.search(f'\\b{盒}', s) for s in [*新後, 問])):
+    if 新後 == 後 or any((re.search(f"\\b(?:{盒}|{詞形通用.生(盒, 'n', '複')})", s) for s in [*新後, 問])):
         return ''
     新後 = [re.sub('^(\\d+ (?:[a-z]+ )*?[a-z]+s) (is|was)\\b', lambda x: f"{x[1]} {('are' if x[2] == 'is' else 'were')}", s) for s in 新後]
     return ' '.join([f"{(前['主'] if 前 else 'There are')} {甲} {物} and {乙} {物}.", *filter(None, 新後), 問])

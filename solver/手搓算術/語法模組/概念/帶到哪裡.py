@@ -6,6 +6,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
+from 基本.查 import 字式
 
 @lru_cache(None)
 def 字表() -> dict:
@@ -99,7 +100,7 @@ def 只看那裡(表上: list, 問: list, 看) -> tuple:
     if 提過[問[3]].字.lower() in 字表()['家裡'] and (not any((問[3] in f for f in 表上))):
         return (表上, [*問[:3], 誰, *問[4:]])
     return (表上, 問)
-_裡面一處 = re.compile('\\b(?:(?:at|on|in) the (?:very )?(?:bottom|middle|center|corner|back) of|inside(?: of)?) (?P<誰>(?:an?|the|his|her|its|their) (?:[a-z]+ ){0,3}?(?P<名>[a-z]+))(?=[.,;?]| (?:and|when|after|now)\\b)')
+_裡面一處 = re.compile(f"\\b(?:(?:at|on|in) the (?:very )?(?:bottom|middle|center|corner|back) of|inside(?: of)?) (?P<誰>(?:an?|the|his|her|its|their|{字式('每一個')}) (?:[a-z]+ ){{0,3}}?(?P<名>[a-z]+))(?=[.,;?]| (?:and|when|after|now)\\b)")
 
 def 桶底就是桶裡(題: str) -> str:
     import 文法部件
@@ -123,6 +124,7 @@ def 擺在那裡(題: str) -> str:
         return f"There {m['是']} {m['群']}{又 or ('in' if 介 == 'inside' else 介) + ' ' + m['甲']}"
     return _擺在.sub(換, 題) if re.search('\\d+ [a-z ]+ (?:are|were) [a-z]+ing\\b', 題) else 題
 _拿去做 = re.compile('(?P<前>\\b(?:are|were|is|was) (?P<動>[a-z]+)(?: (?:out|away|off|up))?) for (?:an?|the|his|her|their) [a-z]+(?: [a-z]+)?(?=\\.)')
+_先說拿去做 = re.compile('(?P<前>\\b(?P<動>[A-Za-z]+) (?:out|away|off|up)) for (?:an?|the|his|her|their) [a-z]+(?= (?:are|were) (?:\\d+|[a-z]+) )')
 
 def 拿去做什麼(題: str) -> str:
     from 基本.查 import 動作類
@@ -130,8 +132,10 @@ def 拿去做什麼(題: str) -> str:
 
     def 換(m):
         末 = m[0].split()[-1]
-        return m['前'] if 動作類(詞形.動詞原形(m['動']) or m['動']) in ('移動', '拿到', '用掉', '交出去', '放') and len(re.findall(f'\\b{末}', 題)) == 1 and (not {'時間', '錢', '人', '度量'} & {*文法部件.型別(末)}) else m[0]
-    return _拿去做.sub(換, 題) if ' for ' in 題 else 題
+        return m['前'] if 動作類(詞形.動詞原形(m['動'].lower()) or m['動'].lower()) in ('移動', '拿到', '用掉', '交出去', '放') and len(re.findall(f'\\b{末}', 題)) == 1 and (not {'時間', '錢', '人', '度量'} & {*文法部件.型別(末)}) else m[0]
+    if ' for ' not in 題:
+        return 題
+    return _拿去做.sub(換, _先說拿去做.sub(換, 題))
 
 def 待在那裡(行: list) -> list:
     from 基本.查 import 動作類, 數是

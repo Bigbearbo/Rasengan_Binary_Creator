@@ -503,6 +503,8 @@ def 提到(句: str, 行們, 名們=(), 基=(), 略=(), 有幾個=(), 通稱們=
     def 記(字, 類, 位, 多, 開頭=''):
         if not 字.strip():
             return
+        if (編 := re.match('[A-Z][a-z]+ [A-Z](?=\\.(?:\\s|$))', 句[位:])) and 字.lower() == 編[0].lower() + '.':
+            字 = 編[0]
         if any((p <= 位 < p + 20 and (not 句[p:位].strip(' abcdefghijklmnopqrstuvwxyz-')) and (' ' not in 句[p:位].strip()) for p in 略)):
             return
         if 類 == '容器' and (not 多) and 字.lower().startswith('empty ') and (not any((x.字.lower().split()[-1] == 字.lower().split()[-1] for x in 舊.values()))):
@@ -2343,6 +2345,12 @@ def _其餘先換(題: str) -> tuple:
     except Exception as e:
         記當掉('文法還原:句首的逗號', 題, e)
     try:
+        if (新題 := __import__('概念.問幾個的說法', fromlist=['照題']).照題(題)) != 題:
+            換記.append(語.行('選', '問幾個的說法', 新題, 題, 指揮))
+            題 = 新題
+    except Exception as e:
+        記當掉('概念.問幾個的說法:照題', 題, e)
+    try:
         if (新題 := __import__('概念.語序放正', fromlist=['先補好']).先補好(題)) != 題:
             換記.append(語.行('選', '語序放正', 新題, 題, 指揮))
             題 = 新題
@@ -3664,6 +3672,11 @@ def _只有一個人(行們: list, 描述: str) -> str:
 def _同名同號(行們: list, 問行們: list) -> list:
     前, 後 = (指揮帳(行們).提過, 指揮帳(問行們).提過)
     換 = {h: g for h, x in 後.items() if h not in 前 for g, y in 前.items() if (y.類, y.字.lower()) == (x.類, x.字.lower()) and any((d['代號'] == g and d['哪種'] == '叫' for d in 語.取欄(行們, '歸')))}
+    也叫 = {d['依據'].removeprefix('原來＝').replace('・', ''): d['代號'] for d in 語.取欄(行們, '歸') if d['哪種'] == '也叫'}
+    if (短 := {h: g for h, g in 也叫.items() if h not in 前}):
+        換, 主 = ({**換, **短}, {f[4]: f[3] for f in 事實們(行們) if f[0] == '量' and f[4] in 短.values()})
+        問的 = {f[3]: 主[換.get(d['填了'], d['填了'])] for f in 事實們(問行們) if f[0] == '份' for d in 語.取欄(問行們, '填') if d['代號'] == f[4] and 換.get(d['填了'], d['填了']) in 主}
+        問行們 = [語.行('填', d['代號'], 問的[d['代號']], '跟前面說過有幾個的同一群', '', 指揮) if x.startswith('填｜') and (d := 語.取欄([x], '填')[0])['代號'] in 問的 and (d['填了'] == '那裡') else x for x in 問行們]
     return [re.sub('|'.join(map(re.escape, 換)) + '(?![A-Z0-9])', lambda m: 換[m[0]], x) for x in 問行們] if 換 else 問行們
 
 def _問(題: str, 問句: str, 空句: str, 果: dict, 問行們: list) -> dict:

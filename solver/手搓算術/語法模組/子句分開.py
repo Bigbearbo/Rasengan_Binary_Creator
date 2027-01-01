@@ -300,7 +300,7 @@ def 裝滿的(句: str) -> list:
     return [(本, []), (段([(句[:m.start(3)], 0), ('the ', None), (m[6], m.start(6)), ('.', None)]), [])]
 
 def 但是(句: str) -> list:
-    左, 接, 右 = 句.strip().partition(', but ')
+    左, 接, 右 = 句.strip().partition(', yet ' if ', yet ' in 句 else ', but ')
     字 = 右.split(' ')
     if not 接 or 句.rstrip().endswith('?') or (not 字[0].isdigit()) or (len(字) < 3) or (not re.search('\\d|[a-z]+(?:teen|ty)\\b|-', 左)) or (not any((w in ('were', 'was', 'are', 'have', 'had') for w in 字[1:4]))):
         return []

@@ -196,10 +196,15 @@ class 比較(一種):
         return 中[0]
 
     def _倒著算(self, f, 看, 甲, 乙, 物, 動, 型, 值):
-        if 甲 == 乙 or '外' in (甲, 乙) or '+' in f'{甲}{乙}' or _哪天(f, 看) or (not re.fullmatch('-?[\\d./]+', str(值))) or (not F(值)):
+        日 = _哪天(f, 看)
+        if (甲 == 乙) != bool(日) or '外' in (甲, 乙) or '+' in f'{甲}{乙}' or (not re.fullmatch('-?[\\d./]+', str(值))) or (not F(值)):
             return None
         們 = [g for g in 看.搬的們() if g[1] != f[1] and 甲 in g[3:5] and 看.同類(物, [g[5]]) and (看.動詞(g) == 看.原形(動))]
-        if len(們) != 1 or any((乙 in g[3:5] and 看.同類(物, [g[5]]) and (看.動詞(g) == 看.原形(動)) for g in 看.搬的們())):
+        if 日:
+            天們 = lambda g: {x.字.lower() for x in dict(看.帳.提到們).get(int(g[1][1:].split('.')[0]), ()) if _說是哪天(x.字)}
+            if len(們) != 1 or 日 in 天們(們[0]) or (not 天們(們[0]) & 天們(f) - {日}):
+                return None
+        if len(們) != 1 or (not 日 and any((乙 in g[3:5] and 看.同類(物, [g[5]]) and (看.動詞(g) == 看.原形(動)) for g in 看.搬的們()))):
             return None
         g = 們[0]
         新 = ['移轉', *f[1:3], *(乙 if x == 甲 else x for x in g[3:5]), g[5], ['算', 型, 看.那筆的數(g), str(-F(值) if 型 == '差' else 1 / F(值))]]
@@ -374,7 +379,7 @@ def _那次(人, 物, 動, 看, 日=''):
         中 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '做量' and g[3] == 人 and (看.原形(g[4].split('·')[0]) == 看.原形(動)) and (詞形.單(str(g[5]).split('·')[-1]) == 名.split()[-1])]
     if 日:
         句們 = dict(看.帳.提到們)
-        中 = [g for g in 中 if any((日 in x.字.lower().split() for x in 句們.get(int(g[1][1:].split('.')[0]), ())))]
+        中 = [g for g in 中 if any((f' {日} ' in f' {x.字.lower()} ' for x in 句們.get(int(g[1][1:].split('.')[0]), ())))]
     if len(中) != 1:
         頭 = f'{看.叫(人)} {動} {看.叫(物)}：'
         raise 分不清(f'{頭}表上有 {len(中)} 次，不知道比哪一次' if 中 else 沒做過(f'{頭}表上沒有這件事'))

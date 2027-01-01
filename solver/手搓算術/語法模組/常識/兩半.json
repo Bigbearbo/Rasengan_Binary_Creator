@@ -34,6 +34,10 @@
    "closed"
   ],
   [
+   "open",
+   "shut"
+  ],
+  [
    "male",
    "female"
   ],
@@ -311,6 +315,10 @@
   [
    "catch",
    "miss"
+  ],
+  [
+   "survive",
+   "die"
   ]
  ],
  "換得過去說明": "會從這個變成那個的樣子，中間可以還有別的：3 個 clean 變 dirty，clean 就少 3、dirty 多 3。不能拿來推「不是這個就是那個」。顏色不用列，查詞網。（視窗opus7號 12-25，計劃 11）",
@@ -378,6 +386,29 @@
    ]
   },
   {
+   "名": "活著",
+   "甲": [
+    "dead"
+   ],
+   "乙": [
+    "alive",
+    "live",
+    "living"
+   ]
+  },
+  {
+   "名": "生病",
+   "甲": [
+    "sick",
+    "ill",
+    "unwell",
+    "unhealthy"
+   ],
+   "乙": [
+    "healthy"
+   ]
+  },
+  {
    "名": "沒來",
    "甲": [
     "缺席",
@@ -433,6 +464,8 @@
   "spoil": "spoiled",
   "go bad": "spoiled",
   "shatter": "broken",
+  "snap": "broken",
+  "smash": "smashed",
   "burst": "burst",
   "pop": "popped",
   "stain": "stained",
@@ -453,7 +486,6 @@
   "kill": "dead",
   "crush": "crushed",
   "bend": "bent",
-  "smash": "smashed",
   "burn": "burned",
   "tear": "torn",
   "soak": "wet",
@@ -461,8 +493,7 @@
   "fade": "faded",
   "scorch": "burned",
   "wreck": "ruined",
-  "destroy": "ruined",
-  "snap": "broken"
+  "destroy": "ruined"
  },
  "會動說明": "東西會動、不會動：The bulbs work ＝ are working，do not work ＝ are not working。人不算（Tom works）。概念/一句講幾件.py 用（視窗opus9號 12-30）。",
  "會動": {

@@ -209,9 +209,11 @@ def _問號結尾(句們: list) -> list:
 def 照題(題):
     身們, 述們, 問 = 分開(題)
     return ' '.join([*身們, *述們, 問]) if 問 else 題
-_逗號接問 = re.compile('^(?P<說>[A-Z][^?]*?)[,;] (?P<接>so |and |then )?(?P<問>(?:after [^,?]+, )?(?:how (?:many|much)|(?<=so )what)\\b[^?]*\\?)$')
+_剩幾個 = re.compile(f",? (?:leaving|which leaves) (?:[A-Za-z]+(?: [a-z]+)? with )?how many (?P<物>[a-z-]+(?: [a-z-]+){{0,3}}?)(?: (?:{字式('剩下來')}))?(?: for [a-z ]+)?(?P<做> (?:in|on|inside) [^,?]+)?\\?$")
+_逗號接問 = re.compile('^(?P<說>[A-Z\\d][^?]*?)[,;] (?P<接>so |and |then )?(?P<問>(?:after [^,?]+, )?(?:how (?:many|much)|(?<=so )what)\\b[^?]*\\?)$')
 
 def _逗號問(問: str) -> list:
+    問 = _剩幾個.sub(lambda m: f", so how many {m['物']} are {min(用處的字('剩下來'))}{m['做'] or ''}?", 問)
     if not (m := _逗號接問.match(問)) or (not _有數(m['說']) and m['接'] != 'so ') or re.match('(?i)(?:if|when|after|once|suppose|assuming|given)\\b', m['說']):
         return [問]
     import 基本

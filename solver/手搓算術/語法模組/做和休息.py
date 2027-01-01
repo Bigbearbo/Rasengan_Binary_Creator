@@ -90,6 +90,8 @@ def _問什麼(問: str, 做的: set, 裝: bool) -> str:
         return '做' if not _有('整段在問', 身) or not re.search('(?i)\\b(?:is|was|are|were) (?:[a-z]+|the [a-z]+|[A-Z][a-z]+) (?:at|in|on|out|gone|away)\\b', 身) else '連'
     if 裝 and (m := re.search('(?i)\\b(?:is|was|are|were) (?:they|the [a-z]+) (?:on|in) (?:the )?([a-z]+)$', 身)) and (_原(m[1]) not in 做的):
         return '做'
+    if 裝 and re.search('(?i)\\b(?:is|was|are|were) (?:[a-z]+|the [a-z]+|[A-Z][a-z]+) on\\b', 身):
+        return '做'
     if 意 & {*_字()['問整段的動詞']} or re.search('(?i)\\b(?:is|was|are|were) (?:[a-z]+|the [a-z]+|[A-Z][a-z]+) (?:at|in|on|out|gone|away)\\b', 身) or re.fullmatch('(?i) (?:is|was) (?:it|the [a-z ]+?)(?: in all| in total)?', 身):
         return '連'
     if 裝 and (m := re.search('(?i)\\b(?:do|does|did)\\b(?: [a-z]+){1,3}? ([a-z]+)(?: in all| in total| each day| a day)?$', 身)) and (_原(m[1]) not in _字()['不是在做']) or (裝 and re.search('(?i)\\b(?:is|was|are|were)\\b.* [a-z]+ing\\b|\\bspend(?:s|ing)? [a-z]+ing\\b|\\bin class\\b| of [a-z]+(?: time)? (?:are|is|were|was) ', 身)):

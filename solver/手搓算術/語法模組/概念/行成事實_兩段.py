@@ -174,8 +174,9 @@ def _交代(寫, 句: _一句) -> None:
 
 @lru_cache(1024)
 def 一起說(句: str) -> bool:
-    字們 = 句.rstrip('.').split()
-    if not 句.isascii() or sum((w[:1].isdigit() for w in 字們)) < 2 or (not any((_有(w, '去的那趟', '回來', '回來的那趟', '後面那個', '快慢的名字', '一段路') or _有(w.rstrip('s'), '快慢的名字', '一段路') for w in 字們))):
+    from 基本.查 import 字的用處
+    字們 = 句.rstrip('.').split() or ['']
+    if not 句.isascii() or '每一個' in 字的用處(字們[-1].lower()) or sum((w[:1].isdigit() for w in 字們)) < 2 or (not any((_有(w, '去的那趟', '回來', '回來的那趟', '後面那個', '快慢的名字', '一段路') or _有(w.rstrip('s'), '快慢的名字', '一段路') for w in 字們))):
         return False
     from . import 行成事實
     from .行成事實_共用 import 不懂

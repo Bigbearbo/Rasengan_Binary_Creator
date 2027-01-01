@@ -237,6 +237,9 @@ def _只有這幾天(底: list) -> bool:
     日 = [r['依據'].lower() for r in 語.取欄(底, '角') if r['角色'] in ('時', '除外')]
     return bool(字們) and all(('只有' in 字的用處(w) for w in 字們)) and all((d['情形'] == '發生' for d in 語.取欄(底, '動'))) and all((x == 'on' for x in 日))
 
+def 算到哪天(問: str) -> bool:
+    return bool(re.search('(?i)\\b(?:by (?:the )?end of|up to|through)\\b', 問))
+
 def _求(底: list, 天們: list, 文: str='') -> list:
     import 螺旋語 as 語
     from 基本.查 import 字的用處
@@ -271,7 +274,7 @@ def _求(底: list, 天們: list, 文: str='') -> list:
         n = d['值'] if d and d['值'].isdigit() else '1' if d is None or d['值'] == '1' or '每一個' in 字的用處(d['原字'].lower()) else ''
     if not n or (not 週 and (not 天們)):
         return []
-    if not 週 and len(天們) == 1 and 天們[0][1] and (len(天們[0][1]) == 1) and re.search('(?i)\\b(?:by the end of|by end of|up to|through)\\b', 文):
+    if not 週 and len(天們) == 1 and 天們[0][1] and (len(天們[0][1]) == 1) and 算到哪天(文):
         哪 = _寫(set(range(max(天們[0][1]) + 1)))
     else:
         哪 = _寫(set().union(*(x[1] for x in 天們))) if 天們 else _寫(set(range(7)))
@@ -468,7 +471,7 @@ def _算一個(量們: list, 求: dict) -> tuple:
             raise _不會('整週說了，不知道的不只一天' if len(缺) != 1 else '整週說的跟一天一天的合不起來')
         表[缺.pop()] = F(週們[0]['多少']) - sum(表.values())
     要 = [{int(x) for x in 求[k].split(',')} for k in ('哪幾天', '跟哪幾天') if 求[k]]
-    if not 週們 and (len(問天) == 7 or (求['問'] == '共' and len(問天) >= 2 and (len(量們) >= 2))) and all((d['種'] == '那天' and d['哪幾天'] != '其他' for d in 量們)):
+    if not 週們 and (len(問天) == 7 or (求['問'] == '共' and len(問天) >= 2 and (len(量們) >= 1))) and all((d['種'] == '那天' and d['哪幾天'] != '其他' for d in 量們)):
         表 = {**dict.fromkeys(range(7), F(0)), **表}
     if any((x not in 表 for 天 in 要 for x in 天)):
         raise _不會('有一天多少，沒說')

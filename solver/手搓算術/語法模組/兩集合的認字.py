@@ -112,9 +112,11 @@ def _問哪一塊(問: str, 甲: set, 乙: set, 同=()) -> str:
 def 照題(題: str) -> str:
     if not re.search('(?i)\\b(?:intersection|overlap|but no|without|both|neither|nor|either|at least one|only|just|exactly one|or|but not)\\b', 題) or _不是這種.search(re.sub('(?i)\\bone or more\\b|\\ba total of (?=\\d)', '', 題)) or len(re.findall('\\d+', 題)) > 5:
         return 題
+    if re.search('(?i)\\b(?:half|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?|percent)\\b|%|\\d/\\d', 題) and re.search('(?i)\\bof the (?:others|rest|remaining|remainder|other [a-z]+)\\b', 題):
+        return 題
     import 題文正規
     *句們, 問 = 題文正規.切句(題)
-    if re.search('(?i)\\bhow many ([a-z]+) .*\\b(?:in|on|at|across|over) both (?:of the )?[a-z]+s\\b', 問) and '人' not in __import__('文法部件').型別(re.search('(?i)\\bhow many ([a-z]+)', 問)[1]):
+    if (幾個 := re.search('(?i)\\b(?:how many|(?:number|count|total) of) ([a-z]+) .*\\b(?:in|on|at|across|over) both (?:of the )?[a-z]+s\\b', 問)) and '人' not in __import__('文法部件').型別(幾個[1]):
         return 題
     if (m := re.search('\\bare neither ([a-z]+) nor ([a-z]+)\\?$', 問)):
         import 事實_份

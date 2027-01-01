@@ -205,7 +205,7 @@ def _歸那裡(f: list, 表: list, 看, 問的人) -> list:
     同 = [x for x in 提過 if x == f[5] or 詞頭(提過[x].字) == 詞頭(提過[f[5]].字)]
     有, 經手 = ({g[3] for g in 表 if g[0] == '量' and g[4] in 同}, {x for g in 表 if g[0] == '移轉' and g[1] != f[1] and (g[5] in 同) for y in _他們是那裡的(g, 表, 看)[3:5] for x in 看.帳.可能是(y)})
     可 = {*機['機構'], *(x for 種 in ('員工', '客人') for 地們 in 那[種].values() for x in 地們)}
-    處們 = [p for p in {g[3] for g in 表 if g[0] == '量' and g[4] == f[5]} if p in 提過 and 詞頭(提過[p].字) in 可]
+    處們 = [p for p in {g[3] for g in 表 if g[0] == '量' and g[4] in 同} if p in 提過 and 詞頭(提過[p].字) in 可]
     處, 職, 動 = (處們[0] if len(處們) == 1 else '', 詞頭(提過[人].字), 看.動詞(f))
     if not 處 or (有 | 經手 - {'外'} - _那裡的(提過, 處)) - {處} or any((_像別家(x) for x in _別的地方(f, 處, 看))) or _自己帶的(f, 看):
         return f
@@ -295,6 +295,19 @@ def _只有一堆(f: list, 表: list, 看, 問的人) -> list:
     if any((g[0] in ('移轉', '取分') and g[1] != f[1] and (g[5] in 同) and (g[4] in f[3:5]) for g in 表 if len(g) > 5)) or _自己帶的(f, 看) or any(map(_像別家, _別的地方(f, 處, 看))):
         return f
     return [*f[:3], 處, *f[4:]]
+
+def _店裡架上的(f: list, 表: list, 看, 問的人) -> list:
+    提過 = 看.提過
+    if f[0] != '移轉' or f[4] != '外' or f[3] not in 提過 or (f[5] not in 提過) or (f[3] in 問的人) or (not 機構主人.是機構(詞頭(提過[f[3]].字))):
+        return f
+    同 = {x for x in 提過 if x == f[5] or 詞頭(提過[x].字) == 詞頭(提過[f[5]].字)}
+    有 = {g[3] for g in 表 if g[0] in ('量', '裝載') and 'x' not in g and (g[4] in 同)} | {g[4] for g in 表 if g[0] == '移轉' and g[5] in 同 and (g[1] != f[1])} - {'外'}
+    處, = 有 if len(有) == 1 else ('',)
+    if 處 not in 提過 or 提過[處].類 not in ('容器', '物品', '家具') or 機構主人.是機構(詞頭(提過[處].字)):
+        return f
+    物們 = {g[4] for g in 表 if g[0] in ('量', '裝載') and g[3] == 處 and (g[4] in 同)}
+    物 = 物們.pop() if len(物們) == 1 and f[5] not in 物們 and 看.叫(f[5]).lower().startswith(看.叫(next(iter(物們))).lower() + ' of ') else f[5]
+    return [*f[:3], 處, f[4], 物, *f[6:]]
 
 def _中文那一堆(f: list, 表: list, 看, 問的人) -> list:
     提過 = 看.提過
@@ -574,6 +587,8 @@ def 從哪拿(f: list, 表: list, 看, 問的人=()) -> list:
         return 家
     if (堆 := _只有一堆(f, 表, 看, 問的人)) != f:
         return 堆
+    if (架 := _店裡架上的(f, 表, 看, 問的人)) != f:
+        return 架
     if (中 := _中文那一堆(f, 表, 看, 問的人)) != f:
         return 中
     if (架 := _買新的補上(f, 表, 看, 問的人)) != f:

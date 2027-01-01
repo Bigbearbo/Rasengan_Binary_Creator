@@ -53,6 +53,10 @@
  "也是問": "^(?:Name|Report|Identify|Give me|Write down|Say|Provide) (?=the |how )",
  "平常問": [
   [
+   "^How long (?P<助>does|did|will|would) (?P<誰>(?:(?! and |,)[^?])+?) take (?:working )?(?:individually|independently|separately)\\?$",
+   "How long {助} {誰} take?"
+  ],
+  [
    "^What (?:is|was) the (?:fewest|least|smallest|lowest|minimum)(?: possible)? number of (?P<物>[a-z]+)(?: that)? (?P<誰>(?:the |a |his |her )?[A-Za-z]+) (?:must|should|has to|needs to|need to|can|will have to|would have to) [a-z]+\\?$",
    "How many {物} does {誰} need?"
   ],

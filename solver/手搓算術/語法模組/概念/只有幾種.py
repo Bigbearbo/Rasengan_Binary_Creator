@@ -10,9 +10,10 @@ _總 = [f'(?:<主> )?(?:has|have|holds?|contains?|there are|out of|of|includes?)
 _幾個 = [f'(?:there are )?{_n} (?:of (?:them|the <物>) |<物> )?are {_種}', f'(?:there are |<主> (?:has|contains|holds) )?{_n} {_種}(?: {_物})?(?: {_處})?', f'the {_種} count is {_n}', f'the number of {_種}(?: (?:<物>|ones))? is {_n}', f'{_種} (?:<物>|ones) number {_n}']
 _幾倍 = [f'(?:there are )?{_倍} (?:that|as) many (?:of (?:them|the <物>) |<物> )?are {_種}(?: as (?:are )?(?P<比>[a-z]+))?', f'(?:there are |<主> (?:has|contains|holds) )?{_倍} (?:that (?:many|number of|amount of)|as many) {_種}(?: {_物})?(?: as (?P<比>[a-z]+)(?: {_物})?)?', f'the {_種} count is {_倍}(?: (?:it|that|that number|that many|the (?P<比>[a-z]+) count|as (?:many|large|much|great)(?: as (?:it|that))?))?', f'the number of {_種}(?: (?:<物>|ones))? is {_倍} (?:it|that|the number of (?P<比>[a-z]+)(?: (?:<物>|ones))?)', f'{_種} (?:<物>|ones) number {_倍} (?:as many|that)(?: as (?:the )?(?P<比>[a-z]+)(?: (?:<物>|ones))?)?']
 _其餘 = [f'(?:all )?(?:the )?(?:rest|others|remainder|remaining|remaining ones|remaining <物>|other <物>)(?: of (?:them|the <物>))?(?: are| is)?(?: all)? {_種}']
+_有一些 = [f'some {_種}(?: <物>)?']
 _只有 = [f'{_列} are the only colou?rs(?: (?:among|of|in) (?:the )?(?:{_n} )?<物>)?', f'(?:<主> of {_n} <物> )(?:contains?|has|have|holds?) (?:only )?{_列}(?: {_物})?', f'<主> (?:contains?|has|have|holds?) (?:only )?{_列}(?: {_物})?', f'(?:<主> )?(?:has|have|holds?|contains?|there are) {_n} <物>(?: {_處})? in (?:two|three|four|\\d) colou?rs: {_列}', f'there are only {_列} <物>(?: (?:in|on) <主> of {_n} <物>| {_處})?', f'(?:they|the <物>|all (?:of )?(?:them|the <物>))(?: {_處})? are (?:all |either )?{_列}', f'(?:every|each) <一個>(?: (?:in|on) <主>(?: of {_n} <物>)?)? is (?:either )?{_列}', 'there are no other colou?rs|no other colou?rs (?:occur|appear|are present)|(?:they|the <物>) come in no other colou?rs']
 _問 = [f'(?:what is|<令>) (?:the )?{_種} count', f'(?:what is|<令>) the number of {_種}(?: <物>)?(?: {_處})?', f'how many (?:of (?:them|the <物>) |<物> )?are {_種}', f'how many {_種}(?: <物>)? (?:are (?:there|{_處})|does <主> (?:have|hold|contain))(?: {_處})?', f'(?:how many <物>|how many of (?:them|the <物>)) are neither (?P<甲>[a-z]+) nor (?P<乙>[a-z]+)']
-_切 = re.compile(': |,? (?:including|of which|and also)(?= )|, (?:and |while |but )?|; (?:and )?| (?:and|while) (?=(?:the |there |\\d|twice|thrice|double|triple|half|all |others))')
+_切 = re.compile(': |,? (?:including|of which|and also)(?= )|, (?:and |while |but )?|; (?:and )?| (?:and|while) (?=(?:the |there |some |\\d|twice|thrice|double|triple|half|all |others))')
 
 def _認(式們: list, 片: str, 物: str):
     import 拔問
@@ -130,7 +131,7 @@ def _分成(物, 樣們: list) -> tuple:
     return (段([*塊, ('.', None)]), [])
 
 def 照題(題: str) -> str:
-    if not re.search('(?i)\\bcount\\b|\\b(?:that|as) many\\b|\\bonly\\b|\\bneither\\b|\\bcolou?rs\\b|\\bnumber\\b|\\b(?:rest|others|remaining) |\\b[a-z]+, [a-z]+,? (?:and|or) [a-z]+\\b', 題) or len(re.findall('\\d', 題)) < 3:
+    if not re.search('(?i)\\bcount\\b|\\b(?:that|as) many\\b|\\bonly\\b|\\bneither\\b|\\bcolou?rs\\b|\\bnumber\\b|\\b(?:rest|others|remaining) |: .*\\bsome |\\b[a-z]+, [a-z]+,? (?:and|or) [a-z]+\\b', 題) or len(re.findall('\\d', 題)) < (2 if re.search(': .*\\bsome ', 題) else 3):
         return 題
     import 題文正規
     from 事實種類 import 分不清
@@ -157,7 +158,7 @@ def 照題(題: str) -> str:
                 列 = re.split(',? (?:and|or) |, ', m['列']) if m.get('列') else 列 or []
             elif (m := _認(_總, 片, 物)) and (not 總):
                 總 = m['n']
-            elif (m := _認(_其餘, 片, 物)):
+            elif (m := (_認(_其餘, 片, 物) or (': ' in s and _認(_有一些, 片, 物)))):
                 if 其餘:
                     return 題
                 其餘 = m['種']

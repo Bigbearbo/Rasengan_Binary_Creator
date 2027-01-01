@@ -234,6 +234,10 @@ def 說有幾個(句: str) -> str:
         import 詞形
         if (原 := 詞形.動詞原形(m[4])) and (三 := (詞形.動詞變化(原) or {}).get('三')):
             return f'{m[1]}. Each {_一個(m[3])} {三} {m[5]}.'
+    if (m := re.fullmatch('(.+ (\\w+) (?:[a-z]+ )?([a-z]+)) (?:that|which) each ([a-z]+) ([^,]+)\\.', 句)) and _數(m[2]) and (m[2] not in ('1', 'one')) and any(map(_數, m[5].split())):
+        import 詞形
+        if (原 := (詞形.動詞原形(m[4]) or m[4])) and (三 := (詞形.動詞變化(原) or {}).get('三')):
+            return f'{m[1]}. Each {_一個(m[3])} {三} {m[5]}.'
     return 句
 
 def 兩個裡比較的(句: str) -> str:
@@ -275,6 +279,8 @@ def 問句放正(問: str, 前們: list) -> str:
         return f'{m[1]}how many {m[2]} are there?'
     問 = re.sub('^In how many (different )?orders can ', 'How many \\1orders can ', 問)
     問 = re.sub('^How much money remains\\?$', 'How much money is left?', 問)
+    if (m := re.fullmatch('If (\\w+ [a-z]+) (?:are|were) (?:completed|finished|done), how many ([a-z]+)(?: of [a-z]+)? remain\\?', 問)):
+        return f'{m[1]} are done. How many {m[2]} remain?'
     if (m := re.fullmatch('Of ([a-z]+ing [^,]+), what is the (probability|chance)\\?', 問)):
         return f'What is the {m[2]} of {m[1]}?'
     if (m := re.fullmatch('After how many ([a-z]+s) will (?:it|he|she|they|the [a-z]+) (?:hold|have|contain|own|reach) (\\w+ [a-z]+)( left| remaining)?\\?', 問)):

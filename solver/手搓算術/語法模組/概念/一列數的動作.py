@@ -57,10 +57,15 @@ def _一個變長短(段: str, 字們: list, 原: dict, 數們: list, 名詞: se
     新 = 數們[0][0] + 值 * 向
     return (新, f"{數們[0][0]} {('加' if 向 > 0 else '減')} {值}") if 新 > 0 else None
 
+def 說到最大最小(段: str) -> bool:
+    from . import 一列數 as 列數
+    return bool((列數._表()['最大'] | 列數._表()['最小']) & {*列數._字們(段)})
+
 def 動(段: str, 列: list, 名詞: set) -> tuple | None:
     from . import 一列數 as 列數
     表, 共 = (列數._表(), _共用())
     import 句子成分
+    段 = re.sub(f"(?i)\\bleast (?:{'|'.join(表['最大'])})\\b", 'least', 段)
     人們 = {w.lower() for w in re.findall('\\b[A-Z][a-z]+\\b', 段) if 句子成分.是人名(w)}
     字們 = 列數._字們(段)
     原 = {w: 列數._原形(w) for w in 字們}
@@ -83,10 +88,13 @@ def 動(段: str, 列: list, 名詞: set) -> tuple | None:
         新 = list(列)
         新[新.index(舊)] = 數們[0][0]
         return (新, f"最{('大' if 大 else '小')}的換成 {數們[0][0]}")
+    if (大 or 小) and (not 數們) and (not 每):
+        import 移轉字
+        拿 |= {w for w in 字們 if 移轉字.動詞表().get(原[w], ('', ''))[1] == '失' and (原[w] == 'leave' or re.search(f'\\b(?:is|are|was|were|gets|got) {w}\\b', 段.lower()))} | ({'taken'} & {*字們} if re.search('\\btaken (?:away|out|off)\\b', 段.lower()) else set())
     if 拿 and (大 or 小) and (not 數們) and (not 每):
         段 = re.sub('(?i) (?:from|out of|off|of) (?:the|his|her|their|this) [a-z]+(?=[.,]?$)', '', 段.strip())
         字們 = 列數._字們(段)
-        if len(大) > 1 or len(小) > 1 or {*字們} & {*數詞.第幾} or (not _認得(剩(拿, 大, 小, {'out'}), 名詞)) or (len(列) <= bool(大) + bool(小)):
+        if len(大) > 1 or len(小) > 1 or {*字們} & {*數詞.第幾} or (not _認得(剩(拿, 大, 小, 用處的字('流出來')), 名詞)) or (len(列) <= bool(大) + bool(小)):
             return None
         新 = list(列)
         if 小:

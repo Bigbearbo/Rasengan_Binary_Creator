@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
-import 數詞
 from fractions import Fraction as F
+import 單位換算
+import 數詞
 import 詞形
 from 基本.查 import 字式
 _主 = '(?:[A-Z][a-z]+(?: [A-Z]\\b)?|(?:[Tt]he|[Hh]is|[Hh]er|[Aa]n?) (?:[a-z]+ )??[a-z]+)'
@@ -37,6 +38,8 @@ def _哪種比(s: str):
 
 def 換(描述們: list, 問: str) -> tuple:
     if (改 := _循環統一換(描述們, 問)):
+        return 改
+    if (改 := _多態循環換(描述們, 問)):
         return 改
     if (改 := _等差統一換(描述們, 問)):
         return 改
@@ -254,3 +257,102 @@ def _循環統一換(描述們: list, 問: str):
         動動詞, 誰輸出 = (動, m_問['誰'])
         動三 = {'work': 'works', 'run': 'runs'}[動]
     return ([f'{主} {動三} {a} {u問單}s in every {T} {u問單}s.'], f'In {N} {u問單}s, how many {u問單}s does {誰輸出} {動動詞}?')
+_數詞片段 = f"(?:\\d+(?:\\.\\d+)?|{'|'.join(sorted((w for w in 數詞.整數詞(打=False)), key=len, reverse=True))})"
+_時間詞 = f"(?:{字式('一段時間')})s?"
+_循環提示 = re.compile('(?i)\\b(?:again and again|over and over|repeating|repeats?(?: a \\d+[- ]' + _時間詞 + ' cycle| the cycle| every \\d+ ' + _時間詞 + ')?|alternates?)\\b')
+_狀態詞 = '[a-z]+(?:-[a-z]+)?'
+_態先式 = re.compile(f'(?i)\\b(?P<態>{_狀態詞}) for (?P<量>{_數詞片段}) (?P<單>{_時間詞})\\b')
+_時先式 = re.compile(f'(?i)\\b(?P<量>{_數詞片段}) (?P<單>{_時間詞}) (?:of )?(?P<態>{_狀態詞})\\b')
+_停用狀態 = frozenset({'and', 'or', 'then', 'for', 'in', 'on', 'of', 'to', 'a', 'an', 'the', 'over', 'again', 'each', 'every', 'per', 'total', 'all', 'cycle', 'cycles', 'repeating', 'repeats', 'repeat', 'followed', 'by', 'it', 'is', 'are', 'was', 'were', 'does', 'did', 'with', 'from', 'at', 'after', 'before', 'if', 'when', 'during', 'within', 'next', 'first', 'last', 'more', 'less'})
+_寫明週期式 = re.compile(f'(?i)\\b(?:(?P<量1>{_數詞片段})[- ](?P<單1>{_時間詞}) cycle|repeats? every (?P<量2>{_數詞片段}) (?P<單2>{_時間詞}))\\b')
+_總窗式 = re.compile(f'(?i)\\b(?:in|over|during|for|within|out of) (?:the )?(?:first |next )?(?P<量>{_數詞片段}) (?P<單>{_時間詞})\\b')
+_問時式 = re.compile(f'(?i)^(?:(?:in|over|during|for) (?:the )?(?:first |next )?{_數詞片段} {_時間詞},?\\s*)?(?:for )?how many (?P<單>{_時間詞})\\b')
+
+def _抽循環態(句: str) -> tuple[list[tuple[str, F]], str] | None:
+    態先 = []
+    for m in _態先式.finditer(句):
+        態 = m['態'].lower()
+        if 態 in _停用狀態 - {'on'}:
+            continue
+        量 = _轉數(m['量'])
+        單 = 詞形.單(m['單'].lower())
+        if 量 is None or 量 <= 0:
+            return None
+        態先.append((m.start(), 態, 量, 單))
+    時先 = []
+    if len(態先) < 2:
+        for m in _時先式.finditer(句):
+            態 = m['態'].lower()
+            if 態 in _停用狀態 - {'on'}:
+                continue
+            if 態 in ('every', 'each', 'a', 'an', 'the', 'this', 'that', 'it', 'he', 'she', 'they', 'there'):
+                continue
+            量 = _轉數(m['量'])
+            單 = 詞形.單(m['單'].lower())
+            if 量 is None or 量 <= 0:
+                return None
+            時先.append((m.start(), 態, 量, 單))
+    項 = 態先 if len(態先) >= 2 else 時先
+    if len(項) < 2:
+        return None
+    單位們 = {x[3] for x in 項}
+    if len(單位們) != 1:
+        return None
+    return ([(x[1], x[2]) for x in 項], next(iter(單位們)))
+
+def _多態循環換(描述們: list, 問: str) -> tuple | None:
+    if not 描述們 or not _問時式.search(問.strip()):
+        return None
+    循環句 = []
+    for i, s in enumerate(描述們):
+        if _循環提示.search(s) and (res := _抽循環態(s)):
+            循環句.append((i, res[0], res[1]))
+    if len(循環句) != 1:
+        return None
+    主序, 態們, 循單 = 循環句[0]
+    週期 = sum((量 for _, 量 in 態們), F(0))
+    if 週期 <= 0:
+        return None
+    m_寫週 = _寫明週期式.search(描述們[主序])
+    if m_寫週:
+        寫量 = _轉數(m_寫週['量1'] or m_寫週['量2'])
+        寫單 = 詞形.單((m_寫週['單1'] or m_寫週['單2']).lower())
+        倍數 = 單位換算.倍(寫單, 循單)
+        if 寫量 is None or 倍數 is None or 寫量 * 倍數 != 週期:
+            return None
+    m_問 = _問時式.search(問.strip())
+    問單 = 詞形.單(m_問['單'].lower())
+    問對循 = 單位換算.倍(問單, 循單)
+    if 問對循 is None:
+        return None
+    總窗 = None
+    for 文 in (問, *(s for k, s in enumerate(描述們) if k != 主序)):
+        m_窗 = _總窗式.search(文)
+        if m_窗:
+            窗量 = _轉數(m_窗['量'])
+            窗單 = 詞形.單(m_窗['單'].lower())
+            窗對循 = 單位換算.倍(窗單, 循單)
+            if 窗量 is None or 窗對循 is None:
+                return None
+            總窗 = 窗量 * 窗對循
+            break
+    if 總窗 is None or 總窗 <= 0:
+        return None
+    圈數 = 總窗 / 週期
+    if 圈數.denominator != 1:
+        return None
+    態集合 = {態 for 態, _ in 態們}
+    問尾 = _問時式.sub('', 問.strip())
+    問尾 = _總窗式.sub('', 問尾)
+    命中 = [態 for 態 in 態集合 if re.search(f'(?i)\\b{re.escape(態)}\\b', 問尾)]
+    if len(命中) != 1:
+        return None
+    目標態 = 命中[0]
+    每圈循量 = sum((量 for 態, 量 in 態們 if 態 == 目標態), F(0))
+    每圈問量 = 每圈循量 / 問對循
+    if 每圈問量.denominator != 1:
+        return None
+    單位複 = 問單 + 's' if not 問單.endswith('s') else 問單
+    新描述 = [f'There are {int(圈數)} cycles.', f'Each cycle has {int(每圈問量)} {單位複} of {目標態}.']
+    新問 = f'How many {單位複} of {目標態} are there?'
+    return (新描述, 新問)

@@ -162,6 +162,19 @@ class 取分(一種):
             return [次]
         if __import__('事實_整份').說的是整個(f, 看):
             return []
+        if '+' in str(f[3]) and str(f[6]) == '1':
+            拆自 = {d['號']: d['原句'] for d in 語.取欄(看.帳.行們, '拆')}
+            同句 = lambda 號: 拆自.get(號[1:].split('.')[0], 號.split('.')[0])
+            主們 = {看.換(x, 看.帳.填)[3] for x in 看.帳.事實 if x[0] == '做' and 同句(x[1]) == 同句(f[1])} & {*f[3].split('+')}
+            if len(主們) == 1 and f[4] not in 主們:
+                return [[*f[:3], *主們, *f[4:]]]
+        if '+' in str(f[3]) and str(f[6]) == '1' and ('+' not in str(f[4])):
+            有的 = {g[3] for g in (看.換(x, 看.帳.填) for x in 看.帳.事實) if g[1] != f[1] and (g[0] == '量' and g[4] == f[5] or (g[0] == '移轉' and f[5] == g[5]))}
+            if {*f[3].split('+')} <= 有的 | {g[4] for g in (看.換(x, 看.帳.填) for x in 看.帳.事實) if g[0] == '移轉' and g[5] == f[5]}:
+                出 = [[f[0], f'{f[1]}人{k}', f[2], p, *f[4:]] for k, p in enumerate(f[3].split('+'), 1)]
+                for g in 出:
+                    看.源們[g[1]] = 看.源們[f[1]]
+                return 出
         super().變成(f, 看)
         if not 看.問 and (兩次 := 說了兩次(看)) and (兩次[0][1] == f[1]):
             return 兩次成一次(f, 兩次, 看)

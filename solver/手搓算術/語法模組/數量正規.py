@@ -100,6 +100,13 @@ def 只說了哪一年(q: str) -> str:
     新 = [re.sub(那年 + '(?:(?<=\\d), ?)?', '', s).strip() for s in 句們]
     return ' '.join(((s[:1].upper() + s[1:]).replace(' .', '.') for s in 新))
 
+def 開場白(q: str) -> str:
+    import 文法部件
+    m = re.match('(?:One|On (?:a|an|one)(?: [a-z]+)?) ([a-z]+),? (?=[A-Za-z0-9])', q)
+    if not m or ',' not in m[0] or '時間' not in 文法部件.型別(m[1].lower()) or re.search(f'(?i)\\b{m[1]}s?\\b', q[m.end():]):
+        return q
+    return q[m.end()].upper() + q[m.end() + 1:]
+
 def 另一種寫法(q: str) -> list:
     import 英文拆接
     import 數詞
@@ -108,7 +115,7 @@ def 另一種寫法(q: str) -> list:
     數 = f"(?P<數>{'|'.join(sorted(字, key=len, reverse=True))}) (?=(?!and |or |to )[a-z])"
     放正 = re.sub(f'(?P<前>^|[.?!] ){數}', 名, q)
     放正 = re.sub(f'(?i)(?P<前>\\b(?:the|these|those|all|other|its|their) ){數}', 名, 放正)
-    return [x for x in dict.fromkeys((放正, 英文拆接.大數字(q, 起=2), 只說了哪一年(q))) if x != q]
+    return [x for x in dict.fromkeys((放正, 英文拆接.大數字(q, 起=2), 只說了哪一年(q), 開場白(q))) if x != q]
 
 def 點幾(q: str) -> str:
     q = 幾分之幾(修格式(q))

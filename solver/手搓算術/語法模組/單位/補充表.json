@@ -40,6 +40,7 @@
   "kgs": "公斤",
   "ml": "毫升",
   "cm": "公分",
+  "mm": "公釐",
   "metre": "公尺",
   "metres": "公尺",
   "centimetre": "公分",
@@ -74,7 +75,8 @@
  "數後縮寫": {
   "L": "liter",
   "g": "gram",
-  "m": "meter"
+  "m": "meter",
+  "s": "second"
  },
  "速率縮寫": {
   "km/h": "kilometers per hour",
@@ -92,6 +94,8 @@
   "m/hr": "meters per hour",
   "cm/s": "centimeters per second",
   "cm/min": "centimeters per minute",
+  "mm/s": "millimeters per second",
+  "mm/min": "millimeters per minute",
   "ft/s": "feet per second",
   "ft/min": "feet per minute",
   "L/min": "liters per minute",

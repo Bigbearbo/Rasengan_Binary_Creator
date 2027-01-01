@@ -1222,6 +1222,9 @@ def 每份有幾個是(句: str) -> list:
     底 = next((詞[r['誰']] for r in 角 if r['號'] == 物['號'] and r['角色'] in ('每', '處') and (r['誰'] in 詞)), None)
     動 = 動們[0]
     是位 = next((m.start() for m in re.finditer('\\b(?:is|are|was|were) ', 句) if m.start() <= int(動['位'])), None)
+    成 = next((r['誰'] for r in 角 if r['號'] == 動['號'] and r['角色'] == '變成' and (__import__('概念.動作', fromlist=['看']).看(動['原形'].lower()).自己 != '離開')), '')
+    if 成 and 底 and (是位 is None) and (物位 < 每位 < int(底['位']) < int(動['位'])) and (句[int(動['位']):] == 動['原字'] + '.') and (len(動們) == 1) and any((r['號'] == 動['號'] and r['角色'] == '主' and (r['誰'] == 物['號']) for r in 角)) and (int(數們[0]['位']) == 0):
+        return [(段([(句[每位:].split(' ')[0].capitalize() + ' ', 每位), (底['原形'], int(底['位'])), (' has ', None), (數們[0]['值'], 0), (' ', None), (成, int(動['位'])), (' ', None), (物['原字'], 物位), ('.', None)]), [])]
     if not 底 or 是位 is None or (not 物位 < 每位 < int(底['位']) < 是位) or any((r['角色'] == '由' for r in 角)):
         return []
     樣 = {r['依據'] for r in 角 if r['號'] == 動['號'] and r['角色'] == '樣'}
@@ -2016,7 +2019,7 @@ def 那是幾多(題: str) -> str:
             if d['比'] == 'greater' or d['比'] in 查.用處的字('比多少'):
                 比 = 'more' if d['比'] == 'greater' else d['比']
                 說 = f"{d['差']}{d['差物']} {比}" if d['差物'] or (d['比物'] and (not 物)) or '$' in d['差'] else f"{d['差']} {比}{(d['比物'] or ' ' + 物 if 物 else d['比物'])}"
-                說 += d['比物'] if d['差物'] else ''
+                說 += d['比物'] or (' ' + 物 if 物 and (not 形) and (d['差物'].strip() == 'percent') else '') if d['差物'] else ''
             else:
                 說 = f"{d['差']}{d['差物'] or (' ' + 物.split()[0] if 形 and len(物.split()) > 1 else '')} {d['比']}"
             比誰 = f' {_比誰()} {乙}'
@@ -2027,7 +2030,7 @@ def 那是幾多(題: str) -> str:
             說, 比誰 = (d['倍'], f' {字}{乙}')
         尾 = m['尾']
         新 = f"{m['前']}{說}{比誰}{尾}" if re.match(' (?:in|at|from) (?:the|a|his|her) ', 尾) and re.match('There ', m['前']) else f"{m['前']}{說}{尾}{比誰}"
-        新 = re.sub('^An? ', 'The ', 新)
+        新 = re.sub('^(An? |(?:(?:This|Last) [a-z]+|Today|Yesterday),? an? )', lambda k: re.sub('(?i)\\ban? $', 'the ', k[1]) if ' ' in k[1].strip() else 'The ', 新)
         if d['差'] and (re.search('\\b(?:' + 字式('錢的單位') + ')\\b', d['差物'] + ' ' + 物) or '$' in d['差']):
             新 = re.sub('\\bsells for\\b', 'costs', re.sub('\\bsold for\\b', 'cost', 新))
         甲 = f"{m['前']}{m['量']}{m['物']}{尾}."

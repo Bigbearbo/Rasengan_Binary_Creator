@@ -5,6 +5,7 @@ from functools import lru_cache
 import 事實_容量
 import 事實_比較
 import 螺旋語 as 語
+import 詞形
 from 基本 import 查
 from 事實種類 import 一種, 分不清, 平分剩的, 拿, 攤, 登記, 題目沒說, 性質
 from 讀者寫行 import 字表
@@ -112,6 +113,8 @@ class 量(一種):
     def _那一堆(f, 看) -> str:
         填, 提過 = (看.帳.填, 看.帳.提過)
         處們 = {填.get(g[3], g[3]) for g in 看.帳.事實 if g[0] == '量' and g[1] != f[1] and (填.get(g[4], g[4]) == 填.get(f[4], f[4]))}
+        叫 = lambda w: ' '.join((詞形.單(x) or x for x in w.strip('"').lower().split()))
+        處們 = 處們 or {填.get(g[3], g[3]) for g in 看.帳.事實 if g[0] == '份' and 'x' not in g and (f[4] in 提過) and (叫(str(g[5])) == 叫(看.叫(f[4])))}
         處, = 處們 if len(處們) == 1 else ('',)
         return 處 if 處 == '那裡' or (處 in 提過 and 提過[處].類 in ('容器', '物品', '地方')) else ''
 

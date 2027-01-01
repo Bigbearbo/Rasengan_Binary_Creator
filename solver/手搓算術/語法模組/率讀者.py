@@ -5,7 +5,7 @@ from collections import namedtuple
 import 容量讀者
 import 數詞
 import 詞形
-from 基本.查 import 用處的字
+from 基本.查 import 字式, 用處的字
 from 讀者寫行 import 一句
 物 = namedtuple('物', '起 迄 頭 數 限 人 複')
 _記 = {'each', 'every', 'per', 'apiece'}
@@ -353,7 +353,7 @@ def _讀(句: str, 筆) -> list:
                 配.append((緊[0], x))
     if not 配:
         return []
-    if any((_是時間(底.頭) and (not _錢的(x)) for 底, x in 配)):
+    if any(((_是時間(底.頭) or ((m := re.match(f" (?:{字式('每一個')}) ([a-z]+)\\b", 句[x.迄:], re.I)) and _是時間(m[1]))) and (not _錢的(x)) for 底, x in 配)):
         return []
     if (重 := next((x for i, (_, x) in enumerate(配) if any((x is y for _, y in 配[:i]))), None)):
         return 筆.不懂(句[重.起:重.迄])

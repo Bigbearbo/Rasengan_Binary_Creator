@@ -120,9 +120,11 @@ def _月號(字: str) -> int:
 def _日期起迄(寫, 誰或什麼) -> bool:
     from 概念.從到 import 字 as 從到字
     料 = 寫.料
-    if len(料.動) != 1 or any((r['角色'] in ('比', '剩') for r in 料.角)):
+    主線動 = [x for x, v in 料.動.items() if v['原形'].lower() not in ('include', 'count') or v['原字'].lower() not in ('including', 'counting')]
+    if len(主線動) != 1 or any((r['角色'] in ('比', '剩') for r in 料.角)):
         return False
-    k = next(iter(料.動))
+    k = 主線動[0]
+    副動 = [v for x, v in 料.動.items() if x != k]
     起角 = [r for r in 料.角 if r['號'] == k and r['角色'] == '時' and (r['依據'] == 'from') and (r['誰'] in 料.詞) and _月號(料.詞[r['誰']]['原形'])]
     止角 = [r for r in 料.角 if r['號'] == k and r['角色'] == '時' and (r['依據'] in ('through', 'to')) and (r['誰'] in 料.詞) and _月號(料.詞[r['誰']]['原形'])]
     if len(起角) != 1 or len(止角) != 1:
@@ -132,7 +134,7 @@ def _日期起迄(寫, 誰或什麼) -> bool:
     n2 = [n for n in 料.數 if n['跟'] == t2 and n['怎麼跟'] == '編號' and n['值'].isdigit()]
     if len(n1) != 1 or len(n2) != 1:
         return False
-    if [n for n in 料.數 if n not in (n1[0], n2[0]) and (not 查.數是(n, '一個'))]:
+    if [n for n in 料.數 if n not in (n1[0], n2[0]) and (not 查.數是(n, '一個')) and (not any((int(n['位']) >= int(v['位']) and n['值'].lower() == 'both' for v in 副動)))]:
         return False
     含頭尾 = 止角[0]['依據'] == 'through' or any((w in 料.句.lower() for w in 從到字()['頭尾都算']))
     if not 含頭尾:
@@ -143,9 +145,11 @@ def _日期起迄(寫, 誰或什麼) -> bool:
     物 = 受[0] if len(受) == 1 else 主[0] if len(主) == 1 else None
     if 物 is None:
         return False
+    附 = [d for v in 副動 for 堆 in (料.動.values(), 料.字.values(), 料.詞.values(), 料.數, 料.修) for d in 堆 if str(d['位']).isdigit() and int(d['位']) >= int(v['位'])]
+    附依 = tuple((_名(寫, {'原字': d.get('原字') or d['修'], '位': int(d['位'])}) for d in 附))
     誰, 動名 = (誰或什麼(寫, 物), _名(寫, 料.動[k]))
     寫.筆.寫('事刻', 誰, 動名.字, '起', 寫.數(n1[0]), 料.詞[t1]['原字'], 角色='日期起', 依=(動名, _名(寫, 料.詞[t1]), _名(寫, n1[0])))
-    寫.筆.寫('事刻', 誰, 動名.字, '止', 寫.數(n2[0]), 料.詞[t2]['原字'], 角色='日期止·含頭尾', 依=(動名, _名(寫, 料.詞[t2]), _名(寫, n2[0])))
+    寫.筆.寫('事刻', 誰, 動名.字, '止', 寫.數(n2[0]), 料.詞[t2]['原字'], 角色='日期止·含頭尾', 依=(動名, _名(寫, 料.詞[t2]), _名(寫, n2[0]), *附依))
     寫.筆.用到('動作', int(料.動[k]['位']), int(料.動[k]['位']) + len(料.動[k]['原字']))
     for x in 主:
         if x != 物:
@@ -162,6 +166,8 @@ def _日期起迄(寫, 誰或什麼) -> bool:
     for z in 料.字.values():
         if z['原形'].lower() in 從到字()['頭尾都算']:
             寫.筆.用到('含頭尾', int(z['位']), int(z['位']) + len(z['原字']))
+    for d in 附:
+        寫.筆.用到('含頭尾', int(d['位']), int(d['位']) + len(d.get('原字') or d['修']))
     return True
 
 def 讀(寫, 誰或什麼) -> bool:

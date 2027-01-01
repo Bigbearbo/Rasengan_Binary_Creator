@@ -808,7 +808,8 @@
    "same",
    "own",
    "identical",
-   "equal"
+   "equal",
+   "inside"
   ],
   "說要幾個": [
    "need",
@@ -2040,6 +2041,16 @@
   "還留在那裡": [
    "remain",
    "stay"
+  ],
+  "說圖形": [
+   "trapezoid",
+   "trapezoidal",
+   "triangle",
+   "rectangle",
+   "circle",
+   "parallel",
+   "shaped",
+   "perpendicular"
   ],
   "說形狀": [
    "square",

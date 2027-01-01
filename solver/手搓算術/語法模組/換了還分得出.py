@@ -481,7 +481,7 @@ def 漏了哪一種(換, 題: str, 新: str) -> str:
 
 def 漏了幾成(題: str, 新: str) -> str:
     成 = '(?<![\\d.])(\\d+(?:\\.\\d+)?)(?: ?%| percent\\b)'
-    光 = lambda 文: re.findall('(?<![\\d.])\\d+(?:\\.\\d+)?(?![\\d%]|\\.\\d| ?%| percent\\b)', 文)
+    光 = lambda 文: re.findall('(?<![\\d./])\\d+(?:\\.\\d+)?(?![\\d%/]|\\.\\d| ?%| percent\\b)', 文)
     舊成, 新成, 舊光, 新光 = (re.findall(成, 題), re.findall(成, 新), 光(題), 光(新))
     if '100' in 舊光 + 新光:
         return ''

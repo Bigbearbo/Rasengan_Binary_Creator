@@ -102,7 +102,7 @@ def _認(題: str) -> tuple:
                 return ('', '')
             格(最近)['前' if m['前'] else '後'] = int(m['數'])
             用 += 1
-        if not re.search(f"(?i)\\b(?:{_們('前面')}|{_們('後面')})\\b", 段) and (m := re.search('(?i)(?:there (?:are|were) |a (?:line|row|queue) (?:of|with|has) |race (?:of|with) |^)(\\d+) [a-z]+', 段)):
+        if not re.search(f"(?i)\\b(?:{_們('前面')}|{_們('後面')})\\b", 段) and (m := re.search('(?i)(?:there (?:are|were) |(?:a|the) (?:line|row|queue) (?:of|with|has) |race (?:of|with) |^)(\\d+)(?: [a-z]+)?', 段)):
             if 全 is not None:
                 return ('', '')
             全 = int(m[1])
@@ -116,10 +116,10 @@ def _認(題: str) -> tuple:
         return ('', '')
     if None in 答[0]:
         return ('', '題目沒說一共有幾個在排')
-    if sum(答[0]) - sum(答[1]) < 0:
+    if any((n < 0 for n in (*答[0], *答[1]))) or sum(答[0]) - sum(答[1]) < 0:
         return ('', '前面、後面加起來比全部還多，數對不起來')
     進, 出 = 答
-    return (' '.join([f'There were {進[0]} people in the room.', *(f'{n} more people came into the room.' for n in 進[1:] if n), *(f'{n} people left the room.' for n in 出 if n), 'How many people are in the room now?']), '')
+    return (' '.join([f'There were {進[0]} people in the room.', *(f"{n} more {('person' if n == 1 else 'people')} came into the room." for n in 進[1:] if n), *(f"{n} {('person' if n == 1 else 'people')} left the room." for n in 出 if n), 'How many people are in the room now?']), '')
 
 def _問(問: str, 誰們: dict, 人們: list, 全) -> tuple:
     if re.search('(?i)\\bbetween\\b', 問) and len(人們) == 2:
@@ -129,8 +129,12 @@ def _問(問: str, 誰們: dict, 人們: list, 全) -> tuple:
         return ()
     g = 誰們[人們[0]]
     if re.search(f"(?i)\\bhow many .*\\b(?:{_們('前面')})\\b", 問):
+        if 全 is not None and g['後'] is not None:
+            return ([全], [g['後'], 1])
         return ([g['前']], [])
     if re.search(f"(?i)\\bhow many .*\\b(?:{_們('後面')})\\b", 問):
+        if 全 is not None and g['前'] is not None:
+            return ([全], [g['前'], 1])
         return ([g['後']], [])
     if re.search('(?i)\\bhow many (?:[a-z]+ ){1,2}(?:are|were) (?:there )?(?:in|standing|waiting)\\b', 問) and 全 is None:
         return ([g['前'], g['後'], 1], [])

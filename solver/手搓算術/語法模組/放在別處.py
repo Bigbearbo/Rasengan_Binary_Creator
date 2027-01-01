@@ -181,6 +181,8 @@ def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 
     for f in sorted(那些, key=lambda f: (int(f[2][1:]), [int(x) for x in f[1][1:].split('.')])):
         n = F(str(f[-1]))
         if f[0] == '量':
+            if f[3] != 主 and _在身上(提過, f[3], 物) and _是他的(行們, f[3], 提過[主].字):
+                f = [*f[:3], 主, *f[4:]]
             處 = 認(在[f[1]]) if 在.get(f[1]) else f[3] if 是地方(f[3]) else ''
             if f[3] not in (主, 處) and f[3] != 主:
                 新.append(f)
@@ -260,6 +262,10 @@ def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 
     else:
         值 = 裡[問處] if 問處 else 身
     return 排好(([*旁, *_成表(新, 主, 裡, 範圍, 問處, 物)], [*問[:3], 主 if 範圍 in ('一共', '身上') else 問處, *問[4:]], 可負, 值))
+
+def _是他的(行們: list, 處: str, 名: str) -> bool:
+    import 螺旋語 as 語
+    return any((d['代號'] == 處 and d['哪種'] == '誰的' and (d['值'].lower() == 名.lower()) for d in 語.取欄(行們, '歸')))
 
 def _在身上(提過: dict, 處: str, 物: str) -> bool:
     return bool(_服務(提過, 處, 物).get('在身上'))

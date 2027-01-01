@@ -188,6 +188,8 @@ def 數後面是動作(原):
 
 def 好幾個在做(原):
     for t in 原[2:-1]:
+        if t.i > 4 and t.tag_ == 'NN' and _能當動作(t) and (原[t.i - 1].tag_ == 'NN') and (原[t.i - 2].text.lower() in ('each', 'every', 'the', 'a', 'an')) and (原[t.i - 3].pos_ == 'ADP') and (原[t.i - 4].tag_ == 'NNS') and _是數(原[t.i - 5]) and 原[t.i + 1].is_punct and (not any((x.pos_ in ('VERB', 'AUX') for x in [*原[next((k + 1 for k in range(t.i - 1, -1, -1) if 原[k].is_punct), 0):t.i - 5], *_這段(原, t.i)]))):
+            return ({}, {t.i: ('arrived', 'VERB', 'VBP')})
         if t.pos_ == 'VERB' or not _能當動作(t) or (原[t.i - 1].tag_ != 'NNS' and 原[t.i - 1].pos_ != 'VERB') or (not _好幾(原[t.i - 2])) or _量詞(原[t.i - 1], ('時間', '度量', '錢')) or (not (原[t.i + 1].is_punct or 原[t.i + 1].pos_ in ('ADP', 'ADV'))):
             continue
         起 = next((k + 1 for k in range(t.i - 1, -1, -1) if 原[k].is_punct), 0)

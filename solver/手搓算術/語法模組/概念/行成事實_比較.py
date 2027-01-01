@@ -434,7 +434,7 @@ def _比的時候(寫, 行, 筆, 動) -> tuple:
     for p, w in sorted(set(們)):
         if w.lower() in 表['現在字']:
             時 = '現在'
-        elif w.lower() not in 表['先後字'] and (not (w.lower() in 查.用處的字('今天') and len({p for p, _ in 們}) == 1 and any((角 == '比' for _, 角, _, _ in 行.角)))):
+        elif w.lower() not in 表['先後字'] and (not (w.lower() in 查.用處的字('今天') and len({p for p, _ in 們}) == 1 and any((角 == '比' and 行.卡.get(對, {}).get('型') != '時間' for _, 角, 對, _ in 行.角)))):
             日們.append(比.名(w, p))
             continue
         筆.行們.append(語.行('用', '時候', f'{w}@{p}', 我))

@@ -424,6 +424,8 @@ def _一動(行, 動) -> 比較 | None:
         乙, 倍, 差, 向, 物 = 得
         差 = _值(差) if 向 > 0 else _負(_值(差))
         return 比較(行.端(主們[0], True).誰, 行.端(乙, True).誰 if 乙 else None, *(('倍差', (_值(倍), 差)) if 倍 else ('差', 差)), 行.名(物) if 物 else None, _用(行, 動, None))
+    if 'as' in 行.段字(動) and any((w.lower() in ('plus', 'minus') and 行.字位[k] > 行.動[動]['位'] for k, w in 行.字.items())):
+        raise 缺('後面還有再加減，沒讀準')
     if len(set(受)) > 1:
         if not 行.角們(動, '比') and (not {'than', 'as'} & 行.段字(動)) and (_用(行, 動, None) not in ('有', '年齡', '重')):
             return None

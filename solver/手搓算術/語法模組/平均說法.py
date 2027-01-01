@@ -194,9 +194,10 @@ def _照題(題: str) -> str:
         if not re.search(f'(?i)\\b{幹}', ' '.join(前們)) or re.search(f'(?i)\\b{_幾} {幹}', ' '.join((_串.sub('◯', x) for x in 前們))):
             return ''
     if 值們 and (not 群) and (not 剩) and (len(值們) > 1):
-        if 問的數 and 問的數 != [len(值們)] or (not 有幾 and re.search('(?i)\\b(?:per|each|every|daily|weekly|a day)\\b|evenly', 問)):
+        from 概念.一列數的動作 import 說到最大最小
+        if any((_走.search(x) or 說到最大最小(x) for x in [*前們, 問] if not _串.search(x))):
             return ''
-        if any((_走.search(x) for x in (問, *前們) if not _數們(x))):
+        if 問的數 and 問的數 != [len(值們)] or (not 有幾 and re.search('(?i)\\b(?:per|each|every|daily|weekly|a day)\\b|evenly', 問)):
             return ''
         return f'The numbers are {_列(值們)}. What is the average of the numbers?'
     if len(群) == 2 and (not 值們) and (not 剩) and re.search('(?i)\\b(?:overall|all|combined|altogether)\\b', 問) and re.search('(?i)\\b(?:other|another)\\b', 題) and (問的數 in ([], [群[0][0] + 群[1][0]])):
