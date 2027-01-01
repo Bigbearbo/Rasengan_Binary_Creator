@@ -234,7 +234,7 @@ def _換(題: str) -> str:
     做了 = re.search('\\bhave (?P<動>[a-z]+)\\b', 問)
     現 = not (做了 and 同動(做了['動'])) and (bool(re.search('\\bstill (?:in|on|at|there)\\b', 問)) or bool(re.search('\\b(?:does|do|did|will) [a-z ]*have\\b|\\b(?:is|are|was|were) (?:there|in|on|now)\\b|\\bin (?:the|his|her) [a-z]+ now\\b', 問, re.I)))
     from 基本.查 import 字的用處
-    if 現 and '灌進去' in 字的用處(詞形.動詞原形(率['動']) or 率['動']):
+    if 現 and ('灌進去' in 字的用處(詞形.動詞原形(率['動']) or 率['動']) or (re.search('\\b(?:in|on|inside) (?:the|his|her|its|their) [a-z]+', 問) and (not re.search(f"\\b{re.escape(str(率['幾']))} (?:[a-z]+ )*{re.escape(率['動'])}\\b", 率['句'])) and (not re.search('\\d (?:[a-z]+ )?in(?= (?:every|each)\\b|[.,]|$)', 率['句'])))):
         return 題
     if 剩 or 現:
         進 = re.search('\\b(?:is|are) (?:there )?in (?:the|his|her) (?P<器>[a-z]+)', 問) and re.search('\\d+(?:\\.\\d+)?(?: [a-z]+)? in(?:to)?\\b', 率['句'])

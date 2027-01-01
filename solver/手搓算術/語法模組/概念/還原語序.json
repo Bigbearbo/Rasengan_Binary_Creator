@@ -458,6 +458,18 @@
    "\\1 on sale for "
   ],
   [
+   ",? and for (\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars) each,? (all|half|\\d+) of (them|it) (he|she|they) ([a-z]+)\\.",
+   ", and \\4 \\5 \\2 of \\3 for \\1 each."
+  ],
+  [
+   "\\bOn sale (for|at) (\\d+(?:\\.\\d+)?(?:%| percent) off) (it|they) (is|are)\\b",
+   "\\3 \\4 on sale \\1 \\2"
+  ],
+  [
+   ",? and added to (the [a-z ]+?) (?:then )?is (an? \\d+(?:\\.\\d+)?(?:%| percent) [a-z ]+?)\\.",
+   ", and then \\2 is added to \\1."
+  ],
+  [
    "(?i)\\b(days|weeks|months|years|nights|mornings|hours|games) (?:in a row|straight)\\b",
    "\\1"
   ],

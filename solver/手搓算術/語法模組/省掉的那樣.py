@@ -197,18 +197,21 @@ def 還有幾杯(題: str) -> str:
     m = re.fullmatch('(?:About )?[Hh]ow much (?:of the )?(?P<物>[a-z]+(?: [a-z]+)?) (?P<助>is|was|does|did|do|will)(?P<後> [^?]*?)?\\?', re.sub(' (?:remains?|remained)\\?$', ' is left?', 問))
     if not m or not 身 or (not re.search('\\b(?:left|now|remaining|remain|over|have|has)\\b', m['後'] or '')):
         return 題
+    import 單位換算
+    import 尺寸句
     文 = ' '.join(身)
     單們 = {x[1].lower() for x in re.finditer(f"\\b\\d[\\d./,]* ([a-z]+) of {re.escape(m['物'])}\\b", 文)}
+    if 尺寸句.是圍物(m['物']):
+        單們 |= {(x[1] or x[2]).lower() for x in re.finditer(f"\\b{re.escape(m['物'])} (?:(?:that )?(?:is|was|measures|measuring) )?\\d[\\d./,]* ([a-z]+) long\\b|\\b\\d[\\d./,]*-([a-z]+)(?:-long)? {re.escape(m['物'])}\\b", 文)}
     if len(單們) != 1 or re.search(f"\\b\\d[\\d./,]* {re.escape(m['物'])}s?\\b", 文):
         return 題
     from 詞形通用 import 生
-    import 單位換算
     單 = 單們.pop()
     u = 單位換算.單位(單)
     if not u or u.dim in ('時間', '錢'):
         return 題
     身 = [re.sub(f"\\b({單}) of (?:this|the|that|her|his|their|its) (?={re.escape(m['物'])}\\b)", '\\1 of ', re.sub(f'\\b(\\d[\\d./,]* {單}) of it\\b', '\\1', x)) for x in 身]
-    複 = 單 if 單 in ('feet', 'inches') or 單.endswith('s') else 生(單, 'n', '複')
+    複 = 單 if 單 in ('feet', 'inches') or not re.search('[aeiou]', 單) or 單.endswith('s') else 生(單, 'n', '複')
     return ' '.join([*身, f"How many {複} of {m['物']} { {'is': 'are', 'was': 'were'}.get(m['助'], m['助'])}{m['後'] or ''}?"])
 
 def 多大換個寫法(題: str) -> str:

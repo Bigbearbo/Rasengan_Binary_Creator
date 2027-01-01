@@ -70,3 +70,13 @@ def 是一組的成員(物: str, 處: str) -> bool:
     from 詞網帳 import wn
     成員 = {詞.rsplit('_', 1)[-1] for s in wn.synsets(處, 'n')[:3] for m in s.member_meronyms() for 詞 in m.lemma_names()}
     return 物 in 成員
+
+@lru_cache(4096)
+def 只說怎麼做(字: str) -> bool:
+    import re
+    from 詞網帳 import wn
+    義們 = wn.synsets(字.lower().replace('-', ''), 'r')
+    if not 義們:
+        return False
+    說 = 義們[0].definition()
+    return bool(re.match('(?:in an? [a-z ]*(?:manner|way|fashion)|with(?:out)? |at a steady)', 說)) and (not re.search('\\b(?:others?|equal|times?|half|number|amount)\\b', 說))

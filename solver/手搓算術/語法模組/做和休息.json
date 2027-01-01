@@ -211,7 +211,8 @@
   "excluding (?:the )?[a-z]+",
   "in motion",
   "not counting [a-z ]+",
-  "excluding [a-z ]+"
+  "excluding [a-z ]+",
+  "not including [a-z ]+"
  ],
  "問整段的動詞": [
   "take",
@@ -245,6 +246,7 @@
  ],
  "扣掉放前面": [
   "not counting",
+  "not including",
   "excluding",
   "without counting",
   "leaving out"

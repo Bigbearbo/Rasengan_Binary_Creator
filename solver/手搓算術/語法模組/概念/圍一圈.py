@@ -36,7 +36,7 @@ def 看(行們: list) -> tuple | None:
         前 = lambda x: ([y for v in 語.取欄(行們, '動') if v['位'] == 詞[x]['位'] for y in 誰(v['號'], '主') if y in 詞] or [y for y, d in 詞.items() if d['型別'] != '度量' and int(d['位']) < int(詞[x]['位'])])[-1:]
         圈們 = [y for x in 圈們 or [m['號'] for m in 修 if m['修'].lower() == 'wide'] for y in (前(x) if x in 跑們 else [x])]
     圈們 = [x for x in dict.fromkeys(圈們) if 詞[x]['型別'] != '度量']
-    if len(圈們) != 1 or (not 單 and (not 沒說寬)) or 法.是缺口(詞[圈們[0]]['原形']):
+    if len(圈們) != 1 or (not 單 and (not 沒說寬)) or any((法.是缺口(d['原形']) for d in 詞.values())):
         return None
     圈 = 圈們[0]
     裡面 = 裡面 or (詞[圈]['原形'] == 'margin' and (not 字們 & {*_外的字, 'outward', 'surround', 'surrounds', 'surrounded', 'surrounding'}))

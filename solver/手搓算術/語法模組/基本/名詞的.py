@@ -10,7 +10,7 @@ def _縮寫的全名(字: str) -> str:
     return u.english[0] if u and u.english[0].isascii() and (字.lower() not in u.english) else ''
 
 def _數得出好幾個(t) -> bool:
-    if t.tag_ != 'NN' or t.pos_ != 'NOUN' or t.dep_ == 'compound' or (not any((c.dep_ == 'nummod' and c.text.lower() not in ('1', 'one') for c in t.children))):
+    if t.tag_ != 'NN' or t.pos_ != 'NOUN' or t.dep_ == 'compound' or (not any((c.dep_ == 'nummod' and c.text.lower() not in ('1', 'one') or c.text.lower() == 'many' for c in t.children))):
         return False
     return 號(t).startswith('動物') and _原形(t) == t.text.lower() or (號(t).startswith('度量') and bool(_縮寫的全名(t.text)))
 

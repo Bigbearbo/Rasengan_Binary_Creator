@@ -7,6 +7,7 @@ from collections import namedtuple
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
+import 單位換算
 import 詞形
 from 基本.查 import 字的用處, 用處的字
 from 數詞 import 倍數詞, 單位的字
@@ -76,6 +77,7 @@ class 看得到的:
         for d in 語.取欄(行們, '當'):
             self.當[d['號']] = d['當成']
         self.有在 = {d['號'] for d in 語.取欄(行們, '當') if d['依據'] == '那裡有'}
+        self.另一個 = {d['號'] for d in 語.取欄(行們, '提到') if d['怎麼'] in ('另外', '第幾個')}
         self.漏 = [d['號'] for d in 語.取欄(行們, '沒讀')]
         self.疑 = [(d['號'], d['為什麼']) for d in 語.取欄(行們, '疑')]
         self.真字 = {位(d): d['原字'] for d in 語.取欄(行們, '字')}
@@ -262,6 +264,8 @@ def _向(行, 詞們) -> tuple:
     for w in 詞們:
         低 = w.lower()
         原 = 原級(原們.get(低, 低))
+        if any((w2.lower() == 低 and h in 行.卡 and 行.卡[h]['多'] and any((d['掛'] == h and d['種'] == '幾個' for d in 行.數)) for h, w2, _ in 行.修)) and '比多少' not in 字的用處(低) and (not any((b == '比' for _, b, *_ in 行.角))):
+            continue
         if 低 in 表['多'] or 低 in 表['少']:
             return (1 if 低 in 表['多'] else -1, None)
         if 低 in 表['說幾歲才是比年紀'] and any((卡['原'] == 'year' for 卡 in 行.卡.values())):
@@ -694,7 +698,9 @@ def _沒寫跟誰(行, 動, 主們, 受, 樣, 向, 屬, 比字):
     if 向 and 用 == '有' and 受 and 行.角們(受, '處'):
         raise 缺('另外還有這幾個，還是比誰多這幾個，沒說')
     換時候 = 向 < 0 and 用 not in ('有', '年齡', '重') and bool([x for x, _ in 行.角們(動, '到') if x in 行.卡]) or (向 < 0 and 用 not in ('有', '年齡', '重') and any((對 in 行.卡 and ({*行.名(對).lower().split()} & {*_哪天的字()} or 哪一次(行.名(對))) for 對, _ in 行.角們(動, '時')))) or bool(向 and 屬 in 表['一趟的屬性'] and 量們 and (not 受))
-    if 向 and (用 in ('有', '年齡', '重') or _合起來說(行, 動)) or 換時候:
+    段長 = [x for x, 依 in 行.角們(動, '量') + 行.角們(動, '受') if x in 行.卡 and 行.卡[x]['型'] == '度量']
+    換一個走 = bool(向) and (行.類.get(動) == '移動' or (行.類.get(動) == '做' and any((單位換算.倍(行.卡[x]['原'], 'meters') for x in 段長)))) and (主們[0] in 行.另一個) and (len(段長) == 1)
+    if 向 and (用 in ('有', '年齡', '重') or 換一個走 or _合起來說(行, 動)) or 換時候:
         數們 = [d for d in 有的數 if not 換時候 or '一個' not in 字的用處(d['字'].lower()) or d['掛'] in (受, *量們)]
         們 = [d for d in 數們 if d['掛'] in (受, *量們, '') or d['種'] == '省略']
         if len(們) != 1 or len(數們) != 1 or 們[0]['種'] == '倍':

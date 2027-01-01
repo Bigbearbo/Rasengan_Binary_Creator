@@ -129,6 +129,11 @@ def _換(句: str, 哪: str, 別: str='', 前: dict | None=None) -> str:
                 continue
             if '{前物' in 出 and (not 前.get('物')):
                 continue
+            if len((地 := 格.get('地', '').split())) > 3 and 格.get('後'):
+                import 詞形
+                動形 = lambda w: (詞形.查動詞(w) or {}).get('形')
+                if 地[-1] in ('is', 'are', 'was', 'were', 'has', 'have', 'had') or (動形(地[-1]) in ('原', '三', '過') and (not 動形(格['後'].split()[0]))):
+                    格.update(地=' ' + ' '.join(地[:-1]), 後=f"{地[-1]} {格['後']}")
             try:
                 寫 = re.sub('\\{([^{}|]+)(?:\\|([^{}]+))?\\}', lambda x: _格(前.get('物', '') if x[1] == '前物' else 格[x[1]], {'時': '過' if re.match('w|did', 格.get('是', '')) else '三'}.get(x[2], x[2])), 出)
             except LookupError:

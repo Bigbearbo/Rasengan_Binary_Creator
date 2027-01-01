@@ -9,6 +9,7 @@ import 尺寸句 as 法
 import 拔問
 import 螺旋語 as 語
 from 事實種類 import 題目沒說
+from 基本.查 import 用處的字
 from 一塊地的幾格 import _長度
 from .試算_連乘 import 不乘
 我 = '圖形帳'
@@ -768,7 +769,10 @@ def _算(塊們: list, 帳: dict, 單: str, 問: str) -> tuple:
     if 'perimeter' in 字 or 'around' in 字:
         if 帳['拿掉'] is not None or len(提) > 1:
             raise 不乘('一圈是誰的')
-        return ((提 or [主])[0].周長(), '一圈')
+        b = (提 or [主])[0]
+        if b.幾 != 1 and (not 字 & {*用處的字('全部'), 'combined'}):
+            raise 不乘('一塊還是全部')
+        return (b.周長() * b.幾, '一圈')
     if 'area' not in 字 and 'areas' not in 字 and (not {'square'} & 字):
         raise 不乘('問的不是面積')
     if 原:

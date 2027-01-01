@@ -623,7 +623,18 @@
    "leather",
    "rubber",
    "steel",
-   "wood"
+   "wood",
+   "gold",
+   "silver",
+   "copper",
+   "bronze",
+   "brass",
+   "iron",
+   "tin",
+   "aluminum",
+   "clay",
+   "stone",
+   "ceramic"
   ],
   "形": [
    "round",

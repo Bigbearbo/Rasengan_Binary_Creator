@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import re
 import 詞形
 import 螺旋語 as 語
 
@@ -41,7 +42,7 @@ def _換名目(問: str, 身: str) -> str:
     k = next((i for i, w in enumerate(低) if w.startswith('non-') and len(w) > 5), -1)
     if k > 0 and 低[:k] in (['how', 'many'], ['count', 'the'], ['find', 'the', 'number', 'of']) and (len(低) > k + 1) and (詞形.單(低[k + 1]) != 低[k + 1]) and (低[k][4:] in 身.lower()):
         return f'How many {低[k + 1]} are not {低[k][4:]}?'
-    if len(低) == 4 and 低[:3] == ['how', 'many', 'are'] and (詞形.單(低[3]) != 低[3]) and (f'are {低[3]}' not in 身.lower()) and (f'were {低[3]}' not in 身.lower()) and (低[3] in 身.lower().replace('.', ' ').replace(',', ' ').split()):
+    if len(低) == 4 and 低[:3] == ['how', 'many', 'are'] and (詞形.單(低[3]) != 低[3]) and (not re.search(f'\\b(?:are|were) {re.escape(低[3])}\\b(?! and)', 身.lower())) and (低[3] in 身.lower().replace('.', ' ').replace(',', ' ').split()):
         return f'How many {低[3]} are there?'
     物 = 低[2] if 低[:2] == ['how', 'many'] else 低[低.index('of') + 1] if 低[:2] == ['what', 'is'] and 'number' in 低[:5] and ('of' in 低[:6]) else ''
     if not 物 or 詞形.單(物) == 物:

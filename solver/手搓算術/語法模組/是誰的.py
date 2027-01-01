@@ -34,7 +34,7 @@ def 小類(小: str, 大: str) -> bool:
     if 小 != 大 and re.fullmatch('[一-鿿]+', 小) and 小.endswith(大):
         from 基本.中文.斷 import 表
         return 小[:-len(大)] in 表['顏色樣子'].split()
-    return 小.endswith(' ' + 大) and (' of ' not in 小 or ' of ' in 大) or 小.startswith(大 + ' of ') or 裝的是一種(小, 大)
+    return 小.endswith(' ' + 大) and (' of ' not in 小 or ' of ' in 大) or 小.startswith(大 + ' of ') or (' of ' in 小 and ' of ' not in 大 and 小.partition(' of ')[0].endswith(' ' + 大)) or 裝的是一種(小, 大)
 
 def 裝的是一種(小: str, 大: str) -> bool:
     from 大類小類 import _是一種

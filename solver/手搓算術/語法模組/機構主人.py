@@ -326,7 +326,7 @@ def 補東西(題: str) -> str:
                 continue
             if re.match(',? (?:or (?:more|fewer|less)|and (?:over|under)|that|who|which)\\b', s[p:]) or re.search('(?i)\\b(?:groups?|part(?:y|ies)|famil(?:y|ies)|teams?) of \\d+$', s[:p]):
                 continue
-            if (m := re.match(' (?:more|extra|new|additional)\\b', s[p:])):
+            if (m := re.match(' (?:more|fewer|less|extra|new|additional)\\b', s[p:])):
                 p += m.end()
             s = f'{s[:p]} {物}{s[p:]}'
         s = re.sub('(?<=[a-z] )(\\d+) of them(?=[.,]| (?:in|on|at|to|by|before|after)\\b)', f'\\1 {物}', s)

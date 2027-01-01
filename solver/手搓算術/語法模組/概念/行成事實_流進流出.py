@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import re
 from 基本 import 查
 
 def _名(寫, d):
@@ -14,8 +15,12 @@ def _往哪(料, 號: str) -> tuple:
     小 = list(dict.fromkeys(((位, 字) for 位, 字 in 緊接 if 位 == int(動['位']) + len(動['原字']) + 1 and {'流進去', '流出來'} & 查.字的用處(字.lower()))))
     介 = {r['依據'].lower() for r in 料.角 if r['號'] == 號 and r['誰'] in 桶們}
     桶 = 桶們[0] if len(set(桶們)) == 1 else None
+    if len(set(桶們)) == 2 and len(到) == len(從) == 1 and ({*到, *從} == {*桶們}):
+        return ('兩頭', (從[0], 到[0]), 小)
     if len(set(桶們)) > 1:
         return ('', None, [])
+    if 小 and 'of' not in 介 and 桶 and (('流進去' in 查.字的用處(小[0][1].lower())) != (桶 in 到)) and (bool(桶 in 到) != bool(桶 in 從)):
+        return ('兩頭', (None, 桶) if 桶 in 到 else (桶, None), 小)
     if 小 and 'of' not in 介:
         return ('進' if '流進去' in 查.字的用處(小[0][1].lower()) else '出', 桶, 小)
     if 到 and (not 從):
@@ -102,12 +107,15 @@ def 記流(寫, 誰或什麼) -> bool:
         return False
     if not 每 and (動['情形'] != '發生' or (not 時 and (not 桶) and (not 小) and (料.誰(號, '主') == ['空']) and ('白白沒了' not in 查.字的用處(動['原形'])))):
         return False
+    if 方 == '兩頭' and (not 每):
+        return False
     做, 東 = (_名(寫, 動), 寫.一包(單['號']) if 料.誰(單['號'], '內') else _名(寫, 單))
     if 每:
-        箱 = 寫.人(桶) if 桶 else 寫.筆.空('東西')
+        端 = lambda x: 寫.人(x) if x else 寫.筆.空('東西')
+        兩端 = tuple(map(端, 桶)) if 方 == '兩頭' else ('外', 端(桶)) if 方 == '進' else (端(桶), '外')
         每字 = tuple((x for x in 寫.筆.數 if any((x.位 == int(n['位']) for n in 料.數 if 查.數是(n, '每一個')))))
         寫.筆.寫('做率', '無', 動['原字'], 東.字.replace(' ', '·'), 料.照原句(每[0]), 寫.數(量[0]), 角色='做', 依=(做, 東, _名(寫, 每[0]), *每字))
-        寫.筆.寫('做流', '無', 動['原字'], 東, *(('外', 箱) if 方 == '進' else (箱, '外')), 角色='流進' if 方 == '進' else '流出', 依=(做,))
+        寫.筆.寫('做流', '無', 動['原字'], 東, *兩端, 角色='流進' if 方 == '進' or (方 == '兩頭' and (桶[1] is None or (桶[0] is not None and int(料.起迄(桶[1])[0]) < int(料.起迄(桶[0])[0])))) else '流出', 依=(做,))
         寫.每過 = True
     else:
         角 = '做' if '淨多出來' in 查.字的用處(動['原形']) else f'做·流{方}'
@@ -251,6 +259,8 @@ def 另一半沒說多快(句: str) -> str:
         if not 有 or any((c.isdigit() for c in 後)) or (not any((c.isdigit() for c in 前))):
             continue
         行 = 基本.讀(f'{後[0].upper()}{後[1:]}.')
+        if any((re.fullmatch('\\d[\\d./]*', n['值']) and (not 查.數是(n, '一個')) for n in 語.取欄(行, '數'))):
+            continue
         動 = [d for d in 語.取欄(行, '動') if d['位'] and d['情形'] == '發生']
         物 = {d['原形'] for d in 語.取欄(行, '詞')} & {d['原形'] for d in 語.取欄(基本.讀(前 + '.'), '詞')}
         if len(動) == 1 and 物 and (動作.看(動[0]['原形']).自己 or '流動' in 查.字的用處(動[0]['原形']) or {'抽走', '灌進去'} & 查.字的用處(動[0]['原形'])):

@@ -26,16 +26,32 @@ def 只是想知道(底: list) -> bool:
     清 = [d for d in 動們 if d['原形'] in 清楚 and (d['原形'] not in ('find', 'figure') or any((m['號'] == d['號'] and m['修'].lower() == 'out' for m in 語.取欄(底, '修'))))]
     return len(動們) == 2 and len(清) == 1 and all((d['原形'] in 想 for d in 動們 if d not in 清)) and ([n['原字'].lower() for n in 語.取欄(底, '數')] == ['number'])
 
+def 天天這樣(底: list) -> set:
+    from 事實_做量 import 是一趟
+    from 基本.查 import 動作類, 數是
+    詞, 動們 = ({d['號']: d for d in 語.取欄(底, '詞')}, 語.取欄(底, '動'))
+    每 = [n for n in 語.取欄(底, '數') if 數是(n, '每一個')]
+    別的 = [n for n in 語.取欄(底, '數') if n not in 每]
+    一趟 = lambda h: 是一趟(詞.get(h, {}).get('原形', ''))
+    if len(每) != 1 or 詞.get(每[0]['跟'], {}).get('型別') != '時間' or len(動們) != 1 or (動們[0]['情形'] != '發生'):
+        return set()
+    受 = [r['誰'] for r in 語.取欄(底, '角') if r['號'] == 動們[0]['號'] and r['角色'] == '受' and (r['誰'] in 詞)]
+    走 = 動作類(動們[0]['原形']) == '移動' and (not 受) or (受 and all(map(一趟, 受)))
+    if not 走 or any((詞.get(n['跟'], {}).get('型別') not in ('地方',) and (not 一趟(n['跟'])) or not 數是(n, '一個') for n in 別的)):
+        return set()
+    return {每[0]['原字'].lower()}
+
 def 是(句: str, 底: list) -> bool:
     import 數詞
-    if 句.endswith('?') or not 語.取欄(底, '動') or (any((n['原字'].lower() not in 數詞.冠 for n in 語.取欄(底, '數'))) and (not 只是想知道(底)) and (not 數都是名字(底))):
+    每 = 天天這樣(底)
+    if 句.endswith('?') or not 語.取欄(底, '動') or (any((n['原字'].lower() not in (*數詞.冠, *每) for n in 語.取欄(底, '數'))) and (not 只是想知道(底)) and (not 數都是名字(底))):
         return False
     if re.search('\\d', 句) and (not 數都是名字(底)) or re.search('(?i)^if\\b', 句):
         return False
     if any((t.get('怎麼') == '另外' for t in 語.取欄(底, '提到'))):
         return False
     全, 幹 = _量詞表()
-    字 = {*re.findall('[a-z]+', 句.lower())} - ({'it', 'its'} if 數都是名字(底) else set())
+    字 = {*re.findall('[a-z]+', 句.lower())} - ({'it', 'its'} if 數都是名字(底) else set()) - 每
     詞根 = {d['原形'].lower() for d in 語.取欄(底, '動') if d.get('原形')} | {d['原形'].lower() for d in 語.取欄(底, '詞') if d.get('原形')}
     if (字 | 詞根) & 全:
         return False
@@ -195,6 +211,13 @@ def _還沒說多大(句: str, 行們: list, 問到: set, 描述: list) -> bool:
     新 = {t['號'] for t in 語.取欄(底, '提到') if t['怎麼'] == '新的'}
     return any((d['號'] in 新 and 詞形.幹(d['原形']) in 問到 for d in 語.取欄(底, '詞'))) and (not any((n.字.isdigit() for x in 描述[:第幾 + 1] for n in 數們(x))))
 
+def _切成的後面才說(底: list, 前面: list) -> bool:
+    import 接基本行
+    import 單位換算
+    新 = {t['號'] for t in 語.取欄(底, '提到') if t['怎麼'] == '新的'}
+    受 = {r['誰'] for r in 語.取欄(底, '角') if r['角色'] == '受'}
+    return any((d['號'] in 新 & 受 and d['單複'] == '多' for d in 語.取欄(底, '詞'))) and (not any((單位換算.單位(d['原形']) for 行 in [底, *map(接基本行.基本行, 前面)] for d in 語.取欄(行, '詞'))))
+
 def _變完說了(行們: list) -> list:
     事 = [(i, x.split()) for i, x in enumerate(行們) if isinstance(x, str)]
     原 = {x[4] for _, x in 事 if x[0] == '(尺寸' and len(x) > 5}
@@ -220,9 +243,9 @@ def _動到大小(行們: list, 問到: set, 描述: list=(), 現在: bool=False
     from 詞網帳 import wn
     掉 = {'separate.v.01', 'separate.v.02', 'destroy.v.01'}
     弄掉 = lambda v: any((x.lexname() == 'verb.consumption' or 掉 & {y.name() for p in x.hypernym_paths() for y in p} for x in wn.synsets(v, 'v')[:1]))
-    for 句 in 描述:
+    for k, 句 in enumerate(描述):
         底 = 接基本行.基本行(句)
-        if 稜架.看(底):
+        if 稜架.看(底) or _切成的後面才說(底, 描述[:k]):
             continue
         詞, 動 = ({d['號']: d for d in 語.取欄(底, '詞')}, {d['號']: d for d in 語.取欄(底, '動')})
         的 = {r['號']: r['誰'] for r in 語.取欄(底, '角') if r['角色'] == '內' and r['依據'] == 'of' and (r['誰'] in 詞)}

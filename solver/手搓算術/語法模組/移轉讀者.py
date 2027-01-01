@@ -77,7 +77,7 @@ def 找動(們, i):
 
 def _述(們, i) -> bool:
     前 = 們[i - 1] if i else None
-    return bool(找動(們, i)) and i > 0 and (not (前.數 and (前 != 'x' or i > 1) and (找動(們, i)[0] not in ('get on', 'get off')))) and (前.低 not in {*字['限'], *字['介詞']}) and (not 前.endswith("'s")) and (not (們[i].低.endswith('ing') and 前.低 not in 字['被動']))
+    return bool(找動(們, i)) and i > 0 and (not (前.數 and (前 != 'x' or i > 1 or (i + 1 < len(們) and 們[i + 1].低 in 字['被動'])) and (找動(們, i)[0] not in ('get on', 'get off')))) and (前.低 not in {*字['限'], *字['介詞']}) and (not 前.endswith("'s")) and (not (們[i].低.endswith('ing') and 前.低 not in 字['被動']))
 
 def _冠(們, i) -> bool:
     return 們[i].低 in ('a', 'an', 'another') and i + 1 < len(們) and (not 們[i + 1].數) and bool(re.match('[a-z]', 們[i + 1])) and (們[i + 1].低 not in 字['墊'])

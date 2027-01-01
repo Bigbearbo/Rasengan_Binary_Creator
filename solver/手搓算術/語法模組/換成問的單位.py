@@ -63,6 +63,8 @@ def 寫全(文: str) -> str:
     文 = re.sub('\\b((?:\\d[\\d.,/]*|[Hh]ow many) ([a-z]+) of) the ([a-z]+)\\b(?! (?:in|on|from|that)\\b)', lambda m: f'{m[1]} {m[3]}' if 單和質(f'{m[2]} of {m[3]}')[1] else m[0], 文)
     文 = re.sub('(?i); (how)(?= (?:many|much|long|far|old)\\b[^.;?]*\\?)', '. How', 文)
     文 = _分數單位(文)
+    文 = re.sub('(?i)(\\b(?:additional|extra|next|per|each|every) |\\b(?:the first|an?|one) )(hr|min)\\b', lambda m: m[1] + _單位(m[2]).english[0], 文)
+    文 = re.sub('(\\d )(hrs?|mins?)\\b', lambda m: m[1] + _單位(m[2]).english[0 if re.search('(?<![\\d.])1 $', 文[:m.end(1)]) else 1], 文)
     return 併兩段(re.sub('(?i)(\\b(?:how many|per|a|an|each|every|one|of|in|more|fewer|less) )(ml|kg|mg|cm|mm|km|oz|lbs|lb)\\b', 全, 文))
 
 def 問幾分(題: str) -> str:

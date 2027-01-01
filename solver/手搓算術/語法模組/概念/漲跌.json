@@ -113,6 +113,8 @@
   "(?:final|new|sale|resulting|current) (?:price|cost|value) (?:is|was) what percent(?:age)? of (?:the |its )?(?:original|regular|usual|list|starting|initial)"
  ],
  "問變了幾成": [
+  "by what percent(?:age)? (?:did|does|has|is|was) [^?]*(?:increase|decrease|rise|fall|grow|drop|change|go up|go down|decline|climb)[a-z]*",
+  "(?:what (?:is|was) the|find the) percent(?:age)? (?:increase|decrease|change|drop|reduction)(?! (?:in|of) [^?]*⟨)",
   "(?:single|equivalent) (?:percent(?:age)? )?(?:discount|markdown|reduction|decrease|increase|change|drop)",
   "(?:overall|total|combined|net) percent(?:age)? (?:discount|markdown|reduction|decrease|increase|change|drop)",
   "(?:overall|total|combined|net) (?:discount|markdown|reduction|decrease|increase|change|drop) percent(?:age)?",
@@ -412,6 +414,22 @@
   "whole",
   "check",
   "meal"
+ ],
+ "比成本": [
+  "(?P<賺>,? (?:making|for|at|with|earning) an? )(?P<成>⟨\\d+⟩) (?:profit|markup|gain) (?:on|over|above) (?:the |its |his |her )?cost(?: price)?\\b|(?P<賺二>,? (?:making|for|at|with|earning) an? (?:profit|markup|gain) of )(?P<成三>⟨\\d+⟩) (?:of|on|over|above) (?:the |its |his |her )?cost(?: price)?\\b| ?(?P<成二>⟨\\d+⟩|\\$ ?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?) (?:(?P<少>less|lower)(?= than)|(?:more|higher|greater)(?= than)|above|over)(?: than)? (?:(?:the |its |his |her |their )?(?:original )?cost(?: price)?(?! of\\b)\\b|(?:it|they|he|she|the [a-z]+) (?:had )?(?:cost|paid)(?: (?:it|him|her|them|for it|the [a-z]+))?)"
+ ],
+ "賺賣價幾成": [
+  ",? (?:making|for|at|with|earning) an? (?:(?:profit|markup|gain) of )?(?P<成>⟨\\d+⟩) (?:(?:profit|markup|gain) )?(?:of|on|over) (?:the |its |his |her )?(?:selling|sale) price"
+ ],
+ "付多少": [
+  "pay",
+  "owe",
+  "spend"
+ ],
+ "問成本": [
+  "(?:the|its|his|her|their) (?:original )?cost\\b",
+  "did [a-z' ]+ cost\\b",
+  "did (?:the )?[a-z]+ (?:pay|spend)\\b"
  ],
  "跟原價比": [
   "which (?:is|was) ⟨\\d+⟩ (?:less|lower|cheaper|below|more|higher|above) (?:than )?(?:the |its |his |her )?(?:original|regular|usual|list|normal|initial|old)"

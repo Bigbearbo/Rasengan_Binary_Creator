@@ -96,6 +96,12 @@ def 記(行們: list, 問行們: list) -> tuple:
             小們 = _小類們(大, [o for o in 數的 if o != 大], 帳.提過)
         except 分不清:
             continue
+        if not 小們 and 大 not in 數的 and (len((裝的 := {f[5] for f in 題身 if f[0] == '率' and f[5] in 帳.提過 and (f[5] != 大) and (帳.提過[f[5]].類 not in _不合) and 帳.提過[f[5]].字.lower().endswith(' ' + 帳.提過[大].字.lower())})) == 1) and (not any((大 in f[4:6] for f in 題身 if f[0] == '率'))):
+            小, = 裝的
+            名 = lambda x: re.sub(f'(?<![\\w]){re.escape(小)}(?![\\w])', 大, x) if x.startswith('(') and (not x.startswith('(源 ')) else x
+            return ([*map(名, 行們), 語.行('集', 大, '前面只說過這一種', 帳.提過[大].字, 小, '空')], [*map(名, 問行們)])
+        if any((f[0] == '量' and 帳.填.get(f[3], f[3]) == 大 and (f[4] in 小們) for f in 題身)):
+            continue
         if (說 := _裝別的(大, 小們, 題身, 帳)):
             return ([*行們, 語.行('不懂', 我, 說, '')], 問行們)
         同樣 = len(小們) == 1 and 大 not in 數的 and 帳.提過[小們[0]].字.lower().endswith(' ' + 帳.提過[大].字.lower())

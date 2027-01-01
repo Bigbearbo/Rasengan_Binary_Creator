@@ -79,6 +79,26 @@ def 多長(趟們: list, 段: int, 倍, 名, 看):
     if 段:
         看.各份 = [*getattr(看, '各份', []), '(' + ' + '.join((名(t, '長') for t in 走)) + f') / ({倍})']
     return ('(' + ' + '.join((名(t, '長') for t in 挑)) + f') / ({倍})', '')
+
+def 整趟又說一次(題: str) -> str:
+    整 = '(?i)\\b(?P<整>(?:the|his|her|its|their) (?:entire|whole|full|complete)) (?P<久>(?:\\d[\\d.]*|[a-z]+)[- ](?P<單>[a-z]+)) (?P<趟>[a-z]+)'
+    if not re.search(整, 題):
+        return 題
+    import 數詞
+    import 題文正規
+    from 兩個在動 import 數們 as 說的數
+    *身, 問 = 題文正規.切句(題) or ['']
+    import 單位換算
+    分 = lambda 值, 單: 值 * (單位換算.倍(單.lower().rstrip('s'), 'minute') or 0)
+    m = re.search(整, 問)
+    if not m or not 身 or (not 分(1, m['單'])):
+        return 題
+    時 = [(值, 單) for _, _, 值, 種, 單 in 說的數(' '.join(身)) if 種 == '時']
+    時 += [(1, w[1]) for w in re.finditer(f"(?i)\\b(?:{'|'.join(數詞.第幾)}|next|last) ([a-z]+)\\b", ' '.join(身)) if 分(1, w[1])]
+    整的 = 說的數(m['久'].replace('-', ' '))
+    if len(時) < 2 or len(整的) != 1 or sum((分(*t) for t in 時)) != 分(整的[0][2], 整的[0][4]):
+        return 題
+    return ' '.join([*身, 問[:m.start()] + f"{m['整']} {m['趟']}" + 問[m.end():]])
 _一截 = re.compile('(?i)\\b(?:an?|another) (?P<幾>\\d[\\d.]*|half|[a-z]+)[- ](?P<單>[a-z]+) (?:stretch|section|segment|leg|portion)\\b')
 _接著的 = re.compile('(?i),? followed by (?P<多>(?:half an?|an?|\\d[\\d.]*|[a-z]+) (?P<單>[a-z]+))\\b')
 
@@ -105,8 +125,30 @@ def 接著一截(題: str) -> str:
         走 = {d['號'] for d in 語.取欄(行, '類') if d['類'] == '移動'} | {號 for 號, 原 in 動.items() if 同動作({'walk'}, {原})}
         if 走 and 'have' not in 動.values() and (not 句.endswith('?')):
             句 = _接著的.sub(lambda m: f" and then {m['多']}" if _是長度(m['單']) else m[0], _一截.sub(_多長, 句))
+        elif not 句.endswith('?') and {'have', 'begin', 'start', 'feature', 'include'} & {*動.values()}:
+            句 = _路的兩截(句)
         出.append(句)
     return ' '.join(出)
+_兩截 = re.compile('(?i)\\b(?P<冠>an?) (?P<幾>\\d[\\d.]*|half|[a-z]+)[- ](?P<單>[a-z]+) (?P<截>stretch|section|segment|leg|portion|part),? followed by (?P<後>an? (?P<幾二>\\d[\\d.]*|half|[a-z]+)[- ](?P<單二>[a-z]+) (?:stretch|section|segment|leg|portion|part)|(?P<多>(?:half an?|an?|\\d[\\d.]*|[a-z]+) (?P<單三>[a-z]+)))(?=\\.)')
+
+def _路的兩截(句: str) -> str:
+    from 兩個在動 import 數們 as 說的數
+
+    def 寫(m):
+        單 = m['單二'] or m['單三']
+        一, 二 = (說的數(x) for x in (f"{m['幾']} {m['單']}", m['多'] or f"{m['幾二']} {單}"))
+        if not _是長度(m['單']) or not _是長度(單) or len(一) != 1 or (len(二) != 1):
+            return m[0]
+        return f"a {一[0][2]}-{m['單']} section and a {二[0][2]}-{_一個(單)} section"
+    兩 = _幾長.fullmatch(句)
+    if 兩 and _是長度(兩['單']) and (兩['單'].lower() == 兩['單二'].lower()):
+        return f"{兩['頭']} has a {兩['幾']}-{_一個(兩['單'])} section and a {兩['幾二']}-{_一個(兩['單'])} section."
+    return _兩截.sub(寫, 句)
+_一長 = 'an? (?:[a-z]+ ){0,3}?(?:stretch|section|segment|leg|portion|part) (?:of|measuring|that is) '
+_幾長 = re.compile(f'(?P<頭>(?:An?|The) (?:[a-z-]+ ){{0,3}}?[a-z]+) (?:has|begins with|starts with|features|includes|consists of) {_一長}(?P<幾>\\d[\\d.]*) (?P<單>[a-z]+)(?: long)?(?:,? followed by|,? and(?: then)?|,? then) {_一長}(?P<幾二>\\d[\\d.]*) (?P<單二>[a-z]+)(?: long)?\\.')
+
+def _一個(單: str) -> str:
+    return 'foot' if 單.lower() == 'feet' else 'inch' if 單.lower() == 'inches' else 單.lower().removesuffix('s')
 
 def _從頭到尾(趟們: list, 角: list, 倍, 名):
     from 概念.一趟 import 是停

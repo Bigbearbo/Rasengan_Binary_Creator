@@ -72,7 +72,11 @@ def 幾號到幾號(句: str) -> str:
 def 上下午(題: str) -> str:
     題 = re.sub("\\b([Ii])t['’]s (?=(?:now |already |only )?\\d{1,2}(?::| ?[AaPp]\\.?[Mm]\\b))", '\\1t is ', 題)
     題 = re.sub('\\b(?:was|were) done (?=at \\d{1,2}(?::| ?[AaPp]\\.?[Mm]\\b))', 'finished ', 題)
-    return re.sub('(?<![\\d:.$])(\\d{1,2})(:\\d\\d)? ?([AaPp])\\.?[Mm]\\b\\.?', lambda m: f"{m[1]}{m[2] or ':00'} {m[3].lower()}.m.", 題)
+    題 = re.sub('(?<![\\d:.$])(\\d{1,2})(:\\d\\d)? ?([AaPp])\\.?[Mm]\\b\\.?', lambda m: f"{m[1]}{m[2] or ':00'} {m[3].lower()}.m.", 題)
+    做 = '(?:[a-z]+ )?[a-z]+s\\b'
+    誰 = '|'.join(['it', *__import__('文法部件').字表()['格']['主']])
+    題 = re.sub(f'\\b(and at \\d{{1,2}}:\\d\\d [ap]\\.m\\.) ((?i:{誰})|The|An?) (?={做})', lambda m: f'{m[1]} {m[2].lower()} ', 題)
+    return re.sub(f'\\b((?:At \\d{{1,2}}:\\d\\d [ap]\\.m\\.)|(?:at \\d{{1,2}}:\\d\\d [ap]\\.m\\.)(?! [A-Z])) (?=(?:an?|the|his|her|{誰}|[A-Z][a-z]+) {做})', '\\1, ', 題)
 
 def 還有多久(題: str) -> str:
     import 題文正規
@@ -543,3 +547,18 @@ def _現在式(動: str, 助: str) -> str:
     import 詞形
     頭, 空, 尾 = 動.partition(' ')
     return (詞形.動詞變化(頭)['三'] if 助 == 'does' and '三' in 詞形.動詞變化(頭) else 詞形.動詞變化(頭)['過'] if 助 == 'did' else 頭) + 空 + 尾
+_到那時 = re.compile('(?i),? (?:at|by) (?:(?P<那>that (?:time|point))|(?P<刻>[a-z]+?)(?:[- ]?time)?)(?=\\?)')
+
+def 到那時就是現在(題: str) -> str:
+    from 基本.查 import 字式
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not 身 or not (m := _到那時.search(問)):
+        return 題
+    文, 刻 = (' '.join(身), (m['刻'] or '').lower())
+    if re.search(f"(?i)\\b(?:after|afternoon|evening|later|tonight|until|between|from \\d|a\\.m\\.|p\\.m\\.|{字式('每一個')} {字式('一段時間')})\\b", 文):
+        return 題
+    if m['那'] or (前 := re.compile(f'(?i),? (?:before|by) {刻}(?:[- ]?time)?\\b')).search(文):
+        文 = 文 if m['那'] else 前.sub('', re.sub(f'(?i)(^|[.!?] )(?:before|by) {刻}(?:[- ]?time)?, ([a-z0-9])', lambda x: x[1] + x[2].upper(), 文))
+        return f'{文} {問[:m.start()]}?'
+    return 題

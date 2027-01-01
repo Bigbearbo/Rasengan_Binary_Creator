@@ -17,7 +17,7 @@ class 堆:
     def __init__(self, k, 料, v, h, n, 誰):
         self.句, self.位, self.幾 = (k, n['位'], int(n['值']))
         self.誰, self.物, self.型 = (誰, 料.卡[h].get('原形', '').lower(), 料.型別(h))
-        self.類 = 料.類.get(v['號'], '')
+        self.類, self.動位 = (料.類.get(v['號'], ''), (k, v['位']))
         self.做 = '在' if 料.類.get(v['號']) in _在 else v['原形']
         self.樣 = frozenset((m['修'].lower() for m in 料.修.get(h, [])))
         時們 = {t: frozenset((w.lower() for w in (料.字(t), *(m['修'] for m in 料.修.get(t, []))))) for t in 料.誰(v['號'], '時') if t in 料.卡 and 料.字(t).lower() not in 用處的字('現在')}
@@ -126,7 +126,7 @@ class _讀:
             return self._寫(新.句, 新.位, 大[-1:], '一部分' if len({x.物 for x in 大}) == 1 and 大[-1].幾 >= 新.幾 else '疑', 新.幾, '寫了是裡面的幾個')
         self.堆們 = [*自己們, 新]
         換過手 = [x for x in self.動過 if x[2] != 新.做 and (not x[1])]
-        候 = [x for x in 自己們 if x.做 == 新.做 and self._同誰(新, x) and self._同天(新, x)]
+        候 = [x for x in 自己們 if x.做 == 新.做 and self._同誰(新, x) and self._同天(新, x) and (新.合 or x.動位 != 新.動位 or 新.裝得下(x))]
         if 是前面的 and (not 候):
             候 = 自己們
         if not 候 and 新.合 and (現有 := [x for x in 自己們 if _有就是拿到(x.類, 新.類) and self._同誰(新, x) and self._同天(新, x) and 新.裝得下(x)]) and (sum((x.幾 for x in 現有)) == 新.幾):

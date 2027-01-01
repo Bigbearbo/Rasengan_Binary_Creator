@@ -25,6 +25,9 @@ def 看(行們: list) -> tuple | None:
     全部 = {*用處的字('全部'), *用處的字('每一個')}
     面們 = [x for x in 詞 if x not in 不塗號 and (詞[x]['原形'] in _面 or (詞[x]['原形'] == 'side' and (不塗 or any((哪面(y) for v in 塗的動 for y in 誰(v['號'], '受'))))))]
     另 = [x for v in 塗的動 for x in 誰(v['號'], '受') if x not in 面們 and x not in 不塗號 and (詞.get(x, {}).get('原形') in _哪面)]
+    不位 = next((int(w['位']) for w in 語.取欄(行們, '字') if w['原字'].lower() == 'not'), None)
+    if 不位 is not None and (不的 := [x for x in 另 if int(詞[x]['位']) > 不位]):
+        不塗, 另 = (list(dict.fromkeys([*不塗, *(w for x in 不的 for w in sorted(哪面(x)))])), [x for x in 另 if x not in 不的])
     if len(面們) != 1:
         return None
     幾 = [n for n in 數們 if n['值'].isdigit() and n['原字'].lower() not in ('a', 'an') and (n['跟'] == 面們[0])]
@@ -57,6 +60,8 @@ def 問(行們: list) -> tuple | None:
         說 = [n for n in 數們 if n['跟'] == 面[0]['號']]
         return (d, '表面積') if 說 and all((n['值'] == '6' or n['原字'].lower() in {*用處的字('全部'), *用處的字('每一個')} for n in 說)) else None
     if len(動們) != 1 or len(詞) != 1 or len(數們) != 1:
+        return None
+    if any((r['角色'] == '主' and r['誰'] in {d['號'] for d in 語.取欄(行們, '代') if d['原字'].lower() == 'it'} for r in 角)):
         return None
     if 動們[0]['原形'] == 'be' and (d := next(iter(詞.values())))['原形'] == 'area' and ('painted' in 修的(d)):
         return (None, '塗面積')

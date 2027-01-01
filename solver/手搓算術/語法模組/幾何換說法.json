@@ -22,12 +22,17 @@
    "A circular pond of radius 5 meters is surrounded by a circular path that is 2 meters wide."
   ],
   [
-   "The parallel sides of (?P<甲>(?:a|the) trapezoid) (?:are|measure) (?P<一>＜數＞) and (?P<二>＜數＞) (?P<單>[a-z]+)(?: long)?\\.",
+   "The (?:two )?parallel (?:sides|edges) of (?P<甲>(?:a|the) trapezoid) (?:are|measure) (?P<一>＜數＞) and (?P<二>＜數＞) (?P<單>[a-z]+)(?: long)?\\.",
    "The bases of \\g<甲> are \\g<一> \\g<單> and \\g<二> \\g<單>.",
    "The parallel sides of a trapezoid are 9 and 17 meters long."
   ],
   [
-   "(?P<甲>A|The) trapezoid has (?:parallel sides|bases)(?: of| that are| measuring)? (?P<一>＜量＞) and (?P<二>＜量＞)(?: long)?\\.",
+   "The (?:two )?parallel (?:sides|edges) of (?P<甲>(?:a|the) trapezoid) (?:are|measure) (?P<一>＜量＞) and (?P<二>＜量＞)(?: long)?\\.",
+   "The bases of \\g<甲> are \\g<一> and \\g<二>.",
+   "The two parallel sides of a trapezoid measure 12 meters and 18 meters."
+  ],
+  [
+   "(?P<甲>A|The) trapezoid has (?:(?:two )?parallel (?:sides|edges)|bases)(?: of| that are| measuring)? (?P<一>＜量＞) and (?P<二>＜量＞)(?: long)?\\.",
    "The bases of \\g<甲> trapezoid are \\g<一> and \\g<二>.",
    "A trapezoid has parallel sides of 9 meters and 17 meters."
   ],
@@ -35,6 +40,11 @@
    "(?P<甲>A circular ＜名＞) (?:of|with a) radius(?: of)? (?P<一>＜量＞) is surrounded by a circular (?P<乙>[a-z]+) (?:whose outer radius is|with an outer radius of) (?P<二>＜量＞)\\.",
    "A circular ＜乙名＞ has a radius of \\g<二>. \\g<甲> in the ＜乙名＞ has a radius of \\g<一>.",
    "A circular pond of radius 5 meters is surrounded by a circular path whose outer radius is 7 meters."
+  ],
+  [
+   "(?:They|(?:The|These|Those)(?: two)?(?: parallel)? (?:sides|edges|bases)) (?:are|lie|sit|run) (?P<一>＜量＞) (?:apart|from each other)\\.",
+   "The height is \\g<一>.",
+   "The two sides are 8 meters apart."
   ],
   [
    "The (?:perpendicular )?distance between (?:them|these sides|the parallel sides|the bases|the two parallel sides) is (?P<一>＜量＞)\\.",

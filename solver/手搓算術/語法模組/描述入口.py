@@ -501,6 +501,8 @@ def 提到(句: str, 行們, 名們=(), 基=(), 略=(), 有幾個=(), 通稱們=
         return 提(頭 + _第幾個(n), 類, 字, 位)
 
     def 記(字, 類, 位, 多, 開頭=''):
+        if not 字.strip():
+            return
         if any((p <= 位 < p + 20 and (not 句[p:位].strip(' abcdefghijklmnopqrstuvwxyz-')) and (' ' not in 句[p:位].strip()) for p in 略)):
             return
         if 類 == '容器' and (not 多) and 字.lower().startswith('empty ') and (not any((x.字.lower().split()[-1] == 字.lower().split()[-1] for x in 舊.values()))):
@@ -3333,6 +3335,9 @@ def _解句們(題: str, 描述: list, 問句: str, 搬來: int, 用: list, 丟�
         return {**果, '因': 因, '說了算': 因, '題目沒說': True}
     if not 接基本行.中文題(問句) and (又 := __import__('概念.閒話', fromlist=['又做一次沒說多少']).又做一次沒說多少(' '.join([*描述, 問句]))):
         return {**果, **又}
+    if not 接基本行.中文題(問句) and (哪種 := __import__('概念.換個叫法', fromlist=['兩個都參加沒說']).兩個都參加沒說(接基本行.基本行(問句), [接基本行.基本行(x) for x in 描述])):
+        因 = f'有沒有人兩個 {哪種} 都參加，沒說'
+        return {**果, '因': 因, '說了算': 因, '題目沒說': True}
     if not 接基本行.中文題(問句) and (句 := __import__('問句換說法').另一個沒說多快(問句, 描述)):
         因 = f'另一個做多快沒說：{句[:80]}'
         return {**果, '因': 因, '說了算': 因, '題目沒說': True}
@@ -3616,8 +3621,6 @@ def _全部加起來(行們: list, 問行們: list) -> list:
     帳 = 指揮帳([*行們, *問行們])
     if len((問 := [f for f in 事實們(問行們) if f[0] == '量'])) == 1 and any((d['代號'] == 問[0][3] and (not d['原字']) for d in 語.取欄(問行們, '空'))) and (群 := __import__('事實_各群').只說了一個(帳.填.get(問[0][3], ''), 帳)):
         raise 分不清(題目沒說(f'只說了一個 {群} 有幾個，別的 {群} 沒說'))
-    if len(問) == 1 and 帳.提過.get(問[0][4]) and (帳.提過[問[0][4]].類 in ('人', '一群人')) and (詞形.單(帳.提過[問[0][4]].字.split()[-1]) not in __import__('基本.查', fromlist=['用處的字']).用處的字('就是那一隊的人')) and (len((團 := [帳.提過[x] for x in 帳.填.get(問[0][3], '').split('+') if x in 帳.提過])) > 1) and all((詞形.單(x.字.split()[-1]) in __import__('基本.查', fromlist=['用處的字']).用處的字('可以同時參加的') for x in 團)):
-        raise 分不清(題目沒說(f'有沒有人兩個 {團[0].字} 都參加，沒說'))
     if (兩處 := _那兩處(帳, 問行們)):
         return 兩處
     if '合計' in 帳.問法 and len((問 := 事實們(問行們))) == 1 and 拿(問[0][0]).搬東西:
@@ -3646,6 +3649,10 @@ def _全部加起來(行們: list, 問行們: list) -> list:
     if (經手 := ({*候} & _只是動手的(帳, 行們, 問[0][4]))):
         候 = [h for h in 候 if h not in 經手]
         return [語.行('填', 空['代號'], '+'.join(候), '問合計，拿的人自己沒有，不算他', ' '.join(候), 指揮) if 舊(x) else x for x in 問行們]
+    if '合計' not in 帳.問法 and '那裡' in 候 and (地 := {d['值'].lower() for d in 語.取欄(問行們, '歸') if d['哪種'] == '在哪'}):
+        那句 = {f[1] for f in 帳.事實 if f[0] == '量' and 帳.填.get(f[3], f[3]) == '那裡'}
+        說在那 = any((f'"{x}"' in 行.lower() for 行 in 行們 if 行.startswith('(源 ') and 行.split()[1] in 那句 for x in 地))
+        return [語.行('填', 空['代號'], '那裡', '問句寫了在哪', '那裡', 指揮) if 舊(x) else x for x in 問行們] if 說在那 else 問行們
     return [語.行('填', 空['代號'], '+'.join(候), '問合計，沒說是誰的', ' '.join(候), 指揮) if 舊(x) else x for x in 問行們]
 
 def _只有一個人(行們: list, 描述: str) -> str:
@@ -3692,6 +3699,8 @@ def _問(題: str, 問句: str, 空句: str, 果: dict, 問行們: list) -> dict
         行們 = importlib.import_module('整理').整理(行們)
         問行們 = _同名同號(行們, 問行們)
         行們 = __import__('概念.換個叫法', fromlist=['都是那一種']).都是那一種(行們, 問行們)
+        if (缺 := __import__('事實_做量').只有停著沒說做多久(事實們(行們), 事實們(問行們), {d['代號']: d['填了'] for d in 語.取欄([*行們, *問行們], '填')}, _源們(行們))):
+            return {**果, '行們': 行們, '問行們': 問行們, '因': 缺, '說了算': 缺, '題目沒說': True}
         return {**果, '行們': 行們, '問行們': 問行們, **查(行們, 問行們, 題, 果.get('到'))}
     except Exception as e:
         _記錯(e, _哪一句(e.f, [*果['行們'], *果['問行們']], 題) if isinstance(e, 出錯) else 題)

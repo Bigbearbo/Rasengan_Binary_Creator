@@ -256,7 +256,8 @@
    "crushed",
    "smashed",
    "bad",
-   "dead"
+   "dead",
+   "burst"
   ]
  ],
  "只在分好壞時說明": "whole、fresh、flat 平常不一定在說好壞（whole pizza、flat box），所以不進「好壞」；題目說了有幾個壞了、問好的有幾個，才算。跟「好壞」合起來就是全部好的字、壞的字：兩半.好的字()、壞的字()（視窗opus6號 12-30）。",
@@ -432,6 +433,8 @@
   "spoil": "spoiled",
   "go bad": "spoiled",
   "shatter": "broken",
+  "burst": "burst",
+  "pop": "popped",
   "stain": "stained",
   "chip": "chipped",
   "dent": "dented",

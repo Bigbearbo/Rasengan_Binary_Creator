@@ -33,7 +33,9 @@ def _幾個塊(詞: list, i: int) -> int:
     if j < len(詞) and 詞[j] == 'more':
         j += 1
     起 = j
-    while j < len(詞) and _名詞(詞[j]) and (j - 起 < 3) and (not (j > 起 and _動形(詞[j]) and (_動形(詞[j]) in ('過', '分', '三') or _幹(詞[j - 1]) != 詞[j - 1]))):
+    同形 = __import__('基本.換寫', fromlist=['單複同形的']).單複同形的
+    還沒 = lambda n: 詞[i].lower() not in ('1', 'one', 'a', 'an', 'half') and '/' not in 詞[i] and (_幹(詞[n]) != 詞[n]) and (not any((_幹(w) != w or 同形(w) for w in 詞[起:n])))
+    while j < len(詞) and _名詞(詞[j]) and (j - 起 < 3) and (not (j > 起 and (not 還沒(j)) and _動形(詞[j]) and (_動形(詞[j]) in ('過', '分', '三') or _幹(詞[j - 1]) != 詞[j - 1]))):
         j += 1
     if j == 起 or (詞[i] not in ('1', '1/2', 'half') and 詞[i].lower() not in ('one', 'a') and (j < len(詞) + 1) and (_幹(詞[j - 1]) == 詞[j - 1]) and (not __import__('基本.換寫', fromlist=['單複同形的']).單複同形的(詞[j - 1])) and ('/' not in 詞[i])):
         return i
@@ -56,10 +58,12 @@ def _誰塊(詞: list, i: int) -> int:
     if i + 1 < len(詞) and 詞[i].lower() in _冠 and _名詞(詞[i + 1]):
         return i + 3 if i + 3 < len(詞) and _名詞(詞[i + 2]) and _動形(詞[i + 3]) else i + 2
     return i
+_黏 = 'qq'
 
 def _幹(字: str) -> str:
     import 詞形
-    return 詞形.幹(字.lower()) or 字.lower()
+    前, 黏, 頭 = 字.lower().rpartition(_黏)
+    return 前 + 黏 + (詞形.幹(頭) or 頭)
 
 def _大(s: str) -> str:
     return s[:1].upper() + s[1:]
@@ -160,7 +164,7 @@ def 補省的(句: str) -> str:
     if (m := re.fullmatch('All (\\d+) ([a-z]+(?: [a-z]+ [a-z]+ [a-z]+)?) (were|are) ([a-z]+),? except (?:for )?(\\d+)(?: [a-z]+(?: .+)?)?\\.', 句)):
         return f'All but {m[5]} of the {m[1]} {m[2]} {m[3]} {m[4]}.'
     句 = re.sub('\\b(?:double|twice) the number of ([a-z]+)(?= plus\\b)', 'twice as many \\1', 句)
-    句 = re.sub('^Exactly (?=\\w+ )', '', 句) if 句.endswith('.') else 句
+    句 = re.sub('^Exactly (?=\\w+ (?!of\\b|[a-z]+ of the\\b))', '', 句) if 句.endswith('.') else 句
     句 = _大(re.sub('\\b(are|is) currently (?=(?:on|in|at|away|absent|out)\\b)', '\\1 ', 句))
     if (m := re.match('(?:.+, )?[Oo]ne ([a-z]+) [a-z]+ .+? (?:and|while) (?:another|the other)(?= ([a-z]+) )', 句)) and _動形(m[2]) in ('三', '過') and (_動形(句[m.start(1):].split()[1]) in ('三', '過')):
         句 = f'{句[:m.end()]} {m[1]}{句[m.end():]}'
@@ -233,7 +237,7 @@ def 說有幾個(句: str) -> str:
     return 句
 
 def 兩個裡比較的(句: str) -> str:
-    m = re.fullmatch('The ([a-z]+er) of (?:the )?two ([a-z]+) ([a-z]+) (\\S+)( [a-z]+)?((?: [a-z]+)*?)(?:[;,]| and| while|, and|, while) (?:and |while )?the ([a-z]+er)(?: one)?(?: \\3)? (\\S+?)(?: [a-z]+)?((?: [a-z]+)*?)\\.', 句)
+    m = re.fullmatch('The ([a-z]+er) of (?:the )?(?:two|2) ([a-z]+) ([a-z]+) (\\S+)( [a-z]+)?((?: [a-z]+)*?)(?:[;,]| and| while|, and|, while) (?:and |while )?the ([a-z]+er)(?: one)?(?: \\3)? (\\S+?)(?: [a-z]+)?((?: [a-z]+)*?)\\.', 句)
     if not m or not _數(m[4]) or (not _數(m[8])) or (not m[5]):
         return 句
     return f'The {m[1]} {_一個(m[2])} {m[3]} {m[4]}{m[5]}{m[6]}. The {m[7]} {_一個(m[2])} {m[3]} {m[8]}{m[5]}{m[6]}.'
@@ -260,6 +264,8 @@ def 問句放正(問: str, 前們: list) -> str:
     問 = re.sub('^What (is|was) the count of ', 'What \\1 the number of ', 問)
     if (m := (re.fullmatch('(?:Not counting|Excluding|Not including|Apart from|Other than) (?:the )?([a-z]+), how many (?:pieces of )?([a-z]+) (.+)\\?', 問) or re.fullmatch('(?P<a>)How many (?:pieces of )?([a-z]+) ([^,]+),? (?:not counting|excluding|not including) (?:the )?([a-z]+)\\?', 問))):
         除, 什麼, 後 = (m[4], m[2], m[3]) if m.re.groups == 4 else (m[1], m[2], m[3])
+        if __import__('做和休息').說停(除):
+            return f'How many {什麼} {後}, excluding the {除}?'
         return f"How many {('fruits' if 什麼 == 'fruit' else 什麼)} other than {除} {後}?"
     if (m := re.fullmatch('(.+, )?[Cc]ount (?:every|each) ([a-z]+(?: [a-z]+)?)(?:, .+)?\\.', 問)):
         return f"{m[1] or ''}{('how' if m[1] else 'How')} many {_多個(m[2])} are there in all?"
@@ -279,7 +285,7 @@ def 問句放正(問: str, 前們: list) -> str:
         if m[1] not in ('working', 'elapsed', 'travel', 'driving') and (not m[1].endswith('ing')):
             return f'How many {m[2]} do the {_多個(m[1])} last in all?'
     from 基本.共用 import 表
-    return re.sub(f"\\b(?:{'|'.join(表()['一群人的字'])}) members\\b", 'people', 問)
+    return re.sub(f"\\b(many|the|all) (?:{'|'.join(表()['一群人的字'])}) members\\b", '\\1 people', 問)
 
 def 變了幾個(句: str) -> str:
     m = re.fullmatch('(There (?:are|were)|.+ (?:has|have)|.+ now (?:has|have)) (now )?(\\w+) (more|fewer) ([a-z]+(?: [a-z]+)??)( now)?( than (?:it did |there were )?(?:before|earlier))?\\.', 句)
@@ -302,8 +308,8 @@ def 哪一種幾個(前句: str, 句: str) -> str:
 
 def _多個(名: str) -> str:
     import 詞形通用
-    *前, 頭 = 名.split()
-    return ' '.join([*前, 詞形通用.生(頭, 'n', '多')])
+    前, 隔, 頭 = re.fullmatch(f'(?:(.*)( |{_黏}))?([^ ]+?)', 名).groups('')
+    return f"{前}{隔}{詞形通用.生(頭, 'n', '多')}"
 
 def _動類(w: str) -> str:
     return '平分' if w.lower() in ('shares', 'shared', 'splits', 'split', 'divides', 'divided') else ''
@@ -315,6 +321,7 @@ def _同類人(名: str, 後: str) -> bool:
 
 def _一個(名: str) -> str:
     return {'people': 'person', 'children': 'child', 'men': 'man', 'women': 'woman'}.get(名) or _幹(名)
+一個, 多個 = (_一個, _多個)
 _括號 = re.compile('(?<!-)\\b([a-z]+s) \\((\\$?\\d[\\d,.]*)((?: [a-z]+){0,2}?)( each)?\\)')
 
 def 括號裡的(句: str) -> str:
@@ -351,19 +358,66 @@ def 補介詞(句: str) -> str:
         句 = f"{句[:m.start()]}{(介 if m.start() else 'In')} the {m[0].lower()}{句[m.end():]}"
     return 句
 
-def 先補好(題: str) -> str:
+def _黏起來(題: str) -> str:
     import 接基本行
+    import 數詞
+    import 螺旋語 as 語
     import 題文正規
-    from . import 前面說過的
-    if 接基本行.中文題(題):
-        return 題
-    句們 = 題文正規.切句(題)
-    句們 = 前面說過的.補回來(句們)
+    from 常識.集合 import 說樣子
+    from 詞網帳 import wn
+    對們 = {}
+    for 句 in 題文正規.切句(題):
+        行 = 接基本行.基本行(句)
+        詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+        for m in 語.取欄(行, '修'):
+            d, w = (詞.get(m['號']), m['修'].lower())
+            if d and m['位'] and (int(m['位']) + len(w) + 1 == int(d['位'])) and w.isalpha() and d['原字'].isalpha() and d['原字'].islower() and (d['型別'] not in ('錢', '時間', '度量', '單位')) and (not 說樣子(w)) and (w not in 數詞.第幾) and (w not in ('last', 'next', 'other', 'half', 'total')) and (len(wn.synsets(w, 'n')) > len(wn.synsets(w, 'a'))) and (not _動形(w) == '過'):
+                對們[w, _幹(d['原字'])] = {d['原字'], *對們.get((w, _幹(d['原字'])), ())}
+    for (w, 幹), 形們 in 對們.items():
+        頭們 = {*形們, 幹, _多個(幹)}
+        if not re.search(f'\\b(?:\\d+|many|more|fewer|some) (?:[a-z]+ )?{w} {_多個(幹)}\\b', 題) or re.search(f"(?<!\\bmany )\\b(?:{w}|{_多個(w)})\\b(?! (?:{'|'.join(頭們)})\\b)", 題):
+            continue
+        題 = re.sub(f"\\b({w}) ({'|'.join(sorted(頭們, key=len, reverse=True))})\\b", f'\\1{_黏}\\2', 題)
+    return 題
+
+def _補一輪(題: str) -> str:
+    import 題文正規
+    from . import 前面說過的, 那種東西
+    原 = 題文正規.切句(題)
+    句們 = 前面說過的.補回來(題文正規.切句(那種東西.換成名字(題)))
     分著說 = bool(re.search('\\bthe (?:first|second|third|fourth|last|top|bottom) [a-z]+\\b', 題))
     句們 = [y for x in [*句們[:-1], *(問句放正(x, 句們[:-1]) for x in 句們[-1:])] for y in 題文正規.切句(兩個裡比較的(x if 分著說 and ', each ' in x else 說有幾個(x)))]
     句們 = [哪一種幾個(前, s) for 前, s in zip(['', *句們], map(變了幾個, 句們))]
     新 = [補省的(括號裡的(x)) if 括號裡的(x) == x else ' '.join((補省的(y) for y in 題文正規.切句(括號裡的(x)))) for x in (一群幾個人(s, 句們[-1]) for s in 句們)]
-    return ' '.join(新) if 新 != 題文正規.切句(題) else 題
+    if 新 == 原:
+        return 題
+    return 那種東西.換成名字(' '.join(新))
+
+def 少說一個字(題: str) -> str:
+    import 接基本行
+    if 接基本行.中文題(題):
+        return 題
+    黏的 = _黏起來(題)
+    對們 = set(re.findall(f'\\b([a-z]+){_黏}([a-z]+)\\b', 黏的))
+    for w, 頭 in 對們:
+        if any((w2 != w and _一個(頭2) == _一個(頭) for w2, 頭2 in 對們)):
+            continue
+        if not re.search(f'(?<!{_黏})\\b(?:{_一個(頭)}|{_多個(_一個(頭))})\\b', 黏的) and re.search(f'\\bhow many (?:more |fewer )?(?:[a-z]+ )?{w}{_黏}', 黏的, re.I):
+            黏的 = re.sub(f'\\b{w}{_黏}(?={_一個(頭)}\\b|{_多個(_一個(頭))}\\b)', '', 黏的)
+    return 黏的.replace(_黏, ' ')
+
+def 先補好(題: str) -> str:
+    import 接基本行
+    import 英文拆接
+    if 接基本行.中文題(題):
+        return 題
+    for 版 in (題, 英文拆接.大數字(題, 起=2)):
+        黏的 = _黏起來(版)
+        新 = _補一輪(黏的)
+        if 新 != 黏的:
+            新 = re.sub('(?<=\\b[ap]\\.m\\. )([A-Z][a-z]*)\\b', lambda m: m[1].lower() if f'.m. {m[1].lower()} ' in 黏的 else m[1], 新)
+            return 新.replace(_黏, ' ')
+    return 題
 
 def 放正(句: str) -> str:
     if (拿 := 括號裡的(句)) != 句:

@@ -25,11 +25,13 @@ def _數們(句: str) -> list:
     import 單位換算
     出 = []
     for n in reversed(數.吃數(句)):
-        if 句[n.起:n.迄].lower() in ('one', 'a', 'an'):
+        if 句[n.起:n.迄].lower() in ('a', 'an'):
             continue
         m = re.match(f'[ -](?:an? )?(?P<單>[a-z]+)(?: (?:{_每}|an?) (?P<每>[a-z]+))?', 句[n.迄:])
         單, 每 = (單位換算.單位(m[k]) if m and m[k] else None for k in ('單', '每'))
         長 = 單 is not None and 單.dim.startswith('長度')
+        if 句[n.起:n.迄].lower() == 'one' and (not (長 or (單 is not None and 單.dim.startswith('時間')))):
+            continue
         if 長 and 每 is not None and 每.dim.startswith('時間'):
             出.append((n.起, n.迄 + m.end(), n.值, '速', m[0][1:]))
         elif 長 or (單 is not None and 單.dim.startswith('時間')):

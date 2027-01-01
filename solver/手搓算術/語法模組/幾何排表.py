@@ -135,7 +135,7 @@ class _紙:
             return 'x'
         if v[1] <= 0:
             raise 接不上('不是正數')
-        return str(v[1] * v[2][1] ** v[2][3])
+        return str(v[1] * v[2][1] ** v[2][3]) if v[2] else str(v[1])
 
     def 量(self, e, x, v, 時=0):
         x = '面積' if x == '底面積' else x

@@ -1238,7 +1238,7 @@ class 率(一種):
             return None
         if 直接 and (式 := self.散的加裝的(人, 物, 中, 名, 看)):
             return (式, '')
-        動們 = [g for g in 事們 if 物 in g[3:7] and 人 in g[3:5]] if 直接 and 要[0] == '量' and (人 not in ('外', '那裡')) else []
+        動們 = [g for g in 事們 if 物 in g[3:7] and 人 in g[3:5]] if 直接 and 要[0] == '量' and (人 not in ('外', '那裡') or (人 == '那裡' and all((件[0] == '量' and 件[3] == '那裡' for _, 件 in 中)))) else []
         if 動們 and all((g[0] == '移轉' and g[5] == 物 and re.fullmatch('\\d+(?:\\.\\d+)?(?:/\\d+)?', str(g[6])) for g in 動們)) and (not any((g[0] in ('移轉', '取分') and g[1] != 件[1] and _數得(名(g[5]), 名(f[7])) for f, 件 in 中 for g in 事們))):
             from fractions import Fraction
             if all((re.fullmatch('\\d+', str(x)) for f, _ in 中 for x in (f[4], f[6]))) and sum((int(f[4]) * int(f[6]) for f, _ in 中)) + sum((Fraction(str(g[6])) * ((g[4] == 人) - (g[3] == 人)) for g in 動們)) < 0:

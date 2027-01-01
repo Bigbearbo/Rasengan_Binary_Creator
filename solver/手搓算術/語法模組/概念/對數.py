@@ -40,7 +40,7 @@ def 漏了(底: list, 行們: list) -> list:
         名 = {d['號']: d['原形'] for d in 語.取欄(行, '詞')}
         for d in 語.取欄(行, '數'):
             v = _數值(d['值'])
-            if d['怎麼跟'] == '編號' or d['原字'].lower() in ('a', 'an') or v is None or (_開頭的數(d['原字']) in 用) or (v in 用 and (not (d['乘'] and 用[v] <= 有的.count(v)))):
+            if d['怎麼跟'] == '編號' or d['原字'].lower() in ('a', 'an') or v is None or (_開頭的數(d['原字']) in 用) or (v < 0 and -v in 用) or (v in 用 and (not (d['乘'] and 用[v] <= 有的.count(v)))):
                 continue
             if not d['乘'] and v in 列了 or (d['怎麼跟'] == '次數' and v == 1) or (d['乘'] and (v == 1 or (v and {1 / v, 100 * v, *([1 - v] if v < 1 else [])} & 用.keys()))):
                 continue

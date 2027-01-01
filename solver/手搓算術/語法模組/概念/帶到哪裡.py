@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import re
+import 詞形
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -97,3 +99,51 @@ def 只看那裡(表上: list, 問: list, 看) -> tuple:
     if 提過[問[3]].字.lower() in 字表()['家裡'] and (not any((問[3] in f for f in 表上))):
         return (表上, [*問[:3], 誰, *問[4:]])
     return (表上, 問)
+_裡面一處 = re.compile('\\b(?:(?:at|on|in) the (?:very )?(?:bottom|middle|center|corner|back) of|inside(?: of)?) (?P<誰>(?:an?|the|his|her|its|their) (?:[a-z]+ ){0,3}?(?P<名>[a-z]+))(?=[.,;?]| (?:and|when|after|now)\\b)')
+
+def 桶底就是桶裡(題: str) -> str:
+    import 文法部件
+    return _裡面一處.sub(lambda m: f"in {m['誰']}" if '容器' in 文法部件.型別(m['名']) else m[0], 題) if ' of ' in 題 or ' inside' in 題 else 題
+_原路 = '(?:(?:along |on |by |down |up |over )?the same (?:path|trail|route|way|road|track|street|hill|course|river)\\b)'
+_走回去 = re.compile(f'\\b(?P<動>[a-z]+) (?:back (?:(?:(?:down|up|over|out|across) )?{_原路}|(?:down|up|over|out|across)(?= (?:at|in|for|the same|on|\\d)\\b|[.,;?]))|{_原路} back(?: (?:down|up|over))?)')
+
+def 走回去(題: str) -> str:
+    from 基本.查 import 動作類
+    return _走回去.sub(lambda m: f"{m['動']} back" if 動作類(詞形.動詞原形(m['動']) or m['動']) == '移動' else m[0], 題) if ' back ' in 題 else 題
+_擺在 = re.compile('(?:(?<=^)|(?<=[.!?] ))(?P<介>In|On|Inside|Under|At|Beside|Near|Behind|Along) (?P<甲>(?:an?|the|his|her|their) [a-z ]+?),? (?P<群>\\d+ (?:[a-z]+ ){1,3}?(?:of [a-z]+ )?)(?P<是>are|were) (?P<怎>[a-z]+ing)(?P<又> (?:in|on|under) (?:an?|the) (?!(?:bottom|row|line)\\b)[a-z ]+)?(?: (?:on|at) the bottom| inside| there| in (?:neat |straight |long )?(?:rows|a row|a line|line|stacks|piles))?(?=\\.)')
+
+def 擺在那裡(題: str) -> str:
+    from .一進一出 import 待著的樣子
+
+    def 換(m):
+        又 = (m['又'] or '').strip()
+        if not 待著的樣子(m['怎']) or (又 and m['介'] in ('In', 'On', 'Inside', 'Under')):
+            return m[0]
+        介 = m['介'].lower()
+        return f"There {m['是']} {m['群']}{又 or ('in' if 介 == 'inside' else 介) + ' ' + m['甲']}"
+    return _擺在.sub(換, 題) if re.search('\\d+ [a-z ]+ (?:are|were) [a-z]+ing\\b', 題) else 題
+_拿去做 = re.compile('(?P<前>\\b(?:are|were|is|was) (?P<動>[a-z]+)(?: (?:out|away|off|up))?) for (?:an?|the|his|her|their) [a-z]+(?: [a-z]+)?(?=\\.)')
+
+def 拿去做什麼(題: str) -> str:
+    from 基本.查 import 動作類
+    import 文法部件
+
+    def 換(m):
+        末 = m[0].split()[-1]
+        return m['前'] if 動作類(詞形.動詞原形(m['動']) or m['動']) in ('移動', '拿到', '用掉', '交出去', '放') and len(re.findall(f'\\b{末}', 題)) == 1 and (not {'時間', '錢', '人', '度量'} & {*文法部件.型別(末)}) else m[0]
+    return _拿去做.sub(換, 題) if ' for ' in 題 else 題
+
+def 待在那裡(行: list) -> list:
+    from 基本.查 import 動作類, 數是
+    角, 詞 = (語.取欄(行, '角'), {d['號']: d for d in 語.取欄(行, '詞')})
+    空的 = [r for r in 角 if r['角色'] == '主' and r['誰'] == '空' and (r['寫的'] == '那裡有')]
+    if len(空的) != 1:
+        return 行
+    有 = 空的[0]['號']
+    物 = {r['誰'] for r in 角 if r['號'] == 有 and r['角色'] == '受'}
+    做 = [c['號'] for c in 語.取欄(行, '連') if c['怎麼連'] == '形容' and c['對誰'] in 物]
+    動 = {d['號']: d['原形'] for d in 語.取欄(行, '動')}
+    處 = [r for r in 角 if r['號'] in 做 and r['角色'] == '處' and (r['誰'] in 詞) and (r['依據'] in ('in', 'on', 'at', 'inside', 'under'))]
+    if len(做) != 1 or 做[0] not in 動 or 動作類(動[做[0]]) == '移動' or (len(處) != 1) or (詞[處[0]['誰']]['單複'] != '單') or any((n['跟'] == 處[0]['誰'] and (not 數是(n, '一個')) for n in 語.取欄(行, '數'))):
+        return 行
+    return [語.行('角', 有, '主', 處[0]['誰'], '在那裡', '那裡有') if x.startswith(f'角｜{有}｜主｜空｜') else x for x in 行]

@@ -72,7 +72,7 @@ def _好幾樣(們: list, 叫) -> tuple:
     return (sum((F(str(w[2])) for w in 誰們)), [g[1] for g in 們], f'叫 {名}')
 
 def 用來算(看) -> set:
-    return {號 for g in 看.帳.事實 if 看.源們[g[1]][4:] and any((isinstance(x, list) and x[:2] == ['性質', '底數'] for x in g)) for 格, 位, 字 in 看.文們(g) if 格 == '依' and str(位) == '0' for 號 in 字.split()}
+    return {號 for g in 看.帳.事實 if 看.源們.get(g[1], ())[4:] and any((isinstance(x, list) and x[:2] == ['性質', '底數'] for x in g)) for 格, 位, 字 in 看.文們(g) if 格 == '依' and str(位) == '0' for 號 in 字.split()}
 
 def 補(行們: list) -> list:
     if not any((x.startswith(tuple((f'({種} ' for 種 in _比))) for x in 行們)):

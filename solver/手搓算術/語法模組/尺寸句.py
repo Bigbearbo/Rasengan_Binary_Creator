@@ -486,7 +486,7 @@ class _句:
                 if self.字(k + 1) in 缺 or (self.是(k + 1, 'wide') and self.字(k + 2) in 缺) or (self.是(k - 1, 'of', 'is') and self.字(k - 2) in 缺 and (k + 1 == len(self.記) or self.是(k + 1, 'wide', 'for'))) or (self.字(k - 1) in 缺 and self.是(k + 1, 'wide') and ('no' in 集)) or (self.是(k + 1, 'wide') and (k >= 2 and any((self.字(j) in 缺 for j in (k - 2, k - 3))))) or (self.是(k - 1, 'occupies', 'up') and self.字(k + 1) == 'of' and ('boundary' in 集)):
                     yield ('缺口', v)
             環 = [w for w in _詞['環物'] if w in 集]
-            if v[1] is not None and 維 == 1 and (len(環) == 1) and 集 & {'around', 'surrounds', 'surrounded'} and (not 集 & {'inside', 'long', 'half'}) and 認得('環', 環) and (self.是(k + 1, 'wide', 'thick') or self.字(k + 1) == 環[0]):
+            if v[1] is not None and 維 == 1 and (len(環) == 1) and (not 缺) and 集 & {'around', 'surrounds', 'surrounded'} and (not 集 & {'inside', 'long', 'half'}) and 認得('環', 環) and (self.是(k + 1, 'wide', 'thick') or self.字(k + 1) == 環[0]):
                 yield ('環', 環[0], v)
             if v[1] is not None and 維 == 1 and ('water' in 集) and 認得('水深') and (self.是(k + 1, 'deep') or (self.是(k + 1, 'high') and 集 & {'water'} and ('until' in 集)) or (self.是(k - 1, 'of') and self.是(k - 2, 'depth', 'height')) or (self.是(k - 1, 'to', 'is') and 'level' in 集)):
                 yield ('述', None, (('屬', '水深', v),))

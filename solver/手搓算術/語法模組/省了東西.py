@@ -49,6 +49,8 @@ def _比誰多(句: str, 前們: list) -> str:
         return 句
     多 = {'higher': 'more', 'farther': 'more', 'further': 'more', 'lower': 'less'}.get(m['比'], m['比'])
     他 = 他[0].lower() + 他[1:] if ' ' in 他 else 他
+    if re.match('an? ', 他) and 他.split()[1:] == m['誰'].split()[-1:]:
+        他 = f'the first {他.split()[1]}'
     return f"{頭}{接}{尾[:m.start('比')]}{多} than {他}."
 
 def _補一句(句: str, 前們: list) -> str:
@@ -185,12 +187,14 @@ def 照題(題: str) -> str:
 def 另一個什麼(題: str) -> str:
     import 接基本行
     import 螺旋語 as 語
-    *身, 問 = 題文正規.切句(題) or ['']
+    *身, 問 = 原 = 題文正規.切句(題) or ['']
     if 接基本行.中文題(題) or not 身 or (not re.search('(?i)\\bone [a-z]+', ' '.join(身))):
         return 題
-    出, 說過 = ([], [])
-    for 句 in 身:
+    出, 說過, 兩個的, 等第二 = ([], [], set(), '')
+    for k, 句 in enumerate(身):
         行 = 接基本行.基本行(句)
+        if 等第二 and (m := re.match(f'The other (?={等第二}\\b)', 句)):
+            句, 等第二 = ('The second ' + 句[m.end():], '')
         詞, 字們 = ({d['號']: d for d in 語.取欄(行, '詞')}, {d['號']: d for d in 語.取欄(行, '字')})
         一們 = [詞[n['跟']] for n in 語.取欄(行, '數') if n['值'] == '1' and n['原字'].lower() == 'one' and (n['怎麼跟'] == '幾個') and (n['跟'] in 詞) and (詞[n['跟']]['型別'] not in ('時間', '錢', '度量'))]
         補們 = [字們[r['誰']] for r in 語.取欄(行, '角') if r['角色'] in ('處', '到', '內', '主') and r['誰'] in 字們 and (字們[r['誰']]['原字'].lower() in ('another', 'other', 'second', 'third', 'fourth'))]
@@ -199,12 +203,17 @@ def 另一個什麼(題: str) -> str:
             for w in sorted(補們, key=lambda w: -int(w['位'])):
                 尾 = int(w['位']) + len(w['原字'])
                 句 = f"{句[:尾]} {物['原字']}{句[尾:]}"
-            if 補們 and len(一們) == 1 and (物['型別'] not in ('人', '一群人')) and (not re.search(f"(?i)\\b(?:one|other|another) {物['原字']}\\b", 問)):
+            分開說了 = 物['原形'] in 兩個的 and any((d['原形'] != 'be' for d in 語.取欄(行, '動'))) and any((re.search(f"(?i)\\bthe other {物['原字']}\\b", 後句) for 後句 in 身[k:k + 2]))
+            if 分開說了 and len(re.findall(f"(?i)\\bother {物['原字']}\\b", ' '.join(身))) == 1 and (not re.search(f"(?i)\\b(?:one|another) {物['原字']}\\b", 問)):
+                問 = re.sub(f"\\bthe other (?={物['原字']}\\b)", 'the second ', 問)
+            if (補們 or 分開說了) and len(一們) == 1 and (物['型別'] not in ('人', '一群人')) and (not re.search(f"(?i)\\b(?:one|other|another) {物['原字']}\\b", 問)):
                 序 = iter(['the first', 'the second', 'the third', 'the fourth', 'the fifth'])
-                句 = re.sub(f"\\b(?:one|another|the other|a (?:second|third|fourth)) (?={物['原字']}\\b)", lambda m: next(序, m[0][:-1]) + ' ', 句)
+                句 = re.sub(f"\\b(?:one|another|the other|a (?:second|third|fourth)) (?={物['原字']}\\b)", lambda m: next(序, m[0][:-1]) + ' ', 句 if 補們 else 句[:1].lower() + 句[1:] if 句.startswith('One ') else 句)
+                句, 等第二 = (句[:1].upper() + 句[1:], '' if 'second' in 句 else 物['原字'])
             說過.append((物['原形'], 1 + sum((len(re.findall(f"(?i)\\b(?:{x}) {物['原字']}\\b", 句)) for x in ('another', 'the other', '(?:a|the) (?:second|third|fourth)')))))
         elif 說過 and re.match(f'(?i)(?:the other|another|a (?:second|third)) {說過[-1][0]}\\b', 句):
             說過[-1] = (說過[-1][0], 說過[-1][1] + 1)
+        兩個的 |= {詞[n['跟']]['原形'] for n in 語.取欄(行, '數') if n['值'] == '2' and n['怎麼跟'] == '幾個' and (n['跟'] in 詞)}
         出.append(句)
     新問 = 問
     行 = 接基本行.基本行(問)
@@ -217,7 +226,7 @@ def 另一個什麼(題: str) -> str:
     if len(說過) == 1 and 說過[0][1] == 2 and (' than ' not in 新問) and (m := re.match(f'(How many (?:more|fewer) [a-z ]+ (?:are|were) (?P<介>in|on) the (?P<哪>first|second) (?P<物>[a-z]+))\\?$', 新問)) and ((詞形.單(m['物']) or m['物']) == 說過[0][0]):
         新問 = f"{m[1]} than {m['介']} the {('second' if m['哪'] == 'first' else 'first')} {m['物']}?"
     新 = ' '.join([*出, 新問])
-    return 新 if [*出, 新問] != [*身, 問] else 題
+    return 新 if [*出, 新問] != 原 else 題
 另一個什麼.說得出 = lambda 題, 句: '前面剛好說了那幾個' if 句.endswith('?') else ''
 
 def 得了幾分(題: str) -> str:

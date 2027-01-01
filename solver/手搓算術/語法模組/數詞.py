@@ -6,7 +6,7 @@ from fractions import Fraction as F
 冠 = {'a': 1, 'an': 1}
 合稱 = {'both': 2}
 分母值 = {'half': 2, 'third': 3, 'quarter': 4, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10}
-倍數詞 = {'twice': 2, 'double': 2, 'thrice': 3, 'triple': 3, 'quadruple': 4, 'half': F(1, 2)}
+倍數詞 = {'twice': 2, 'double': 2, 'thrice': 3, 'triple': 3, 'quadruple': 4, 'quintuple': 5, 'sextuple': 6, 'half': F(1, 2)}
 次數詞 = {'once': 1, 'twice': 2, 'thrice': 3}
 位名 = {'ones': 0, 'units': 0, 'unit': 0, 'one': 0, 'tens': 1, 'ten': 1, 'hundreds': 2, 'hundred': 2, 'thousands': 3, 'thousand': 3}
 單位型 = {'dozen': 12, 'pair': 2, 'couple': 2, 'score': 20}

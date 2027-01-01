@@ -662,16 +662,17 @@ def 一群裡各幾個(題: str) -> str:
             出.append(s)
             continue
         *修, 頭 = m['群'].lower().split()
-        項們 = []
+        項們, 又說 = ([], bool(修))
         for 幾, 樣 in 一項.findall(m['列']):
             字 = 樣.lower().split()
+            又說 = 又說 and 字[-1] in ('ones', 頭)
             if len(字) > 1 and 字[-1] in ('ones', 頭):
                 字 = 字[:-1]
             項們.append((幾, ' '.join(字)))
         樣們, 和 = ([w for _, w in 項們], sum((_值(n) for n, _ in 項們)))
         都形容 = all((' ' not in w and wn.synsets(w, 'a') and (not 換寫._是多數(w)) for w in 樣們))
         都是那種 = 和 == _值(m['總']) and (not m['含']) and all((換寫._是多數(w) and (集合.屬於(w, 頭)['值'] == 1 or ('人' in 文法部件.型別(頭) and 集合.屬於(w, 'person')['值'] == 1)) for w in 樣們))
-        if 和 > _值(m['總']) or not (都形容 or 都是那種) or (都形容 and any((_不會重疊([x, w]) for x in 修 for w in 樣們))):
+        if 又說 or 和 > _值(m['總']) or (not (都形容 or 都是那種)) or (都形容 and any((_不會重疊([x, w]) for x in 修 for w in 樣們))):
             出.append(s)
             continue
         過 = re.search('\\b(?:had|were|was|held|contained)\\b', m['前']) is not None
@@ -900,7 +901,7 @@ def 那麼多(句: str, 帳) -> list:
         同句 = [f for f in 事 if f[1].split('.')[0] == 事[-1][1].split('.')[0]] if 事 else []
         if len(同句) != 1 or len((數 := [x for x in 同句[0][3:] if str(x).isdigit()])) != 1:
             return []
-        東西 = [帳.提過[x].字 for x in 同句[0][3:] if x in 帳.提過 and 帳.提過[x].類 != '人' and any((o == x for _, o in _帳格(同句[0])))]
+        東西 = [帳.提過[x].字 for x in 同句[0][3:] if isinstance(x, str) and x in 帳.提過 and (帳.提過[x].類 != '人') and any((o == x for _, o in _帳格(同句[0])))]
         if len(東西) != 1:
             return []
         值, 物 = (int(數[0]), ' ' + 東西[0])
@@ -944,7 +945,7 @@ def 一共放後面(句: str) -> list:
     if not 逗 or len(頭.split()) > 2 or (not 後.endswith('.')) or (',' in 後) or (' and ' in 後) or (not re.search('\\d', 後)):
         return []
     行 = 讀(句)
-    字位 = {d['號']: int(d['位']) for d in 語.取欄(行, '字')}
+    字位 = {d['號']: int(d['位']) for d in 語.取欄(行, '字') if d['位']}
     共 = [r for r in 語.取欄(行, '角') if r['角色'] == '共']
     if len(共) != 1 or not 0 <= 字位.get(共[0]['誰'], -1) < len(頭):
         return []

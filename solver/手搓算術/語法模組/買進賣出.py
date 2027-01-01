@@ -21,7 +21,7 @@ def _幹(w: str) -> str:
 def _段們(句: str) -> list:
     句 = re.sub('(?i)^after (\\d+ of [^,]+), ', '\\1 and ', 句)
     句 = re.sub('(?i)^(?:after|having) ([a-z]+ing) (.+?), ', lambda m: f'{m[1]} {m[2]} and ', 句)
-    return [x for x in re.split('(?i),? (?:and|but|while|whereas|then)(?: then)? (?=(?:the |its |their |each |it |they |he |she )*(?:[a-z]+ ){0,3}?(?:sells?|sold|resells?|resold|brings?|costs?|charge[sd]?|is|are|was|were|buys?|bought|pa(?:ys?|id)|the rest|the others|throws|gives|loses|cost price|selling price|\\d+ (?:of )?(?:them )?(?:break|broke)))|(?<=\\d) (?=after paying\\b)|(?<=\\w) (?=after paying\\b)|, (?=and the cost|the cost|each costs)', 句) if x and x.strip(' .,')]
+    return [x for x in re.split('(?i),? (?:and|but|while|whereas|then)(?: then)? (?=(?:the |its |their |each |it |they |he |she )*(?:\\d+ )?(?:[a-z]+ ){0,3}?(?:sells?|sold|resells?|resold|brings?|costs?|charge[sd]?|is|are|was|were|buys?|bought|pa(?:ys?|id)|the rest|the others|throws|gives|loses|cost price|selling price|\\d+ (?:of )?(?:them )?(?:break|broke)))|(?<=\\d) (?=after paying\\b)|(?<=\\w) (?=after paying\\b)|, (?=and the cost|the cost|each costs)', 句) if x and x.strip(' .,')]
 
 def _哪格(段: str, 位: int, 尾: int) -> str:
     表 = 字表()
@@ -57,7 +57,9 @@ def 讀(句: str, 底=None) -> list:
         return _讀問(句)
     import 先算再問
     from 概念 import 塗掉幾成, 賣的那邊
+    是本錢 = re.search('(?i)\\bat (?:a|the) (?:total|combined) cost of\\b', 句)
     句 = 賣的那邊.一個的價(句)
+    句 = re.sub('\\bfor a total of\\b', 'costing a total of', 句) if 是本錢 else 句
     if __import__('概念.收費', fromlist=['每件好幾筆']).每件好幾筆(' '.join(先算再問.句們(句))):
         return 不懂('每一件好幾筆，歸 買單')
     找, (句, 成們) = (數在哪(句, 底), 塗掉幾成.塗(句, 底))
@@ -169,7 +171,7 @@ def _讀段(段: str, 成們: list, 都每: bool, 寫錢, 話, 寫數) -> str:
         格 = _哪格(段, m.start(), m.end())
         if not 格:
             return '一筆錢看不出是買的還是賣的'
-        if (單 := re.match('(?i),? ?(?:per|an?|for (?:each|every)|each|every) (?!sold\\b)([a-z]+)\\b', 段[m.end():])):
+        if (單 := re.match('(?i),? ?(?:per|an?|for (?:each|every)|each|every) (?!sold\\b|for\\b|of\\b|and\\b|on\\b|to\\b|at\\b)([a-z]+)\\b', 段[m.end():])):
             話('每單位', _單位名(單[1])) if _單位名(單[1]) else 話('每物', _幹(單[1]))
         elif (頭 := re.match('(?i)(?:each|every) ([a-z]+)\\b(?= (?:is |was )?(?:sells?|sold|costs?|goes|brings)\\b)', 段)):
             話('每物', _幹(頭[1]))

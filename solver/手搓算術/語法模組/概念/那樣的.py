@@ -80,6 +80,7 @@ def 第二個什麼(題: str) -> str:
     return ' '.join(句們) if ' '.join(句們) != ' '.join(題文正規.切句(題)) else 題
 
 def 照題(題: str) -> str:
+    import 尺寸句
     import 接基本行
     import 題文正規
     from 形狀的邊 import 是形狀
@@ -101,6 +102,8 @@ def 照題(題: str) -> str:
             if 說 is None or any((re.search(f'\\b(?:the|this|that) {名}\\b', 句們[k]) for k in range(在 + 1, i))):
                 continue
             if not (說['主'] or 說['後'] or 說['前']):
+                continue
+            if any((_用(w, '說形狀') for w in 說['前'].lower().split())) and any((d['原形'] in 尺寸句.說尺寸的字('屬') for d in 語.取欄(行[-1], '詞'))):
                 continue
             if any(((別 := _怎麼說的(行[k], 句們[k], 名, len(句們[k]), 樣)) and 別['主'] and (別['前'] != 說['前']) for k in range(在))):
                 if not _問的是它幾個(句們[-1], 名):

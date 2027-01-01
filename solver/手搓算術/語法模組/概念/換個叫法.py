@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import 詞形
+import 螺旋語 as 語
 from 基本 import 查
 
 def _拆名(字: str) -> tuple:
@@ -128,3 +129,10 @@ def 湊出(看, 人: str, 物: str, 格們: list) -> str:
     if 物 not in 看.提過:
         return ''
     return _幾樣合起來(看, 人, 物, 格們) or _其餘那種(看, 人, 物)
+
+def 兩個都參加沒說(問底: list, 前底們: list) -> str:
+    詞 = {d['號']: d for d in 語.取欄(問底, '詞')}
+    問人 = any((n['值'] == 'x' and 詞.get(n['跟'], {}).get('型別') in ('人', '一群人') and (詞[n['跟']]['原形'] not in 查.用處的字('就是那一隊的人')) for n in 語.取欄(問底, '數')))
+    團 = next((詞[n['跟']]['原形'] for n in 語.取欄(問底, '數') if n['值'] == 'both' and n['跟'] in 詞 and (詞[n['跟']]['原形'] in 查.用處的字('可以同時參加的'))), '')
+    說過重疊 = any(({d.get('原字', '').lower(), d.get('原形', '')} & 查.用處的字('說了有沒有重疊') for 底 in 前底們 for 欄 in ('數', '字', '詞', '動') for d in 語.取欄(底, 欄)))
+    return 團 if 問人 and (not 說過重疊) else ''

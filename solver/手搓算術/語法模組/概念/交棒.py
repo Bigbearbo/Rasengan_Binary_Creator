@@ -209,18 +209,25 @@ def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
     動們, 詞們 = (語.取欄(新行, '動'), {d['號']: d['原字'] for d in 語.取欄(新行, '詞')})
     主們 = [詞們.get(r['誰']) or next((x['原字'] for x in 語.取欄(新行, '字') if x['號'] == r['誰']), '') for r in 語.取欄(新行, '角') if r['角色'] == '主']
     交們 = 夾.怎麼讀(新句) if len(動們) == 1 and len(主們) == 1 else None
-    if not 交們 or any((語.種類(x) not in ('事實', '用') for 們 in 交們 for x in 們)):
+    if not 交們 or any((語.種類(x) not in ('事實', '用', '空') for 們 in 交們 for x in 們)) or len((空們 := [d for 們 in 交們 for d in 語.取欄(們, '空')])) > 1:
         return None
     動, 位 = (動們[0]['原字'], lambda p: 留[int(p)])
     出, 記過 = ([], False)
+    for d in 空們:
+        字, _, p = d['原字'].rpartition('@')
+        if d['缺'] == '數':
+            return None
+        出.append(語.行('空', d['代號'], d['缺'], f'{字}@{位(p)}' if p else '', '交棒'))
     依, 主文 = ([('依', 時['原字'], 時['位']), ('依', 每['原字'], 每['位'])], None)
     for n, 們 in enumerate(交們, 1):
         源們 = 看表._源們(們)
         for f in 看表.事實們(們):
             文 = 看表._文們(源們[f[1]])
             主文 = next(((位(p), w) for 格, p, w in 文 if 格 in ('主', '來', '去') and w.split()[-1] == 主們[0]), None)
+            if not 主文 and 空們 and (f[0] == '移轉') and (主詞 := next((d for d in 語.取欄(新行, '詞') if any((r['角色'] == '主' and r['誰'] == d['號'] for r in 語.取欄(新行, '角')))), None)):
+                主文 = (位(主詞['位']), 主詞['原字'])
             值 = next(((位(p), w) for 格, p, w in 文 if 格 == '值'), None)
-            if f[0] not in ('做量', '移轉') or any((isinstance(x, list) for x in f)) or (not 主文) or (not 值):
+            if f[0] not in ('做量', '移轉') or any((isinstance(x, list) for x in f)) or (not 主文) or (not 值) or (f[0] == '做量' and re.fullmatch('空\\d+', str(f[5]))):
                 return None
             物, 號, 誰 = (str(f[5]), f'{n}{f[1]}', 源們[f[1]][2])
             舊依 = [('依', w, str(位(p))) for 格, p, w in 文 if 格 in ('依', '物')]
@@ -237,7 +244,7 @@ def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
             回來 = f[0] == '做量' and 是哪種單位(物) == '長' and _有多長(時['原形']) and (每['原字'].lower() == 'per') and any(({'回來', '自己就是回來'} & {*字的用處((詞形.動詞原形(w) or w).lower())} for w in 句.rstrip('.').split()))
             出.append(_源(號, 誰, '走·回程' if 回來 else '做', [('主', 主文[1], str(主文[0])), ('值', 值[1], str(值[0])), *舊依, *依]))
             if f[0] == '移轉':
-                引 = lambda x: str(x) if x == '外' else f'"{x}"'
+                引 = lambda x: str(x) if x == '外' or re.fullmatch('空\\d+', str(x)) else f'"{x}"'
                 出.append(f'(做流 {號}5 {f[2]} "{主文[1]}" {動} "{物}" {引(f[3])} {引(f[4])})')
                 出.append(_源(f'{號}5', 誰, '流出' if f[3] == 主文[1] else '流進', [('主', 主文[1], str(主文[0])), *((格, w, str(位(p))) for 格, p, w in 文 if 格 in ('物', '來', '去')), 舊依[0]]))
     if not 出:

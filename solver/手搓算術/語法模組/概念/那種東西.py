@@ -29,26 +29,26 @@ def _東西們(句: str) -> list:
     return 出
 
 def _挑(前們: list, m) -> str:
+    from . import 語序放正
     樣, 裡, 帶 = (m['樣'], bool(m['前']) and m['數'] not in ('the', 'these', 'those', 'his', 'her', 'their'), bool(m['後']))
     們 = [x for x in 前們 if x[3] == 裡] if 裡 or 帶 else 前們
     if 帶 and (not 裡):
         們 = [x for x in 們 if x[4]]
-    幹 = lambda w: 詞形.幹(w) or w
+    幹 = 語序放正.一個
     同樣 = [x for x in 們 if 樣 in x[2]]
     有樣 = [x for x in 們 if x[2]]
     候 = 們 if not 樣 else 同樣 or ([有樣[-1]] if 有樣 and (裡 or 帶) else 有樣) or 們
     種 = {幹(x[1]) for x in 候}
-    多的 = [x for x in 們 if x[1] not in ('ones', 'others') and (詞形.單(x[1]) or x[1]) != x[1]]
+    多的 = [x for x in 們 if x[1] not in ('ones', 'others') and 幹(x[1]) != x[1]]
     if m['一'] == 'ones' and (len(種) > 1 or 種 & {'one', 'ones', 'other', 'others'}) and (len((剩 := {幹(x[1]) for x in 多的})) == 1):
         候, 種 = (多的, 剩)
     if len(種) != 1:
         return ''
-    單 = 詞形.單(候[-1][1]) or 候[-1][1]
+    單 = 幹(候[-1][1])
     if m['一'] == 'one':
         return 單
-    import 詞形通用
     多 = next((x[1] for x in 候 if x[1] != 單), '')
-    return 多 or 詞形通用.生(單, 'n', '複') or ''
+    return 多 or 語序放正.多個(單)
 
 def 換成名字(題: str) -> str:
     if not re.search('\\bones?\\b', 題) or not 題.isascii():
@@ -63,6 +63,8 @@ def 換成名字(題: str) -> str:
             名 = _挑([*前們, *[x for x in _東西們(句[:m.start('樣')] + 'things' + 句[m.end('一'):]) if x[0] < m.start('樣')]], m)
             if not 名:
                 break
+            if m['樣'] and (not _是樣子(m['樣'])):
+                名 = 名.rpartition('qq')[2]
             句 = f"{句[:m.start('一')]}{名}{句[m.end('一'):]}"
         出.append(句)
         前們 += _東西們(句)
@@ -70,7 +72,7 @@ def 換成名字(題: str) -> str:
 
 def _夾在中間(m) -> bool:
     import 數詞
-    return m['一'] == 'ones' and bool(m['數']) and (m['數'][0].isdigit() or m['數'] in 數詞.整數詞() or m['數'] == 'many') and (m['樣'] not in 數詞.整數詞())
+    return m['一'] == 'ones' and bool(m['數']) and (m['數'][0].isdigit() or m['數'] in 數詞.整數詞() or m['數'] in ('many', 'some', 'several', 'few')) and (m['樣'] not in 數詞.整數詞())
 
 def _是樣子(字: str) -> bool:
     import 數詞

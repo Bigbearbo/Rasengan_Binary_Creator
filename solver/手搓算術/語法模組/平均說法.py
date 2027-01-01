@@ -196,6 +196,8 @@ def _照題(題: str) -> str:
     if 值們 and (not 群) and (not 剩) and (len(值們) > 1):
         if 問的數 and 問的數 != [len(值們)] or (not 有幾 and re.search('(?i)\\b(?:per|each|every|daily|weekly|a day)\\b|evenly', 問)):
             return ''
+        if any((_走.search(x) for x in (問, *前們) if not _數們(x))):
+            return ''
         return f'The numbers are {_列(值們)}. What is the average of the numbers?'
     if len(群) == 2 and (not 值們) and (not 剩) and re.search('(?i)\\b(?:overall|all|combined|altogether)\\b', 問) and re.search('(?i)\\b(?:other|another)\\b', 題) and (問的數 in ([], [群[0][0] + 群[1][0]])):
         (甲, 甲均), (乙, 乙均) = 群

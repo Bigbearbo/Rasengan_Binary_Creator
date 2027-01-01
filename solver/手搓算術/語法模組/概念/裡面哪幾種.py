@@ -128,14 +128,14 @@ def _有的別的(句: str) -> list:
     甲, 接 = (字.index('are'), len(字) - 1 - 字[::-1].index('and'))
     後 = 字[接 + 1:]
     乙 = 後.index('are') if 'are' in 後 else 0
-    if not 甲 < 接 or 後[:1] != ['the'] or len(後) < 4 or (not _是數(後[2])) or (乙 not in (3, 4)) or (乙 == 4 and 後[3] not in 字[4:甲]) or any((_是數(w) for w in [*字[4:接], *後[3:]])):
+    if not 甲 < 接 or 後[:1] != ['the'] or len(後) < 4 or (後[1] not in 查.用處的字('其餘')) or (not _是數(後[2])) or (乙 not in (3, 4)) or (乙 == 4 and 後[3] not in 字[4:甲]) or any((_是數(w) for w in [*字[4:接], *後[3:]])):
         return []
     return [f'There are {_接(字[3:甲])}.', f"{後[2]} are {_接(後[乙 + 1:]).rstrip('.')}.", f'The rest are {_接(字[甲 + 1:接])}.']
 
 def 拆(句: str) -> list:
     if not 句.isascii() and '—' not in 句 and ('é' not in 句) or not 句.endswith('.') or 句.count('.') > 1:
         return []
-    if (換好 := (_有的別的(句) or _坐幾個(句) or _一樣一個(句))):
+    if (換好 := (_有的別的(句) or _全都是(句) or _坐幾個(句) or _一樣一個(句))):
         return 換好
     if not (有 := _有幾個(句)):
         return []
@@ -167,11 +167,22 @@ def 拆(句: str) -> list:
             n += m
         段 = 身[i + n:]
         前 = 頭 + (' ' + _接(身[:i]) if i else '') + '.'
-        if (種 := _幾種(段, 物)) and (共 or 'Each' in 種[-1] or '-' in 種[0] or ([段[0]] in _表()['只有這幾種'])):
+        if (種 := _幾種(段, 物)) and (共 or 'Each' in 種[-1] or '-' in 種[0] or (標 and [段[0]] in _表()['只有這幾種'])):
             return [前, *種, *([共] if 共 else [])]
         if 標 and (not 共) and (分 := _有的幾個(段)):
             return [前, *分]
     return []
+
+def _全都是(句: str) -> list:
+    字 = _切字(句)[:-1]
+    if 字.count('are') != 1 or len(字) < 7 or (not _是數(字[1])) or ([字[0]] not in (['All'], ['The'])):
+        return []
+    i = 字.index('are')
+    全 = 字[0] == 'All' or 字[i + 1] == 'all'
+    種 = 字[i + 1 + (字[i + 1] == 'all'):]
+    if not 全 or len(種) != 3 or 種[1] != 'and' or (not (_是多(種[0]) and _是多(種[2]))) or any((_是數(w) for w in 字[2:])):
+        return []
+    return [f'There are {_接(字[1:i])}.', f'They are {_接(種)}.']
 
 def _坐幾個(句: str) -> list:
     字 = _切字(句)[:-1]

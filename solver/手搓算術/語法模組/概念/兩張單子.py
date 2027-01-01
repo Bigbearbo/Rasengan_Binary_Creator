@@ -51,14 +51,16 @@ def 解(行們: list) -> tuple:
     物們 = sorted({k for 張, _ in 張們 for k in 張})
     if not 1 < len(物們) <= len(張們) or not set.intersection(*({*張} for 張, _ in 張們)):
         return ()
-    if 求['問'] == '價' and 求['物']:
-        中 = [k for k in 物們 if k[0] == 求['物']]
+    if 求['問'] == '價' and (問名 := (求['物'] or 求['論'])):
+        中 = [k for k in 物們 if k[0] == 問名]
         要的 = {中[0]: F(1)} if len(中) == 1 else {}
     else:
         要的 = {(d['物'], d['論']): F(d['幾個']) for d in 問 if d['幾個']} if 求['問'] == '共' else {}
     if not 要的 or not {*要的} <= {*物們}:
         return ()
     列們 = [[張.get(k, F(0)) for k in 物們] for 張, _ in 張們]
+    if 湊([[列[i] for 列 in 列們] for i in range(len(物們))], [共 for _, 共 in 張們]) is None:
+        raise ValueError('幾張單子對不起來')
     價 = {k: 湊(列們, [F(k == x) for x in 物們]) for k in 物們}
     各 = {k: sum((a * 共 for a, (_, 共) in zip(倍, 張們))) for k, 倍 in 價.items() if 倍 is not None}
     if any((v < 0 for v in 各.values())):
@@ -66,6 +68,4 @@ def 解(行們: list) -> tuple:
     倍們 = 湊(列們, [要的.get(k, F(0)) for k in 物們])
     if 倍們 is None:
         return ()
-    if len(各) == len(物們) and any((sum((n * 各[k] for k, n in 張.items())) != 共 for 張, 共 in 張們)):
-        raise ValueError('幾張單子兜不起來')
     return (sum((a * 共 for a, (_, 共) in zip(倍們, 張們))), ' + '.join((f'{a}×{共}' for a, (_, 共) in zip(倍們, 張們) if a)))

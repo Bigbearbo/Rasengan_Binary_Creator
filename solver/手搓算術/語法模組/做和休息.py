@@ -31,6 +31,9 @@ def _說停(w: str) -> bool:
     幹 = _原(w)
     return bool(re.fullmatch('|'.join(_字()['停']), 幹)) or _是停(幹, 'n') or _是停(幹, 'v') or (w.lower().startswith('half') and _是停(w.lower(), 'n'))
 
+def 說停(w: str) -> bool:
+    return _說停(w)
+
 def _停在(文: str) -> bool:
     文 = re.sub(f"(?i)\\b{'(?:' + '|'.join(_字()['弄吃的']) + ')'} (?:the |his |her |their |a )?[a-z]+", '', 文)
     return any((_說停(w) for w in re.findall('[a-z-]+', 文.lower()))) or bool(_有('停', 文))

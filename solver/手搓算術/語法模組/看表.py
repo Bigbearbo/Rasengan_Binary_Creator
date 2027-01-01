@@ -197,7 +197,7 @@ def _挑哪一段(字: str) -> bool:
 def _是一場(字: str) -> bool:
     from 詞網帳 import wn
     往上 = [{h.name() for p in s.hypernym_paths() for h in p} for s in wn.synsets(字, 'n')[:6]]
-    return bool(往上) and ('event.n.01' in 往上[0] or any((x & {'contest.n.01', 'game.n.01', 'part.n.09', 'locomotion.n.02'} for x in 往上)))
+    return bool(往上) and ('event.n.01' in 往上[0] or any((x & {'contest.n.01', 'game.n.01', 'part.n.09', 'locomotion.n.02', 'time_period.n.01', 'meeting.n.04'} for x in 往上)))
 
 def _日字(x) -> set:
     字 = x.字.lower().split()
@@ -218,7 +218,7 @@ class 看來源:
         return self.提過[號].字 if 號 in self.提過 else 號
 
     def 文們(self, f):
-        return _文們(self.源們[f[1]])
+        return _文們(self.源們.get(f[1], ()))
 
     def 角色(self, f) -> str:
         return self.源們[f[1]][4]

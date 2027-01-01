@@ -4,6 +4,7 @@ from fractions import Fraction
 from functools import lru_cache
 import 事實_容量
 import 事實_比較
+import 螺旋語 as 語
 from 基本 import 查
 from 事實種類 import 一種, 分不清, 平分剩的, 拿, 攤, 登記, 題目沒說, 性質
 from 讀者寫行 import 字表
@@ -214,6 +215,8 @@ class 量(一種):
     def _先後說清楚了嗎(self, f, 看):
         if 看.問 or 看.說的時候(f) or 看.角色(f) == '留著' or any((g[0] == '早於' and f[1] in g[3:] for g in 看.帳.事實)):
             return
+        if 看.角色(f) in ('也許滿', '當作滿的') and any((g[0] == '做量' and 'x' in map(str, g) and (看.原形(g[4]) == 'fill') for g in 看.帳.事實)):
+            return
         填, 單 = (看.帳.填, 看.叫(f[4]).lower().split(' of ')[0].rstrip('s'))
         主 = 看.換(f[3], 填)
         前 = [g for g in 看.出 if any((看.換(p, 填) == 主 and (o == f[4] or (單 != 看.叫(f[4]).lower().rstrip('s') and 看.叫(o).lower().rstrip('s') == 單)) for p, o in 看.帳格(g)))]
@@ -226,6 +229,7 @@ class 量(一種):
         from 概念 import 一堆裡的
         import 事實_份
         import 換成元
+        事們 = _同一句說了兩堆(事們)
         事們 = 事實_份.那一份另外用(事們, 要, 看)
         要 = 一堆裡的.問那一堆(事們, 要, 看)
         事們, 要 = 幾種加起來.整理(事們, 要, 看)
@@ -245,7 +249,40 @@ class 量(一種):
             return 看.加起來([(要[3], 另記(要[4], 看, d)) for d in 中])
         if (問天 := 看.哪天(要)) and (合 := [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '量' and str(g[5]) != 'x' and ((要[3], 要[4]) in 看.帳格(g)) and 看.只知道一共(問天, 看.哪天(g))]):
             return (None, 題目沒說(f"{合[0][5]} 是那幾天一共，{'、'.join(sorted(問天))} 幾個沒說"))
-        return 看.加起來(self.帳格(要[3:]))
+        return 看.加起來([*self.帳格(要[3:]), *((處, 要[4]) for 處 in _他的盒子裡也有(要, 看))])
+
+def _同一句說了兩堆(事們: list) -> list:
+    出, 堆 = ([], {})
+    for g in 事們:
+        鑰 = (g[1].split('.')[0], g[2], g[3], g[4]) if g[0] == '量' and len(g) == 6 and re.fullmatch('\\d+', str(g[5])) and re.fullmatch('S\\d+\\.\\d+', g[1]) else None
+        if 鑰 in 堆 and 鑰:
+            舊 = 堆[鑰]
+            出[舊] = [*出[舊][:5], str(int(出[舊][5]) + int(g[5]))]
+            continue
+        if 鑰:
+            堆[鑰] = len(出)
+        出.append(g)
+    return 出
+
+def _他的盒子裡也有(要, 看) -> list:
+    import 文法部件
+    import 是誰的
+    人, 物 = (要[3], 要[4])
+    if '合計' not in 看.問法 or 人 not in 看.提過 or 物 not in 看.提過 or 看.哪天(要):
+        return []
+    表 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+    算 = lambda o: o == 物 or (o in 看.提過 and 是誰的.算在裡面(o, 物, 看.提過))
+    有 = [g for g in 表 if g[0] == '量' and 算(g[4]) and (g[5] != 'x')]
+    是人 = 看.提過[人].類 == '人'
+    歸 = {d['代號'] for d in 語.取欄(看.帳.行們, '歸') if d['哪種'] == '誰的' and d['值'].lower() == (看.叫(人).lower() if 是人 else '代詞 its')}
+    if not 是人 and {g[3] for g in 有} - 歸 != {人}:
+        return []
+    收著 = lambda h: not 是人 or 看.提過[h].類 == '容器' or (看.提過[h].類 in ('物品', '家具') and (not {'地方', '地點', '建築', '組織', '人', '一群人', '動物'} & {*文法部件.型別(看.叫(h).split()[-1].lower())}))
+    if any((g[0] == '比較' and g[3] in 歸 and (g[4] == 人) and (g[5] == 物) and 收著(g[3]) for g in 表)):
+        raise 分不清(題目沒說(f'{看.叫(人)} 的盒子裡是又有幾個，還是比他多幾個'))
+    if len([g for g in 有 if g[3] == 人]) != 1 or any((g[0] not in ('量', '目標') and any(map(算, g[3:])) for g in 表 if all((isinstance(x, str) for x in g[3:])))):
+        return []
+    return list(dict.fromkeys((g[3] for g in 有 if g[3] in 歸 and g[3] in 看.提過 and 收著(g[3]))))
 
 def _就是那種堆(事們, 要, 看) -> list:
     if 要[0] != '量' or 要[4] not in 看.提過 or any((要[4] in map(str, g) for g in 事們)):

@@ -5,6 +5,7 @@ import re
 from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
+import 整列通過
 
 @lru_cache(None)
 def _字() -> dict:
@@ -278,6 +279,8 @@ def _問別的(問: str, 身: str) -> bool:
 
 def 先算(題: str, 問一題) -> str:
     if re.search('[\\u4e00-\\u9fff$%:]', 題) or not re.search('\\d|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\\b', 題):
+        return ''
+    if 整列通過.車長不是路(題):
         return ''
     try:
         return _先算(題, 問一題)

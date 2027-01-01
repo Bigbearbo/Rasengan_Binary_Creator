@@ -311,6 +311,8 @@ def 過那麼久(題: str) -> str:
     if len(變) == 1 and re.match('[A-Z][a-z]+ (?:has|had) ', 身):
         return 題
     if not 裝._單位(單):
+        if re.search('\\b(?:in|on|inside) (?:the|his|her|its|their) [a-z]+', 問):
+            return 題
         import 詞形
         import 單位換算
         單 = 單 if (詞形.幹(單) or 單) != 單 and (not (單位換算.單位(單) and 單 != 'dollars')) else 'points'

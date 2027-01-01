@@ -343,6 +343,12 @@ def 沒用到(題: str, r: dict, 再答, 新答=None) -> str:
                 return '兩塊一樣大，分不出比較大的是哪一塊'
             if re.match(f' (?:{圖形帳._單})\\b', 題[格[0][1]:]) and re.search('(?i)\\b(?:area|perimeter|volume|square [a-z]+|cubic [a-z]+)\\b[^?]*\\?\\s*$', 題) or 圖形帳.答(題)[0] == str(r.get('答')):
                 return ''
+            if (種們 := [(種, 內.split()) for 種, _, 內, 數 in 事 if v in 數]):
+                圍的 = {內.split()[-1] for 種, _, 內, _ in 事 if 種 == '圍'}
+                if all((種 == '尺寸' and 內[0] in 圍的 for 種, 內 in 種們)) and any((種 == '量' and 內.split()[-1] == 'x' for 種, _, 內, _ in 事)):
+                    return ''
+            if v == 6 and ' 幾面 ' in 表 and re.match(' (?:[a-z]+ )?(?:faces|sides)\\b', 題[格[0][1]:]):
+                return ''
             if v < 1 and __import__('一次拿幾成').整題沒少過(題):
                 return ''
             return f'題目說的 {格[0][2]} 讀到了，沒有用到'

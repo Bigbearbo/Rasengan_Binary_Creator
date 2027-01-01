@@ -482,7 +482,7 @@ def _比的交代(行, 筆, 動, 用們, 位們, 界) -> int:
         if not (max(界[0], 0) <= p < 界[1] and p not in {n.位 for n in 用們} and (起 - 20 <= p <= 到)):
             continue
         低 = w.lower()
-        if 低 in 的 or 低 in 倍再加減.句型字 or '那個數' in 查.字的用處(低) or (比.原級(w) in {**表['屬性多'], **表['屬性少']}) or (低 in 表['重說'] and p > 迄 - 1) or (p == 迄 + 1 and 低 in (行.動[動]['原'], 行.動[動]['字'].lower())):
+        if 低 in 的 or 低 in 倍再加減.句型字 or '那個數' in 查.字的用處(低) or (比.原級(w) in {**表['屬性多'], **表['屬性少']}) or (低 in 表['重說'] and (p > 迄 - 1 or any((p == n.位 + len(n.字) + 1 for n in 用們)))) or (p == 迄 + 1 and 低 in (行.動[動]['原'], 行.動[動]['字'].lower())):
             句型.add((p, w))
     句型 |= {(p, w) for w, p in 行.合字}
     for k, v in 行.動.items():

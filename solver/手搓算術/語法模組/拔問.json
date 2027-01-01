@@ -337,6 +337,18 @@
    "How many more {大} than {小} are there?"
   ],
   [
+   "^What (?:is|was) the (?:total )?number of (?P<物>[a-z]+(?: [a-z]+)?) (?:already|so far) (?P<動>[a-z]+)\\?$",
+   "How many {物} were already {動}?"
+  ],
+  [
+   "^How many (?P<單>[a-z]+) (?P<怎>long|tall|high|deep) (?P<是>is|was) the (?P<物>[a-z]+) (?:in all|in total|altogether)\\?$",
+   "How many {單} {怎} {是} the {物}?"
+  ],
+  [
+   "^How (?P<怎>long|tall|high|deep) (?P<是>is|was) the (?P<物>[a-z]+) (?:in all|in total|altogether)\\?$",
+   "How {怎} {是} the {物}?"
+  ],
+  [
    "^How many (?P<箱>[a-z]+) (?:can|could) (?P<做>hold|carry|fit|seat|store|contain|take) all (?P<後>[^?]+)\\?$",
    "How many {箱} are needed to {做} all {後}?"
   ],
@@ -387,6 +399,10 @@
   [
    "^(?:From (?:that moment|then|now), )?[Hh]ow many (?P<單位>seconds|minutes|hours|days) (?:(?:is it |will it be |does it take |will it take )?(?:until|before)) they (?:meet|catch up)(?: (?:each other|up))?\\?$",
    "How many {單位} does it take for them to meet?"
+  ],
+  [
+   "^(?P<頭>[Hh]ow many (?:seconds|minutes|hours|days)) (?:(?:will |do |does it |will it )?(?:pass|take|be) )?(?:before|until) (?P<桶>it|the [a-z ]+?) (?:is|gets|becomes|will be) (?:completely )?full\\?$",
+   "{頭} does it take to fill {桶}?"
   ],
   [
    "^When (?:do|will) they (?:meet|catch up),? in (?P<單位>seconds|minutes|hours|days)(?: after (?:departure|starting|leaving|they start|they leave))?\\?$",

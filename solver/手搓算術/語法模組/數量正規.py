@@ -89,6 +89,17 @@ def 修格式(q: str) -> str:
         q = re.sub('(?:^|(?<=[.?!] ))[a-z]|\\bi\\b', lambda m: m[0].upper(), q.lower())
     return q
 
+def 只說了哪一年(q: str) -> str:
+    import 題文正規
+    句們 = 題文正規.切句(q)
+    那年 = '(?i)(?<![a-z])in ((?:1[5-9]|20)\\d\\d)(?=[.?!,]|$)'
+    年們 = [re.findall(那年, s) for s in 句們]
+    全 = [int(y) for x in 年們 for y in x]
+    if not 全 or 全 != sorted(全) or 年們[-1] or any((len(x) > 1 for x in 年們)) or re.search('(?i)\\b(?:years?|old|age|born|when)\\b', q):
+        return q
+    新 = [re.sub(那年 + '(?:(?<=\\d), ?)?', '', s).strip() for s in 句們]
+    return ' '.join(((s[:1].upper() + s[1:]).replace(' .', '.') for s in 新))
+
 def 另一種寫法(q: str) -> list:
     import 英文拆接
     import 數詞
@@ -97,7 +108,7 @@ def 另一種寫法(q: str) -> list:
     數 = f"(?P<數>{'|'.join(sorted(字, key=len, reverse=True))}) (?=(?!and |or |to )[a-z])"
     放正 = re.sub(f'(?P<前>^|[.?!] ){數}', 名, q)
     放正 = re.sub(f'(?i)(?P<前>\\b(?:the|these|those|all|other|its|their) ){數}', 名, 放正)
-    return [x for x in dict.fromkeys((放正, 英文拆接.大數字(q, 起=2))) if x != q]
+    return [x for x in dict.fromkeys((放正, 英文拆接.大數字(q, 起=2), 只說了哪一年(q))) if x != q]
 
 def 點幾(q: str) -> str:
     q = 幾分之幾(修格式(q))

@@ -145,6 +145,10 @@ def 兩個地方(題: str) -> str:
     說 = [s for s in 身 if re.match(f'(?:(?:One|The other|The first|The second|A|Another|The [a-z]+) {處}|{處.capitalize()} (?:[A-Z]|\\d+))\\b', s)]
     if len(說) != 2 or any((re.search(f'\\b{處}', s, re.I) for s in 身 if s not in 說)):
         return 題
+    from . import 換個叫法
+    import 接基本行
+    if 換個叫法.兩個都參加沒說(接基本行.基本行(問), [接基本行.基本行(s) for s in 身]):
+        return 題
     身 = [re.sub(f'^One {處}\\b', f'A {處}', re.sub(f'^The other {處}\\b', f'Another {處}', s)) for s in 身]
     return ' '.join([*身, f"{m['頭']}are there in all?"])
 

@@ -10,6 +10,11 @@ def 尾巴(寫, 動號: str) -> None:
     for m in 語.取欄(寫.料.行, '修'):
         if m['號'] == 動號 and m['修'].lower() in 字們('只說做完的小字') and (int(m['位']) > int(v['位'])):
             寫.筆.用到('動作', int(m['位']), int(m['位']) + len(m['修']))
+    for x in 寫.料.誰(動號, '從'):
+        幾個 = 寫.料.跟的數(x) if x in 寫.料.詞 else None
+        if x in 寫.料.詞 and 寫.料.詞[x]['單複'] == '單' and (寫.料.詞[x]['型別'] != '時間') and (幾個 is None or 幾個['原字'].lower() in ('a', 'an')) and any((d['怎麼'] == '新的' for d in 語.取欄(寫.料.行, '提到') if d['號'] == x)):
+            寫.筆.用到('從哪做的', *寫.料.起迄(x))
+            寫.用字(('from',), '從哪做的')
 
 def 裝滿哪個(料, 算數的) -> tuple:
     們 = [v for v in 料.動.values() if v['原形'] in 用處的字('把容器裝滿') and v['情形'] in 算數的]

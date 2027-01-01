@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 import 詞形
+import 題文正規
 _數 = '\\d[\\d,]*'
 _冠名 = '(?:The |the |An? |a |an |One |one )'
 _幾分 = '(?:half|a third|one third|a quarter|one quarter|two thirds|three quarters|\\d+)'
@@ -37,6 +38,9 @@ def _第幾個(句們: list) -> list:
         if len(名們) == 1:
             問 = 問.replace(m[0], f'the {m[1]} {名們.pop()}')
     前 = 句們[:-1]
+    for i, s in enumerate(前[1:], 1):
+        if (m := re.match('(The (?:second|third|fourth|last|other)) one (?=[a-z]+ )', s)) and (甲 := re.match('(?:The first|One) ([a-z]+) [a-z]+ ', 前[0])):
+            前 = [*前[:i], f'{m[1]} {甲[1]} {s[m.end():]}', *前[i + 1:]]
     if (m := re.search('\\bthe (?:second|first) ([a-z]+)\\b', 問)):
         起 = [i for i, s in enumerate(前) if re.match(f'(?:An?|One) {m[1]} [a-z]+ ', s)]
         後 = [i for i, s in enumerate(前) if re.match(f'(?:Another|The other)(?: {m[1]})? [a-z]+ ', s)]
@@ -74,7 +78,8 @@ def _每一個(句們: list) -> list:
     出 = []
     for i, s in enumerate(句們):
         if i and (m := re.match('Each of (?:them|these|those) (?=[a-z]+ )', s)) and (名 := _只有一種(出)) and (not re.search('[A-Z][a-z]+ and [A-Z][a-z]+ ', 出[-1])):
-            s = f'Each {詞形.單(名) or 名} {s[m.end():]}'
+            from . import 語序放正
+            s = f'Each {語序放正.一個(名)} {s[m.end():]}'
         elif i and m and _都是人(出[-1]) and (len((們 := _說過幾個(出[-1:]))) > 1) and all((n.isdigit() for n, _ in 們)):
             s = f'Each of the {sum((int(n) for n, _ in 們))} people {s[m.end():]}'
         出.append(s)
@@ -87,12 +92,12 @@ def _怎樣(句們: list) -> list:
     return [*句們[:-1], f'{句們[-1][:-1]} {們[0]}?'] if len(們) == 1 else 句們
 
 def _一起(句們: list) -> list:
-    出 = [re.sub(f'\\b({_幾倍}) that (?:number|amount|many)(?=[.,?]|$)', lambda m: f"{('twice' if m[1] == 'double' else m[1])} as many", s) for s in 句們]
+    出 = [re.sub(f'(?<!than )\\b({_幾倍}) that (?:number|amount|many)(?=[.,?]|$)', lambda m: f"{('twice' if m[1] == 'double' else m[1])} as many", s) for s in 句們]
     for i, s in enumerate(出[1:-1], 1):
         if (m := re.fullmatch(f'((?:Another|The (?:other|second)|One) [a-z]+ [a-z]+ (?:{_幾倍}|just|exactly)? ?as many)\\.', s)) and (名 := _只有一種(出[:i])):
             出[i] = f'{m[1]} {名}.'
-    問 = re.sub('\\b(do|did) (?:the pair|the two|the two of them|the pair of them) ([a-z]+)\\?$', '\\1 they \\2 in all?', 出[-1])
-    問 = re.sub('\\b((?:do|did) they [a-z]+) between (?:them|the two of them|the pair of them)\\?$', '\\1 in all?', 問)
+    問 = re.sub('\\b(do|did) (?:the pair|the (?:two|2)|the (?:two|2) of them|the pair of them) ([a-z]+)\\?$', '\\1 they \\2 in all?', 出[-1])
+    問 = re.sub('\\b((?:do|did) they [a-z]+) between (?:them|the (?:two|2) of them|the pair of them)\\?$', '\\1 in all?', 問)
     問 = re.sub('\\b((?:do|did) [A-Z][a-z]+ and (?:his|her|the|their) [a-z]+ [a-z]+)\\?$', '\\1 in all?', 問)
     return [*出[:-1], 問]
 
@@ -116,11 +121,66 @@ def _其他的都做(句們: list) -> list:
         原 = m and ('have' if m[4] in ('has', 'have') else 詞形.動詞原形(m[4]))
         出 += [f'{x} does not {原} {m[5]}.' for x in m.group(1, 2, 3) if x] + [f'{m[6]} other {m[7]} {原} {m[5]}.'] if 原 else [s]
     return 出
-_要看的字 = re.compile("\\b(?:one|others?|of them|of these|of those|that number|that amount|that many|the pair|the two|[Aa]nother|[Aa]ll (?:of )?the)\\b|'s \\d+ (?:is|are|was|were|and|[a-z]+s (?:are|were))|\\bare not\\?|\\bwere not\\?|\\band (?:his|her|the|their) [a-z]+ [a-z]+\\?")
+
+def _順口的(句們: list) -> list:
+    出 = []
+    for i, s in enumerate(句們):
+        s = re.sub('\\bthe rest of them\\b(?= to\\b|[.,])', 'the rest', s)
+        if (m := re.search(f'\\b({_數}) of (?:his|hers|theirs)(?=[.,]| to\\b)', s)) and (名 := _只有一種(出)):
+            s = f'{s[:m.start()]}{m[1]} {名}{s[m.end():]}'
+        if (m := re.fullmatch(f'((?:He|She|They|[A-Z][a-z]+) [a-z]+ some)(?: of them)?(?: [a-z]+)? and (?:kept|saved) the other ({_數})(?: [a-z]+)?\\.', s)) and (名 := _只有一種(出)):
+            誰 = m[1].split()[0]
+            s = f"{m[1]} {名}. {誰} {('have' if 誰 == 'They' else 'has')} {m[2]} {名} left."
+        出.append(s)
+    問 = 出[-1]
+    問 = re.sub('^Together, how many (.+)\\?$', 'How many \\1 in all?', 問)
+    問 = re.sub('\\b(do|did) (?:these|those|both|the (?:two|2)|these (?:two|2)) (?:boys|girls|kids|children|friends|people|brothers|sisters|men|women) ([a-z]+)(?: in all)?\\?$', '\\1 they \\2 in all?', 問)
+    問 = re.sub('^(How many [a-z]+ are) (?:on|in|at) both(?: of them)?\\?$', '\\1 there in all?', 問)
+    問 = re.sub('\\b((?:does|did|do) [A-Za-z]+ (?:put|place|pack|plant|stack|store)) (?:in|on|into) them\\?$', '\\1 in all?', 問)
+    return [*出[:-1], 問]
+
+def _那兩個(句們: list) -> list:
+    from . import 語序放正
+    出 = []
+    for s in 句們:
+        前 = 出[-1] if 出 else ''
+        if re.search('\\bthe (?:former|latter)\\b', s):
+            兩 = _說過幾個([前]) if 前 else []
+            if len(兩) == 2 and 兩[0][1] != 兩[1][1]:
+                s = re.sub('\\bthe (former|latter)\\b', lambda m: f"the {兩[m[1] == 'latter'][1]}", s)
+        甲 = re.fullmatch(f'(?:The )?({_數}|[Tt]wo|[Bb]oth) ([a-z]+) ([a-z]+) the same (?:number|amount) of ([a-z]+)\\.', 前)
+        乙 = re.fullmatch(f'(?:One|1) of them ([a-z]+) ({_數})(?: ([a-z]+))?\\.', s)
+        if 甲 and 乙 and (甲[1] not in ('Both', 'both')):
+            出[-1] = f'There are {甲[1].lower()} {甲[2]}.'
+            s = f'Each {語序放正.一個(甲[2])} {乙[1]} {乙[2]} {甲[4]}.'
+        出.append(s)
+    if (m := re.search('\\bdoes the other(?: one| ([a-z]+))? ([a-z]+)\\?$', 出[-1])) and (們 := [x for s in 出[:-1] if (x := re.match('Each ([a-z]+) ([a-z]+) (\\S+) ([a-z]+)\\.', s))]) and (len(們) == 1) and any((re.match(f'There are \\S+ {語序放正.多個(們[0][1])}\\.', s) for s in 出)):
+        出[-1] = f'How many {們[0][4]} does one {們[0][1]} {m[2]}?'
+    return 出
+
+def _在每一個(句們: list) -> list:
+    from . import 語序放正
+    出 = []
+    for i, s in enumerate(句們):
+        if (m := re.search('\\b(at|in|on|into|onto|under|inside) each of (?:them|these|those)\\b(?!(?: \\d+)? [a-z]+s\\b)', s)) and (名 := _只有一種(出)):
+            s = f'{s[:m.start()]}{m[1]} each {語序放正.一個(名)}{s[m.end():]}'
+        if i == 0 and (m := re.fullmatch(f'(One|{_數}) of the ({_數}) ([a-z]+) (is|are|was|were) ([a-z]+)\\.', s)):
+            s = f"There {('were' if m[4] in ('was', 'were') else 'are')} {m[2]} {m[3]}. {('1' if m[1] == 'One' else m[1])} of them {m[4]} {m[5]}."
+        出.append(s)
+    if (m := re.fullmatch('(How many (?:more|fewer) [a-z]+ (?:does|did) )the (first|second) ([a-z]+)( [a-z]+)\\?', 出[-1])) and all((any((re.match(f'The {第} {m[3]}\\b', s) for s in 出[:-1])) for 第 in ('first', 'second'))):
+        出[-1] = f"{m[1]}the {m[2]} {m[3]}{m[4]} than the {('second' if m[2] == 'first' else 'first')} {m[3]}?"
+    return 出
+
+def _跟他的(句們: list) -> list:
+    m = re.fullmatch(f'(An? |The )?([A-Za-z]+) and (his|her|its|their) ([a-z]+) ([a-z]+) ({_數}) ([a-z]+(?: of [a-z]+)?)(?: in all| together| altogether)?\\.', 句們[0])
+    if not m or len(句們) != 3 or (not (乙 := re.fullmatch(f'((?:The )?{m[2]}) ([a-z]+) ({_數}) of them\\.', 句們[1]))) or (not re.search(f'\\b(?:{m[3]}|the) {m[4]} [a-z]+\\?$', 句們[2])):
+        return 句們
+    return [f'There are {m[6]} {m[7]}.', f"{m[1] or ''}{m[2]} {乙[2]} {乙[3]} of them.", f'{m[3].capitalize()} {m[4]} {m[5]} the rest.', 句們[2]]
+_要看的字 = re.compile("\\b(?:one|others?|the former|the latter|the same (?:number|amount)|and (?:his|her|its|their) [a-z]+ [a-z]+ \\d+|of (?:his|hers|theirs)|do these|both|in them|on them|each of|[Oo]ne of|the first|Together|of them|of these|of those|that number|that amount|that many|the pair|the (?:two|2)|[Aa]nother|[Aa]ll (?:of )?the)\\b|'s \\d+ (?:is|are|was|were|and|[a-z]+s (?:are|were))|\\bare not\\?|\\bwere not\\?|\\band (?:his|her|the|their) [a-z]+ [a-z]+\\?")
 
 def 補回來(句們: list) -> list:
     if len(句們) < 2 or not _要看的字.search(' '.join(句們)):
         return 句們
-    for 步 in (_第幾個, _誰的幾個, _其中幾個, _每一個, _怎樣, _一起, _全部和一份, _其他的都做):
-        句們 = 步(句們)
+    for 步 in (_跟他的, _第幾個, _那兩個, _順口的, _在每一個, _誰的幾個, _其中幾個, _每一個, _怎樣, _一起, _全部和一份, _其他的都做):
+        句們 = [y for x in 步(句們) for y in 題文正規.切句(x)]
     return 句們

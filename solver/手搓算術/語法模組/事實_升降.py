@@ -534,7 +534,7 @@ class _升降類(一種):
             return q
         if 問[0] != '量':
             return None
-        if ' of ' in 看.叫(問[4]) and any((f[0] == '升降' or _剪接(f, 看) for f in 看.事們)):
+        if ' of ' in (看.叫(問[4]) or '') and any((f[0] == '升降' or _剪接(f, 看) for f in 看.事們)):
             單, _, 物 = 看.叫(問[4]).lower().partition(' of ')
             們 = [g for g in _都(看) if g[0] == '尺寸' and _正名(g[5]) == _正名(單) != '' and (_單(看.叫(g[3]).split(' of ')[-1]) == _單(物) or _單(看.叫(g[3])).endswith(' ' + _單(物)))]
             if len({g[3] for g in 們}) == 1 and '剩下' in 看.問法:

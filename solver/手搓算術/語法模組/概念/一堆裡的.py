@@ -156,7 +156,8 @@ def 裝在誰那裡(物: str, 看) -> str:
     if 物 not in 看.提過 or 看.提過[物].類 == '錢':
         return ''
     事 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if 'x' not in map(str, g)]
-    底 = {g[4] for g in 事 if g[0] == '率' and g[5] == 物 and (g[4] in 看.提過) and (看.提過[g[4]].類 not in ('時間', '錢'))}
+    同樣 = lambda o: o == 物 or (o in 看.提過 and __import__('是誰的').小類(看.提過[o].字, 看.提過[物].字))
+    底 = {g[4] for g in 事 if g[0] == '率' and 同樣(g[5]) and (g[4] in 看.提過) and (看.提過[g[4]].類 not in ('時間', '錢'))}
     主 = {g[3] for g in 事 if g[0] == '量' and g[4] in 底} | {g[4] for g in 事 if g[0] == '移轉' and g[5] in 底}
     主 -= {'外'}
     return 主.pop() if len(底) == 1 and len(主) == 1 and (next(iter(主)) in 看.提過) else ''

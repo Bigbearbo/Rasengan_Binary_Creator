@@ -314,6 +314,8 @@ class _有尺寸(一種):
     def 補(self, 空, f, 看):
         if 空['缺'] != '東西':
             return None
+        if f[0] == '圍' and f[3] == 空['代號']:
+            return ('外', '拿去圍的是哪一條，問剩多少的時候才看')
         句 = f[1].split('.')[0]
         if f[0] == '尺寸' and f[4] == '剩面積' and (not 空['原字']):
             整 = {h[3] for h in (看.換(g, 看.帳.填) for g in 看.帳.事實) if h[0] == '佔' and h[5] == '整塊'}
@@ -368,6 +370,8 @@ class _有尺寸(一種):
             if isinstance(要, F):
                 return (str(要), '')
         要 = _塗的料(要, 事們, 看) or _架子多長(要, 事們, 看) or 要
+        if (車長 := __import__('整列通過').車多長(要, 事們, 看)) is not None:
+            return (str(車長), '')
         if (變 := next((f for f in 事們 if f[0] == '做率' and (f[3] == 要[3] or str(f[3]).startswith('不明')) and (f[5].rstrip('s') == str(要[5]).rstrip('s'))), None)):
             return (None, f'尺寸：一直在變（{變[4]}），還不會算')
         事們 = [f for f in 事們 if not (f[0] == '尺寸' and str(f[4]).startswith('形'))]
@@ -383,12 +387,10 @@ class _有尺寸(一種):
         門 = [f for f in 事們 if f[0] == '尺寸' and f[4] == '缺口']
         又說 = [f for i, f in enumerate(門) if any((g[3] == f[3] and str(g[6]) == str(f[6]) and (_單位(g[5])[1] == _單位(f[5])[1]) and (g[1].split('.')[0] != f[1].split('.')[0]) for g in 門[:i]))]
         事們 = [f for f in 事們 if not any((f is g for g in 又說))]
-        if any((f[0] == '尺寸' and f[4] == '一條邊' for f in 事們)):
-            形 = {看.換(f, 看.帳.填)[3]: f[4] for f in 看.帳.事實 if f[0] == '尺寸' and f[4].startswith('形')}
-            正 = lambda 號: 形.get(號, '') in ('形正方', '形正方體') or (號 in 看.提過 and any((w in 法.說尺寸的字('哪幾邊的說法')['每邊一樣'] or 法.圖形是哪種(w) in ('正方', '正方體') for w in _全名(看, 號).split())))
-            if (不知 := next((f for f in 事們 if f[0] == '尺寸' and f[4] == '一條邊' and (not 正(f[3]))), None)):
-                return (None, f'尺寸：{不知[3]} 有一邊是 {不知[6]}，沒說它四邊一樣長')
-            事們 = [[*f[:4], '邊', *f[5:]] if f[0] == '尺寸' and f[4] == '一條邊' else f for f in 事們]
+        try:
+            事們 = _每邊都這樣(事們, 看)
+        except 不接 as e:
+            return (None, f'尺寸：{e}')
         try:
             得, 事們, 要 = 相似形.換(事們, 要, 看)
         except 分不清 as e:
@@ -1019,8 +1021,23 @@ def _圍掉的(要, 事們, 看) -> list:
         return []
     return [f for f in 事們 if f[0] == '圍' or (f[0] == '尺寸' and f[4] in ('沿稜', '圈數'))]
 
+def _每邊都這樣(事們, 看) -> list:
+    if not any((f[0] == '尺寸' and f[4] == '一條邊' for f in 事們)):
+        return 事們
+    形 = {看.換(f, 看.帳.填)[3]: f[4] for f in 看.帳.事實 if f[0] == '尺寸' and f[4].startswith('形')}
+    正 = lambda 號: 形.get(號, '') in ('形正方', '形正方體') or (號 in 看.提過 and any((w in 法.說尺寸的字('哪幾邊的說法')['每邊一樣'] or 法.圖形是哪種(w) in ('正方', '正方體') for w in [*_全名(看, 號).split(), *看.叫(號).lower().split()])))
+    if (不知 := next((f for f in 事們 if f[0] == '尺寸' and f[4] == '一條邊' and (not 正(f[3]))), None)):
+        raise 不接(f'{不知[3]} 有一邊是 {不知[6]}，沒說它四邊一樣長')
+    多邊 = lambda 號: 號 in 看.提過 and _頭(看, 號) in 法.說尺寸的字('多邊') and (法.圖形是哪種(_頭(看, 號)) != '正方')
+    return [[*f[:4], '每一邊' if 多邊(f[3]) else '邊', *f[5:]] if f[0] == '尺寸' and f[4] == '一條邊' else f for f in 事們]
+
 def _圍剩(要, 圍掉, 事們, 看):
+    事們 = _每邊都這樣(事們, 看)
     有 = [f for f in 事們 if f[0] not in _自己 and 要[4] in f[3:] and (f is not 要)]
+    名 = 看.叫(要[4]).lower().split()
+    if not 有:
+        條 = [f for f in 事們 if f[0] == '尺寸' and f[4] == '長' and (f[3] in 看.提過) and (_頭(看, f[3], f) == 名[-1]) and (_單位(f[5])[1] == _單位(名[0])[1])]
+        事們, 有 = ([f for f in 事們 if not any((f is g for g in 條))], [['量', *f[1:3], '', 要[4], f[6]] for f in 條])
     if len(有) != 1 or 有[0][0] != '量' or (not re.fullmatch('\\d+(?:[./]\\d+)?', str(有[0][5]))):
         raise 不接(f'{看.叫(要[4])} 本來有多少說不準')
     誰們 = {f[4] if f[0] == '圍' else f[3] for f in 圍掉 if f[0] == '圍' or f[4] == '沿稜' or (not any((g[0] == '圍' for g in 圍掉)))}
@@ -1313,9 +1330,13 @@ def _好幾條(要, 事們, 看):
         return None
     if '合計' not in 看.帳.問法 or 要[4] != '長':
         return (None, 題目沒說('尺寸：有好幾個，問的是哪一個沒說'))
-    if any((f[0] == '尺寸比' for f in 事們)) and all((f[0] in ('尺寸', '尺寸比', '做') and (f[0] == '做' or f[4] == '長') for f in 事們)) and (要[5] != '沒寫'):
-        return (str(sum((F(_算(_當作問(h, '長', 要[5], 事們, 看), 事們, 看)) for h in 們))), '')
-    if len(長們) != len(們) or len([f for f in 事們 if f[0] == '尺寸' and f[3] in 們]) != len(們) or any((f[0] not in ('尺寸', '做') for f in 事們)) or (len({法._單數(str(f[5]).lower()) for f in [*長們.values(), 要]} - {'沒寫'}) != 1):
+    單位們 = {str(f[5]) for f in 長們.values()} | {str(f[9]) for f in 事們 if f[0] == '尺寸比' and len(f) > 9 and (str(f[8]) not in ('0', ''))}
+    單 = 要[5] if 要[5] != '沒寫' else 單位們.pop() if len(單位們) == 1 else ''
+    就是這幾條 = lambda f: any((同名.底名(看.叫(h) if h in 看.提過 else str(h).lower()).split()[-1] == 底.split()[-1] and str(n) == str(len(們)) for h, n in {'量': [f[4:6]], '移轉': [f[5:7]], '做量': [f[5:7]]}.get(f[0], [])))
+    餘 = [f for f in 事們 if f[0] != '做' and (not 就是這幾條(f))]
+    if 單 and any((f[0] == '尺寸比' for f in 餘)) and all((f[0] in ('尺寸', '尺寸比') and f[4] == '長' for f in 餘)):
+        return (str(sum((F(_算(_當作問(h, '長', 單, 餘, 看), 餘, 看)) for h in 們))), '')
+    if len(長們) != len(們) or len([f for f in 事們 if f[0] == '尺寸' and f[3] in 們]) != len(們) or any((f[0] != '尺寸' for f in 餘)) or (len({法._單數(str(f[5]).lower()) for f in [*長們.values(), 要]} - {'沒寫'}) != 1):
         return (None, '尺寸：不是每一條都說了多長，或單位不一樣，合起來多長還不會算')
     return (str(sum((F(str(f[6])) for f in 長們.values()))), '')
 

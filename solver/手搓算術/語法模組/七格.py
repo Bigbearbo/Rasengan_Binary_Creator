@@ -181,6 +181,9 @@ def 沒說過(題: str) -> str:
             return ''
         if 一列數第幾個.說得出那格(題):
             return ''
+        身低 = ' '.join(身).lower()
+        if all((x.startswith('second ') and re.search(f'\\bfirst {re.escape(x[7:])}\\b', 身低) and re.search(f'\\b(?:next|following) {re.escape(x[7:])}\\b', 身低) for x in q['何時'])):
+            return ''
         return f"何時：問的是 {'、'.join(sorted(q['何時']))}，題目說的都是別的時候"
     from 常識 import 結果
     if q['情形'] == '發生' and q['受'] and (not (not q['誰'] and q['動'] in 要的字())) and (q['類'] in (*_換手, *_各做各的)) and (not {r['角色'] for r in 語.取欄(_讀(問), '角')} & {'剩', '帶'}) and all((_幾件(s, q['什麼']) for s in 身)) and 事們 and all((g['類'] in (*_換手, *_各做各的) and g['動'] and g['受'] and (比動作(q, g) is not True) for g in 事們)) and any((比動作(q, g) is False for g in 事們)) and (not _對面有說(q, 身)) and (not _提過動作(身, q['動'])) and (not 結果.在說(題)):

@@ -122,7 +122,7 @@ def _變成(物: str, 原: str) -> str:
     if (態 := 載入.表('常識/兩半.json')['變成'].get(原)):
         if 態 == 'broken' and (not 會壞(物, 原)):
             return ''
-        return 態 if 態 in ('dead', 'broken') or 說好壞(態) else ''
+        return 態 if 態 in ('dead', 'broken') or 說好壞(態) else 'broken' if 會壞(物, 原) else ''
     return 'broken' if 會壞(物, 原) else ''
 
 def 換(描述們: list, 問: str) -> tuple:
@@ -159,7 +159,7 @@ def 換(描述們: list, 問: str) -> tuple:
         if 問的['所問態'] not in 另一半(態):
             return 原來
     新 = list(描述們)
-    排 = _幾排.match(描述們[前])
+    排 = _幾排.match(re.sub('^([\\w-]+) ([a-z]+) each (?:contain|hold|have|had|held|contained) ([\\w-]+) ([a-z]+)\\.$', lambda x: f'There are {x[1].lower()} {x[2]} of {x[3]} {x[4]}.', 描述們[前]))
     if not 排 or 同(排['物']) != 物 or 同(排['盒']) != 同(m['盒']):
         return 原來
     if 排['每盒'] and 同(排['每盒']) != 同(排['盒']):

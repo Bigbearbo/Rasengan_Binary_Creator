@@ -104,6 +104,8 @@ def _換(題: str) -> str:
     from 常識 import 兩半
     if 兩半.問的是弄成的(' '.join(身), 問):
         return 題
+    if re.search('\\bboth the [a-z]+ and the [a-z]+\\b', 問):
+        return 題
     if re.search('\\bleft [a-z]+ing\\b', 問) and len(re.findall('\\d+ [a-z]+ [a-z]+ing\\b', ' '.join(身))) > 1:
         return 題
     if (m := re.match('After (?P<事>[^,?]*\\d[^?]*?), (?P<問>how (?:many|much) .+\\?)$', 問)):

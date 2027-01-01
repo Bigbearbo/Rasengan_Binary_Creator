@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 from fractions import Fraction as F
+import 詞形
 from 基本.查 import 動作類
 from 事實種類 import 一種, 分不清, 分著有, 動手的, 性質, 沒做過, 登記, 題目沒說
 
@@ -37,6 +38,11 @@ def 第幾個(空, f, 看) -> tuple | None:
     k = [*序].index(頭字[0])
     return (同[k], f'說到的第 {k + 1} 個') if k < len(同) and (k or len(同) == 1 or 頭(看.帳.提過[同[0]]) == 頭(甲)) else None
 
+def _同樣的那個(f, 看) -> tuple:
+    頭 = lambda h: 詞形.單((w := 看.叫(h).lower().split()[-1])) or w
+    有們 = {(g[3], g[4]) for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1] and g[0] in ('量', '裝載') and (g[3] != f[3]) and ({g[3], g[4]} <= {*看.帳.提過}) and (頭(g[3]) == 頭(f[3]))}
+    return 有們.pop() if len(有們) == 1 else ()
+
 @登記
 class 比較(一種):
     名, 說有多少 = ('比較', True)
@@ -62,15 +68,22 @@ class 比較(一種):
         if (誰 := 第幾個(空, f, 看)):
             return 誰
         動 = 性質(f).get('事')
+        if not 動 and (not 看.問) and (空['缺'] == '東西') and (not 空['原字']) and (空['代號'] == f[5]) and (同 := _同樣的那個(看.換(f, 看.帳.填), 看)) and (看.換(f, 看.帳.填)[4] == 同[0]):
+            return (同[1], '跟它比的那個，前面只說過這一樣')
         if 'x' in f and 空['缺'] == '人' and (not 空['原字']) and (空['代號'] == f[4]) and [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '目標' and g[3] == f[3] and (g[6] == '有') and 看.同類(f[5], [g[4]])]:
             return (f[3], '跟自己要的那麼多比')
         if not 動 and (not 看.問) and ('那堆' not in 性質(f)) and (空['缺'] == '人') and (not 空['原字']) and (空['代號'] == f[4]) and (f[3] in 看.帳.提過) and (看.帳.提過[f[3]].類 != '人'):
             有 = {p for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1] for p, o in 看.帳格(g) if o == f[5] and p not in ('外', f[3])}
+            if not 有 and f[5] not in 看.帳.提過 and (同 := _同樣的那個(f, 看)):
+                return (同[0], '前面同一種的只有它說過有幾個')
             裝著的 = _前面裝著的(f, 看)
             if len({*有, *裝著的}) == 1 and 有:
                 return (*有, '前面只有這裡說過有幾個')
             if len({*有, *裝著的}) == 1:
                 return (裝著的[0], '前面裝著這樣東西的只有它')
+            裝得下 = {g[3] for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '率' and g[1] != f[1] and (性質(g).get('上限') is not None) and (g[3] in 看.帳.提過) and (g[3] != f[3]) and (str(f[5]).startswith('空') or f[5] == g[5])}
+            if not 有 and (not 裝著的) and (len(裝得下) == 1) and (not any((g[0] == '量' for g in 看.帳.事實 if g[1] != f[1]))):
+                return (*裝得下, '前面說過裝得下多少的只有它')
             if len({*有, *裝著的}) > 1 or not any((g[0] == '量' for g in 看.帳.事實 if g[1] != f[1])):
                 return (None, 題目沒說('跟哪裡比'))
         if 動 and '給' in 性質(f) and (not 看.問) and (空['缺'] == '人') and (空['代號'] == f[3]) and (空['原字'].split('@')[0].lower() in ('he', 'she')):

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 數詞
 _時地 = {'on', 'in', 'at', 'last', 'this', 'next', 'yesterday', 'today', 'during', 'before', 'after'}
 _一類 = {**{w: '時地' for w in _時地}, 'to': '到', 'for': 'for', 'from': '從', 'than': '比', 'as': '比', 'by': 'by'}
 _起頭 = re.compile('(?i)(?:all but |only |about |another |the other )?(?:\\$?\\d[\\d,./]*%?|(?:物品|容器|動物)[A-Z]\\b|(?:a|an|another|some|half|x|the rest|the others?)\\b)')
@@ -141,7 +142,7 @@ def _然後(段) -> list:
     if [t.text for t in f if t.pos_ == 'VERB'] != [動.text]:
         return []
     return [補省略段(_切片(段, 0, m.start()) + [('.', None)]), 後]
-多長的字 = re.compile('(?P<量>\\d[\\d,./]*[ -](?P<位>[a-z]+)[ -](?P<形>[a-z]+))\\b')
+多長的字 = re.compile(f"(?P<量>(?:\\d[\\d,./]*|\\b(?:{'|'.join(數詞.一到(100))}))[ -](?P<位>[a-z]+)[ -](?P<形>[a-z]+))\\b")
 
 def _有多長(s: str) -> list:
     import 尺寸句

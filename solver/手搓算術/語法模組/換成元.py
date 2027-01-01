@@ -18,11 +18,34 @@ def _值多少(字: str):
     return F(_面額表()[字.lower()]) if 字.lower() in _面額表() else None
 值多少 = _值多少
 
+def _全是硬幣(事們, 要, 問: str, 看) -> bool:
+    if 要[0] != '量' or 要[4] != 問:
+        return False
+    他有 = [f[4] for f in 事們 if f[0] == '量' and f[3] == 要[3] and (f[4] in 看.提過)]
+    import 換成問的單位
+    return bool(他有) and all((換成問的單位.是硬幣(看.提過[o].字) for o in 他有)) and (not any((f[0] == '移轉' and 問 in f for f in 事們)))
+
+def 本來就值(題: str) -> str:
+    import re
+    import 換成問的單位
+    import 數詞
+    import 詞形
+    if 'each' not in 題 and 'is worth' not in 題:
+        return 題
+
+    def 看看(m):
+        v, 單 = (m['元'], 100) if m['元'] else (m['幾'], _值多少(m['單']) or 0)
+        return m['幣'] if 換成問的單位.是硬幣(m['幣']) and F(v) * 單 == _值多少(m['幣']) else m[0]
+    值 = '(?:\\$(?P<元>\\d*\\.?\\d+)|(?P<幾>\\d+) (?P<單>cents?|dollars?))'
+    題 = re.sub(f'\\b(?P<幣>[a-z]+) \\({值} each\\)', 看看, 題)
+    題 = re.sub(f'(?<=[.] )(?:Each|Every|One|A) (?P<幣>[a-z]+) (?:is|was) worth {值}\\. ', lambda m: '' if 看看(m) == m['幣'] and re.search(f"(?i)\\b(?:\\d+|{'|'.join(數詞.一到(20))}) {詞形.單(m['幣']) or m['幣']}s\\b", 題) else m[0], 題)
+    return re.sub(f'\\b(?P<幣>[a-z]+),? (?:each )?worth {值}(?: each)?(?:,(?= and\\b)|(?=[.,]))', lambda m: 看看(m), 題)
+
 def 換(事們, 要, 看):
     import 換成問的單位
     事們 = 換成問的單位.換(事們, 要, 看)
     問 = next((h for x in map(str, 攤(要[3:])) for h in [x.split('@')[0].split('.')[-1]] if h in 看.提過 and 看.提過[h].字.lower() in ('dollar', 'cent')), None)
-    if not 問 or (看.提過[問].字.lower() == 'dollar' and '多少錢' not in 看.問法):
+    if not 問 or (看.提過[問].字.lower() == 'dollar' and '多少錢' not in 看.問法 and (not _全是硬幣(事們, 要, 問, 看))):
         return 事們
     說過值 = {f[4] for f in 事們 if f[0] == '率'}
     分們 = {h: 值 / _值多少(看.提過[問].字) for h, x in 看.提過.items() if h != 問 and h not in 說過值 and (x.類 != '人') and (值 := _值多少(x.字))}
