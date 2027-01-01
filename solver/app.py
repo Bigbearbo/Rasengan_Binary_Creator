@@ -3,6 +3,7 @@
 
 The solver is in ./solver (Python rules; the small spaCy model en_core_web_sm is used only as a dictionary / syntax lookup; no LLM or API calls).
 """
+import html
 import os
 import re
 import sys
@@ -531,7 +532,6 @@ def _solve_one(text, version=FACT):
 
 
 def _answer_text(d):
-    import html
     ans = d.get("answer")
     if not d.get("answered") or ans is None:
         return "—", ""
