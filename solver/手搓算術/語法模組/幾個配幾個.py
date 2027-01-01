@@ -476,7 +476,7 @@ def _換幾個字(句: str) -> list:
     換們 += [(m.start('副') - 1, m.end('副'), '') for m in _小字.finditer(句) if not _流出來的(句[m.end():])]
     換們 += [(m.start('介'), m.end('介'), 'in') for m in _跨幾天.finditer(句) if re.search(f'(?i)\\b{_數}\\b', 句[:m.start()])]
     換們 += [(m.start('換'), m.end('換'), _寫每) for m in _一個多少.finditer(句)]
-    換們 += [(m.start('換'), m.end('換'), _寫率) for m in _一段裡.finditer(句) if (前 := re.search(f'(?i)\\b(?P<動>[a-z]+) {_數} [a-z]+$', 句[:m.start()])) and 詞形.動詞原形(前['動'].lower()) and ((詞形.動詞變化(詞形.動詞原形(前['動'].lower())) or {}).get('過') != 前['動'].lower())]
+    換們 += [(m.start('換'), m.end('換'), _寫率) for m in _一段裡.finditer(句) if (前 := re.search(f'(?i)\\b(?P<動>[a-z]+) {_數} [a-z]+$', 句[:m.start()])) and (not 句[:前.start('動')].rstrip().lower().endswith((' a', ' an'))) and 詞形.動詞原形(前['動'].lower()) and (前['動'].lower() not in 用處的字('又一份')) and ((詞形.動詞變化(詞形.動詞原形(前['動'].lower())) or {}).get('過') != 前['動'].lower())]
     換們 += [(m.start(), m.end(), '') for m in _同價尾.finditer(句)]
     換們 += [(m.start('換'), m.end('換'), f'in {_寫每}') for m in _半句份.finditer(句) if _裝得下(m['份'])]
     換們 += [(m.start('換'), m.end('換'), f'in {_寫每}') for m in _半句放.finditer(句) if _裝得下(m['份']) and _放(m['動'])]
@@ -488,7 +488,8 @@ def _換幾個字(句: str) -> list:
             continue
         塊 += [(句[到:a], 到), (新, a)] if 新 else [(句[到:a], 到)]
         到 = b
-    return [(段([*塊, (句[到:], 到)]), [])]
+    一小時 = [('每', '1', a + 3) for a, _, 新 in 換們 if 新 == _寫率]
+    return [(段([*塊, (句[到:], 到)]), 一小時)]
 
 def 只說都一樣(料) -> bool:
     from 基本.查 import 數是

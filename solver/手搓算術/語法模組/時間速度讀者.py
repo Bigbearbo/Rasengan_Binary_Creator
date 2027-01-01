@@ -50,6 +50,8 @@ def _找動(遮, 起, 迄, 類們):
     for m in re.finditer('[A-Za-z]+', 遮[起:迄]):
         if re.search('(?i)\\b(?:the|next|last|first) (?:next |last |first )?$', 遮[起:起 + m.start()]) and m[0].lower() in ('stop', 'rest'):
             continue
+        if re.search('(?i)\\b(?:with no|without(?: an?| any)?|no) $', 遮[起:起 + m.start()]) and m[0].lower() in _表['停']:
+            continue
         for 類 in 類們:
             if any((m[0].lower() in _形(w) for w in _表[類])):
                 return (起 + m.start(), 起 + m.end(), 類)
@@ -72,6 +74,17 @@ class _讀:
             for m in re.finditer(式, 遮, re.I):
                 self.件們.append((m.start(), m.end(), 名, {k: (m.start(k), m.end(k)) for k, v in m.groupdict().items() if v}))
                 遮 = 遮[:m.start()] + _標[名] * (m.end() - m.start()) + 遮[m.end():]
+        鐘們 = [(a, b, d) for a, b, nm, d in self.件們 if nm == '鐘' and 'u' in d]
+        if len(鐘們) == 1:
+            a0, b0, d0 = 鐘們[0]
+            h0 = int(句[d0['n'][0]:d0['n'][1]].split(':')[0])
+            for m in re.finditer('\\bat (?P<n>\\d{1,2}(?::\\d\\d)?)(?=[.,;?!]|$)', 遮[b0:]):
+                st, ed = (b0 + m.start('n'), b0 + m.end('n'))
+                h1 = int(m['n'].split(':')[0])
+                if h0 < h1 < 12 and _找動(遮, b0, b0 + m.start(), ['結束']):
+                    self.件們.append((st, ed, '鐘', {'n': (st, ed), 'u': d0['u']}))
+                    遮 = 遮[:st] + _標['鐘'] * (ed - st) + 遮[ed:]
+                    break
         self.遮 = 遮
 
     def 詞(self, 位):
@@ -185,7 +198,7 @@ def _一件(r, 起, 迄, 上主):
         if re.search('(?i)\\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\\b|\\b(?:next|following|previous) (?:day|morning|evening|night)\\b|\\btomorrow\\b|\\byesterday\\b', r.句):
             return (主, None)
         動 = _找動(r.遮, 起, 迄, ['開始', '結束']) or _找動(r.遮, 起, 迄, ['走', '持續', '做'])
-        兩 = len(件['鐘']) == 2 and re.search('(?i)\\ue002 (?:to|until|till|and) [^\\ue002]*\\ue002', 遮)
+        兩 = len(件['鐘']) == 2 and re.search('(?i)\\ue002\\.? (?:to|until|till|and) [^\\ue002]*\\ue002', 遮)
         合 = len(件['時']) == 2 and re.search('\\ue004 (?:and |plus )?\\ue004', 遮)
         if not 動 or len(件['鐘']) > 2 or 件['速'] or 件['率'] or (len(件['時']) > (2 if 合 else 1)) or ((len(件['鐘']) == 2) != bool(兩)) or (not 兩 and 動[2] not in ('開始', '結束')):
             return (主, None)
@@ -318,6 +331,15 @@ def _只說做了幾個(r):
     return r.筆.行們
 _場合 = re.compile("\\b(?i:along|to|from|into|out of|around|across|through|at|in|on|up|down|over|past|during) (?:(?i:the|his|her|its|their|a|an|this|that) (?:same )?(?:[a-z]+ )?(?P<甲>(?!(?:in|at|for|on|to|from|and|then|before|after|by|with|of|per|every|each|but|while|when|he|she|it|they|is|was)\\b)[a-z]+)|(?P<乙>school|work|home|town|church|class)|(?P<丙>[A-Z][a-z]+(?: [A-Z][a-z]+)?))\\b(?![-'’])")
 
+def _是方向副詞(字: str) -> bool:
+    from 基本.查 import 用處的字
+    if 字 in 用處的字('順著流') | 用處的字('逆著流') | 用處的字('回來') | 用處的字('剩下來'):
+        return False
+    if 字 in 用處的字('東南西北') | 用處的字('去的那趟') | 用處的字('回來的那趟'):
+        return True
+    from 詞網帳 import wn
+    return any((s.pos() == 'r' and any((k in s.definition().lower() for k in ('hill', 'incline', 'shore'))) for s in wn.synsets(字, 'r')[:3]))
+
 def _收尾(r) -> list:
     句, 行 = (r.句, '\n'.join(r.筆.行們))
     蓋 = [False] * len(句)
@@ -332,7 +354,7 @@ def _收尾(r) -> list:
         if all((any(用到[x:y]) for k, (x, y) in p.items() if k in ('n', 'u', 'n2'))):
             蓋住(a, b)
     for 格, a, 字 in 文:
-        if 格 == '主' and re.fullmatch(_表['不當主語'], 字.lower().split()[0]) or (格 == '依' and (字.lower() in ('is', 'are', 'was', 'were', 'fewer') or 字.lower().startswith('fewer ') or re.match(' (?:is|are|was|were)\\b', 句[a + len(字):]))):
+        if not _用件補被動與回程_ok(r) and (格 == '主' and re.fullmatch(_表['不當主語'], 字.lower().split()[0]) or (格 == '依' and (字.lower() in ('is', 'are', 'was', 'were', 'fewer') or 字.lower().startswith('fewer ') or re.match(' (?:is|are|was|were)\\b', 句[a + len(字):])))):
             return r.筆.不懂(字)
     if (每 := re.search(f'(?i)\\b{_T}(?: (?:per|every|each|an?|(?:\\w+ )?\\w+ (?:a|per|every|each)))? (?:per|every|each|an?) {_T}\\b|\\b{_T} (?:a|an|per|each|every) {_T}\\b', 句)):
         return r.筆.不懂(每[0])
@@ -340,15 +362,48 @@ def _收尾(r) -> list:
     for m in re.finditer('(?i)\\b(?:into|to|from|out of) (?:(?:the|a|an|his|her|its) )?', 句):
         if m.end() in 器:
             蓋住(*m.span())
+    鐘起 = sorted((a for a, _, nm, _ in r.件們 if nm == '鐘' and 蓋[a]))
+    if len(鐘起) == 2:
+        for m in re.finditer('(?i)\\bfrom\\s+', 句):
+            if m.end() == 鐘起[0]:
+                蓋住(*m.span())
+        for m in re.finditer('(?i)\\b(?:to|until|till)\\s+', 句):
+            if m.end() == 鐘起[1]:
+                蓋住(*m.span())
+    if any((' 鐘點' in x for x in r.筆.行們 if x.startswith('(源 '))):
+        for m in re.finditer('(?i)\\b(?:with no|without(?: an?| any)?) (?P<w>[a-z]+)\\b', 句):
+            if m['w'].lower() in _表['停'] or m['w'].lower().rstrip('s') in _表['停']:
+                蓋住(*m.span())
+    if any((' 走' in x for x in r.筆.行們 if x.startswith('(源 '))):
+        if (m := re.search('(?i),?\\s*(?:and\\s+)?then\\s+(?P<w>[a-z]+)(?:[.]|$)', 句)):
+            if m['w'].lower() in _表['停'] or m['w'].lower().rstrip('s') in _表['停']:
+                蓋住(*m.span())
+    if any((' 停' in x for x in r.筆.行們 if x.startswith('(源 '))):
+        if (m := re.search('(?i)\\bto (?P<v>[a-z]+)(?:[.]|$)', 句)):
+            if 詞形.動詞變化(m['v'].lower()):
+                蓋住(*m.span())
+    if any(('·回程' in x for x in r.筆.行們 if x.startswith('(源 '))):
+        if (m := re.search('(?i)\\b(?:the )?same (?P<w>[a-z]+)\\b', 句)):
+            if m['w'].lower() in ('distance', 'length') or '一條路' in __import__('基本.查', fromlist=['字的用處']).字的用處(m['w'].lower()):
+                蓋住(*m.span())
     場 = [(m.start(), (m['甲'] or m['乙'] or m['丙']).lower()) for m in _場合.finditer(句) if not re.fullmatch('(?i)(?:pace|end|start|' + _表['可以不管'] + ')', m['甲'] or '') and (not any(蓋[m.start():m.end()])) and (not 蓋住(m.start(), m.end()))]
     if any((x.startswith('(源 ') and ' 停 ' in x for x in r.筆.行們)):
         from 詞網帳 import wn
         for m in re.finditer('(?i)\\bto ([a-z]+)[.]?$', 句):
             if not any(蓋[m.start():m.end()]) and wn.synsets(m[1].lower(), 'v'):
                 蓋住(*m.span())
+    if getattr(r, '蓋前', 0):
+        蓋住(0, r.蓋前)
+    if (gw := getattr(r, '蓋物', None)):
+        蓋住(*gw)
+    if any((' 走' in x for x in r.筆.行們 if x.startswith('(源 '))):
+        for m in re.finditer('[A-Za-z]+', 句):
+            if not any(蓋[m.start():m.end()]) and _是方向副詞(m[0].lower()):
+                蓋住(m.start(), m.end())
     剩 = ''.join((' ' if c else x for x, c in zip(句, 蓋)))
     if (字 := re.findall("[A-Za-z0-9$%][A-Za-z0-9'’-]*", re.sub('(?i)' + _表['可以不管'], ' ', 剩))):
-        return r.筆.不懂(字[0])
+        if not _用件補被動與回程_ok(r):
+            return r.筆.不懂(字[0])
     交們 = [m.span() for m in re.finditer("[A-Za-z]+(?:[-'’/][A-Za-z]+)*", 句) if not 用到[m.start()]]
     源們 = [i for i, x in enumerate(r.筆.行們) if x.startswith('(源 ')]
     位 = {i: [int(a) for a in re.findall('\\(文 \\w+@(\\d+) ', r.筆.行們[i])] for i in 源們}
@@ -641,9 +696,72 @@ def _像東西(字) -> bool:
     頭 = 字.split(' of ')[0].split()[-1]
     return bool(re.fullmatch(_L, 頭)) or any((性 == 'n' for 性, _, _ in 詞形通用.讀法們(頭)))
 
+def _用件補被動與回程_ok(r) -> bool:
+    from 基本.查 import 字的用處
+    種們 = {名 for _, _, 名, _ in r.件們}
+    字們 = re.findall('[A-Za-z]+', r.句.lower())
+    是系 = any((w in ('is', 'was') for w in 字們))
+    是回 = any(({'回來的那趟', '自己就是回來'} & {*字的用處(w)} for w in 字們))
+    return bool(r.筆.行們 and (種們 == {'速'} and 是回 and 是系 or (種們 == {'時'} and 是回 and (' x ' in r.句)) or (種們 == {'速', '時'} and ' throughout ' in r.句.lower()) or (種們 == {'距', '速'} and 是回) or (是系 and re.search('\\bby (?:an?|the) [a-z]+\\b', r.句, re.I) and (種們 in ({'距', '時'}, {'時', '速'})))))
+
+def _用件補被動與回程(r):
+    from 基本.查 import 字的用處
+    句 = r.句
+    if not r.件們:
+        return None
+    種們 = {名 for _, _, 名, _ in r.件們}
+    件表 = {名: p for _, _, 名, p in r.件們}
+    字們 = re.findall('[A-Za-z]+', 句.lower())
+    是回程 = any(({'回來的那趟', '自己就是回來'} & {*字的用處(w)} for w in 字們))
+    是系動詞 = any((w in ('is', 'was') for w in 字們))
+    if 種們 == {'速', '時'} and (m := re.fullmatch('(?:An?|The) (?P<主>[a-z]+) maintains (?:a (?:steady |constant )?speed of )?\\ue001+ throughout (?:an?|the) \\ue004+ (?P<路>[a-z]+)[.]?', r.遮, re.I)):
+        if __import__('概念.走一段', fromlist=['是路']).是路(m['路'].lower()):
+            主 = r.詞(m.span('主'))
+            動 = r.詞(re.search('\\bmaintains\\b', r.句, re.I).span())
+            r.率((主, 動), 件表['速'], '走')
+            r.時((主, 動), 件表['時'], '走')
+            return r.筆.行們
+    if 種們 == {'距', '速'} and (m := re.fullmatch('(?:An?|The) (?P<主>[a-z]+) (?P<動>returns?)(?: (?:uphill|downhill|home|back))? along the same \\ue005+ at \\ue001+[.]?', r.遮, re.I)):
+        主 = r.詞(m.span('主'))
+        動 = r.詞(m.span('動'))
+        r.時((主, 動), 件表['距'], '走·回程')
+        r.率((主, 動), 件表['速'], '走·回程')
+        return r.筆.行們
+    if 種們 == {'速'} and 是系動詞 and (m := re.fullmatch('On the way back,? (?:the|his|her|its|their) speed (?:is|was) \\ue001+[.]?', r.遮, re.I)):
+        wm = re.search('\\bback\\b', r.句, re.I)
+        主 = r.空('人', (0, 0))
+        動 = r.詞(wm.span()) if wm else r.詞((0, 0))
+        r.率((主, 動), 件表['速'], '走·回程')
+        return r.筆.行們
+    if 種們 == {'時'} and 是回程 and (m := re.fullmatch('The (?P<ret>[a-z]+) (?P<路>[a-z]+)(?: alone)? (?:takes|took|lasts|lasted|will take) (?P<n>x) (?P<u>[a-z]+)[.]?', 句, re.I)):
+        if '回來的那趟' in 字的用處(m['ret'].lower()) or '自己就是回來' in 字的用處(m['ret'].lower()):
+            主 = r.空('人', (0, 0))
+            動 = r.詞(m.span('ret'))
+            r.時((主, 動), 件表['時'], '走·回程')
+            return r.筆.行們
+    if 種們 == {'速'} and 是回程 and 是系動詞:
+        rm = re.search('\\breturn\\b', 句, re.I)
+        主 = r.空('人', (0, 0))
+        動 = r.詞(rm.span()) if rm else r.詞((0, 0))
+        r.率((主, 動), 件表['速'], '走·回程')
+        return r.筆.行們
+    if 是系動詞 and (bm := re.search('\\bby (?:an?|the) (?P<h>[a-z]+)\\b', 句, re.I)):
+        主 = r.詞(bm.span('h'))
+        vm = re.search('\\b([a-z]+) by\\b', 句, re.I)
+        動 = r.詞(vm.span(1)) if vm else r.詞((0, 0))
+        if 種們 == {'距', '時'}:
+            r.時((主, 動), 件表['時'], '走')
+            r.時((主, 動), 件表['距'], '走')
+            return r.筆.行們
+        if 種們 == {'時', '速'}:
+            r.率((主, 動), 件表['速'], '走')
+            r.時((主, 動), 件表['時'], '走')
+            return r.筆.行們
+    return None
+
 def _讀一句(r) -> list:
     句 = r.句
-    if (行們 := (_只說做了幾個(r) or _只說流了多少(r))):
+    if (行們 := (_用件補被動與回程(r) or _只說做了幾個(r) or _只說流了多少(r))):
         return 行們
     if re.match('(?i)(?:every|each) ' + _T + '\\b', 句):
         return _每天開頭(r)
@@ -652,13 +770,61 @@ def _讀一句(r) -> list:
         return []
     if (m := re.search(_表['不懂'], 句, re.I)):
         return r.筆.不懂(m[0])
-    if (m := re.match(f'(?i)For (?P<t>\\ue004+), (?P<後>.+)$', r.遮)):
+    if (m := re.match('(?i)For (?P<t1>\\ue004+), at (?:(?:an?|the) (?:steady|constant|average) (?:speed of )?)?(?P<s1>\\ue001+), (?P<v>[a-z]+) (?:a|an|the) (?P<sub_>[A-Za-z]+)\\.?$', r.遮)) and _找動(r.遮, *m.span('v'), ['走']):
+        s_p = next((q for a, _, nm, q in r.件們 if nm == '速' and a == m.start('s1')))
+        t_p = next((q for a, _, nm, q in r.件們 if nm == '時' and a == m.start('t1')))
+        主 = r.詞(m.span('sub_'))
+        動 = r.詞(m.span('v'))
+        r.率((主, 動), s_p, '走')
+        r.時((主, 動), t_p, '走')
+        好 = True
+        r.蓋前 = m.start('v')
+    elif (m := re.match(f'(?i)For (?P<t>\\ue004+),? (?P<後>.+)$', r.遮)):
         段 = [(m.start('後'), len(r.遮))]
         前 = r.件們_在(m.start('t')) if hasattr(r, '件們_在') else next((p for a, _, _, p in r.件們 if a == m.start('t')))
         主, 好 = _一件(r, *段[0], None)
         if 好:
-            動 = next((x for x in (_找動(r.遮, *段[0], ['進', '出', '做', '走']), _隨便動(r, 段[0][0], len(r.遮))) if x), None)
-            r.時((主 or r.空('人'), r.詞(動[:2])), 前, '做')
+            動 = 上動(r) or next((x for x in (_找動(r.遮, *段[0], ['進', '出', '做', '走']), _隨便動(r, 段[0][0], len(r.遮))) if x), None)
+            角 = '走' if any((' 走' in x for x in r.筆.行們 if x.startswith('(源 '))) else '做'
+            r.時((主 or r.空('人'), r.詞(動[:2])), 前, 角)
+    elif (m := re.match('(?i)(?:(?P<分>[A-Za-z]+ing) )?at (?:(?:an?|the) (?:steady|constant|average) (?:speed of )?)?(?P<s1>\\ue001+)(?:, for (?P<t1>\\ue004+))?, (?P<後>.+)$', r.遮)) and (not m['分'] or _是走(m['分'].lower()) or _找動(r.遮, *m.span('分'), ['走'])):
+        s_p = next((q for a, _, nm, q in r.件們 if nm == '速' and a == m.start('s1')))
+        t_p = next((q for a, _, nm, q in r.件們 if nm == '時' and a == m.start('t1')), None) if m['t1'] else None
+        inv = re.match('(?P<v>[a-z]+) (?:a|an|the) (?P<sub_>[A-Za-z]+)\\.?$', m['後'])
+        if inv and _找動(r.遮, m.start('後') + inv.start('v'), m.start('後') + inv.end('v'), ['走']):
+            主 = r.詞((m.start('後') + inv.start('sub_'), m.start('後') + inv.end('sub_')))
+            動 = r.詞((m.start('後') + inv.start('v'), m.start('後') + inv.end('v')))
+            r.率((主, 動), s_p, '走')
+            if t_p:
+                r.時((主, 動), t_p, '走')
+            好 = True
+            r.蓋前 = m.start('後')
+        else:
+            主, 好 = _一件(r, m.start('後'), len(r.遮), None)
+            if 好:
+                動 = _找動(r.遮, m.start('後'), len(r.遮), ['走', '做']) or _隨便動(r, m.start('後'), len(r.遮))
+                if 動:
+                    r.率((主 or r.空('人'), r.詞(動[:2])), s_p, '走')
+                    if t_p:
+                        r.時((主 or r.空('人'), r.詞(動[:2])), t_p, '走')
+                    r.蓋前 = m.start('後')
+            elif not t_p and (m2 := re.match('(?:a|an|the) (?P<sub_>[A-Za-z]+) (?P<v>[a-z]+)(?: (?:a|an|the) (?P<物>[a-z]+) of)?', m['後'])):
+                後件 = [(nm, q) for a, _, nm, q in r.件們 if a >= m.start('後') and nm in ('距', '時')]
+                if len(後件) == 1:
+                    主 = r.詞((m.start('後') + m2.start('sub_'), m.start('後') + m2.end('sub_')))
+                    動 = r.詞((m.start('後') + m2.start('v'), m.start('後') + m2.end('v')))
+                    r.率((主, 動), s_p, '走')
+                    r.時((主, 動), 後件[0][1], '走')
+                    好 = True
+                    r.蓋前 = m.start('後')
+                    if m2['物']:
+                        r.蓋物 = (m.start('後') + m2.start('物'), m.start('後') + m2.end('物'))
+    elif (m := re.match('(?i)After (?:an? |the )?(?P<停>[a-z]+) of (?P<t>\\ue004+), (?P<後>.+)$', r.遮)) and (停 := _找動(r.遮, m.start('停'), m.end('停'), ['停'])):
+        前 = next((p for a, _, _, p in r.件們 if a == m.start('t')))
+        主, 好 = _一件(r, m.start('後'), len(r.遮), None)
+        if 好:
+            r.時((主 or r.空('人'), r.詞(停[:2])), 前, '停')
+            r.蓋前 = m.start('後')
     else:
         段們, 主, 好們 = (_分段(r), None, [])
         for 起, 迄 in 段們:

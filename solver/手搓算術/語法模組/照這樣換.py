@@ -283,6 +283,9 @@ def 幾個多少(題: str) -> str:
 def 先換(題: str, 問一題) -> str:
     import 兩個在動
     import 單位換算
+    身, _, 末 = 題.rstrip().rpartition('. ')
+    if re.search('\\bcost\\b', 末) and (not re.search('[$€£¥]|\\b(?:costs?|pr?ices?d?|pays?|paid|sells?|sold|dollars?|cents?|worth|for)\\b', 身)):
+        return ''
     if not re.search('\\d', _整(題)) or sum((x[3] == '速' for x in 兩個在動._數們(單位換算.速率全名(題)))) > 1:
         return ''
     return 換(題, 問一題) or 幾個多少(題)

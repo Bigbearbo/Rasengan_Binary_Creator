@@ -954,6 +954,10 @@ def _兩塊(要, 全, 看) -> tuple:
             raise 不接('兩個是同一個')
         return (甲, 乙)
     們 = list(dict.fromkeys((號 for f in 全 if f[0] in ('尺寸', '尺寸比') for 號 in ((f[3], f[5]) if f[0] == '尺寸比' else (f[3],)) if 號 in 看.提過)))
+    if len(們) > 2:
+        from 詞形 import 單
+        問字 = {單(w) for w in re.findall('[a-z]+', _問的原句(看).lower())}
+        們 = [h for h in 們 if {單(w) for w in 看.叫(h).lower().split() if len(w) > 1} & 問字]
     if len(們) != 2 or any((f[0] in ('佔', '切', '圍') for f in 全)):
         raise 不接('兩個是哪兩個')
     return tuple(們)

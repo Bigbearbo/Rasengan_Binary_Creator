@@ -205,6 +205,8 @@ class 量(一種):
                 return 開
         人們 = f[3].split('+')
         各 = len(人們) > 1 and any((格 == '依' and 字.lower() == 'each' for 格, _, 字 in 看.文們(f)))
+        if 看.問 and len(人們) == 1 and 故事一開頭(f, 看):
+            raise 分不清('問一開始：故事第一件事就是拿進來，問的是那件事以前還是以後，還不會看')
         if len(人們) == 1 or (各 and 看.問):
             self._先後說清楚了嗎(f, 看)
             return super().變成(f, 看)
@@ -240,6 +242,8 @@ class 量(一種):
         return (平分剩的(事們, 要, 看) or 換成元.換(事們, 要, 看), _就是那種堆(事們, 要, 看))
 
     def 找(self, 要, 事們, 看):
+        if 看.角色(要) == '一起做' and (出 := __import__('事實_一起做').算(要, 事們, 看)):
+            return 出
         if 看.角色(要).endswith('變動前') and len((動過 := {g[1] for g in 看.搬的們() if (要[3], 要[4]) in 看.帳格(g)})) > 1:
             return (None, f'動過 {len(動過)} 次，不知道問的是哪一次之前')
         if not _有一筆是後來的(要, 看) and (天們 := 各天各有(要[3], 要[4], 看)):
@@ -303,6 +307,18 @@ def _在哪(f, 看) -> set:
     名們 = {x.字.lower().split()[-1] for x in 看.提過.values() if x.號 not in f[3:5]}
     return {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依' and 字.lower() in 名們}
 
+def 故事一開頭(f: list, 看) -> str:
+    import 是誰的
+    if f[2] != 't0' or f[-1] != 'x' or '第一次' not in 看.問法:
+        return ''
+    表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if 'x' not in map(str, g)]
+    物們 = {f[4], *是誰的.裝它的(表, [f[4]])}
+    動 = sorted((g for g in 表 if g[0] in ('移轉', '取分')), key=lambda g: int(g[2][1:]))
+    if len(動) < 2 or any((g[0] in ('量', '裝載') and g[4] in 物們 for g in 表)) or any((g[0] == '做量' for g in 表)):
+        return ''
+    頭 = 動[0]
+    return 頭[2] if 頭[0] == '移轉' and 頭[5] in 物們 and (頭[4] == 看.帳.填.get(f[3], f[3])) and (頭[1].split('.')[0] == 'S0') and (動[1][2] != 頭[2]) else ''
+
 def 問的那裡(f, 看) -> 'list | None':
     import 事實_移轉
     from 基本.共用 import 表 as 登記表
@@ -312,7 +328,7 @@ def 問的那裡(f, 看) -> 'list | None':
     旁 = {*登記表()['在的介詞']} - {*登記表()['裝得下的介詞']}
     哪 = lambda g: _在哪(g, 看) | ({看.叫(g[3]).lower().split()[-1]} if g[3] in 看.提過 and 看.提過[g[3]].類 != '人' else set())
     字 = lambda g: {w.lower() for 格, _, w in 看.文們(g) if 格 == '依'} & 旁
-    if not 哪(f) & 哪(要):
+    if not 哪(f) & 哪(要) or (要[3] == '那裡' and (not _在哪(要, 看))):
         return None
     if 看.只知道一共(哪(要), 看.並著的(哪(f), f)):
         return []

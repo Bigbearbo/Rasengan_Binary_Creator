@@ -47,8 +47,8 @@ def 每個多少幾個(文: str) -> tuple:
     from . import 收費
     每 = 字式('每一個')
     for 式 in (f'(?P<頭>[^$\\d]+?) (?P<錢>{_元}) (?:for|on) {收費.那些個裡每一個()}(?P<幾>\\d+) (?P<物們>[a-z]+)', f'(?P<頭>[^$\\d]+?) (?P<錢>{_元}) (?:(?:for )?{每}|an?) (?P<物>[a-z]+) (?:on|for|from|across) (?:all )?(?P<幾>\\d+) (?P<物們>[a-z]+)'):
-        if (m := re.fullmatch('(?i)' + 式, 文.strip().rstrip('. '))) and 收費._單物(m['物們']) == 收費._單物(m.groupdict().get('物') or m['物們']):
-            return (f"{m['頭']} {m['錢']} per {收費._單物(m['物們'])}.", 收費._單物(m['物們']), m['幾'])
+        if (m := re.fullmatch('(?i)' + 式, 文.strip().rstrip('. '))) and 收費.單物(m['物們']) == 收費.單物(m.groupdict().get('物') or m['物們']):
+            return (f"{m['頭']} {m['錢']} per {收費.單物(m['物們'])}.", 收費.單物(m['物們']), m['幾'])
     return ()
 
 def 兩筆都是錢(文: str) -> bool:
@@ -70,7 +70,7 @@ def 半價的(文: str) -> tuple:
     半 = 'half(?: (?:the|that|as))?(?: (?:price|much|amount|fare|rate))?'
     for 式 in (f'[^$\\d]+? (?P<錢>{_元}) for (?:an? |each |every )?(?P<甲>[a-z]+),? (?:and|but) {半} for (?:an? |each |every )?(?P<乙>[a-z]+)', f'[^$\\d]+? (?P<甲>[a-z]+) (?P<錢>{_元})(?: each)?,? (?:and|but) (?P<乙>[a-z]+) {半}'):
         if (m := re.fullmatch('(?i)' + 式, 文.strip().rstrip('. '))):
-            return (m['錢'], 收費._單物(m['甲']), 收費._單物(m['乙']))
+            return (m['錢'], 收費.單物(m['甲']), 收費.單物(m['乙']))
     return ()
 
 def 只說第幾個(文: str) -> tuple:

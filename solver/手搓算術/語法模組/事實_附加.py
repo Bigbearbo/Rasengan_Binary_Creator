@@ -18,5 +18,7 @@ class 附加(一種):
         return ('沒說', '誰付帳誰付') if not 空['原字'] else None
 
     def 沒算到(self, f, 要, 看):
+        if 要[0] == '收支' and 看.算進去了(f, 要):
+            return None
         錢 = any((getattr(看.提過.get(x), '類', '') == '錢' for x in 要[3:] if isinstance(x, str)))
         return f'有 {f[4]}，這樣問還不會算' if 錢 or 要[0] in ('價', '變價', '價比', '總價') else None

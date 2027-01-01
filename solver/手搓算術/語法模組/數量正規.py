@@ -117,8 +117,17 @@ def 另一種寫法(q: str) -> list:
     放正 = re.sub(f'(?i)(?P<前>\\b(?:the|these|those|all|other|its|their) ){數}', 名, 放正)
     return [x for x in dict.fromkeys((放正, 英文拆接.大數字(q, 起=2), 只說了哪一年(q), 開場白(q))) if x != q]
 
+def _大家都知道的換算(q: str) -> str:
+    import 單位換算
+    from fractions import Fraction
+
+    def 看(m):
+        件們 = [re.fullmatch('\\s*(\\d+) ([a-z]+) = (\\d+(?:\\.\\d+)?) ([a-z]+)\\s*', x) for x in re.split(',|;| and ', m[1])]
+        return '' if all((k and (倍 := 單位換算.倍(k[2], k[4])) is not None and (Fraction(k[1]) * 倍 == Fraction(k[3])) for k in 件們)) else m[0]
+    return re.sub(' ?\\(([^()]*=[^()]*)\\)', 看, q)
+
 def 點幾(q: str) -> str:
-    q = 幾分之幾(修格式(q))
+    q = 幾分之幾(修格式(_大家都知道的換算(q)))
     if not re.search(f'(?i)\\b{_點}\\b', q):
         return q
     新, _, 拒因 = 正規(q)

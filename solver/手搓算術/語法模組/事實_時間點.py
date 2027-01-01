@@ -284,7 +284,7 @@ def _問幾點(要, 事們, 看) -> tuple:
     if not getattr(看, '會寫幾點', False):
         return (None, '問的是幾點，答案還不會寫成鐘面')
     式, 分, 知 = _哪一刻(要, 事們, 看)
-    return _照鐘面答(式, 分, _說了午(知), 看) if 式 else (None, 分)
+    return 照鐘面答(式, 分, _說了午(知), 看) if 式 else (None, 分)
 
 def _離那一點(要, 事們, 看) -> tuple:
     點 = [f for f in map(_照寫的, 看.同問) if f[0] == '事刻' and f[3] == '外']
@@ -508,7 +508,7 @@ def _頭尾(事們, 要, 看) -> list:
     換 = {id(他的[0]): '起', id(他的[1]): '止'}
     return [[*f[:5], 換[id(f)], *f[6:]] if id(f) in 換 else f for f in 事們]
 
-def _照鐘面答(式: str, 分, 說午: bool, 看) -> tuple:
+def 照鐘面答(式: str, 分, 說午: bool, 看) -> tuple:
     問 = set(看.問法)
     if '只要幾分' in 問:
         return (f'({式}) - {int(分) // 60 * 60}', '')
@@ -631,7 +631,7 @@ class 鐘差(一種):
         值 = 幾分(這)
         if 值 is None:
             return (None, 題目沒說(f'{看.叫(要[3])} 幾點，沒說'))
-        return _照鐘面答(f'{值} + 1440 + ({多})', 值 + 1440 + 多, True in 說午, 看)
+        return 照鐘面答(f'{值} + 1440 + ({多})', 值 + 1440 + 多, True in 說午, 看)
 
     def 有得問(self, 行們):
         import 看表

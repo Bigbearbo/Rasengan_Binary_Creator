@@ -4,8 +4,9 @@ from __future__ import annotations
 def _那一列(地方: str) -> tuple:
     import 載入
     字 = 地方.lower().split()
-    列們 = [(名, 列) for 名, 列 in 載入.表('常識/地方的服務.json')['地方'].items() for 叫 in 列['叫'] if 字[-len(叫.split()):] == 叫.split()]
-    return max(列們, key=lambda x: max((len(叫.split()) for 叫 in x[1]['叫'] if 字[-len(叫.split()):] == 叫.split())), default=('', {}))
+    對上 = lambda 列: [叫 for 叫 in (*列['叫'], *列.get('那裡的錢叫', ())) if 字[-len(叫.split()):] == 叫.split()]
+    列們 = [(名, 列) for 名, 列 in 載入.表('常識/地方的服務.json')['地方'].items() if 對上(列)]
+    return max(列們, key=lambda x: max((len(叫.split()) for 叫 in 對上(x[1]))), default=('', {}))
 
 def 服務(地方: str, 東西: str='') -> dict:
     import 文法部件

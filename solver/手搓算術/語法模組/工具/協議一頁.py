@@ -16,6 +16,12 @@ from 概念 import 算機率
 基本用 = ['詞', '數', '動', '角', '旁', '用處', '修', '代']
 例句 = [('Tom has 5 pens.', 'How many pens does Tom have?'), ('Tom gives 3 pens to Ann.', 'How many pens does Ann have?'), ('Each box holds 6 cups. There are 4 boxes.', 'How many cups are there?'), ('Tom has 3 more pens than Ann. Ann has 4 pens.', 'How many pens does Tom have?'), ('Tom reads 30 pages.', 'How many pages does Tom read?'), ('5 boys and 4 girls played chess.', 'How many children played chess?'), ('A coat costs 120 dollars. It is on sale for 25% off.', 'How much does a customer pay?'), ('Tom has 20 dishes to wash. He washes 8 dishes.', 'How many dishes does he have left to wash?')]
 
+def _交接段() -> list:
+    行 = 描述入口.讀者自己('Anna works for 5 hours. Anna earns $30. How much does Anna earn per hour?')
+    例 = [x for x in 行['行們'] if x.startswith(('(做量 ', '(移轉 ', '(做率 ', '衍生｜'))]
+    直 = 語.版本表()['交接']['直取欄']
+    return ['## 5 之二. 從別的行推出一行（整理層的零件，交接 v1）', '讀句子的零件只寫句子說的。要把幾行合起來才知道的（做了 5 小時、拿到 30 元 → 一小時 6 元），寫在 `整理_X.py`，不寫在讀句子的零件裡。', '- 檔案開頭寫 `交接版 = 1`，登記在 `整理.py` 的 `新增支們()`；回答問句問哪一格的登記在 `整理_問.py` 的 `支們()`', '- `補(行們, 回=None)` 收全部的行，只交新的行；看不到題目原文和問句', '- 每一行新事實配一行 `源`、一行 `衍生｜新號｜憑哪幾號｜規則｜誰寫的`；沒寫就整包不收，會留一行 `丟｜…｜原因`', '- 不准改、不准刪別人的行。要換成另一種寫法：舊的留著，多寫一行 `展開｜原號｜新號們｜規則｜誰寫的`', '- 要查知識去共用的表（`常識/`、`知識庫/`），不寫在自己的程式裡', '- `讀(問的, 行們, 回=None)` 只指出問的是哪一行的哪一格：`問格｜事實號｜欄｜誰寫的`，不交數字；現在能指的：' + '、'.join((f"`{k}` 的 {'、'.join(v)}" for k, v in 直.items())), '', '真的跑出來的（`整理_工錢.py`）：', '```', *例, '```', '']
+
 def 頁() -> str:
     版 = subprocess.run(['git', 'log', '-1', '--format=%h %ad', '--date=format:%m-%d %H:%M'], capture_output=True, text=True, encoding='utf-8').stdout.strip()
     欄 = 語.格式()['欄']
@@ -24,7 +30,7 @@ def 頁() -> str:
         r = 描述入口.讀者自己(f'{身} {問}')
         出.append(f"| {身} **{問}** | {'<br>'.join(('`' + x + '`' for x in [*r['行們'], *r['問行們']] if x.startswith('(') and (not x.startswith('(源'))))} | {(r['答'] if r['判'] == '答' else '不會：' + str(r['因'])[:40])} |")
     事 = [(k, d) for k, d in 語.版本表()['詞'].items() if d.get('參')]
-    出 += ['', f'全部 {len(事)} 種事實和它的格子：' + '；'.join((f"`{k}`（{'、'.join(d['參'])}）" for k, d in 事)), '', '## 6. 交件前跑這三個，少一個就不算交件', '| 指令（在 語法模組 資料夾） | 要看到 |', '|---|---|', '| `python 工具/叫了沒有的.py 你改的檔…` | `叫了沒有的 0 處` |', '| `python 工具/讀者跑檔.py 你的題.txt`（一行一題：`答案\\|題目`） | 真的讀者幾題對。**自己捏行來測的不算** |', '| `python 工具/守設計.py 看 <你的語法模組> --比 <底的語法模組>` | 沒有新的「擋」 |', '', '題目要換 5 個沒見過的動詞、加 3 句長得像但意思不同的。報告第一行寫：`讀者跑公開 200 句 幾→幾`。', '', '## 7. 找東西', '- 有沒有人寫過：`python 工具/查模組.py "drove out"`', '- 現在的底、誰在做什麼：`白板/現在狀態.md`', '- 分工：`白板/派工單/真題只差一句_分工_1227.md`', '- 還是找不到就在群組 @終端機 Claude 問，別猜']
+    出 += ['', f'全部 {len(事)} 種事實和它的格子：' + '；'.join((f"`{k}`（{'、'.join(d['參'])}）" for k, d in 事)), '', *_交接段(), '## 6. 交件前跑這三個，少一個就不算交件', '| 指令（在 語法模組 資料夾） | 要看到 |', '|---|---|', '| `python 工具/叫了沒有的.py 你改的檔…` | `叫了沒有的 0 處` |', '| `python 工具/讀者跑檔.py 你的題.txt`（一行一題：`答案\\|題目`） | 真的讀者幾題對。**自己捏行來測的不算** |', '| `python 工具/守設計.py 看 <你的語法模組> --比 <底的語法模組>` | 沒有新的「擋」 |', '', '題目要換 5 個沒見過的動詞、加 3 句長得像但意思不同的。報告第一行寫：`讀者跑公開 200 句 幾→幾`。', '', '## 7. 找東西', '- 有沒有人寫過：`python 工具/查模組.py "drove out"`', '- 現在的底、誰在做什麼：`白板/現在狀態.md`', '- 分工：`白板/派工單/真題只差一句_分工_1227.md`', '- 還是找不到就在群組 @終端機 Claude 問，別猜']
     return '\n'.join(出) + '\n'
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')

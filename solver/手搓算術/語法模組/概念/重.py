@@ -12,6 +12,9 @@ from 概念.大小 import _是, 何時, 料, 名稱
 def _表() -> dict:
     return json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
 
+def 字(哪種: str) -> list:
+    return _表()[哪種]
+
 def _是重量(查, 度) -> bool:
     u = 圖形._單位(查.小寫(度).rstrip('.'))
     return u.dim.startswith('重量') if u else any((x.endswith(('mass_unit', 'weight_unit')) for x in 查.卡[度].get('屬於', '').split()))

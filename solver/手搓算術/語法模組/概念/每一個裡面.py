@@ -181,8 +181,10 @@ def _配(s: _句, 前們, 別們=()) -> list:
                 if 裝:
                     收(s, 裝[0], next((x for x in s.角色(裝[0], '內') if s.幾(x))), 動)
                 else:
+                    一串 = 有數 if {*有數} <= {*們['受']} else [物]
                     for 底 in 別 or 主:
-                        收(s, 底, 物, 動, 並=別 or 主)
+                        for x in 一串:
+                            收(s, 底, x, 動, 並=別 or 主)
         if s.料.類[動] == '有' and len(們['主']) == 1 and (們['主'][0] in s.詞) and (s.單(們['主'][0]) or _中文說一般的(s, 動, 們['主'][0])) and (們['受'] == 有數) and (len({s.名(x) for x in 有數}) == len(有數)):
             底 = 們['主'][0]
             形容 = any((d['號'] == 動 and d['角色'] == '主' and (d['依據'] == '前面那個名詞') for d in s.角))
@@ -332,7 +334,7 @@ def _分成(s: _句, 前們=()):
         if len(受) == 1 and 受[0] in s.詞 and (段 := _切成的(s, 受[0])) and _說一樣多(s, 動, 段):
             return (段, s, 受[0])
         物 = [x for x in 受 if x in s.詞 and s.幾(x) or s.料.是代(x)]
-        if len(進) == len(物) == 1 and 進[0] in s.詞 and s.幾(進[0]) and (not s.單(進[0])) and (s.詞[進[0]]['單複'] != '單') and (進[0] not in s.每) and (not s.角色(進[0], '內', '帶')) and (s.詞[進[0]]['型別'] not in ('時間', '度量', '錢', '人')):
+        if len(進) == len(物) == 1 and 進[0] in s.詞 and s.幾(進[0]) and (s.幾(進[0]) != '1') and (not s.單(進[0])) and (s.詞[進[0]]['單複'] != '單') and (進[0] not in s.每) and (not s.角色(進[0], '內', '帶')) and (s.詞[進[0]]['型別'] not in ('時間', '度量', '錢', '人')):
             return (進[0], s, 物[0])
         堆 = [d['誰'] for d in s.角 if d['號'] == 動 and d['角色'] == '到' and (d['依據'] == 'into') and (d['誰'] in s.詞) and (s.詞[d['誰']]['單複'] == '多') and (s.詞[d['誰']]['型別'] != '容器') and 是一堆(s.名(d['誰']))]
         if len(堆) == len(物) == 1 and 物[0] in s.詞 and (s.料.類[動] not in ('放', '移動')) and (not s.料.數.get(堆[0])) and (not s.角色(堆[0], '內', '帶')):

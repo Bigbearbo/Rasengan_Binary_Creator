@@ -316,10 +316,11 @@ def 補東西(題: str) -> str:
         return 題
     if re.search(f'(?i)\\b(?:in|into) {re.escape(物.split()[-1])} of \\d', 文):
         return 題
+    from 基本.查 import 數是
     表 = _載()
     新 = []
     for s in 身:
-        位 = sorted((int(d['位']) + len(d['原字']) for d in 語.取欄(基本.讀(s), '數') if d['位'] and ':' not in d['原字'] and (d['怎麼跟'] == '省略' or (d['怎麼跟'] == '幾個' and s[int(d['位']) + len(d['原字']):].split()[:1] and (s[int(d['位']) + len(d['原字']):].split()[0].strip('.,') in 表['提供_後面不是東西']))) and (not re.search('[$#]\\s*$', s[:int(d['位'])]))), reverse=True)
+        位 = sorted((int(d['位']) + len(d['原字']) for d in 語.取欄(基本.讀(s), '數') if d['位'] and ':' not in d['原字'] and (not 數是(d, '每一個')) and (d['怎麼跟'] == '省略' or (d['怎麼跟'] == '幾個' and s[int(d['位']) + len(d['原字']):].split()[:1] and (s[int(d['位']) + len(d['原字']):].split()[0].strip('.,') in 表['提供_後面不是東西']))) and (not re.search('[$#]\\s*$', s[:int(d['位'])]))), reverse=True)
         成 = {int(d['位']) + len(d['原字']): '/' in d['值'] for d in 語.取欄(基本.讀(s), '數') if d['位']}
         for p in 位:
             if re.search(f"(?i)\\b(?:{'|'.join(分開說._裡面的是())})\\b[^,.]*\\b(?:is|was|of) \\d+$", s[:p]):

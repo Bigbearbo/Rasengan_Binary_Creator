@@ -185,7 +185,7 @@ def 問格成行(條, 表, 問的基本行, 誰):
     時 = 看到的時(問的基本行)
     if 規['看時候'] and 時 != {f[2]}:
         raise ValueError('問格與指揮選定的時點不合')
-    if any((f[3 + 欄.index(k)] not in 帳.提過 for k in 規['實體'])):
+    if any((帳.填.get(f[3 + 欄.index(k)], f[3 + 欄.index(k)]) not in 帳.提過 for k in 規['實體'])):
         raise ValueError('問格的實體還沒對上')
     from 看表 import 換空格
     格 = lambda g: [x for k, x in enumerate(換空格(g[2:], 帳.填)) if (k or 規['看時候']) and k != 1 + 欄.index(d['欄'])]
@@ -201,6 +201,7 @@ def 問格成行(條, 表, 問的基本行, 誰):
     已有 = {g[1] for g in 事實們(投影(表))} | set(源們(投影(表)))
     句號 = 帳.句號 + 1
     號 = next((f'S{句號}.{i}' for i in range(1, len(已有) + 2) if f'S{句號}.{i}' not in 已有))
+    引 = [帳.填.get(x, x) if k > 2 else x for k, x in enumerate(引)]
     引[1], 引[3 + 欄.index(d['欄'])] = (號, 'x')
     引[2] = next(iter(時)) if len(時) == 1 else 引[2]
     return ['(' + ' '.join(引) + ')']

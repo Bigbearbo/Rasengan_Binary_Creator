@@ -242,7 +242,7 @@ def 讀格(q):
     if 時點.年齡題(q) and 時點.讀年齡(q, b):
         return b
     _物大寫.clear()
-    _物大寫.update(re.findall('\\b\\d[\\d,.]*\\s+([A-Z][a-z]+)\\b', q))
+    _物大寫.update(re.findall('\\b\\d(?:[,.]?\\d)*\\s+([A-Z][a-z]+)\\b', q))
     b.全文 = q
     b.人 = {w for _, w in _名們(q)}
     mc = re.search('\\b(?:' + '|'.join(sorted(_數詞, key=len, reverse=True)) + '|a|one)[ -](?:hundred|thousand|million)\\b', q, re.I)

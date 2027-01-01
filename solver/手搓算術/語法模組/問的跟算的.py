@@ -135,7 +135,7 @@ def _時候不同(身, 問, 表, r) -> str:
     if any((F(n) in _數們(身[i]) for i in 同 for n in re.findall('^\\d+(?:/\\d+)?$', str(r.get('答'))))) or any((re.search(f"(?i)\\b{_或('跟別的比')}\\b", 身[i]) for i in 同)):
         return ''
     from 概念 import 兩天
-    if any((len(兩天._日子們(身[i])) == 2 and len((共 := _數們(身[i]))) == 1 and (str(r.get('答')) == str(next(iter(共)) - n)) for i in 同 for k, y in enumerate(身) if k not in 同 for n in _數們(y))):
+    if any((len(兩天.日子們(身[i])) == 2 and len((共 := _數們(身[i]))) == 1 and (str(r.get('答')) == str(next(iter(共)) - n)) for i in 同 for k, y in enumerate(身) if k not in 同 for n in _數們(y))):
         return ''
     有 = re.search('(?i)\\b(?:have|has|had|there|(?:are|were|is|was) (?:in|on|at))\\b', 問) or _問那時是多少(問)
     if 有 and 同:
@@ -174,7 +174,7 @@ def _地方不同(身, 問, 表, r) -> str:
 
 def _空加裡面(r, 說的, 問的) -> bool:
     from 概念.重 import _表
-    return '說的是空的時候多重' in str(r.get('表')) and 問的.lower() in _表()['裝滿的'] and ({w.lower() for w in 說的} <= {*_表()['空的']})
+    return ('說的是空的時候多重' in str(r.get('表')) or bool(re.search('(?m)^問 [\\d./]+ \\+ [\\d./]+ \\* [\\d./]+', str(r.get('表'))))) and 問的.lower() in _表()['裝滿的'] and ({w.lower() for w in 說的} <= {*_表()['空的']})
 
 def _誰不同(身, 問, 表, r) -> str:
     m = re.match('(?i)^how many ([a-z-]+) ([a-z]+) (?:does|do|did) ([A-Z][a-z]+) (?:have|has|own)\\b', 問)

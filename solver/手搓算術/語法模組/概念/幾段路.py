@@ -18,6 +18,9 @@ def 配(趟們: list, 組: list, 主: str, 新: dict, 速, 開, 事們: list, �
         t.段, t.回程, t.接 = (int(段[1:-1]), t.回程 or '回程' in 角們, True)
         if t.主 == '無':
             t.主 = 主
+        if t.回程 and '長' not in t.量 and (not 新) and (len((前 := [o for o in 趟們 if o is not t and o.類 == '走' and ('長' in o.量) and 同(o)])) == 1):
+            t.同長 = '長'
+            t.量['長'] = f'段{前[0].號}長'
         有名 = {o.主 for o in 趟們 if o.段} - {'無'}
         if len(有名) == 1:
             for o in 趟們:

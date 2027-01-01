@@ -165,7 +165,9 @@ def _各幾個沒說(要, 看) -> str:
                 if a[0] == b[0] and a[1] == b[1] and (a[2] != b[2]) and (b[3][1].split('.')[0] == 句 or sum((g[0] == '移轉' and g[5] == a[0] and (_數(g[6]) is not None) for g in 事們)) == 1) and (a[1] in 要[3:6]) and 看.提過.get(a[1]) and (看.提過[a[1]].類 == '錢') and any((g[0] == '移轉' and g[1].split('.')[0] != 句 and (g[5] == a[0]) and (_數(g[6]) is not None) for g in 事們)):
                     return f'{看.叫(a[0])} 有的 {b[2]}、有的 {a[2]}，買的是哪一種沒說'
                 continue
-            if a[0] == b[0] and a[1] == b[1] and (a[2] != b[2]) and (a[3][1].split('.')[0] == b[3][1].split('.')[0]) and (a[1] in 要[3:6]) and (sum((g[0] in ('量', '移轉') and a[0] in g[3:6] and any((_數(x) is not None for x in g[5:7] if isinstance(x, str))) for g in 事們)) < 2):
+            同一個 = {p for 格, p, _ in 看.文們(a[3]) if 格 == '底'} & {p for 格, p, _ in 看.文們(b[3]) if 格 == '底'}
+            每字 = lambda g: {w.lower() for 格, _, w in 看.文們(g) if 格 == '依'} & {*查.用處的字('每一個')}
+            if not (同一個 and 每字(a[3]) and 每字(b[3])) and a[0] == b[0] and (a[1] == b[1]) and (a[2] != b[2]) and (a[3][1].split('.')[0] == b[3][1].split('.')[0]) and (a[1] in 要[3:6]) and (sum((g[0] in ('量', '移轉') and a[0] in g[3:6] and any((_數(x) is not None for x in g[5:7] if isinstance(x, str))) for g in 事們)) < 2):
                 return f'{看.叫(a[0])} 有的 {b[2]}、有的 {a[2]}，各有幾個沒說'
     return ''
 

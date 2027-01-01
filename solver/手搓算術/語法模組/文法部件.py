@@ -69,6 +69,8 @@ def 型別(字: str) -> tuple:
         出 = [補] + [k for k in 出 if k not in ('人', 補)] if 補 != '不明' else [k for k in 出 if k != '人']
     if '一群人' in 出 and _平常是(尾) == '不明':
         出.remove('一群人')
+    if 出 and '人' not in 出 and (_平常是(尾) == '人'):
+        出 = ['人']
     if not 義 and (補 := _平常是(尾)) not in ('', '不明'):
         出 = [補]
     if len(出) > 1 and '東西' in 出:

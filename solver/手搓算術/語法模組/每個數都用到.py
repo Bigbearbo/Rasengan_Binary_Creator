@@ -72,6 +72,10 @@ def _問的是別的(題: str, 位: int, 那筆的人: set) -> bool:
         走 = 題.find(句, 走) + len(句)
         if 位 < 走:
             break
+    if (m := re.search('(?i)\\b(?:in|on|at|inside) the (?P<樣>[a-z]+) (?P<器>[a-z]+)\\b', 問)):
+        這句的 = {x.lower() for x in re.findall(f"(?i)\\b([a-z]+) {m['器']}\\b", 句)} - {'the', 'a', 'an', 'this', 'that', 'its', 'his', 'her', 'their', 'each', 'every'}
+        if 這句的 and m['樣'].lower() not in 這句的 and re.search(f"(?i)\\b{m['樣']} {m['器']}\\b", 題[:題.rfind(問)] if 問 in 題 else 題):
+            return True
     半 = re.search('(?i)\\b(?:how|what|by how)\\b[^?]*\\?', 問)
     誰, 那 = (set(_誰們(半[0] if 半 else 問)), set(_誰們(句)))
     return bool(誰 and (那 and (not 誰 & 那) or (那筆的人 and (not 誰 & 那筆的人))))
@@ -341,7 +345,7 @@ def 沒用到(題: str, r: dict, 再答, 新答=None) -> str:
             from 概念 import 圖形帳
             if _一樣大還問哪塊大(題, 事):
                 return '兩塊一樣大，分不出比較大的是哪一塊'
-            if re.match(f' (?:{圖形帳._單})\\b', 題[格[0][1]:]) and re.search('(?i)\\b(?:area|perimeter|volume|square [a-z]+|cubic [a-z]+)\\b[^?]*\\?\\s*$', 題) or 圖形帳.答(題)[0] == str(r.get('答')):
+            if re.match(f'[ -](?:{圖形帳._單})\\b', 題[格[0][1]:]) and re.search('(?i)\\b(?:area|perimeter|volume|square [a-z]+|cubic [a-z]+)\\b[^?]*\\?\\s*$', 題) or 圖形帳.答(題)[0] == str(r.get('答')):
                 return ''
             if (種們 := [(種, 內.split()) for 種, _, 內, 數 in 事 if v in 數]):
                 圍的 = {內.split()[-1] for 種, _, 內, _ in 事 if 種 == '圍'}

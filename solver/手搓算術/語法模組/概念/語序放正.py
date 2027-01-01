@@ -183,7 +183,7 @@ def 補省的(句: str) -> str:
     if (m := re.match('(?:.+, )?[Oo]ne ([a-z]+) [a-z]+ .+? (?:and|while) (?:another|the other)(?= ([a-z]+) )', 句)) and _動形(m[2]) in ('三', '過') and (_動形(句[m.start(1):].split()[1]) in ('三', '過')):
         句 = f'{句[:m.end()]} {m[1]}{句[m.end():]}'
     if (m := re.search(' at (\\S+) ([a-z]+ (?:per|an?|each) [a-z]+)\\b', 句)):
-        後 = re.sub(' at (\\S+?)(?=[.,?]|$| and | from )', lambda n: f'{n[0]} {m[2]}' if _數(n[1]) else n[0], 句[m.end():])
+        後 = re.sub(' at (\\S+?)(?=[,?]|[.](?!\\d)|$| and | from )', lambda n: f'{n[0]} {m[2]}' if _數(n[1]) else n[0], 句[m.end():])
         句 = 句[:m.end()] + 後
     句 = re.sub('\\bthe (largest|smallest|greatest|least|biggest) of (?:the|these|those) (?:[a-z]+ |\\d+ )?(?:[a-z]+ )??(number|integer)s\\b', 'the \\1 \\2', 句)
     if 句.endswith('?') and (not re.search('\\b(?:after|later|hours?|minutes?|seconds?|apart)\\b', 句)):

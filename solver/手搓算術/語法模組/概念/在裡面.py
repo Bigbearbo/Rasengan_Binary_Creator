@@ -282,7 +282,7 @@ def _讀一句(盤, s, 一句, k) -> None:
         raise 不懂('有個動作不知道是哪一類')
     if _平均放(盤, s, 類, 情):
         return s.都用到()
-    裝 = [*載]
+    裝 = []
     for d in 語.取欄(每一個裡面.讀全([一句]), '每份'):
         底號, 物號 = (d['底號'].split('@')[0], d['物號'].split('@')[0])
         s.看過.add(物號)
@@ -297,10 +297,12 @@ def _讀一句(盤, s, 一句, k) -> None:
             if set(類.values()) - {'有', '是'} or any((x != '發生' for x in 情.values())) or len(類) != 1:
                 raise 不懂('每一個裡面有幾個，看不懂')
             _每一個(盤, s, 底號, 物號, int(d['值']))
+            載 = [x for x in 載 if x != (底號, 物號)]
             continue
         if set(類.values()) <= {'有', '是'} and (前 := [x for x in 盤.找(s.根(底號), s.修(底號)) if x.怎麼走 not in ('拿走', '沒了')]) and (sum((x.幾 for x in 前)) != s.幾個(底號)[0]):
             raise 不懂(f'前面說的 {s.根(底號)} 不是 {s.幾個(底號)[0]} 個')
         裝.append((底號, 物號))
+    裝 = [*載, *裝]
     if not 裝 and 語.取欄(每一個裡面.讀全([一句]), '每份'):
         return s.都用到()
     if not 裝 and any(('每一個' in d.values() for d in 語.取欄(一句, '用處'))):
@@ -461,6 +463,8 @@ def _說在哪(盤, s, 動們, 一句, 裝) -> None:
         if x not in s.舊 and any((y in s.舊 and y.在 is 處堆 and (y.修 == x.修) for y in 盤.找(x.根))) and (not s.修(m) & 字表['又']):
             raise 不懂(f'那裡的 {x.根} 說了兩次')
         x.在 = 處堆
+        if 處堆 not in s.舊:
+            盤.堆們 = [y for y in 盤.堆們 if y is x or y.在 is not 處堆 or y.根 != x.根 or (y.修 != x.修) or (y in 堆.values())]
 
 def _動(盤, s, 動, 種, k, 裝, 憑) -> None:
     受 = [m for m in s.誰(動, '受') if m in s.詞]

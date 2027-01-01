@@ -267,6 +267,9 @@ def _同動作(甲, 乙) -> bool:
     通 = {*_表['同一個動作都算'], *_表['持續'], *_表['開始'], 'distance', 'speed'}
     return not 甲 or not 乙 or bool(全甲 & 全乙) or (甲 <= 通) or (乙 <= 通) or _都是做出來(甲, 乙, {*_表['做出東西的通稱']})
 
+def 同動作(甲, 乙) -> bool:
+    return _同動作(甲, 乙)
+
 def _都是做出來(甲: set, 乙: set, 通稱: set) -> bool:
     from 詞網帳 import wn
     做出 = lambda w: any((h.name() in ('make.v.03', 'produce.v.02') for s in wn.synsets(w, 'v')[:3] for 路 in s.hypernym_paths() for h in 路))
@@ -645,6 +648,8 @@ class _做(一種):
         return [f]
 
     def 沒算到(self, f, 要, 看):
+        if _乘好的(f, 看):
+            return None
         import 文法部件
         動 = 看.原形(f[4].split('·')[0])
         if f[1] in getattr(看, '弄完了', ()):
@@ -662,6 +667,8 @@ class _做(一種):
         if f[0] == '做量' and '剩下' not in 看.問法 and (文法部件.動向(動) == '不動') and 文法部件.只是看想(動, f[5].replace('·', ' ')):
             return None
         if f[0] == '做量' and _也說了那裡有(f, 看):
+            return None
+        if any((g[0] == '量' and g[1] == f[1] + '96' and (看.源們[g[1]][2] == '整理_多重') for g in 看.帳.事實)):
             return None
         import 是誰的
         問剩幾個 = '剩下' in 看.問法 and '·別的' not in str(要)
@@ -687,7 +694,8 @@ class _做(一種):
             return None
         if 要[0] == '移轉' and str(要[6]) == 'x' and any((g[0] == '移轉' and str(g[6]).isdigit() and (看.動詞(g) == 看.動詞(要)) and (g[3:6] == 要[3:6]) for g in 看.事們)):
             return None
-        格 = {x for v in 攤(要[3:]) for x in str(v).split('@')[0].split('.')}
+        東西格 = {'量': 4, '移轉': 5, '率': 5}.get(要[0], 3) if f[0] == '做量' else 3
+        格 = {x for v in 攤(要[東西格:]) for x in str(v).split('@')[0].split('.')}
         名們 = {_單位(w)[0] for x in 格 if x in 看.提過 for w in 看.提過[x].字.split()}
         from 大類小類 import _是一種
         return f'{f[4]} 的 {f[5]} 算不算進手上有的，沒說' if {種, *(_單位(x)[0] for x in (f[5].split('·')[0], f[5].split('·')[-1]))} & 名們 or (要[0] == '量' and any((_是一種(種, w) for w in 名們))) else None
@@ -762,6 +770,9 @@ def _問那幾個(要, 事們, 看) -> list:
     幾 = {{'both': '2'}.get(n['值'], n['值']) for n in 語.取欄(行, '數') if n['跟'] in 詞 and 同名.底名(詞[n['跟']]['原形']) == 底 and (n['值'] != 'x')}
     return [*要[:3], '+'.join((x.號 for x in 們)), *要[4:]] if 幾 <= {str(len(們))} else 要
 
+def _乘好的(f, 看) -> bool:
+    return f[1] in 看.源們 and 看.源們[f[1]][2] == '整理每人做的'
+
 def _一隻或一群(要, 事們, 看) -> tuple:
 
     def 多(號, 句號):
@@ -775,7 +786,7 @@ def _一隻或一群(要, 事們, 看) -> tuple:
         問的 = any((f[0] == '量' and f[4] == 要[3] for f in 事們)) or None
     說們 = [f for f in 事們 if f[0] in ('做量', '做率') and f[3] == 要[3] and _同動作({f[4].lower()}, {要[4].lower()})]
     率們 = [f for f in 說們 if f[0] == '做率']
-    if 問的 is None or not 說們 or {多(f[3], 句號(f)) for f in 說們} <= {問的, None}:
+    if 問的 is None or not 說們 or {True if _乘好的(f, 看) else 多(f[3], 句號(f)) for f in 說們} <= {問的, None}:
         return ('1', '')
     名 = 看.叫(要[3])
     幾們 = [f for f in 事們 if f[0] == '量' and f[4] == 要[3]]
@@ -853,6 +864,8 @@ def _好幾種各幾隻(self, 要, 事們, 看, 找):
 def _看幾隻(找):
 
     def 新找(self, 要, 事們, 看):
+        if (一起 := __import__('事實_一起做').算(要, 事們, 看)) is not None:
+            return 一起
         if (各 := _好幾種各幾隻(self, 要, 事們, 看, 新找)) is not None:
             return 各
         答 = 找(self, 要, 事們, 看)
@@ -966,11 +979,15 @@ def _弄完就不是了(f, 要, 看) -> str:
         return ''
     成 = [w for w in 樣 if w.startswith('un') and 詞形.查動詞(w[2:]) or (詞形.查動詞(w) or {}).get('形') in ('過', '分')]
     return 題目沒說(f'{f[4]} 過的 {名} 還是不是 {成[0]}，沒說') if 成 else ''
+_問多遠 = '(?:Find|Calculate|What (?:is|was)) '
 
 @登記
 class 做量(_做):
     分單複 = False
     名, 看同問 = ('做量', True)
+
+    def 用得到同問(self, 要, 同問, 看) -> bool:
+        return 要[0] == '量' and 看.角色(要) == '一起做'
 
     def 變成(self, f, 看):
         if not 看.問 and '+' in str(看.換(f, 看.帳.填)[3]) and (對 := 合起來和比(f, 看)) and 各寫一筆(對[1], 看):
@@ -1035,8 +1052,10 @@ class 做量(_做):
             return 補
         天們 = {號: _補序(d, 天們.values()) for 號, d in 天們.items()}
         那 = {號 for 號, d in 天們.items() if 日 <= d}
-        if not 那 and all(({w} in 天們.values() for w in 日)):
-            那 = {號 for 號, d in 天們.items() if d & 日}
+        if not 那 and (幾天 := 看.一天一筆的(日, 天們.values())):
+            那 = {號 for 號, d in 天們.items() if d & 幾天}
+        if not 那 and (沒寫 := 看.沒提過的天(日, 要)):
+            return (None, 題目沒說(f"{'、'.join(沒寫)} 做了多少沒說"))
         return (那, '' if 那 else f'{看.叫(要[3])} 那一天做了多少，沒說')
 
     def 接手(self, 要, 事們, 看):
@@ -1322,23 +1341,39 @@ class 做量(_做):
         return ('(' + ' + '.join((_名(t, '時') for t in 我的[:末[0] + 1] if t.類 != '目的')) + f') / ({倍})', '')
 
     def 換問句(self, 問句):
-        m = re.fullmatch('How (?P<u>far|long) (?P<助>did|does|do|will|would|can|could) (?P<s>(?:the |his |her )?[A-Za-z]+(?: and [A-Z][a-z]+)?) (?P<v>(?!take\\b)[a-z]+)(?: in (?P<單>[a-z]+))?(?P<合> in total| in all| altogether| in \\S+ [a-z]+)?\\?', 問句)
+        m = re.fullmatch('How (?P<u>far|long)(?: in (?P<單前>[a-z]+))? (?P<助>did|does|do|will|would|can|could) (?P<s>(?:the |his |her )?(?:(?:first|second|third|other|next|last) )?[A-Za-z]+(?: and [A-Z][a-z]+)?) (?P<v>(?!take\\b)[a-z]+)(?: in (?P<單>[a-z]+))?(?P<合> in total| in all| altogether| in \\S+ [a-z]+)?\\?', 問句)
         if (m2 := re.fullmatch('How (?P<單>long|many [a-z]+) (?:(?:does|did|will|would) it take|(?:does|did|do|will|would) (?P<需>(?=.* need ))) ?(?P<s>(?:the |his |her |an? )?[A-Za-z]+) (?:need )?(?P<餘>to (?!spend\\b)[a-z]+ .+)\\?', 問句)):
             單 = m2['單'][5:] or 'long'
             誰 = {'he': 'him', 'she': 'her', 'they': 'them', 'I': 'me', 'we': 'us'}.get(m2['s'], m2['s'])
             return [f"It takes {誰} x {單} {m2['餘']}."] if 單 == 'long' or _單位(單)[0] == '時' else []
+        if (m2 := re.fullmatch('What (?:is|was) (?:its|the) duration(?: of (?:the|his|her|its) [a-z ]+?)?(?: in (?P<u>[a-z]+))?\\?', 問句)) and (not m2['u'] or _單位(m2['u'])[0] == '時'):
+            return [f"It lasts x {m2['u'] or 'long'}."]
         if (m2 := re.fullmatch("(?:What|How long) (?:is|was) (?P<s>(?:his|her|its|their|the|[A-Z][a-z]+'s) total (?:[a-z]+ )?time(?: (?:of|for) (?:the|his|her|its) [a-z ]+?)?)(?: in (?P<u>[a-z]+))?\\?", 問句)) and (not m2['u'] or _單位(m2['u'])[0] == '時'):
             return [f"{m2['s'][0].upper()}{m2['s'][1:]} is x{(' ' + m2['u'] if m2['u'] else '')}."]
         if (句 := __import__('事實_進出').問多了多少(問句)):
             return [句]
-        if (m2 := re.fullmatch('(?:Find|Calculate|What (?:is|was)) (?:the )?(?P<合>total )?(?P<w>distance|[a-z]+ing time)(?: (?:traveled|travelled|covered))?,? in (?P<u>[a-z]+)[?.]', 問句)):
-            return [f"The {m2['合'] or ''}{m2['w']} is x {m2['u']}."] if m2['w'] == 'distance' or _單位(m2['u'])[0] == '時' else []
+        if (m2 := re.fullmatch('How (?:long|many (?P<u>[a-z]+)) (?:does|did|will|would) (?:a|the) (?P<n>\\d+(?:\\.\\d+)?|[a-z]+) (?P<lu>[a-z]+) (?P<dir>upstream|downstream) (?P<路>[a-z]+) take\\?', 問句)) and __import__('概念.走一段', fromlist=['是路']).是路(m2['路']) and ((_單位(m2['lu']) or [None])[0] == '長'):
+            u = m2['u'] or 'hours'
+            return [f"It takes x {u} to go {m2['n']} {m2['lu']} {m2['dir']}."] if (_單位(u) or [None])[0] == '時' else []
+        if (m2 := re.fullmatch(f'{_問多遠}(?:the )?(?P<合>total )?(?P<w>distance|[a-z]+ing time)(?: (?:traveled|travelled|covered))?(?: (?:of|for) (?:the|his|her|its|their) (?P<路>[a-z]+))?(?:,? in (?P<u>[a-z]+))?,?(?: that (?:the|his|her|its|their) [a-z]+ [a-z]+)?[?.]', 問句)):
+            if m2['路'] and (not __import__('概念.走一段', fromlist=['是路']).是路(m2['路'])):
+                return []
+            if m2['w'] != 'distance' and m2['u'] and (_單位(m2['u'])[0] != '時'):
+                return []
+            if not m2['路'] and (not m2['u']):
+                return []
+            return [f"The {m2['合'] or ''}{m2['w']} is x{(' ' + m2['u'] if m2['u'] else '')}."]
+        if (m2 := re.fullmatch(f'{_問多遠}the distance in (?P<u>[a-z]+) (?:covered|traveled|travelled) in (?P<t>.+?)(?: at (?:that|the same) speed)?[?.]', 問句)) and (_單位(m2['u']) or [None])[0] == '長':
+            return [f"It covers x {m2['u']} in {m2['t']}."]
+        if (m2 := re.fullmatch('How many (?P<u>[a-z]+)(?: in (?:total|all))? (?:does|did|will|would) (?:the|his|her|its|their) (?P<路>[a-z]+) take including the (?:rest|stop|pause|break)(?: in (?:total|all)| altogether)?\\?', 問句)) and __import__('概念.走一段', fromlist=['是路']).是路(m2['路']) and ((_單位(m2['u']) or [None])[0] == '時'):
+            return [f"The whole trip lasts x {m2['u']}."]
         if (m2 := re.fullmatch('How many (?P<u>[a-z]+) (?:pass|go by|elapse|passed|went by|elapsed) (?:in all|in total|altogether)\\?', 問句)):
             return [f"The whole trip lasts x {m2['u']}."] if _單位(m2['u'])[0] == '時' else []
         if (m2 := re.fullmatch('How many (?P<u>[a-z]+) (?:is|was) the (?P<w>[a-z]+ing) time\\?', 問句)) and _單位(m2['u'])[0] == '時':
             return [f"The {m2['w']} time is x {m2['u']}."]
-        if (m2 := re.fullmatch('How (?:long|many (?P<u>[a-z]+)) (?:does|did|will|would) (?:this|that) take\\?', 問句)):
-            return [f"The trip lasts x {m2['u'] or 'long'}."]
+        if (m2 := re.fullmatch('How (?:long(?: in (?P<u前>[a-z]+))?|many (?P<u>[a-z]+)) (?:does|did|will|would) (?:this|that) take\\?', 問句)):
+            u = m2['u'] or m2['u前'] or 'long'
+            return [f'The trip lasts x {u}.'] if u == 'long' or _單位(u)[0] == '時' else []
         if not m and (m2 := re.fullmatch('How long (?:does|did|will|would) (?P<s>(?:the|his|her) (?:[a-z]+ )?[a-z]+) take(?P<合> in total| in all| altogether)?\\?', 問句)):
             return [f"{m2['s'][0].upper()}{m2['s'][1:]} lasts x long{m2['合'] or ''}."]
         if not m:
@@ -1350,13 +1385,16 @@ class 做量(_做):
         if not 動:
             return []
         主 = m['s'][0].upper() + m['s'][1:]
-        單 = m['單'] if m['單'] and _單位(m['單'])[0] == ('長' if m['u'] == 'far' else '時') else ''
-        if m['單'] and (not 單):
+        原單 = m['單'] or m['單前']
+        單 = 原單 if 原單 and _單位(原單)[0] == ('長' if m['u'] == 'far' else '時') else ''
+        if 原單 and (not 單):
             return []
         return [f"{主} {動} x {單 or m['u']}{m['合'] or ''}."]
 
 def _做的那天(f, 看) -> set:
     from 事實_比較 import _哪天
+    if f[0] == '做量' and (倒 := {d['值'] for d in 語.取欄(看.帳.行們, '歸') if d['代號'] == f[1] and d['哪種'] == '倒推的那天'}):
+        return 倒
     return 看.哪天(f) - {_哪天(f, 看)}
 
 @登記
@@ -1421,6 +1459,14 @@ class 比做量(_做):
             if len(自己) == 1 and re.fullmatch('[\\d./]+', str(自己[0][6])):
                 (型, 值), 有 = (化(型, 值), F(自己[0][6]))
                 return [['做量', 號, t, 乙, 動, 自己[0][5] if 底物 == 單位 else 底物, str(有 - F(值) if 型 == '差' else 有 / F(值))]]
+        if not 中 and 日 and (主 == 乙) and (主 != '外') and re.fullmatch('-?[\\d./]+', str(值)) and F(值):
+            這天 = 看.哪天(f) - {日}
+            自己 = [g for g in 那幾次 if g[0] == '做量' and str(g[6]) != 'x' and (g[3] == 主) and (看.原形(g[4]) == 看.原形(動)) and (單位 == '同' or _單位(g[5])[0] == _單位(單位)[0])]
+            if len(自己) == 1 and 這天 and (_做的那天(自己[0], 看) <= 這天) and _做的那天(自己[0], 看) and re.fullmatch('[\\d./]+', str(自己[0][6])):
+                (型, 值), 有 = (化(型, 值), F(自己[0][6]))
+                新 = ['做量', 號, t, 主, 動, 自己[0][5], str(有 - F(值) if 型 == '差' else 有 / F(值))]
+                看.帳.行們.append(語.行('歸', 號, '倒推的那天', 日, 日, '讀者指揮'))
+                return [新]
         if len(中) != 1 or not re.fullmatch('[\\d./]+', str(中[0][1])) or (not re.fullmatch('-?[\\d./]+', 值)):
             if 是比:
                 return [f]
@@ -2044,11 +2090,14 @@ class 做率(_做):
             動 = 變.get('過') if m['助'] == 'did' else m['v'] if m['助'] == 'do' else 變.get('三')
             快 = f'{self.走的[1]} per {self.走的[2]}' if ' ' in m['s'] and self.走的[1] and self.走的[2] else 'fast'
             return [f"{m['s'][0].upper()}{m['s'][1:]} {動} x {快}."] if 動 else []
-        m = re.fullmatch("What (?:is|was) (?P<s>his|her|its|the [a-z]+'s|[A-Z][a-z]+'s) speed in (?P<u>km/h|mph|[a-z]+ per [a-z]+)\\?", 問句)
+        m = re.fullmatch("What (?:is|was) (?P<s>his|her|its|that|the|the [a-z]+'s|[A-Z][a-z]+'s) speed(?: in (?P<u>km/h|mph|[a-z]+ per [a-z]+))?\\?", 問句)
         if not m:
             return []
-        主 = {'his': 'He', 'her': 'She', 'its': 'It'}.get(m['s']) or m['s'][0].upper() + m['s'][1:-2]
-        return [f"{主} travels x {m['u']}."]
+        單 = m['u'] or (f'{self.走的[1]} per {self.走的[2]}' if self.走的[1] and self.走的[2] else '')
+        if not 單:
+            return []
+        主 = {'his': 'He', 'her': 'She', 'its': 'It', 'that': 'It', 'the': 'It'}.get(m['s']) or m['s'][0].upper() + m['s'][1:-2]
+        return [f'{主} travels x {單}.']
 
     def 有得問(self, 行們):
         import 看表

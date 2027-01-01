@@ -819,7 +819,8 @@ def _哪一點(問: str, 帳, 物: str):
     if re.search(f"(?i)\\b{_或([x for x in _表['說一開始'] if x != 'before'])}\\b", 問):
         return 0
     全字 = _字們(物) | _字們(帳.起句)
-    m = re.search('(?i)\\b(?P<介>right after|just after|after|right before|just before|before|by the end of|at the end of|on|in|during|once|when|at) (?P<什麼>(?!all\\b|total\\b)[^,?]+)', _去地方(問, 帳))
+    先後 = re.search('(?i)\\b(?:in|on|at|inside) (?:the|his|her|its|their) [a-z]+ (?P<介>after|before) (?P<什麼>(?!all\\b|total\\b)[^,?]+)', 問)
+    m = 先後 or re.search('(?i)\\b(?P<介>right after|just after|after|right before|just before|before|by the end of|at the end of|on|in|during|once|when|at) (?P<什麼>(?!all\\b|total\\b)[^,?]+)', _去地方(問, 帳))
     if re.search('(?i)\\b(?:in the end|at the end\\b(?! of (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))|at last|finally|now)\\b', 問):
         return None
     if not m:

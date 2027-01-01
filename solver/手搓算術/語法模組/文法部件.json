@@ -341,6 +341,9 @@
   ]
  },
  "動向補": {
+  "evaporate": "失",
+  "drain": "失",
+  "drip": "失",
   "admit": "看情況",
   "attend": "不動",
   "play": "不動",
@@ -377,12 +380,14 @@
   "hang": "放"
  },
  "主型補": {
+  "commuter": "人",
   "driver": "人",
   "adult": "人",
   "van": "車",
   "tram": "車",
   "raft": "車",
   "triplet": "人",
+  "coworker": "人",
   "mage": "人",
   "elf": "人",
   "orc": "人",

@@ -31,6 +31,11 @@ def 過去跟原來一樣(動: str) -> bool:
 def _過去(原: str) -> str:
     return 詞形.動詞變化(原)['過']
 
+def _照主句(主文: str, 主: str):
+    後 = 主文[len(主):].split()
+    動 = _動(後[0]) if 後 else None
+    return (lambda 原: 詞形.動詞變化(原)['三']) if 動 and 動[1] == '三' and (動[0] not in ('have', 'be')) else _過去
+
 def _主(文: str) -> str:
     字 = 補省略._詞(文)
     n = 補省略._主長(字)
@@ -179,10 +184,11 @@ def 切(句: str) -> list:
         else:
             if v[0] in ('be', 'have') or (主.lower() in ('there', 'it') and v[0] != 'receive'):
                 return _原樣(句)
-            從塊.換(0, len(字[0]), [(名主 if 主.lower() not in _代主 else 主, 主位), (' ', None), (_過去(v[0]), 從起)])
+            做 = _照主句(主文, 主) if m.start() == 0 else _過去
+            從塊.換(0, len(字[0]), [(名主 if 主.lower() not in _代主 else 主, 主位), (' ', None), (做(v[0]), 從起)])
             for k in reversed(list(re.finditer('\\b(?:and|then) ([a-z]+ing)\\b', str(從塊)))):
                 if (w := _動(k[1])) and w[1] == '進':
-                    從塊.換(k.start(1), k.end(1), [(_過去(w[0]), None)])
+                    從塊.換(k.start(1), k.end(1), [(做(w[0]), None)])
             從連.append(('主', 主, 主位))
     elif 從主 or re.match(f'{_數}|{_份}', 從):
         動們 = [w for w in 字[1:] if (v := _動(w)) and v[1] in ('過', '分', '三', '助', '原')]

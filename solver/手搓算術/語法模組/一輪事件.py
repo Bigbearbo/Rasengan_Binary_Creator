@@ -13,6 +13,7 @@ _第 = '(?:\\d+(?:st|nd|rd|th)|' + '|'.join(_序) + ')'
 _每第 = re.compile(f',? ?\\b(?:on |to |for )?(?:every|each) (?P<x>{_第}) (?P<單>[a-z]+)\\b(?: (?:on|in) (?:a|the|his|her) [a-z]+)?,?', re.I)
 _每幾有一 = re.compile(f',? ?\\b(?:to )?(?:one|1) (?:in|out of|of|from) every (?P<x>{_數}) (?P<單>[a-z]+)\\b', re.I)
 _買送 = re.compile(f'\\b(?:buy|for every) (?P<k>{_數}) (?:(?!you\\b)(?P<單>[a-z]+)\\b ?)?(?:you buy|bought|purchased)?,? ?(?:and |you )*(?:get|gets|receive) (?P<m>{_數})(?: more| (?!free)[a-z]+)? free\\b', re.I)
+_買這個打那個 = re.compile(f'\\bbuy (?:an?|{_數})\\b[^.?]*\\bget (?:an?|another|the|{_數})\\b(?! ?(?:%|percent))[^.?]*\\b(?:half|off|price)\\b', re.I)
 _做停 = re.compile(f'^(?P<誰>.+?) (?P<甲>[a-z]+)(?: for)? (?P<k>{_數}) (?P<單>[a-z]+?)s?,? (?:and |then )+(?P<乙>[a-z]+)(?: for)? (?P<m>{_數}) (?:(?P<單二>[a-z]+?)s?)\\b(?P<尾>.*)$', re.I)
 _錢 = re.compile('\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?) dollars?')
 
@@ -249,7 +250,7 @@ def 沒讀懂(句們: list[str]) -> dict | None:
     if not re.match('^How much\\b.*\\b(?:pay|spend|cost)\\b', 句們[-1]):
         return None
     for s in 句們[:-1]:
-        if re.search(f'\\b{_第} [a-z]+\\b', s, re.I) and (_有('免費', s) or _有('半價', s)) or _買送.search(s):
+        if re.search(f'\\b{_第} [a-z]+\\b', s, re.I) and (_有('免費', s) or _有('半價', s)) or _買送.search(s) or _買這個打那個.search(s):
             return {'判': '拒', '答': None, '因': f'【規則守門】第幾個才特殊，這句還讀不懂：{s}', '表': '', '類': '規則守門', '來源': '一輪事件'}
     return None
 

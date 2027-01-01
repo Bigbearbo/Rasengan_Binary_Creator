@@ -224,10 +224,12 @@ class 看來源:
         return self.源們[f[1]][4]
 
     def 原形(self, 字: str) -> str:
-        return 詞形.動詞原形(字.lower()) or 字.lower()
+        原 = 詞形.動詞原形(字.lower()) or 字.lower()
+        return 字表().get('動作同義', {}).get(原, 原)
 
     def 沒說多少的動作(self) -> set:
-        return {self.原形(f[3 + 欄.index('動作')]) for f in self.帳.事實 if 拿(f[0]).不進帳 and '動作' in (欄 := 拿(f[0]).重播欄) and ('沒發生' not in str(f))}
+        說了 = {(f[1].split('.')[0], self.原形(str(f[4]))) for f in self.帳.事實 if f[0] == '做量' and str(f[6]) != 'x'}
+        return {w for f in self.帳.事實 if 拿(f[0]).不進帳 and '動作' in (欄 := 拿(f[0]).重播欄) and ('沒發生' not in str(f)) and ((f[1].split('.')[0], (w := self.原形(f[3 + 欄.index('動作')]))) not in 說了)}
 
     def 動詞(self, f) -> str:
         return self.原形(self.角色(f).split('·')[0])
@@ -256,7 +258,30 @@ class 看來源:
                     continue
                 在 = [p for p in 起們 if p <= x.位]
                 出 |= 日 if not 在 or 在[-1] == 我 else set()
-        return self.那天以外(self.並著的(出, f), f) | {鐘 for 格, _, 字 in self.文們(f) if 格 == '依' and (鐘 := 鐘點(字))}
+        段們 = set()
+        刻們 = [g for g in self.帳.事實 if g[0] == '事刻' and g[1].startswith(f'S{n}.') and (len(g) >= 8)]
+        if 刻們:
+            for g in 刻們:
+                刻 = g[7].strip('"').lower().replace('.', '') if isinstance(g[7], str) else ''
+                try:
+                    from fractions import Fraction
+                    時 = float(Fraction(str(g[6])))
+                except Exception:
+                    時 = -1
+                if 刻 == 'am' and 5 <= 時 < 12:
+                    段們.add('morning')
+                elif 刻 == 'pm' and (時 == 12 or 1 <= 時 < 6):
+                    段們.add('afternoon')
+                elif 刻 == 'pm' and 6 <= 時 < 9:
+                    段們.add('evening')
+                elif 刻 == 'pm' and 9 <= 時 < 12:
+                    段們.add('night')
+                else:
+                    段們.clear()
+                    break
+            if len(段們) != 1:
+                段們.clear()
+        return self.那天以外(self.並著的(出, f), f) | {鐘 for 格, _, 字 in self.文們(f) if 格 == '依' and (鐘 := 鐘點(字))} | 段們
 
     def 並著的(self, 字們: set, f) -> set:
         哪一句 = getattr(self.帳, '哪一句', None)
@@ -270,23 +295,56 @@ class 看來源:
             字們 = {*字們} - {*們} | {'＋'.join(sorted(們))}
         return 字們
 
+    def _別句說的日子(self, f) -> set:
+        句 = lambda g: int(g[1][1:].split('.')[0])
+        們 = [(句(g), bool({'x', '-x'} & {*map(str, g)})) for g in self.帳.事實 if re.match('S\\d+\\.', g[1])]
+        末 = max((k for k, _ in 們), default=-1)
+        敘述 = {k for k, 問 in 們 if not (問 and k == 末)} - {句(f)}
+        return {d for k, 們 in self.帳.提到們 if k in 敘述 for x in 們 for d in _日字(x) or ()}
+
     def 那天以外(self, 字們: set, f) -> set:
         哪一句 = getattr(self.帳, '哪一句', None)
         if not 字們 or 哪一句 is None:
             return 字們
         介 = '|'.join(字表()['那天前後'])
         句 = 哪一句(f).lower()
+        說過 = self._別句說的日子(f)
+        字們 = {f'than {d}' if d in 說過 and re.search(f'\\b(?:than|as)(?: [a-z]+ did)? (?:on|in|at|during) {re.escape(d)}\\b', 句) and (len(re.findall(f'\\b{re.escape(d)}\\b', 句)) == 1) else d for d in 字們}
         return {f'{m[1]} {d}' if (m := re.search(f'\\b({介}) {re.escape(d)}\\b', 句)) and (not re.search(f'\\b(?:on|in|at|from) {re.escape(d)}\\b', 句)) else d for d in 字們}
 
     @staticmethod
     def 只知道一共(日: set, 天: set) -> bool:
         return not 日 <= 天 and 日 <= {x for d in 天 for x in d.split('＋')}
 
+    def 算進去了(self, f, 要) -> bool:
+        找, 看過 = ([g[1] for g in self.帳.事實 if g[0] == 要[0] and g[3:5] == 要[3:5] and ('x' not in map(str, g))], set())
+        while 找:
+            號 = 找.pop()
+            if 號 == f[1]:
+                return True
+            if 號 not in 看過:
+                看過.add(號)
+                找 += [x for 格, _, 字 in self.文們([None, 號]) if 格 == '依' for x in 字.split()]
+        return False
+
+    def 沒提過的天(self, 日: set, f) -> list:
+        們, 說過 = ({x for d in 日 for x in d.split('＋')}, self._別句說的日子(f))
+        return sorted(們 - 說過) if len(們) > 1 and 們 & 說過 else []
+
+    @staticmethod
+    def 一天一筆的(日: set, 天們) -> set:
+        們 = {x for d in 日 for x in d.split('＋')}
+        寫的 = [{x for x in d if not x.startswith('than ')} for d in 天們]
+        return 們 if len(們) > 1 and (not any((日 <= d for d in 天們))) and all(({w} in 寫的 for w in 們)) else set()
+
 def 只問一處(行們: list, 數=None) -> bool:
     填 = {d['代號']: d['填了'] for d in 語.取欄(行們, '填')}
     們 = [_換(f, 填) for f in 事實們([x for x in 行們 if str(x).startswith('(')])]
     問 = [f for f in 們 if f[-1] == 'x']
     有 = [f for f in 們 if f[0] == '量' and f[-1] != 'x']
+    率們 = [f for f in 們 if f[0] == '率' and len(f) > 6]
+    if len(問) == 1 and 問[0][0] == '量' and (len({f[4] for f in 率們}) > 1) and (我 := [f for f in 率們 if f[4] == 問[0][3] and f[5] == 問[0][4]]) and all((f[0] in ('量', '率', '移轉') for f in 們)):
+        return not any((str(數) in (str(f[6]), *(str(g[5]) for g in 有 if g[4] == f[4])) for f in 我))
     if len(問) != 1 or 問[0][0] != '量' or any((f[0] not in ('量', '率') for f in 們)):
         return False
     處們 = {f[3] for f in 有}

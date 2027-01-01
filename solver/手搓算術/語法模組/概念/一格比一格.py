@@ -11,7 +11,7 @@ import 螺旋語 as 語
 import 補空格
 from 事實種類 import 分不清, 題目沒說
 from .試算_連乘 import 不乘
-_n = '\\d+(?:,\\d{3})*(?:\\.\\d+)?'
+_n, _兩種合計 = ('\\d+(?:,\\d{3})*(?:\\.\\d+)?', re.compile('\\d+ [a-z]+ and [a-z ]+ (?:combined|altogether|together|in total|in all)\\b'))
 _量詞 = '(?P<詞>many|much|long|far|tall|high|heavy|old|big|large|expensive)'
 
 @lru_cache(None)
@@ -392,7 +392,7 @@ def 先換(題: str, 問一題=None) -> str:
         for k, 們 in 倍們:
             句, 出 = (前們[k - 1], [])
             前, _, 全比 = _拆倍(句)
-            if len({id(比) for _, 比, _, _ in 們}) and any((比.值 is None or 格.值 <= 0 for 格, 比, _, _ in 們)):
+            if len({id(比) for _, 比, _, _ in 們}) and any((比.值 is None or 格.值 <= 0 or _兩種合計.search(前們[比.句 - 1]) for 格, 比, _, _ in 們)):
                 return ''
             for 格, 比, m, 段 in 們:
                 if not (數 := _寫(格.值)) or (m['的數'] and 比 not in 說過的) or (not 格.名 >= _名(前)):

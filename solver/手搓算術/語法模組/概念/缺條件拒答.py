@@ -36,6 +36,15 @@ def 沒說比例尺(身們: list, 問: str) -> str:
     說過 = re.search('\\b(?:scale|represents?|stands? for|equals?|corresponds?|for every|every|each|times)\\b|\\d ?: ?\\d|=', 身)
     return '' if 說過 or len(re.findall('\\d+(?:\\.\\d+)?', 身)) > 1 else '圖上一段是真的多長，題目沒說'
 
+def 沒說從幾到幾(身們: list, 問: str) -> str:
+    import 接基本行
+    if any((re.search('\\d', s) for s in 身們)):
+        return ''
+    行 = 接基本行.基本行(問)
+    倍 = [m.end() for m in re.finditer('(?i)\\b(?:multiples? of|divisible by)\\b', 問)]
+    數 = [int(d['位']) for d in 語.取欄(行, '數') if d['值'] not in ('x', 'both')]
+    return '從幾數到幾沒說' if 倍 and 數 and (min(數) >= 倍[0]) and (not re.search('(?i)\\b(?:less|greater|more|between|from|under|over|below|above|up to|digits?)\\b', 問)) else ''
+
 def 缺什麼(題: str) -> str:
     if not 題 or not 題.isascii():
         return ''

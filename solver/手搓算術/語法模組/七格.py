@@ -235,7 +235,8 @@ def _好壞沒說(身: list, 問: str) -> str:
     import 載入
     from 份與整體 import 哪幾種分法
     好 = {*載入.表('常識/兩半.json')['好壞'][0], *載入.表('常識/兩半.json')['會動']}
-    問的 = [w for d in 語.取欄(_讀(問), '修') for w in [d['修'].lower()] if w in 好] + [w for d in 語.取欄(_讀(問), '動') + 語.取欄(_讀(問), '字') for w in [d['原字'].lower()] if w in 好]
+    人在做 = {r['號'] for r in 語.取欄(_讀(問), '角') if r['角色'] == '主' and r['誰'] in {d['號'] for d in 語.取欄(_讀(問), '詞') if d['型別'] == '人'}}
+    問的 = [w for d in 語.取欄(_讀(問), '修') for w in [d['修'].lower()] if w in 好] + [w for d in 語.取欄(_讀(問), '動') + 語.取欄(_讀(問), '字') for w in [d['原字'].lower()] if w in 好 and d['號'] not in 人在做]
     if len({*問的}) != 1 or not any((d['值'] == 'x' for d in 語.取欄(_讀(問), '數'))):
         return ''
     別種 = {'色', '大小', '長短', '形', '材'}

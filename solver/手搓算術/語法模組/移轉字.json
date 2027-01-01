@@ -475,6 +475,11 @@
  ],
  "弄走": {
   "away": [
+   "roll",
+   "wheel",
+   "push",
+   "move",
+   "pull",
    "wash",
    "blow",
    "sweep",

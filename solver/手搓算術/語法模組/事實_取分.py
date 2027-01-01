@@ -11,7 +11,9 @@ from 讀者寫行 import 字表
 
 def 寫明另一次(句先: str, 句後: str) -> bool:
     隔 = {*字表()['隔開先後的字'], *字表()['又一次的字']}
-    if 句先 == 句後 and any((w.lower() in 隔 and re.search('\\d', 句先[:p]) and re.search('\\d', 句先[p:]) for p, w in ((m.start(), m[0]) for m in re.finditer('[A-Za-z]+', 句先)))):
+    import 數詞
+    有數 = 數詞.說到數
+    if 句先 == 句後 and any((w.lower() in 隔 and 有數(句先[:p]) and 有數(句先[p:]) for p, w in ((m.start(), m[0]) for m in re.finditer('[A-Za-z]+', 句先)))):
         return True
     字先, 字後 = ({w.lower() for w in re.findall('[A-Za-z]+', x)} for x in (句先, 句後))
     if 句先 != 句後 and 字後 & 隔:
@@ -43,7 +45,9 @@ def 說了兩次(看) -> tuple:
         return ()
     句 = {d['號']: d['原句'] for d in 語.取欄(看.帳.行們, '拆')}
     原句 = [句.get(g[1][1:].split('.')[0]) for g in (f, 幾個[0])]
-    if 原句[0] and 原句[0] == 原句[1] and (not 寫明另一次(*原句)) and any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] == '量' and 'x' not in map(str, g))):
+    前, 後 = sorted((int(g[2][1:]) for g in (f, 幾個[0])))
+    隔著 = any((前 < int(g[2][1:]) < 後 for g in 們 if g[0] in ('移轉', '取分', '升降')))
+    if 原句[0] and 原句[0] == 原句[1] and (not 隔著) and (not 寫明另一次(*原句)) and any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] == '量' and 'x' not in map(str, g))):
         return (f, 幾個[0], '')
     if any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] not in ('份', '做', '早於') and g is not f and (g is not 幾個[0]) and ('x' not in map(str, g)))):
         return ()
@@ -237,6 +241,8 @@ class 取分(一種):
             from 常識 import 集合
             查 = {o: 集合.屬於(看.叫(o).lower().split()[-1], 看.叫(f[5]).lower().split()[-1], 用候選=False) for o in 有 if o in 看.提過}
             同 = [] if any((r['種'] == '疑' for r in 查.values())) else [o for o, r in 查.items() if r['種'] == '答' and r['值'] == 1]
+        if not 同 and (裝著 := _桶裡的(f, 誰, 看)) and (not 有 or 誰 == 裝著[0]):
+            return [_換主(f, *裝著)]
         if len(同) != 1:
             if f[6] != '1' and any((格 == '底' and 字.lower() == 'them' for 格, _, 字 in 看.文們(f))) and any((g[0] == '移轉' and g[4] == '外' and (g[3] not in (f[3], '外', '那裡')) and (g[5] == f[5]) and (int(g[2][1:]) < int(f[2][1:])) for g in [看.換(x, 看.帳.填) for x in 看.帳.事實])):
                 raise 分不清(題目沒說(f'{f[6]} 是原來那些的，還是剩下的，沒說'))
@@ -277,6 +283,16 @@ def _原來是哪時候(f, 看) -> str:
             break
         來的.append(g[2])
     return 來的[-1] if 來的 else ''
+
+def _桶裡的(f, 誰: str, 看) -> tuple:
+    叫 = lambda x: 看.叫(x).lower() if x in 看.提過 else ''
+    裝們 = {(p, o) for p, 們 in 看.有.items() if p in 看.提過 and (看.提過[p].類 == '容器' or any((g[0] == '裝載' and g[3] == p for g in 看.帳.事實))) for o in 們 if o in 看.提過 and 看.提過[o].類 == '單位'}
+    if len(裝們) != 1 or f[5] not in 看.提過 or any((f[5] in map(str, g[3:6]) for g in 看.帳.事實 if g[1] != f[1] and g[0] in ('量', '移轉'))):
+        return ()
+    (桶, 單), = 裝們
+    詞 = (叫(f[5]).split() or [''])[-1]
+    像 = 詞.rstrip('s') == 叫(單).split(' of ')[0].rstrip('s') or (not 看.提過[f[5]].多 and 看.提過[f[5]].類 not in ('人', '容器', '地方'))
+    return (桶, 單) if 像 and (誰 in ('外', '那裡', 桶) or (看.提過.get(誰) and 看.提過[誰].類 == '人')) else ()
 
 def _換主(f, 主: str, 物: str) -> list:
     return [*f[:3], 主, f[4], 物, *f[6:], *([] if 性質(f).get('動手') else [['性質', '動手', f[3]]])]

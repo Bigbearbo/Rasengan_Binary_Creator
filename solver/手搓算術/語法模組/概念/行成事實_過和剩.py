@@ -52,7 +52,7 @@ def _過了(寫, 號, 動, n, 單, 誰或什麼) -> bool:
     後 = [w['原字'].lower() for w in (*料.字.values(), *料.修) if w.get('原字')] + [m['修'].lower() for m in 料.修 if m['號'] == 號]
     是 = 動['原形'] == 'be' and {*後} & 字們('過去的樣子') or 動['原形'] in 字們('時間過去的動作') or (動['原形'] != 'be' and 料.句.rstrip(' .').lower().endswith(' by')) or any((_尾巴(料, k, 單) == '過' for k in 料.動 if k != 號))
     主 = 料.誰(號, '主') or [單['號']] if 動['原形'] == 'be' else 料.誰(號, '主')
-    if not 是 or 主 != [單['號']] or 料.誰(號, '受') or any((r['號'] == 號 and r['角色'] in ('從', '到') for r in 料.角)) or {'from', 'between'} & {*料.句.lower().split()}:
+    if not 是 or 主 != [單['號']] or 料.誰(號, '受') or any((r['號'] == 號 and r['角色'] in ('從', '到') for r in 料.角)) or {'from', 'between'} & {*料.句.lower().split()} or (n['值'] == 'x' and 料.句.rstrip(' .').lower().endswith((' in all', ' in total', ' altogether'))):
         return False
     return _寫(寫, _哪件(寫, 單, 料.誰(號, '處')), '起', n, 單, 動)
 

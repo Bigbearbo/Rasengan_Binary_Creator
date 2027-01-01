@@ -32,7 +32,7 @@ def 重量合起來(要: list, 全: list, 看):
     字 = lambda 號: 看.叫(號).lower().split()[-1]
     重 = {f[3]: str(f[5]) for f in 全 if f[0] == '量' and f[4] == 要[5] and (f[3] in 看.提過) and re.fullmatch('[\\d./]+', str(f[5]))}
     中 = {h: v for h, v in 重.items() if 字(h) == 字(要[4]) or 字(要[4]) == 'thing' or 看.算是(要[4], h)}
-    說幾個 = [str(f[5]) for f in 全 if f[0] == '量' and f[4] in 看.提過 and (字(f[4]) == 字(要[4])) and re.fullmatch('\\d+', str(f[5]))]
+    說幾個 = [str(f[5]) for f in [*全, *看.同問] if f[0] == '量' and f[4] in 看.提過 and (字(f[4]) == 字(要[4])) and re.fullmatch('\\d+', str(f[5]))]
     if len(中) < 2 or any((n != str(len(中)) for n in 說幾個)) or any((f[0] not in ('量', '率', '做') for f in 全)):
         return None
     return (' + '.join(中.values()), '')

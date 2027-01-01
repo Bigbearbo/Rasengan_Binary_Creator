@@ -49,8 +49,10 @@ def 拆(句: str, 回條們=()) -> list:
                 continue
             if ' ' not in 底字 and ' of ' not in 句[先[-1].起:先[-1].迄]:
                 稱 = ' '.join([*句[先[-1].起:先[-1].迄].split()[:-1], 底字])
-            頭, 尾 = (值起 - len(re.search('(?: (?:for|at|with))? $', 句[:值起])[0]), re.match('.{0,12}?' + re.escape(底字), 句[值迄:]))
-            if not 錢 and re.search('\\band(?: [a-z]+)?$', 句[:頭]):
+            頭, 尾 = (值起 - len(re.search('(?: (?:for|at|with))? $', 句[:值起])[0]), re.match('(?: [a-z]+ing)?.{0,12}?\\b' + re.escape(底字) + '\\b', 句[值迄:]))
+            if not 錢 and 句[:頭].endswith(' and') and ([x for x in 物們 if x.數 is not None and x.起 < 頭][-1:] == 先[-1:]):
+                頭 -= 4
+            elif not 錢 and re.search('\\band(?: [a-z]+)?$', 句[:頭]):
                 continue
         剪.append((頭, 值迄 + (尾.end() if 尾 else 0)))
         值 = 句[值起:值迄]

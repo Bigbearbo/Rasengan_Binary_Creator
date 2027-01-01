@@ -39,6 +39,9 @@ def _一條一條的(名: str) -> bool:
     長的 = {'line.n.18', 'strip.n.02', 'ribbon.n.01', 'lumber.n.01', 'wood.n.01', 'rod.n.01', 'stick.n.01', 'tube.n.01', 'wire.n.02', 'cable.n.02'}
     return any((h.name() in 長的 for s in wn.synsets(名, 'n')[:3] for 路 in s.hypernym_paths() for h in 路))
 
+def 是長條的(名: str) -> bool:
+    return _一條一條的(名)
+
 def _一條多長(句: str, 尾: int) -> list:
     import 單位換算
     們 = [m for 式 in (_一條長, _一條後長, _一條的長) for m in 式.finditer(句[:尾]) if (u := 單位換算.單位(法._單數(m['單']))) and u.dim.startswith('長度') and _一條一條的(法._單數(m['主']))]

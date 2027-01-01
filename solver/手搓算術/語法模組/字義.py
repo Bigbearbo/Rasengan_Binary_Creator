@@ -72,9 +72,13 @@ def 沒來的不用算(題: str) -> str:
     if len(中) != 1 or 中[0][0] == 0:
         return 題
     i, m = 中[0]
-    if i == len(句們) - 2:
+    要幾個 = re.match('(?i)how many (?:more )?([a-z]+)\\b.*\\b(?:needed|required|need)\\b', 句們[-1])
+    if i == len(句們) - 2 and (not (要幾個 and 要幾個[1].lower() != (m['x'] or m['y'] or 要幾個[1]).lower())):
         return ' '.join([*句們[:i], f"{m['n']} {誰} are absent.", f'How many {誰} are present?']) if (誰 := (m['x'] or m['y'])) and re.fullmatch(格['問來了'], 句們[-1]) and (句們[-1].split()[2] == 誰) and (not re.search('(?i)\\b(?:absent|go|went|come)\\b', ' '.join(句們[:i]))) else 題
-    前, 誰 = (接基本行.基本行(句們[i - 1]), m['x'] or m['y'])
+    誰 = m['x'] or m['y']
+    說的 = [k for k in range(i) if 誰 and re.search(f'(?i)\\b\\d+ {誰}\\b', 句們[k])]
+    j = 說的[0] if len(說的) == 1 else i - 1
+    前 = 接基本行.基本行(句們[j])
     詞 = {d['號']: d for d in 語.取欄(前, '詞')}
     數 = [d for d in 語.取欄(前, '數') if d['值'].isdigit() and d['位'] and (d['原字'].lower() not in ('a', 'an'))]
     if len(數) != 1 or 數[0]['跟'] not in 詞 or 詞[數[0]['跟']]['型別'] not in ('人', '一群人', '動物') or (_值(m['n']) >= int(數[0]['值'])):
@@ -83,9 +87,9 @@ def 沒來的不用算(題: str) -> str:
     if 誰 and 誰.lower() != 群.lower() or (re.match(f'(?i)how many (?:[a-z]+ )?{群}\\b', 句們[-1]) and (not re.search('\\b(?:each|every|per)\\b', 句們[-1]))):
         return 題
     起 = int(數[0]['位'])
-    新 = 句們[i - 1][:起] + str(int(數[0]['值']) - _值(m['n'])) + 句們[i - 1][起 + len(數[0]['原字']):]
+    新 = 句們[j][:起] + str(int(數[0]['值']) - _值(m['n'])) + 句們[j][起 + len(數[0]['原字']):]
     後 = [re.sub(格['後面說的是來的'], '', re.sub('^' + 格['來的那些'], f'The {群}', x)) for x in 句們[i + 1:]]
-    return ' '.join([*句們[:i - 1], 新, *後])
+    return ' '.join([*句們[:j], 新, *句們[j + 1:i], *後])
 
 def 本來有一些(題: str) -> str:
     import 題文正規

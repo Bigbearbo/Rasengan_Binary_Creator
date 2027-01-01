@@ -107,6 +107,10 @@ def 歸行(句: str, 句行: str, 基: list, 帳, 誰寫: str, 說哪一個=(), 
             出.append(語.行('歸', 候[0], '在哪', 名[到[0]]['原形'].lower(), f"{x['原字']}@{x['位']}", 誰寫))
     return 出
 
+def 都叫(問的: str, 這個: str) -> bool:
+    字們 = lambda s: {詞形.單(w) or w for w in s.lower().split()}
+    return 字們(問的) <= 字們(這個)
+
 def 是另一個(甲: str, 乙: str) -> bool:
     頭, _, 尾 = 甲.lower().partition(' ')
     return 頭 in (*第幾, '又') and 尾 == 乙.lower()
@@ -203,6 +207,8 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
                 return ('新', 叫(底, 有幾))
             if len(全) == 2 and len(前) == 1 and 說的['那個']:
                 return ('同', 前[0])
+            if len(全) == 2 and (not 前) and 說的['那個'] and (len((二 := [x for x in 全 if _第幾(x) == 2])) == 1):
+                return ('同', 二[0])
             if not (說的['那個'] and len(全) > 1):
                 return ('新', 叫(底, len(全) + 1))
     if 基 and (not 多) and 看.get('跟它比') and 看.get('誰的') and (果 := _照歸屬(_是誰的(看, _名字們(基), 帳, 底), 全, _歸(帳), 底)) and (果[0] == '同'):

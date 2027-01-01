@@ -220,6 +220,9 @@ def _換名字(原):
         if (t.pos_ == 'ADJ' and t.dep_ == 'ROOT' and any((c.dep_ == 'auxpass' for c in t.children)) or (t.tag_ == 'VBN' and t.dep_ == 'acomp' and t.i and (原[0].pos_ == 'NUM') and (原[0].dep_ == 'nsubj') and (原[0].head.i == t.head.i))) and _過去分詞(w):
             換[t.i] = 'washed'
             continue
+        if t.dep_ == 'acomp' and t.i + 1 < len(原) and (原[t.i + 1].text in ('away', 'off')) and (原[t.i + 1].head.i == t.i) and _過去分詞(w):
+            換[t.i] = 'chased'
+            continue
         if w == 'empty' and t.i > 1 and (t.pos_ == 'NOUN') and ('/' in 原[t.i - 1].text or 原[t.i - 2].text == '-'):
             換[t.i] = 'full'
             continue

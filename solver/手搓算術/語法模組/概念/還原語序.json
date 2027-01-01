@@ -102,6 +102,10 @@
  ],
  "寫法": [
   [
+   "(?s)\\b(?:T|t|Tee|tee)-shirt(s?)\\b(?!.*(?<!-)\\bshirts?\\b)",
+   "shirt\\1"
+  ],
+  [
    "\\b([Ee])(?:very|ach) (edge|side) length (?=is|was)",
    "\\1ach \\2 "
   ],
@@ -112,6 +116,30 @@
   [
    "(?:^|(?<=[.?] ))An? (?:large |big |larger )?cube with (?:edges|sides|an edge|a side) of (\\d+ [a-z]+) is (?:built|made|formed|put together) (?:using|from|of|out of|with) (?:small(?:er)? )?cubes with (?:edges|sides|an edge|a side) of (\\d+ [a-z]+)\\.",
    "A cube has edges of \\1. It is cut into small cubes with edges of \\2."
+  ],
+  [
+   "^([^?]*\\b(?:and|plus) an? [a-z0-9 -]*(?:fee|charge) costs? [^?]*)(?:How much|What) (?:do|did|would|will) (?:the )?(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (?:of the )?([a-z]+s) cost without (?:the )?(?:delivery|shipping|(?:[a-z]+ )?(?:fee|charge))(?=\\?)",
+   "\\1How much do \\2 \\3 cost"
+  ],
+  [
+   "\\b((?:\\d+|[A-Z][a-z]+) )(?:equally priced |identical )?([a-z]+) (?:and|plus) an? (\\d+(?:\\.\\d+)?|[a-z]+)-dollar ((?:[a-z]+ )?(?:fee|charge)) (?:cost|costs) (\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?=\\.)",
+   "\\1\\2 and a \\4 cost \\5. The \\4 is \\3 dollars"
+  ],
+  [
+   "\\b(?:received|receives|got|gets) (\\$?\\d+(?:\\.\\d+)?(?: dollars?)?) (?:when|after|by|from) (?:(?:he|she|it|they) (?:sold|sells|sell)|selling) (it|them|the [a-z]+)(?=[.,])",
+   "sold \\2 for \\1"
+  ],
+  [
+   ", and (?=[A-Z][a-z]+day's sales (?:are|were) \\d)",
+   ". "
+  ],
+  [
+   "\\b([A-Z][a-z]+day)'s sales (?:are|were) (\\d+(?:\\.\\d+)?(?: percent|%)?) (?:higher|greater|more) than ([A-Z][a-z]+day)'s(?: sales)?(?=[.,])",
+   "It sold \\2 more on \\1 than on \\3"
+  ],
+  [
+   "\\b([A-Z][a-z]+day)'s sales (?:are|were) (\\d+(?:\\.\\d+)?(?: percent|%)?) (?:lower|fewer|less) than ([A-Z][a-z]+day)'s(?: sales)?(?=[.,])",
+   "It sold \\2 fewer on \\1 than on \\3"
   ],
   [
    "\\b(\\d+(?:\\.\\d+)?)\\s*yrs\\b",
@@ -522,6 +550,86 @@
    "What is "
   ],
   [
+   "\\b(has|had|have) an? (?:current |starting |bank )?balance of (\\$?\\d+(?:\\.\\d+)?(?: dollars)?) in (?=(?:his|her|the|their) )",
+   "\\1 \\2 in "
+  ],
+  [
+   "\\b(pays?|paid) out (\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?=[.,]| and | for | to )",
+   "\\1 \\2"
+  ],
+  [
+   "\\b(finds?|found|recovers?|recovered) (\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?(?: [a-z]+)?) of (?:it|them|the money)(?=[.,])",
+   "\\1 \\2"
+  ],
+  [
+   "\\b(has|have) after (?:the|this|that) (?:[a-z]+ )?(?:fee|charge)(?=\\?)",
+   "\\1 left"
+  ],
+  [
+   "\\b(has|have|had) (?:across|between|in) (?:both|all|the two) (?:of )?(?:his |her |their |the )?accounts(?: combined| together)?(?=\\?)",
+   "\\1 in total"
+  ],
+  [
+   "(?:^|(?<=[.?] ))([A-Z][a-z]+) (has|had) (\\$?\\d+(?:\\.\\d+)?(?: dollars)?) before (?:an?|the) (\\d+(?:\\.\\d+)?(?:%| percent)) (?:[a-z]+ )?(?:fee|charge)(?=\\.)",
+   "\\1 \\2 \\3. \\1 spends \\4 of the money"
+  ],
+  [
+   "(?:^|(?<=[.?] ))([A-Z][a-z]+) (has|had) (\\$?\\d+(?:\\.\\d+)?(?: dollars)?) before (an?|the) ((?:\\$?\\d+(?:\\.\\d+)?(?:%| percent|-dollar)?) (?:[a-z]+ )?(?:fee|charge))(?=\\.)",
+   "\\1 \\2 \\3. \\1 pays \\4 \\5"
+  ],
+  [
+   "\\bcalls for (?=(?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) )",
+   "needs "
+  ],
+  [
+   "\\bcalled for (?=(?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) )",
+   "needed "
+  ],
+  [
+   "\\bcall for(?=\\?)",
+   "need"
+  ],
+  [
+   "\\b[Ww]hat (?:mass|weight|amount|volume|quantity) of ([a-z]+(?: [a-z]+)?), in ([a-z]+), (?=(?:is|are|would|will|do|does|did)\\b)",
+   "how many \\2 of \\1 "
+  ],
+  [
+   "\\b[Ww]hat (?:mass|weight|amount|volume|quantity) of ([a-z]+(?: [a-z]+)?) (?=(?:is|are|would|will) )",
+   "how much \\1 "
+  ],
+  [
+   "\\b(?:[Ww]hat is|[Ff]ind|[Dd]etermine|[Cc]alculate) the (?:mass|weight|amount|volume|quantity) of ([a-z]+(?: [a-z]+)?) (?:needed |required |used )?(?:for|when) (?=[^?.]*\\d|(?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) )([^?.]+)[?.]",
+   "How much \\1 is needed for \\2?"
+  ],
+  [
+   "(?<=for )([a-z]+) weighs (\\d+(?:\\.\\d+)? [a-z]+)(?=\\?)",
+   "\\2 of \\1"
+  ],
+  [
+   "\\bKeeping the [a-z]+ per [a-z]+ the same, ([a-zH])",
+   "\\1"
+  ],
+  [
+   "\\b[Hh]ow (many|much) ([a-z]+(?: of [a-z]+(?: [a-z]+)?)?) (?:would|will|do|does) ((?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) [a-z]+) need\\?",
+   "How \\1 \\2 are needed for \\3?"
+  ],
+  [
+   ", which is (?:meant for|used to (?:bake|make|prepare)) ((?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) [a-z]+), (?=(?:requires?|needs?|uses?) )",
+   " for \\1 "
+  ],
+  [
+   "(?<= for )((?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) [a-z]+) that are (?:baked|made|prepared) (?:with|from|using) (?:this|the|that) recipe(?=\\?)",
+   "\\1"
+  ],
+  [
+   "\\b(?:wants?|wanted) to use ((?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) [^.?]+?) at the same (?:ratio|proportion|rate)(?=\\.)",
+   "uses \\1"
+  ],
+  [
+   "(?:\\b(?:At|In|With) the same (?:ratio|proportion|rate), )?\\b[Hh]ow many ([a-z]+(?: [a-z]+)?) (?:correspond|corresponds) to ((?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) [a-z]+)\\?",
+   "If there are \\2, how many \\1 are there?"
+  ],
+  [
    "(\\b(?:\\d+|two|three|four|five|six|seven|eight|nine|ten) ([a-z]+?)(?:s|es) (?:for|cost) (?:\\$ ?\\d|\\d)[^?]*?)(?:,? and every|\\. (?:Every|Each)) \\2 (?:has|costs) the same (?:price|amount)\\.",
    "\\1."
   ],
@@ -578,6 +686,62 @@
    "\\1How many \\2 does \\3 have?"
   ],
   [
+   "(?:^|(?<=[.?] ))((?:An?|The|My|His|Her) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+) ([a-z]+) ((?:\\d[\\d,]*(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?)) ((?:[a-z]+ )?[a-z]+) ((?:on [A-Z][a-z]+day|in (?:January|February|March|April|May|June|July|August|September|October|November|December)|in the (?:morning|afternoon|evening)|at night|yesterday|today|last (?:week|month|year)|this (?:week|month|year))),? (?:and|but|then|and then) (\\d[\\d.]*(?: percent|%) (?:more|fewer|less)|(?:\\d[\\d,]*(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) (?:fewer|less))(?: \\4)? ((?:on [A-Z][a-z]+day|in (?:January|February|March|April|May|June|July|August|September|October|November|December)|in the (?:morning|afternoon|evening)|at night|yesterday|today|last (?:week|month|year)|this (?:week|month|year)))(?: than (?:\\5|(?:on |in )?the (?:day|week|month|year) before))?\\.",
+   "\\1 \\2 \\3 \\4 \\5. \\1 \\2 \\6 \\4 \\7 than \\5."
+  ],
+  [
+   "(?:^|(?<=[.?] ))((?:An?|The|My|His|Her) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+) ([a-z]+) ((?:\\d[\\d,]*(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?)) ((?:[a-z]+ )?[a-z]+) ((?:on [A-Z][a-z]+day|in (?:January|February|March|April|May|June|July|August|September|October|November|December)|in the (?:morning|afternoon|evening)|at night|yesterday|today|last (?:week|month|year)|this (?:week|month|year))),? (?:and|but|then|and then) ((?:\\d[\\d,]*(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) more)(?: \\4)? ((?:on [A-Z][a-z]+day|in (?:January|February|March|April|May|June|July|August|September|October|November|December)|in the (?:morning|afternoon|evening)|at night|yesterday|today|last (?:week|month|year)|this (?:week|month|year))) than (?:\\5|(?:on |in )?the (?:day|week|month|year) before)\\.",
+   "\\1 \\2 \\3 \\4 \\5. \\1 \\2 \\6 \\4 \\7 than \\5."
+  ],
+  [
+   "(?:^|(?<=[.?] ))((?:An?|The|My|His|Her) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+) ([a-z]+) ((?:\\d[\\d,]*(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?)) ((?:[a-z]+ )?[a-z]+) ((?:on [A-Z][a-z]+day|in (?:January|February|March|April|May|June|July|August|September|October|November|December)|in the (?:morning|afternoon|evening)|at night|yesterday|today|last (?:week|month|year)|this (?:week|month|year))),? (?:and|but|then|and then) ((?:twice|half|(?:three|four|five|\\d+) times) as) (many|much)(?: \\4)? ((?:on [A-Z][a-z]+day|in (?:January|February|March|April|May|June|July|August|September|October|November|December)|in the (?:morning|afternoon|evening)|at night|yesterday|today|last (?:week|month|year)|this (?:week|month|year)))(?: as \\5)?\\.",
+   "\\1 \\2 \\3 \\4 \\5. \\1 \\2 \\6 \\7 \\4 \\8 as \\5."
+  ],
+  [
+   "((?:^|(?<=[.?] ))An? ([a-z]+(?: [a-z]+)?) [a-z]+ [^.?]*\\. )An? \\2(?= [a-z]+ [^.?]* (?:than|as) (?:on|in|at|yesterday|last) ?)",
+   "\\1The \\2"
+  ],
+  [
+   "\\b(equally|evenly),? (?:and|but|while) (?=(?:[A-Z][a-z]+|one (?:of them|[a-z]+)) (?:also |then |alone )*(?:pays?|paid|leaves|left|adds|added|covers|covered) )",
+   "\\1. "
+  ],
+  [
+   "(?<=[.?] )one (?=(?:of them|[a-z]+) (?:also |then |alone )*(?:pays|paid|leaves|left|adds|added|covers|covered) )",
+   "One "
+  ],
+  [
+   "((?:^|(?<=[.?] ))(?:\\d+|[A-Z][a-z]+) [a-z]+) (equally|evenly) (split|share|divide|shared|divided) an? ((?:[a-z]+ )?(?:bill|check|cost|tab)) (?:of|for) (\\$\\d[\\d,.]*\\d|\\$\\d)(?=[.,])",
+   "\\1 \\3 a \\5 \\4 \\2"
+  ],
+  [
+   "((?:^|(?<=[.?] ))(?:\\d+|[A-Z][a-z]+) [a-z]+) (split|share|divide|shared|divided) an? ((?:[a-z]+ )?(?:bill|check|cost|tab)) (?:of|for) (\\$\\d[\\d,.]*\\d|\\$\\d) (equally|evenly)(?=[.,])",
+   "\\1 \\2 a \\4 \\3 \\5"
+  ],
+  [
+   "\\b(How much (?:money )?(?:does|did|will|must|should)) (?:that|the|this) (?:diner|patron|guest) (?=(?:pay|owe|spend)\\b)",
+   "\\1 that person "
+  ],
+  [
+   "( (?:tip|fee|charge)) on top of (?:his|her|their) (?:own )?(?:equal )?(?:share|part|portion)(?=[.,])",
+   "\\1"
+  ],
+  [
+   "\\bpays for (?=(?:\\d+|a dozen) [a-z]+(?: [a-z]+){0,3} at (?:\\$\\d|\\d))",
+   "buys "
+  ],
+  [
+   "\\bpaid for (?=(?:\\d+|a dozen) [a-z]+(?: [a-z]+){0,3} at (?:\\$\\d|\\d))",
+   "bought "
+  ],
+  [
+   "(?:^|(?<=[.?] ))An? ([a-z]+) ((?:buys|bought|purchases|purchased|orders|ordered|sells|sold|pays for|paid for)) ((?:[^.?$\\d]|\\d|\\$|\\.\\d)*? (?:at|for) (?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? (?:dollars?|cents?)) (?:a|per) dozen),? and (?=(?:\\d+|[a-z]+) (?:[^.?$\\d]|\\d|\\$|\\.\\d)*? (?:at|for) (?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? (?:dollars?|cents?)))",
+   "A \\1 \\2 \\3. The \\1 \\2 "
+  ],
+  [
+   "(?:^|(?<=[.?] ))([A-Z][a-z]+(?: [a-z]+)?) ((?:buys|bought|purchases|purchased|orders|ordered|sells|sold|pays for|paid for)) ((?:[^.?$\\d]|\\d|\\$|\\.\\d)*? (?:at|for) (?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? (?:dollars?|cents?)) (?:a|per) dozen),? and (?=(?:\\d+|[a-z]+) (?:[^.?$\\d]|\\d|\\$|\\.\\d)*? (?:at|for) (?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? (?:dollars?|cents?)))",
+   "\\1 \\2 \\3. \\1 \\2 "
+  ],
+  [
    "\\bFind ([A-Z][a-z]+)'s ([a-z]+) (?:total|count)\\.$",
    "How many \\2s does \\1 have?"
   ],
@@ -628,19 +792,35 @@
  ],
  "敘述": [
   [
-   "(?:[Tt]wo|2) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>) and (?P<乙><數>) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "(?P<前>.+? (?:gives?|gave|hands?|handed|sends?|sent|passes|passed|mails?|mailed|serves?|served)(?: out)?) each of (?P<誰>(?:(?:his|her|their|the|its) )?<數> (?:[a-z]+ )?(?P<做的人>[a-z]+)) (?P<物>(?:<數>|an?) .+)",
+   "{前} {物} to each of {誰}"
+  ],
+  [
+   "(?P<前>.+? (?:gives?|gave|hands?|handed|sends?|sent|passes|passed|mails?|mailed|serves?|served)(?: out)?) both (?:of )?(?P<誰>his|her|their|the) (?P<做的人>[a-z]+) (?P<物>(?:<數>|an?) .+)",
+   "{前} {物} to each of {誰} 2 {做的人}"
+  ],
+  [
+   "Both (?:of )?(?:(?:the|his|her|their|these|those) )?(?P<群>(?:[a-z]+ )?(?:[a-z]+s|children|people|men|women)) (?![^.]*\\b(?:together|altogether|combined|total|in all|same|than|as|each|every|per|times|between)\\b)(?P<各做>[a-z]+) (?P<後>(?:<數>|an?) [^.]+)",
+   "Each of the 2 {群} {各做|一個} {後}"
+  ],
+  [
+   "(?P<前>.+? (?:buys?|bought|makes?|made|bakes?|baked|packs?|packed)) each of (?P<誰>(?:(?:his|her|their|the|its) )?<數> (?:[a-z]+ )?(?P<做的人>[a-z]+)) (?P<物>(?:<數>|an?) .+)",
+   "{前} {物} for each of {誰}"
+  ],
+  [
+   "(?:[Tt]wo|2) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>) and (?P<乙><數>) (?P<物>[a-z]+(?: (?!respectively\\b)[a-z]+)?)",
    "The first {群|單} {動|三} {甲} {物}. The second {群|單} {動|三} {乙} {物}"
   ],
   [
-   "(?:[Tt]hree|3) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>),? and (?P<丙><數>) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "(?:[Tt]hree|3) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>),? and (?P<丙><數>) (?P<物>[a-z]+(?: (?!respectively\\b)[a-z]+)?)",
    "The first {群|單} {動|三} {甲} {物}. The second {群|單} {動|三} {乙} {物}. The third {群|單} {動|三} {丙} {物}"
   ],
   [
-   "(?:[Ff]our|4) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>), (?P<丙><數>),? and (?P<丁><數>) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "(?:[Ff]our|4) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>), (?P<丙><數>),? and (?P<丁><數>) (?P<物>[a-z]+(?: (?!respectively\\b)[a-z]+)?)",
    "The first {群|單} {動|三} {甲} {物}. The second {群|單} {動|三} {乙} {物}. The third {群|單} {動|三} {丙} {物}. The fourth {群|單} {動|三} {丁} {物}"
   ],
   [
-   "(?:[Ff]ive|5) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>), (?P<丙><數>), (?P<丁><數>),? and (?P<戊><數>) (?P<物>[a-z]+(?: [a-z]+)?)",
+   "(?:[Ff]ive|5) (?:[a-z]+ )?(?P<群>[a-z]+s|shelves|boxes) (?P<動>have|hold|contain) (?P<甲><數>), (?P<乙><數>), (?P<丙><數>), (?P<丁><數>),? and (?P<戊><數>) (?P<物>[a-z]+(?: (?!respectively\\b)[a-z]+)?)",
    "The first {群|單} {動|三} {甲} {物}. The second {群|單} {動|三} {乙} {物}. The third {群|單} {動|三} {丙} {物}. The fourth {群|單} {動|三} {丁} {物}. The fifth {群|單} {動|三} {戊} {物}"
   ],
   [
@@ -1719,9 +1899,18 @@
   [
    "(?P<幾><數>) (?P<甲>[a-z]+s|children|people), (?:or |which is )?(?P<成>\\d+(?:\\.\\d+)?(?:%| percent)|\\d+/\\d+|(?:an?|one|two|three|four|five|six|seven)[- ](?:half|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?)|half) of the (?P<整>[a-z]+), (?P<做>[a-z][^,]+)",
    "{成} of the {甲} in the {整} {做}. {幾} {甲} {做}"
+  ],
+  [
+   "(?P<幾><數>) (?P<物>[a-z]+s|children|people) (?P<是>are|were|is|was) left (?P<哪>(?:in|on|at) the [a-z]+)",
+   "There {是} {幾} {物} {哪}",
+   "\\b(?:at first|originally|to start with|in the beginning|initially)\\?"
   ]
  ],
  "問句": [
+  [
+   "(?P<頭>How (?:many|much) .*?\\b(?:do|did|will|does|would|can) )all (?:of )?(?P<後>(?:the|these|those|his|her|their) (?![^?]*\\b(?:cost|weigh|worth)\\b)[^?]+\\?)",
+   "{頭}{後}"
+  ],
   [
    "(?P<頭>What (?:is|was) the (?:total |combined )length of )(?:all )?(?:the )?(?P<幾><數>) (?:[a-z-]+ ){0,2}(?P<物>[a-z]+s)\\b(?P<尾>[^?\\d]*\\?)",
    "{頭}the {物}{尾}",

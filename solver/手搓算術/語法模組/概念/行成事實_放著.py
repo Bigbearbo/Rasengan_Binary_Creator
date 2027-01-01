@@ -25,7 +25,7 @@ def _一件(寫, 動: str, v: dict):
     物們 = 價 if 用戶頭 and 價 else 物們
     數們 = [n for n in 料.數 if n['跟'] in 物們 and n['怎麼跟'] == '幾個' and (n['原字'].lower() not in 用處的字('一個'))]
     主 = 料.誰(動, '主')
-    if len(物們) != 1 or len(數們) != 1 or len(主) != 1 or (v['情形'] not in ('發生', '沒說')) or (not (主[0] in 料.代 or 料.詞.get(主[0], {}).get('型別') == '人')):
+    if len(物們) != 1 or len(數們) != 1 or len(主) != 1 or (v['情形'] not in ('發生', '沒說')) or (not (沒寫誰 := (主[0] == '空')) and (not (主[0] in 料.代 or 料.詞.get(主[0], {}).get('型別') == '人'))):
         return None
     物, 數 = (物們[0], 數們[0])
     處, 到, 從 = (料.誰(動, 色) for 色 in ('處', '到', '從'))
@@ -33,6 +33,8 @@ def _一件(寫, 動: str, v: dict):
     拿 = [x for x in 從 if 服務(料, x, 物)]
     if len(處) + len(到) > 1 or len(從) > 1:
         return None
+    if 沒寫誰:
+        return None if 處 or 到 or 從 or (料.詞[物]['型別'] != '錢') else ('空', '外', 物, 數, '存') if 原 in 表['一定是存進去'] else ('外', '空', 物, 數, '提') if 原 in 表['一定是拿回來'] else None
     往外 = any((m['號'] == 動 and m['修'].lower() == 'out' for m in 料.修))
     if 用戶頭 and (not 從):
         return (主[0], '外', 物, 數, '用戶頭')
@@ -59,6 +61,8 @@ def 讀(寫, _誰或什麼=None) -> bool:
         return False
     來, 去, 物, 數, 角色 = 件
     if any((n['跟'] in (來, 去) and n['原字'].lower() == 'one' and (料.詞[n['跟']]['型別'] == '容器') for n in 料.數)):
+        return False
+    if 數['值'] != 'x' and (not 數['值'].replace('.', '', 1).replace('/', '', 1).isdigit()):
         return False
     寫.筆.寫('移轉', 寫.人(來), 寫.人(去), 寫.物(物), 寫.數(數), 角色=f"{v['原形']}·{角色}")
     寫.筆.用到('放著', 0, len(料.句))

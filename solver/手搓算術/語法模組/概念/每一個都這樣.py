@@ -160,7 +160,8 @@ def 其中一個人(題: str) -> str:
         一, 群 = (數[0], 詞[數[0]['跟']])
         每們 = [語.取欄(接基本行.基本行(x), 種) for x in 句們[:k] for 種 in ('詞',) if any((u['哪種'] == '每一個' for u in 語.取欄(接基本行.基本行(x), '用處')))]
         if any((d['原形'] == 群['原形'] for 們 in 每們 for d in 們)):
-            出[k] = f"{句[:int(一['位'])]}{一['原字']} {_單(群['原字'])}{句[int(群['位']) + len(群['原字']):]}"
+            修 = ''.join((f"{m['修']} " for m in sorted(語.取欄(行, '修'), key=lambda m: int(m['位'] or 0)) if m['號'] == 群['號'] and m['位'] and (int(一['位']) < int(m['位']) < int(群['位']))))
+            出[k] = f"{句[:int(一['位'])]}{一['原字']} {修}{_單(群['原字'])}{句[int(群['位']) + len(群['原字']):]}"
     return ' '.join(出) if 出 != 句們 else 題
 _不是裡面的 = {'new', 'empty', 'extra', 'same', 'different', 'another', 'whole', 'entire', 'full', 'next'}
 
@@ -234,6 +235,12 @@ def 一隻就是每一隻(題: str) -> str:
         return 題
     return f"{('An' if m[1][0].lower() in 'aeiou' else 'A')}{前們[0][3:]} {問}"
 
+def _只有這一群(句們: list) -> str:
+    import 接基本行
+    行們 = [list(接基本行.基本行(句)) for 句 in 句們]
+    群們 = {_單(d['原形']) for 行 in 行們 for d in 語.取欄(行, '詞') if d['型別'] in ('人', '一群人') and any((n['跟'] == d['號'] and n['值'].isdigit() and (int(n['值']) > 1) for n in 語.取欄(行, '數')))}
+    return 群們.pop() if len(群們) == 1 else ''
+
 def 問其中一個(題: str) -> str:
     import 接基本行
     import 題文正規
@@ -243,6 +250,10 @@ def 問其中一個(題: str) -> str:
     if not _最後那個不一定滿([接基本行.基本行(x) for x in (*前們, 問)], (re.search('(?i)\\bthe (?:first|second|third|fourth|last) ([a-z]+)', 問) or [0, ''])[1]) and (not __import__('概念.照規律', fromlist=['說一步']).說一步(' '.join(前們))) and (點 := re.search('(?i)\\bthe (?:first|second|third|fourth|last) ([a-z]+)(?=\\?| (?:now|left))', 問)) and (not re.search(f'(?i)\\b{點[0][4:]}\\b', ' '.join(前們))) and re.search(f'(?i)\\beach {點[1]}\\b', 前們[-1] if 前們 else ''):
         問 = f'{問[:點.start()]}one {點[1]}{問[點.end():]}'
     問行 = list(接基本行.基本行(問))
+    群 = _只有這一群(前們)
+    if 群 and (他 := next(((n, d) for n in 語.取欄(問行, '數') for d in 語.取欄(問行, '代') if n['跟'] == d['號'] and n['怎麼跟'] == '其中' and (n['值'] == '1') and ('多' in d['線索'])), None)):
+        問 = f"{問[:int(他[0]['位'])]}{他[0]['原字']} {群}{問[int(他[1]['位']) + len(他[1]['原字']):]}"
+        問行 = list(接基本行.基本行(問))
     詞 = {d['號']: d for d in 語.取欄(問行, '詞')}
     一們 = [n for n in 語.取欄(問行, '數') if n['跟'] in 詞 and (n['怎麼跟'] == '其中' and n['值'].isdigit() or (n['值'] == '1' and n['原字'].lower() in ('one', '1') and (n['怎麼跟'] == '幾個') and (詞[n['跟']]['單複'] == '單')))]
     if len(一們) != 1:
@@ -259,10 +270,14 @@ def 問其中一個(題: str) -> str:
         行 = list(接基本行.基本行(句))
         詞們 = 語.取欄(行, '詞')
         每們 = [int(u['位']) for u in 語.取欄(行, '用處') if u['哪種'] == '每一個']
+        if 群 and _單(群) == 名 and 每們 and (not any((_單(d['原形']) == 名 for d in 詞們))) and (not any((句[p:int(d['位'])].count(' ') == 1 for p in 每們 for d in 詞們 if int(d['位']) > p))):
+            有每 = True
         for d in 詞們:
             if _單(d['原形']) != 名:
                 continue
             if any((p < int(d['位']) and (not any((p < int(x['位']) < int(d['位']) for x in 詞們))) for p in 每們)):
+                有每 = True
+            elif any((n['跟'] == d['號'] and n['值'] == 'both' for n in 語.取欄(行, '數'))) and (not any((r['角色'] == '共' for r in 語.取欄(行, '角')))):
                 有每 = True
             elif not any((n['跟'] == d['號'] and n['值'].isdigit() and (int(n['值']) > 1) for n in 語.取欄(行, '數'))):
                 if 其中 and 有每 and any((n['跟'] == d['號'] and n['值'] == '1' and (n['原字'].lower() in ('one', '1')) for n in 語.取欄(行, '數'))):

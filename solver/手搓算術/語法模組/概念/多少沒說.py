@@ -6,7 +6,7 @@ import 螺旋語 as 語
 def _讀(句: str) -> dict:
     from 接基本行 import 基本行
     底 = list(基本行(句))
-    return {k: 語.取欄(底, k) for k in ('詞', '動', '角', '數', '修', '提到', '用處', '字', '代')}
+    return {k: 語.取欄(底, k) for k in ('詞', '動', '角', '數', '修', '提到', '用處', '字', '代', '類')}
 
 def _問的(問: dict, 問句: str) -> tuple:
     from 基本.查 import 動作是, 用處的字
@@ -66,13 +66,17 @@ def _自己人換手(料: dict, 問: dict, 前們: list, 物: str) -> bool:
     這裡, 問誰 = (名(料), {*名(問).values()})
     兩人 = {這裡[r['誰']] for r in 料['角'] if r['角色'] in ('主', '從', '到', '受', '為') and r['誰'] in 這裡}
     那 = {d['號'] for d in 料['詞'] if d['原形'] == 物}
-    if len(兩人) != 2 or sum((d['情形'] == '發生' and any((r['號'] == d['號'] and r['角色'] == '受' and (r['誰'] in 那) for r in 料['角'])) for d in 料['動'])) != 1 or (not {r['角色'] for r in 料['角']} & {'從', '到'}):
+    有的 = {c['號'] for c in 料['類'] if c['類'] == '有'}
+    if len(兩人) != 2 or sum((d['情形'] == '發生' and d['號'] not in 有的 and any((r['號'] == d['號'] and r['角色'] == '受' and (r['誰'] in 那) for r in 料['角'])) for d in 料['動'])) != 1 or (not {r['角色'] for r in 料['角']} & {'從', '到'}):
         return False
     說過 = {人 for 前 in 前們 if any((n['值'][:1].isdigit() and any((d['號'] == n['跟'] and d['原形'] == 物 for d in 前['詞'])) for n in 前['數'])) for 人 in 名(前).values()}
+    數過 = {n['跟'] for n in 料['數'] if n['值'][:1].isdigit() and n['跟'] in 那}
+    說過 |= {這裡[r['誰']] for r in 料['角'] if r['號'] in 有的 and r['角色'] == '主' and (r['誰'] in 這裡) and any((x['號'] == r['號'] and x['角色'] == '受' and (x['誰'] in 數過) for x in 料['角']))}
+    都這樣叫 = {r['修'].lower() for 前 in [*前們, 料] for r in 前['修'] if r['號'] in {d['號'] for d in 前['詞'] if d['原形'] == 物}}
     主們 = {r['誰'] for r in 問['角'] if r['角色'] == '主'}
     代 = {d['號']: d['線索'] for d in 問['代']}
     大家 = any((代.get(x) == '多' for x in 主們)) or any((r['角色'] == '共' for r in 問['角'])) or any((u['哪種'] == '合起來' for u in 問['用處'])) or (len(問誰) == 2 and any((u['原字'].lower() == 'total' for u in 問['用處'])))
-    if any((代.get(x, '多') != '多' for x in 主們)) or any((r['號'] in {d['號'] for d in 問['詞'] if d['原形'] == 物} and r['修'].lower() != 'total' for r in 問['修'])):
+    if any((代.get(x, '多') != '多' for x in 主們)) or any((r['號'] in {d['號'] for d in 問['詞'] if d['原形'] == 物} and r['修'].lower() != 'total' and (r['修'].lower() not in 都這樣叫 or not all((any((y['修'].lower() == r['修'].lower() for y in 前['修'])) for 前 in 前們 if any((d['原形'] == 物 for d in 前['詞']))))) for r in 問['修'])):
         return False
     return 兩人 <= 說過 and 大家 and (not 問誰 or 兩人 <= 問誰)
 
@@ -98,6 +102,7 @@ def _費用(描述們: list, 料們: list) -> tuple:
             前, 後 = (re.split('[,;]|\\b(?:and|plus|but)\\b', 句[:起])[-1], re.split('[,;]|\\band\\b', 句[迄:])[0])
             名字 = {r['修'].lower() for r in 料['修'] if r['號'] == d['號']}
             寫了 |= any(({x['原形'].lower() for x in 別['詞']} & 名字 and any((n['原字'][:1] == '$' or any((x['號'] == n['跟'] and x['型別'] == '錢' for x in 別['詞'])) for n in 別['數'])) for 別 in 料們 if 別 is not 料))
+            寫了 |= any((n['原字'].lower() not in ('a', 'an', 'the', 'one') and (起 - len(前) <= int(n['位']) < 起 or 迄 <= int(n['位']) < 迄 + len(後)) for n in 料['數'] if n['位']))
             寫了 |= bool(re.search('\\d|\\bno\\b|\\bfree\\b|\\binclud|\\bwithout\\b', 前 + ' ' + 後))
         if not 寫了:
             return (們[0][0], f'{名} 多少，題目沒說')

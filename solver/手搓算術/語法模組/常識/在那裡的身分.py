@@ -85,7 +85,12 @@ def 換成(表上: list, 要: list, 提過: dict, 動作=lambda f: ''):
         return (表上, 要)
     處, 物, 出 = (要[3], 要[4], [])
     if (處, 物) not in 有:
-        return (表上, 要)
+        import 詞形
+        那裡的 = [o for p, o in 有 if p == 處 and o in 提過]
+        if (詞形.幹((w := 提過[物].字.lower().split()[-1])) or w) not in ('person', 'people') or len(那裡的) != 1 or (詞形.幹((w := 提過[那裡的[0]].字.lower().split()[-1])) or w) not in _表()['身分']:
+            return (表上, 要)
+        換好 = 換成(表上, [*要[:4], 那裡的[0], 要[5]], 提過, 動作)
+        return (表上 if isinstance(換好, str) else 換好[0], 要)
     並排 = {o for p, o in 有 if p == 處 and o != 物 and (o in 提過) and (算(提過[o].字, 提過[物].字) is True)}
     for f in 表上:
         if 並排 & {*map(str, f[3:])} and f[0] in ('量', '移轉') and (處 in f[3:5]):

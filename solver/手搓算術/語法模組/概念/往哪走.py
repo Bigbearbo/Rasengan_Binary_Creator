@@ -9,6 +9,7 @@ import 文法部件
 import 詞形
 import 螺旋語 as 語
 import 題文正規
+from 概念 import 桶裡多少
 _進, _出, _過 = (('into', 'inside', 'in', 'onto', 'aboard'), ('out of', 'out', 'off', 'away from', 'away'), ('past', 'by', 'over', 'around', 'across', 'along', 'above'))
 _會的 = {'come', 'go', 'leave', 'arrive', 'pass', 'walk', 'run', 'get', 'fall', 'drop'}
 
@@ -25,6 +26,8 @@ def _句(句: str, 問: str) -> str:
     行們 = 接基本行.基本行((句 := 句.strip()))
     數們, 動們 = (語.取欄(行們, '數'), 語.取欄(行們, '動'))
     if not all((d['位'].isdigit() for d in (*數們, *動們))):
+        return 句
+    if 桶裡多少.是水在流(行們):
         return 句
     動 = next((d for d in 動們 if (d['原形'] in _動的() or d['原形'] == 'pass' or re.search('\\b(?:was|were) $', 句[:int(d['位'])])) and _往(句[int(d['位']) + len(d['原字']):])), None)
     if not 動 or not (前面 := [n for n in 數們 if int(n['位']) < int(動['位']) and n['跟'] not in ('', '空')]) or any((int(n['位']) > int(動['位']) for n in 數們)):

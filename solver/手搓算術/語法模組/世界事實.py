@@ -1951,6 +1951,9 @@ def _兩量(讀者, 句號, 主, ID, 項們, 數們, 強制=False):
         錢 = [k for k, x in enumerate(項們) if 量綱(x['單位'])[0] == '美元貨幣']
         if len(時) == 1 and len(錢) != 2:
             kd = 時[0]
+            時段 = 項們[kd]
+            if 時段.get('散') and 時段.get('主') and 主 and (時段['主'] != 主):
+                return '世界事實·率：前句工時與本句施事不同，沒有共用時長依據'
         elif len(錢) == 1 and (not 時):
             kd = 1 - 錢[0]
         else:

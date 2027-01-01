@@ -50,6 +50,7 @@ def _分得清(題: str, 們: list) -> str:
         return 題
     for m in 裝:
         單 = 詞形.幹(m[2]) or m[2]
+        題 = re.sub(f'\\b{m[1]}s of {m[2]}\\b', f'{單} {m[1]}s', 題, flags=re.I)
         題 = re.sub(f'\\b(?:(a)n? )?{m[1]} of {m[2]}\\b', lambda k, m=m, 單=單: (f"{k[1]}{('n' if 單[0] in 'aeiou' else '')} " if k[1] else '') + f'{單} {m[1]}', 題, flags=re.I)
     return 題
 

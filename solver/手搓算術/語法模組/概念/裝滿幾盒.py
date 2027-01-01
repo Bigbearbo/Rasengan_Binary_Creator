@@ -112,7 +112,7 @@ def 換(行們: list, 問行們: list) -> tuple:
     做 = [*做[:-1], 填.get(做[-1], 做[-1])]
     主 = 填.get(做[3], 做[3])
     if any((x.startswith('(率') and 'x)' in x.replace(' (性質', ')') for x in 問行們)):
-        return (_只留一盒幾個(行們, 事, 做), 問行們)
+        return (_只留一盒幾個(行們, 事, 做) if any(('(性質 上限)' in f for f in 事.values())) else 行們, 問行們)
     句 = 做[1][1:].split('.')[0]
     字 = [(p, w) for p, w in _文(源[做[1]], '依') if w == 做[5]]
     箱 = _盒子的(行們, 句, 字[0][0]) if 字 else ''

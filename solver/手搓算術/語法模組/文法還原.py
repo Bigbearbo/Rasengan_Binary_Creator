@@ -512,6 +512,8 @@ def 平白問(題: str) -> str:
         return 題
     if 助.lower_ in ('can', 'could') and 完 is None and (動.lower_ == 'spend') and (問[動.idx + 5:] in ('?', ' at most?')):
         return 題
+    if 助.lower_ in ('can', 'could') and 完 is None and (動.lower_ == 'hold'):
+        return 題
     中 = 問[助.idx + len(助.text) + 1:(完 or 動).idx].strip()
     尾 = 問[動.idx + len(動.text):]
     if not 中:
@@ -1718,7 +1720,7 @@ def _做同時分詞(句們: list[str]) -> list | None:
     import 詞形
     式 = re.compile(',?\\s+\\bwhile\\s+([a-z]{3,}ing)\\b')
     for i, s in enumerate(句們):
-        if not (m := 式.search(s)):
+        if s.endswith('?') or not (m := 式.search(s)):
             continue
         ing = m.group(1)
         原 = 詞形.動詞原形(ing) or ''

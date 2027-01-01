@@ -303,8 +303,10 @@ def 載著的(句: str, 描述們) -> str:
     m = re.fullmatch('(?P<誰>(?:The|All|Each|One)(?: the)?(?: [a-z0-9]+)? (?P<車>[a-z]+)) (?P<動>carry|carries|hold|holds|contain|contains) (?P<後>x [a-z].*)', 句)
     if not m or (詞形.單(m['車']) == m['車'] and m['動'][-1] != 's'):
         return ''
+    if '人' in __import__('文法部件').型別(詞形.單(m['車']) or m['車']):
+        return ''
     根 = 詞形.動詞原形(m['動']) or m['動']
-    每 = [w for s in 描述們 for w in re.findall(f"\\b(?i:{字式('每一個')}) {re.escape(詞形.單(m['車']))} ([a-z]+)", s)]
+    每 = [w for s in 描述們 for w in re.findall(f"\\b(?i:{字式('每一個')}) {re.escape(詞形.單(m['車']))} ([a-z]+)", s) + re.findall(f"\\b{re.escape(m['車'])} ([a-z]+) [^.]+ {字式('每一個')}\\.", s)]
     return f"{m['誰']} {('has' if m['動'][-1] == 's' else 'have')} {m['後']}" if any(((詞形.動詞原形(w) or w) == 根 for w in 每)) else ''
 
 def _全部那幾個(句, 描述們):

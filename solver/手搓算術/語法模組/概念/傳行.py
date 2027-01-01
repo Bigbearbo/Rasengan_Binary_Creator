@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 _不算認領 = ('疑', '不懂', '空', '沒用', '沒乘', '清', '憑', '疑種', '比誰')
-一題最多, 留最後 = (400, 10)
+一題最多, 留最後 = (500, 10)
 
 class 超時(Exception):
     pass
@@ -20,13 +20,16 @@ class 超時(Exception):
 class 行帳:
 
     def __init__(self):
-        self.幾行, self.最後, self.停 = (0, deque(maxlen=留最後), False)
+        self.幾行, self.最後, self.停, self.傳過 = (0, deque(maxlen=留最後), False, set())
 
     def 記(self, 誰: str, k: int, r: str) -> None:
+        if (誰, r) in self.傳過 and (not self.停):
+            return
         if self.停 or self.幾行 >= 一題最多:
             self.停 = True
             raise 超時(f'傳了 {一題最多} 行還沒完，最後是 {誰}')
         self.幾行 += 1
+        self.傳過.add((誰, r))
         self.最後.append((誰, k, r))
 _現在這題: list = []
 

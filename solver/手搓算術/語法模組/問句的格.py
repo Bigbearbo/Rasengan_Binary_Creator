@@ -38,6 +38,7 @@ class _前面:
     def __init__(self, 身: list):
         import 接基本行
         import 螺旋語 as 語
+        self.數過人 = False
         self.身, self.字們 = (身, {_幹(w) for 句 in 身 for w in re.findall('[a-z]+', 句.lower())})
         self.東西, self.主, self.單位, self.做了, self.動在, 裝 = ([], [], [], [], [], set())
         for k, 句 in enumerate(身):
@@ -51,6 +52,7 @@ class _前面:
                     self.單位.append(名)
                 elif d['型別'] not in ('人', '時間', '度量', '單位', '數') and d['原字'].islower():
                     self.東西.append((_幹(d['原字']), d['原字'], k, d['號'] in 數的))
+            self.數過人 |= any((d['型別'] == '人' and h in 數的 for h, d in 詞.items()))
             裝 |= {_幹(詞[a['誰']]['原字']) for a in 語.取欄(底, '角') if a['角色'] == '主' and a['誰'] in 詞 and any((d['跟'] == a['誰'] and d['值'] == 'each' for d in 語.取欄(底, '數')))}
             主們 = {}
             for a in 語.取欄(底, '角'):
@@ -62,6 +64,9 @@ class _前面:
                 if a['角色'] in ('內', '帶') and a['誰'] in 詞 and (a['誰'] in 數的) and (not _單位名(詞[a['誰']]['原字'].lower())):
                     裝.add(_幹(詞[a['號']]['原字'] if a['號'] in 詞 else 主們.get(a['號'], '')))
         self.裝 = 裝
+
+    def 說過裝得下(self) -> bool:
+        return bool({*self.做了} & {'hold', 'store', 'contain'}) or 'capacity' in self.字們
 
     def 這量的單位(self, 種: str) -> str:
         們 = list(dict.fromkeys((u for t, u in self.單位 if t == 種)))
@@ -145,7 +150,7 @@ def _省了的(前: _前面, 不要: str='', 跟著: str='') -> str:
         們 = {_幹(字) for 字, 型, k, _ in 前.主 if 型 != '人' and re.search(f'\\b{跟著}\\b', 前.身[k].lower())}
         return _複(們.pop()) if len(們) == 1 else ''
     們 = list(dict.fromkeys((g for g, _, _, 數 in 前.東西 if 數 and g not in 前.裝 and (g != _幹(不要)))))
-    return _複(們[0]) if len(們) == 1 else ''
+    return _複(們[0]) if len(們) == 1 and (not 前.數過人) else ''
 
 def 平常問(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
@@ -476,8 +481,10 @@ def _寫(格: dict, 前: _前面) -> str:
         return f'What is the total area of {份[0]} {_複(份[1])}{單尾}?'
     if 種 == '面' and 前.它():
         return f'What is the total area of {前.它(多=bool(份) or 他們的)}{單尾}?' if 格['合'] else f'What is the area of {前.它()}{單尾}?'
-    if 種 == '體' and 前.它() and ('體' in 量):
+    if 種 == '體' and 前.它() and ('體' in 量) and (not (re.search('\\bcapacity\\b', 文) and 前.說過裝得下())):
         return f'What is the volume of {前.它()}{單尾}?'
+    if 種 == '體' and 前.它() and ('體' in 量) and ('full' in 前.字們):
+        return f'How much can {前.它()} hold?'
     if 種 == '久' and 份 and 單 and (not _單位名(份[1])) and (not re.search('\\bto (?:have|get|reach|own|save|earn)\\b', 文)):
         return f'How many {單} do {份[0]} {份[1]} take?'
     if 種 in ('長', '重') and 他們的 and 單 and 前.它(多=True):

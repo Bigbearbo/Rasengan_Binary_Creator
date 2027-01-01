@@ -219,7 +219,15 @@
  ],
  "隔天": [
   "next day",
-  "following day"
+  "following day",
+  "next morning",
+  "following morning",
+  "next afternoon",
+  "next evening",
+  "next night",
+  "following afternoon",
+  "following evening",
+  "following night"
  ],
  "星期": [
   "monday",

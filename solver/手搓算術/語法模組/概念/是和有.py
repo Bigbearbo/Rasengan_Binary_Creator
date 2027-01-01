@@ -70,7 +70,9 @@ def 組成就是有(句: str) -> list:
     動 = next((d for d in 看.動們 if d['原形'] in _字('組成就是有') and int(d['位']) < int(數['位']) and 看.主(d['號'])), None)
     if not 動 or 數['跟'] not in 看.詞 or 看.詞[數['跟']]['型別'] in ('度量', '錢', '時間') or ('/' in 數['值']):
         return []
-    中 = 句[看.迄(動):int(數['位'])].split()
+    為 = next((x for x in 看.角 if x['號'] == 動['號'] and x['角色'] == '為' and (x['誰'] in 看.詞) and (看.迄(看.詞[x['誰']]) < int(數['位']))), None)
+    斷 = 句.find(f" {為['依據']} ", 看.迄(動)) if 為 else -1
+    中 = (句[看.迄(動):斷] + 句[看.迄(看.詞[為['誰']]):int(數['位'])] if 斷 > 0 else 句[看.迄(動):int(數['位'])]).split()
     頭 = next((x for x in sorted(_字('組成就是有')[動['原形']], key=len, reverse=True) if ' '.join(中).startswith(x)), None)
     if 頭 is None or [w for w in 中[len(頭.split()):] if w not in _字('數前面不影響的字')]:
         return []
@@ -82,7 +84,7 @@ def 組成就是有(句: str) -> list:
         return []
     if 頭 == 'into' and any((哪 == '每一個' and int(位) > int(動['位']) for 哪, 位 in 看.用處)) or (頭 == 'into' and 看.內(數['跟'])):
         return []
-    return _寫(句, [(0, 尾), _有字(助 in ('was', 'were') or (not 助 and 動['時態'] == '過去'), 主['單複'] == '多'), (int(數['位']) if 頭 == 'into' else 看.迄(動) + (1 + len(頭) if 頭 else 0) + 1, len(句))])
+    return _寫(句, [(0, 尾), _有字(助 in ('was', 'were') or (not 助 and 動['時態'] == '過去'), 主['單複'] == '多'), (int(數['位']) if 頭 == 'into' or 動['原形'] in ('set', 'lay', 'arrange') else 看.迄(動) + (1 + len(頭) if 頭 else 0) + 1, len(句))])
 
 def _有幾個(看, 句, 過去, 數, 起, 迄) -> list:
     return _寫(句, [f"There {('were' if 過去 else 'are')} ", (int(數['位']), 看.迄(數)), ' ', (起, 迄)])
@@ -166,6 +168,8 @@ def 單位就是量(句: str) -> list:
     elif 是錢:
         if '價' not in 怎 or 受 or 類 == '用錢換進來' or (原 not in 用處的字('標多少錢的動作' if 助 else '說是多少錢的動作')):
             return []
+    elif any((r['號'] == 動號 and r['誰'] == 量['號'] and (r['角色'] == '量') and r['依據'] for r in 看.角)):
+        return []
     elif 是重 or 是長:
         緊接 = 看.迄(動) + 1 == 起
         if not 怎 and (not 緊接) or (受 and 量 not in 受) or (not (助 and 類 == '做' or (not 助 and (_說是多少(原) or (原 == 'rise' and 主['型別'] in ('地方', '植物')))))):
@@ -206,6 +210,34 @@ def 是一群幾個(句: str) -> list:
     if 群[0]['型別'] != '一群人' and (not any((集合.屬於(群[0]['原形'], 類).get('值') == 1 for 類 in ('group', 'collection', 'set')))):
         return []
     return _寫(句, [(0, len(句[:int(動['位'])].rstrip())), _有字(動['時態'] == '過去', 看.詞[主們[0]]['單複'] == '多'), (int(數['位']), len(句))])
+
+def 一群裡各幾個(句: str) -> list:
+    if not (看 := _開(句)) or not (動 := 看.主要動()) or 看.主要動() != 看.動們[-1]:
+        return []
+    主們 = 看.主(動['號'])
+    from 常識 import 兩半
+    群 = 看.詞.get(主們[0]) if 主們 else None
+    裡 = [x for x in 看.內(群['號']) if x in 看.詞 and 看.幾(x)] if 群 else []
+    旁 = [x for x in 主們[1:] if x in 看.詞 and 看.幾(x)]
+    if 旁 and (not (len(旁) == len(主們) - 1 == len(裡) == 1 and 句[看.迄(看.詞[裡[0]]):int(看.幾(旁[0])['位'])] == ' and ' and (看.詞[旁[0]]['原形'] in {兩半.另一種(看.詞[裡[0]]['原形'], 群名) for 群名 in ('child', 'adult')}))):
+        return []
+    if not 裡 or (len(主們) > 1 and (not 旁)) or 群['型別'] not in ('一群人', '容器', '未分類') or (句[:int(群['位'])].strip().lower() not in ('a', 'an', 'the')) or (len(裡) != len(看.內(群['號']))) or any((看.詞[x]['型別'] != '人' for x in 裡)):
+        return []
+    裡 += 旁
+    頭 = (int(看.幾(裡[0])['位']), 看.迄(看.詞[裡[-1]]))
+    在 = ['There are ', 頭, ' in ', 句[:1].lower(), (1, 看.迄(群))]
+    if len(裡) > 1:
+        return _寫(句, 在, ['The ', (int(群['位']), 看.迄(群)), (頭[1], len(句))]) if 看.內(群['號']) else []
+    有 = [x for x in 看.誰(動['號'], '受') if x in 看.詞 and 看.幾(x)]
+    和, 全 = (sum((int(看.幾(x)['值']) for x in 有)), int(看.幾(裡[0])['值']))
+    if 動['原形'] not in ('have', 'include', 'contain') or not 有 or 和 > 全 or (和 < 全 and (not all((兩半.另一種(看.詞[x]['原形'], 看.詞[裡[0]]['原形']) or 兩半.只說了一種人(看.詞[x]['原形'], 看.詞[裡[0]]['原形']) for x in 有)))) or 句[看.迄(看.詞[有[-1]]):].strip(' .'):
+        return []
+    人 = (int(看.詞[裡[0]]['位']), 看.迄(看.詞[裡[0]]))
+    塊 = []
+    for i, x in enumerate(有):
+        n = 看.幾(x)
+        塊 += [' and ' if i else '', (int(n['位']), 看.迄(n)), ' ', 人, ' are ', (int(看.詞[x]['位']), 看.迄(看.詞[x]))]
+    return _寫(句, 在, 塊)
 
 def 待在那裡(句: str) -> list:
     if not (看 := _開(句)) or len(看.數) != 1 or (not (動 := 看.主要動())) or (動['原形'] not in 用處的字('待在那裡的動作')):
@@ -262,21 +294,126 @@ def 兩個裡那個(句: str) -> list:
         return []
     return _寫(句, [(0, 看.迄(樣)), ' ', (看.迄(群) + 1, int(物['位'])), 物['原形'], (看.迄(物), len(句))])
 
+def 一個帶著幾個(句: str) -> list:
+    if ' with ' not in 句 or not (看 := _開(句)) or len(看.數) != 1:
+        return []
+    幾 = 看.數[0]
+    帶 = [r for r in 看.角 if r['角色'] == '帶' and r['誰'] == 幾['跟'] and (r['號'] in 看.詞)]
+    動 = 看.主要動()
+    if len(帶) != 1 or not 動 or (not any((d['號'] == 動['號'] and d['類'] == '有' for d in 語.取欄(看.行, '類')))) or (看.誰(動['號'], '受') != [帶[0]['號']]):
+        return []
+    物, 裡 = (看.詞[帶[0]['號']], 看.詞.get(幾['跟']))
+    冠 = next((n for n in 看.全數 if n['跟'] == 物['號'] and n['原字'].lower() in ('a', 'an')), None)
+    if not 裡 or not 冠 or 物['型別'] in ('容器', '人', '一群人', '動物') or (裡['型別'] in ('度量', '錢', '時間')) or (句[看.迄(物):int(幾['位'])] != ' with ') or (句[看.迄(裡):] != '.'):
+        return []
+    return _寫(句, [(0, 看.迄(物))], [f"The {句[看.迄(冠) + 1:int(物['位'])]}{物['原形']}{_有字(動['情態'] == '過去' if '情態' in 動 else 動['原字'] in ('had', 'owned'), False)}", (int(幾['位']), 看.迄(裡))])
+
+@lru_cache(maxsize=1)
+def _裝在每個():
+    from 基本.查 import 字式
+    每 = f"(?:{字式('每一個')})"
+    return re.compile(f'(?:^|,? and |, )(?P<幾>\\d+) (?P<物>[a-z]+(?: [a-z]+)?) (?:can )?fit (?:[a-z]+ )?{每} (?P<箱>[a-z]+)(?:, [a-z]+ {每} (?P=箱) (?:is )?(?:completely )?(?:full|filled))?\\.$')
+
 def 每個裝得下(句: str) -> list:
+    if ' fit ' in 句 and (m := _裝在每個().search(句)):
+        return _寫(句, *([[(0, m.start())]] if m.start() else []), [f"Each {m['箱']} holds ", m.span('幾'), ' ', m.span('物'), '.'])
     if not (看 := _開(句)) or len(看.數) != 2:
         return []
     堆, 每 = sorted(看.數, key=lambda n: int(n['位']))
     動 = next((d for d in 看.動們 if d['原形'] in _字('裝得下的動作') and d['原字'].endswith('ing') and (看.誰(d['號'], '受') == [每['跟']])), None)
     if 動 is None or 堆['跟'] not in 看.詞 or 看.詞[堆['跟']]['單複'] != '多':
         return []
-    物 = 看.詞[堆['跟']]
-    夾 = 句[看.迄(物):int(動['位'])].split()
-    每個 = next((哪 for 哪, 位 in 看.用處 if 哪 in ('每一個', '全部') and 看.迄(物) < int(位) < int(動['位'])), None)
+    物, 動位 = (看.詞[堆['跟']], int(動['位']))
+    夾 = 句[看.迄(物):動位].split()
+    每個 = next((哪 for 哪, 位 in 看.用處 if 哪 in ('每一個', '全部') and 看.迄(物) < int(位) < 動位), None)
+    寫全 = len(夾) > 1 and 每個 == '每一個' and next((d for d in 看.詞.values() if d['原形'] == 物['原形'] and d is not 物 and (看.迄(d) == 動位 - 1)), None)
+    句尾每 = not 每個 and any((哪 == '每一個' and int(位) > 動位 and (' ' not in 句[int(位):]) for 哪, 位 in 看.用處))
+    if 寫全 or 句尾每:
+        頭 = 句[:int(next((位 for 哪, 位 in 看.用處 if 哪 == '每一個' and int(位) < 動位))) if 寫全 else 動位].rstrip(' ,')
+        尾 = len(句) if 寫全 else 句.rindex(' ')
+        前綴 = 句[看.迄(堆) + 1:int(物['位'])] if 句尾每 else ''
+        return _寫(句, [(0, len(頭))], [f"Each {前綴}{物['原形']} {_字('裝得下的動作')[動['原形']]} ", (int(每['位']), 尾), '' if 寫全 else '.'])
     if not 每個 or 句[看.迄(物)] != ',' or (len(夾) == 2 and 每個 == '每一個' and (動['原形'] != 'seat')):
         return []
     前綴 = 句[看.迄(堆) + 1:int(物['位'])]
     return _寫(句, [(0, 看.迄(物))], [f"Each {前綴}{物['原形']} {_字('裝得下的動作')[動['原形']]} ", (int(每['位']), len(句))])
 _第幾 = ('first', 'second', 'third', 'fourth', 'fifth', 'last', 'other')
+
+def 兩堆差幾倍(句: str) -> list:
+    if not (看 := _開(句)) or not (動 := 看.主要動()) or 動['原形'] != 'be' or (len(看.動們) != 1) or (len((主們 := 看.主(動['號']))) != 1):
+        return []
+    屬 = {r['號']: r['誰'] for r in 看.角 if r['角色'] == '屬' and r['誰'] in 看.詞}
+    物, 倍 = (看.詞.get(主們[0]), [n for n in 看.全數 if n['怎麼跟'] == '倍' and int(n['位']) > int(動['位'])])
+    另 = [x for x in 屬 if x in 看.詞 and int(看.詞[x]['位']) > int(動['位'])]
+    if not 物 or 主們[0] not in 屬 or len(倍) != 1 or (len(另) != 1) or (not (幾 := 看.幾(主們[0]))) or 句[看.迄(看.詞[另[0]]):].strip(' .'):
+        return []
+    甲, 乙 = (看.詞[屬[主們[0]]], 看.詞[屬[另[0]]])
+    中 = 句[int(倍[0]['位']):int(乙['位'])].split()
+    多 = [w for w in 中 if w in ('as', 'many')]
+    if 多 not in ([], ['as', 'many', 'as']) or len(中) - len(多) > 2 or 詞形.幹(句[:int(甲['位'])].strip().lower() or 'the') not in ('the', ''):
+        return []
+    誰 = (0, 看.迄(甲))
+    幾倍 = (int(倍[0]['位']), int(倍[0]['位']) + len(' '.join(中[:len(中) - len(多)])))
+    名 = (int(物['位']), 看.迄(物))
+    return _寫(句, [誰, _有字(動['時態'] == '過去', False), (int(幾['位']), 名[1])], [誰, _有字(動['時態'] == '過去', False), 幾倍, ' as many ', 名, ' as ', (int(乙['位']), 看.迄(乙))])
+
+def 原來多長(句: str) -> list:
+    if not (看 := _開(句)) or not (動 := 看.主要動()) or len((主們 := 看.主(動['號']))) != 1 or (主們[0] not in 看.詞):
+        return []
+    物 = 看.詞[主們[0]]
+    前 = 看.動前(動)
+    夾 = 句[看.迄(物):前[0]]
+    量 = [n for n in 看.數 if 看.迄(物) < int(n['位']) < 前[0] and n['跟'] in 看.詞 and (看.詞[n['跟']]['型別'] == '度量')]
+    if len(量) != 1 or 句[:int(物['位'])].split(' ')[0].lower() not in ('a', 'an', 'the'):
+        return []
+    先, 尾 = (句[看.迄(物):int(量[0]['位'])].strip(), 句[看.迄(看.詞[量[0]['跟']]):前[0]].strip())
+    if 先 and 先.lower() not in 用處的字('一開始') or not _是尺寸字(尾) or (not 夾.strip()):
+        return []
+    return _寫(句, [(0, 看.迄(物)), ' is ', (int(量[0]['位']), 前[0])], ['The ', (句.index(' ') + 1, 看.迄(物)), (前[0], len(句))])
+
+def 沒說是長(句: str) -> list:
+    import 帶多大
+    import 單位換算
+    if not (看 := _開(句)) or not (動 := 看.主要動()) or 動['原形'] != 'be' or (len(看.動們) != 1) or (len((主們 := 看.主(動['號']))) != 1) or (len(看.數) != 1):
+        return []
+    量, 物 = (看.詞.get(看.數[0]['跟']), 看.詞.get(主們[0]))
+    if not 量 or not 物 or 量['型別'] != '度量' or 句[看.迄(量):].strip(' .') or (not (位 := 單位換算.單位(量['原形']))) or (not 位.dim.startswith('長度')) or (not 帶多大.是長條的(物['原形'])):
+        return []
+    return _寫(句, [(0, 看.迄(量)), ' long'])
+
+def 後半省了是(句: str) -> list:
+    if not (看 := _開(句)) or len(看.動們) != 1 or 看.動們[0]['原形'] != 'be' or (len(看.數) != 2) or (' and ' not in 句) or (len((主們 := 看.主(看.動們[0]['號']))) != 1):
+        return []
+    前數, 後數 = sorted(看.數, key=lambda n: int(n['位']))
+    接 = 句.find(' and ', int(前數['位']))
+    另 = [d for d in 看.詞.values() if 接 < int(d['位']) and 看.迄(d) + 1 == int(後數['位'])]
+    if 接 < 0 or len(另) != 1 or 主們[0] not in 看.詞 or (not int(看.詞[主們[0]]['位']) < int(看.動們[0]['位']) < int(前數['位'])) or (另[0]['單複'] != '單') or (看.詞[主們[0]]['型別'] != 另[0]['型別']):
+        return []
+    頭 = 句[接 + 5:int(另[0]['位'])].split()
+    if 另[0]['型別'] != '人' and (not (頭 and 頭[0].lower() in ('a', 'an', 'the', 'his', 'her', 'its', 'their', 'my'))) or len(頭) > 3:
+        return []
+    單, 後尾 = ((看.迄(前數), 接), 句[看.迄(後數):].strip(' .'))
+    前尾 = 句[單[0]:單[1]].split()
+    補 = [(看.迄(後數), len(句.rstrip(' .'))), ' ' + 前尾[-1] if len(前尾) > 1 and len(後尾.split()) == 1 and (後尾 != 前尾[-1]) else ''] if 後尾 else [單]
+    if not 前尾 or (後尾 and 詞形.幹(後尾.split()[0]) != 詞形.幹(前尾[0])):
+        return []
+    return _寫(句, [(0, 接)], [(接 + 5, 看.迄(另[0])), _是動(看.動們[0]), (int(後數['位']), 看.迄(後數)), *補])
+
+def _是動(動) -> str:
+    return ' was ' if 動['時態'] == '過去' else ' is '
+
+def 借出去了(句: str) -> list:
+    if not (看 := _開(句)) or len(看.數) != 1 or (not (動 := next((d for d in 看.動們 if d['原形'] == 'be'), None))) or (int(看.數[0]['位']) > int(動['位'])):
+        return []
+    import 份與整體
+    尾 = 句[看.迄(動):].strip(' .')
+    return _寫(句, [(0, 看.迄(動)), ' checked out']) if 'loan' in 尾 and any((份與整體.說不在(x) for x in (尾, 尾.split(' ', 1)[-1]))) else []
+
+def 過了一晚(句: str) -> list:
+    if not (看 := _開(句)):
+        return []
+    晚 = [d for d in 看.字.values() if d['原形'] in 用處的字('過了一個晚上') and 看.迄(d) == len(句.rstrip(' .'))]
+    return _寫(句, [(0, int(晚[0]['位'])), 'last night']) if 晚 else []
 
 def 省的是同一種(句: str) -> list:
     if not (看 := _開(句)) or not (動 := 看.主要動()) or len((主們 := 看.主(動['號']))) != 1 or (主們[0] not in 看.詞):

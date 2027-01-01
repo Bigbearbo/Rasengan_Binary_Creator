@@ -250,6 +250,7 @@ def 分開(題, 全搬=False):
         return (句們[:-1], 用, ''.join(句們[-1:]))
     from 概念 import 買賣句
     句們[-1] = 買賣句.想賣就當賣了(句們[-1])
+    句們[-1:] = __import__('問句還原').問裡說一個多重(句們[-1])
     句們[-1:] = _逗號問(句們[-1])
     句們[-1] = 一起放後面(照舊一樣快(句們[-1]))
     if re.search('(?i)\\bhow old\\b[^?]*\\bwhen\\b', 句們[-1]):
@@ -406,7 +407,7 @@ def 只介紹的(題: str) -> str:
         詞們 = {x.lemma_.lower() for x in 段 if x.pos_ in ('VERB', 'ADJ', 'ADV') or x is t}
         別詞 = re.sub('\\bneeded\\b', '', 別.lower())
         問詞 = {*re.findall('[a-z]+', 句們[-1].lower())}
-        if (有 or 做的人) and (not {x.lower_ for x in 段 if x.pos_ in ('NOUN', 'PROPN')} & 問詞) and (not re.search(_數 + f"|\\b(?:not|never|both|{字式('沒有', '沒說幾個', '只有', '全部', '其餘', '另外的', '比多少')})\\b|n't", re.sub(f"\\b{字式('每一個')} [a-z]+\\b", '', 文))) and (',' not in 文) and (not 詞們 & {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', 別詞)}) and (not re.search(f"(?i)\\b(?:{頭.lemma_}|{頭.text}) (?:who|that|which)\\b|\\b{字式('其餘', '另外的')}\\b", 別)):
+        if (有 or 做的人) and (not re.search('\\bas [a-z]', 文)) and (not {x.lower_ for x in 段 if x.pos_ in ('NOUN', 'PROPN')} & 問詞) and (not re.search(_數 + f"|\\b(?:not|never|both|{字式('沒有', '沒說幾個', '只有', '全部', '其餘', '另外的', '比多少')})\\b|n't", re.sub(f"\\b{字式('每一個')} [a-z]+\\b", '', 文))) and (',' not in 文) and (not 詞們 & {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', 別詞)}) and (not re.search(f"(?i)\\b(?:{頭.lemma_}|{頭.text}) (?:who|that|which)\\b|\\b{字式('其餘', '另外的')}\\b", 別)):
             句 = re.sub(' +', ' ', 句.replace(' ' + 文, '')).replace(' ,', ',')
         新們.append(句)
     return ' '.join([*新們, *句們[-1:]]) if 新們 != 句們[:-1] else 題
@@ -425,6 +426,8 @@ def 同一個目的(題: str) -> str:
 def 為了什麼先說(題: str) -> str:
     import 題文正規
     句們 = 題文正規.切句(題)
+    if re.search('(?i)\\bto (?:begin|start)(?: with)?\\?$', 題):
+        return 題
     目 = next((句.partition(', ')[0] for 句 in 句們[:-1] if 句.startswith(('To ', 'In order to ')) and ', ' in 句), '')
     尾 = ' ' + 目[目.lower().index('to '):].replace('To ', 'to ', 1) + '?' if 目 else '?'
     if 目 and 句們[-1].endswith(尾):
@@ -606,9 +609,26 @@ def 從幾點到幾點(句: str) -> list:
         return []
     頭, 尾 = ('甲', '乙') if m['甲'] else ('丙', '丁')
     換 = lambda k: {'noon': '12 p.m.', 'midnight': '12 a.m.'}.get(m[k]) or m.span(k)
-    if m['連'] == 'to' and 換(頭) == m.span(頭) and (換(尾) == m.span(尾)) or not re.search(':|m', m[頭] + m[尾]):
+    if not re.search(':|m', m[頭] + m[尾]):
         return []
-    return 拆兩句.寫(句, [(0, m.start()), ' from ', 換(頭), ' to ', 換(尾), (m.end(), len(句))])
+    if m['連'] == 'to' and 換(頭) == m.span(頭) and (換(尾) == m.span(尾)):
+        if re.match('(?i)^(?:During|While|Over|Throughout) [^,\\d]+? from ', 句) and (逗 := re.match('\\.?, ', 句[m.end():])):
+            後 = 句[m.end() + 逗.end():-1].rstrip('.')
+            if 後 and re.search('\\d', 後) and (not re.search(':|\\b[ap]\\.?m\\.?\\b', 後, re.I)) and (not re.search('(?i)\\b(?:resting|stopping|pausing|waiting|break)\\b', 句[:m.start()])):
+                起字, 止字 = (換(頭), 換(尾))
+                頭句 = 後[:1].upper() + 後[1:]
+                結 = '' if isinstance(止字, tuple) and 句[止字[1] - 1] == '.' or (isinstance(止字, str) and 止字.endswith('.')) else '.'
+                return 拆兩句.寫(句, [頭句, ' from ', 起字, ' to ', 止字, 結])
+        return []
+    段 = 拆兩句.寫(句, [(0, m.start()), ' from ', 換(頭), ' to ', 換(尾), (m.end(), len(句))])
+    if 段 and re.match('(?i)^(?:During|While|Over|Throughout) [^,\\d]+? from ', 句) and (逗 := re.match('\\.?, ', 句[m.end():])):
+        後 = 句[m.end() + 逗.end():-1].rstrip('.')
+        if 後 and re.search('\\d', 後) and (not re.search(':|\\b[ap]\\.?m\\.?\\b', 後, re.I)) and (not re.search('(?i)\\b(?:resting|stopping|pausing|waiting|break)\\b', 句[:m.start()])):
+            起字, 止字 = (換(頭), 換(尾))
+            頭句 = 後[:1].upper() + 後[1:]
+            結 = '' if isinstance(止字, tuple) and 句[止字[1] - 1] == '.' or (isinstance(止字, str) and 止字.endswith('.')) else '.'
+            return 拆兩句.寫(句, [頭句, ' from ', 起字, ' to ', 止字, 結])
+    return 段
 _換成每 = 'every'
 
 def 接下來每一段(句: str) -> list:

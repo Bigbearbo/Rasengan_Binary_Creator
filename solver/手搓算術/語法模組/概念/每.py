@@ -52,7 +52,8 @@ def _管誰(料: 查行, 行: list):
         底 = 底們[0]
         幾 = [n for n in 數 if n['跟'] == 底]
         別的 = [n for n in 數 if n['跟'] != 底 and n['怎麼跟'] in ('幾個', '省略')]
-        if len(幾) > 1 or len(別的) != 1:
+        一串 = 底 not in 受們 and len(別的) > 1 and ({n['跟'] for n in 別的} <= {*受們})
+        if len(幾) > 1 or (len(別的) != 1 and (not 一串)):
             raise 看不懂(f"{字['原字']} 說的是哪一種，看不準")
         return (底, {int(字['位'])}, 幾[0] if 幾 else None)
     用處 = [u for u in 料.全部('用處') if u['哪種'] == '每一個']

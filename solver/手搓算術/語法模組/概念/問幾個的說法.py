@@ -57,6 +57,9 @@ def _換名目(問: str, 身: str) -> str:
     k = next((i for i, w in enumerate(低) if w.startswith('non-') and len(w) > 5), -1)
     if k > 0 and 低[:k] in (['how', 'many'], ['count', 'the'], ['find', 'the', 'number', 'of']) and (len(低) > k + 1) and (詞形.單(低[k + 1]) != 低[k + 1]) and (低[k][4:] in 身.lower()):
         return f'How many {低[k + 1]} are not {低[k][4:]}?'
+    if 低[:2] == ['how', 'many'] and 'exist' in 低[3:5] and (not {'do', 'does', 'did'} & {*低}) and ('exist' not in 身.lower()):
+        k = 低.index('exist')
+        return ' '.join([*字[:k], 'are there', *字[k + 1:]]) + '?'
     if len(低) == 4 and 低[:3] == ['how', 'many', 'are'] and (詞形.單(低[3]) != 低[3]) and (not re.search(f'\\b(?:are|were) {re.escape(低[3])}\\b(?! and)', 身.lower())) and (低[3] in 身.lower().replace('.', ' ').replace(',', ' ').split()):
         return f'How many {低[3]} are there?'
     if 低[:2] == ['how', 'many'] and 'neither' in 低 and ('nor' in 低) and (低[低.index('neither') - 1] in ('are', 'were')):
@@ -70,7 +73,8 @@ def _換名目(問: str, 身: str) -> str:
         k = 低.index('they')
         return ' '.join([*字[:k], 'the two', 們, *字[k + 1:]]) + '?'
     if 低[-1] == 'inside' and 'are' in 低[2:5] and (箱 := _最後的箱子(身)):
-        return ' '.join([*字[:-1], 'in the', 箱]) + '?'
+        每箱 = re.search(f'(?i)\\b(?:each|every|per) (?:[a-z]+ )?{箱}\\b', 身)
+        return ' '.join([*字[:-1], *(['there'] if 每箱 else ['in the', 箱])]) + '?'
     if 'collection' in (低[-1], 低[-2] if 低[-1] == 'now' else '') and (j := (len(低) - 1 - (低[-1] == 'now'))) > 2 and (低[j - 2] == 'in') and ('collection' not in 身.lower()):
         誰 = 字[j - 1]
         if 誰.endswith("'s"):
@@ -92,10 +96,24 @@ def _一共有(問: str) -> str:
     if 低[:2] == ['how', 'many'] and (k := next((i for i in range(3, len(低) - 2) if 低[i:i + 2] in (['in', 'total'], ['in', 'all']) and 低[i + 2] in ('does', 'do', 'did', 'will')), 0)):
         return f"{' '.join([*字[:k], *字[k + 2:], *字[k:k + 2]])}?"
     return ''
+_最少幾個 = [(re.compile('^(?:What is|[A-Z][a-z]+) the (?P<少>minimum|smallest|least|fewest|lowest)(?: possible)? number of (?P<物>[a-z]+) (?:needed|required), allowing the (?:final|last) one to be (?:partly|partially) (?:filled|full)[.?]$'), 'What is the \\g<少> number of \\g<物> needed?'), (re.compile('^If as few (?P<物>[a-z]+) as possible are used, how many (?:will be|are) used\\?$'), 'What is the smallest number of \\g<物> needed?'), (re.compile('^What is the (?:minimum|smallest|least|fewest) number of (?P<物>[a-z]+) that (?:can|will|could) (?P<做>(?:carry|hold|seat|transport|take) all(?: of)? the [a-z]+)\\?$'), 'How many \\g<物> are needed to \\g<做>?'), (re.compile('^(?P<前>How many) (?:completely|entirely|fully) (?P<後>(?:full|filled) .+)$'), '\\g<前> \\g<後>'), (re.compile('^(?P<前>How many full [a-z]+ can) now (?P<後>be .+)$'), '\\g<前> \\g<後>')]
+_每裝幾個 = [re.compile('^(?P<前>How many full (?P<箱>[a-z]+s)) of (?P<幾>\\d+) (?P<後>can (?:now )?be [a-z]+) with the (?:remaining|other|rest of the) (?P<物>[a-z]+)\\?$'), re.compile('^(?P<前>How many (?P<物>[a-z]+) (?:are|will be) left over) after (?:making|packing|filling|forming) as many (?:full )?(?P<箱>[a-z]+s) of (?P<幾>\\d+) as possible(?P<後>)\\?$')]
+
+def _最少的說法(問: str, 身: str) -> str:
+    for 式, 成 in _最少幾個:
+        if 式.match(問):
+            return 式.sub(成, 問)
+    for 式 in _每裝幾個:
+        if (m := 式.match(問)) and 詞形.單(m['箱']) != m['箱']:
+            箱, 幾, 物 = (詞形.單(m['箱']), m['幾'], m['物'])
+            說過 = re.search(f'(?i)\\b{箱}(?:e?s of| holds| can hold) {幾}\\b', 身)
+            先 = '' if 說過 else f'Each {箱} holds {幾} {物}. '
+            return f"{先}{' '.join([m['前'], *m['後'].split()])}?"
+    return ''
 
 def 照題(題: str) -> str:
     import 題文正規
     if not 題.isascii():
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
-    return ' '.join([*身, 新]) if 身 and (新 := (_一共有(問) or _換(問, 身[-1]) or _換名目(問, ' '.join(身)))) else 題
+    return ' '.join([*身, 新]) if 身 and (新 := (_最少的說法(問, ' '.join(身)) or _一共有(問) or _換(問, 身[-1]) or _換名目(問, ' '.join(身)))) else 題

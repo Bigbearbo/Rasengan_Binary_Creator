@@ -193,10 +193,18 @@ def 兩段各多快(句: str) -> list:
     if int(動[0]['位']) > 甲 or (len(久) == 2 and (not 久[0] < 乙 < 久[1])) or (len(久) == 1 and ' for ' in (句[甲:乙] if 久[0] > 乙 else 句[乙:])):
         return []
     頭, 中 = (句[:甲].rstrip(), 句[甲:乙].rstrip(' ,'))
+    移 = ''
+    if (mv := re.search('(?:,?\\s+(?:and|then))?\\s+(?:for\\s+)?(?P<尾>(?:another|one|\\d+(?:\\.\\d+)?)\\s+(?P<u>[a-z]+))$', 中, re.I)) and any((d['型別'] == '時間' and d['原字'].lower() == mv['u'].lower() for d in 詞.values())):
+        尾 = re.sub('(?i)^another\\s+', '1 ', mv['尾'])
+        移 = f' for {尾}'
+        中 = 中[:mv.start()].rstrip(' ,')
     while '接著' in 字的用處(中.split()[-1]) or 中.endswith((' and', ' then', ',')):
         中 = 中.rpartition(' ')[0].rstrip(' ,')
     的 = f"the{頭[頭.index(' '):]}" if 頭.split()[0].lower() in ('a', 'an', 'the') else 頭 if any((d['位'] == '0' and d['型別'] == '人' for d in 詞.values())) else 頭[0].lower() + 頭[1:]
     後 = ('at ' if 在 and (not 句[乙:].startswith('at ')) else '') + 句[乙:]
+    if 移:
+        後 = re.sub('\\.$', f'{移}.', 後)
+        的 = re.sub('\\s+for\\s+(?:one|a|an|\\d+(?:\\.\\d+)?)\\s+[a-z]+$', '', 的, flags=re.I)
     return [f'{頭} {中}.', f'Then {的} {後}']
 
 def 幾個到一組(句: str) -> list:

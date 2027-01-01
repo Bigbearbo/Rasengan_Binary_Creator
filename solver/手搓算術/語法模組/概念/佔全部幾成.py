@@ -113,9 +113,20 @@ def _現在這種(物: str, 後: str, 身: str) -> tuple:
     if not 名 or (名 == 種 and (not 種.endswith('s'))):
         return ()
     return (f'{身} How many {名} are there now?', f'{身} How many {物} are there now?')
+_滿 = re.compile("(?i)^(?:(?:at|in) the end,? )?what (?P<種>fraction|part|percent|percentage) of (?:the |its |his |her )(?P<桶>[a-z]+)(?:'s)?(?: (?:total )?capacity)? (?:is|remains)(?: still| now| currently)? (?P<怎>full|filled|empty|unfilled|unused)(?: with [a-z ]+?)?(?: now| at the end| in the end)?\\?$")
+
+def _滿了幾成(身: str, 問: str) -> tuple:
+    from 概念 import 桶裡多少
+    if not 身 or not (m := _滿.match(問)) or len((單們 := 桶裡多少.說過的單位(身))) != 1:
+        return ()
+    (單,), 桶 = (單們, m['桶'])
+    份 = f'How many {單} are in the {桶} now?' if m['怎'].lower() in ('full', 'filled') else f'How many more {單} are needed to fill the {桶}?'
+    return (f'{身} {份}', f'{身} How many {單} can the {桶} hold?', [], 100 if m['種'].lower().startswith('percent') else 1, True)
 
 def 拆問(題: str) -> tuple:
     *身們, 問 = 題文正規.切句(_問的放最後(英文拆接.大數字(題.strip()))) or ['']
+    if (滿的 := _滿了幾成(' '.join(身們), 問)):
+        return 滿的
     身, m = (_有了又(' '.join(身們)), _問.match(問))
     from . import 符合條件的數
     if 身 and m and 符合條件的數.問的是號碼(問):

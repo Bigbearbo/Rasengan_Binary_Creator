@@ -22,6 +22,10 @@ from fractions import Fraction as F
 def 串(表) -> str:
     return '(?:' + '|'.join(sorted(表, key=len, reverse=True)) + ')'
 
+def 說到數(文: str) -> bool:
+    import re
+    return bool(re.search(f'(?i)\\d|\\b(?:{串({**整數詞(), **分母字})})\\b', 文))
+
 def 單位的字(字, 表=單位型):
     import re
     m = re.search('(?i)\\b(?:' + '|'.join(表) + ')s?\\b', 字)

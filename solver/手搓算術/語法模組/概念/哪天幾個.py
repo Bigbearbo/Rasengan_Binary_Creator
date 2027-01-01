@@ -35,6 +35,7 @@ def _天們(底: list, 文: str='') -> list:
             天 = set(range(7))
         else:
             continue
+        休息日.要說得出哪幾個(底, d, 天)
         出.append([int(d['位']), 天, d['號'] in 除外, 介.get(d['號'], ''), 名, int(d['位']) + len(d['原字'])])
     for d in 修們:
         if (名 := 休息日.第幾天(d['修'])) is not None:
@@ -55,8 +56,7 @@ def _天們(底: list, 文: str='') -> list:
             del 出[k]
         else:
             k += 1
-    from 讀者寫行 import 字表
-    if any((x[3] in 字表()['那天前後'] and x[4] is not None for x in 出)):
+    if any((x[3] in __import__('讀者寫行').字表()['那天前後'] and x[4] is not None for x in 出)):
         raise _不會('說的是那天以前、以後，不是那一天')
     return [tuple(x[:3]) for x in 出]
 
@@ -162,7 +162,7 @@ def 讀(句: str, 底=None, 卡們=()) -> list:
             return [語.行('不懂', 我, '那幾天一共多少，看不出來', '')]
         return [寫(數們[0]['值'], '', 卡.物(int(數們[0]['位'])), f'共{幾天[0]}天', 卡.做(int(數們[0]['位'])), '', 數們[0])]
     比 = {d['誰'] for d in 語.取欄(底, '角') if d['角色'] == '比'}
-    if any((d['哪種'] in ('又一份', '沒說幾個', '比多少') for d in 語.取欄(底, '用處'))) and (not any((d['怎麼跟'] == '倍' for d in 數們))):
+    if (any((d['哪種'] in ('又一份', '沒說幾個', '比多少') for d in 語.取欄(底, '用處'))) or any((d['級'] == '比較' for d in 語.取欄(底, '字')))) and (not any((d['怎麼跟'] == '倍' for d in 數們))):
         比位 = {int(d['位']) for d in 詞們 if d['號'] in 比}
         甲, 乙 = ([x for x in 天們 if x[0] not in 比位], [x for x in 天們 if x[0] in 比位])
         if len(數們) == len(甲) == len(乙) == 1 and 甲[0][1] and 乙[0][1] and (len(乙[0][1]) == 1):
@@ -262,7 +262,7 @@ def _求(底: list, 天們: list, 文: str, 卡: _這句的卡) -> list:
     物 = 卡.物(int(幾[問們[0]]['位']))
     import 休息日
     期 = [d for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() not in ('day', 'weekday', 'weekend') and (休息日.第幾天(d['原形']) is None) and (d['號'] != 問們[0])]
-    週 = [d for d in 期 if d['原形'].lower() == 'week']
+    週 = [d for d in 期 if d['原形'].lower() == 'week' or any((x['號'] == d['號'] and x['修'].lower() == 'week' for x in 語.取欄(底, '修')))]
     if len(週) != len(期) or len(週) > 1 or any((x[2] for x in 天們)):
         return []
     誰 = 卡.誰(int(幾[問們[0]]['位']))
@@ -289,7 +289,7 @@ def _求(底: list, 天們: list, 文: str, 卡: _這句的卡) -> list:
     if not 週 and len(天們) == 1 and 天們[0][1] and (len(天們[0][1]) == 1) and 算到哪天(文):
         哪 = _寫(set(range(max(天們[0][1]) + 1)))
     else:
-        哪 = _寫(set().union(*(x[1] for x in 天們))) if 天們 else _寫(set(range(7)))
+        哪 = _寫(休息日.扣掉休息(天們, 文))
     return [語.行('求日量', '共', 哪, '', n, 物, 誰, 卡.做(int(幾[問們[0]]['位'])))]
 
 def 補(行們: list, 回條們=()) -> list:
@@ -446,7 +446,7 @@ def _算一個(量們: list, 求: dict) -> tuple:
         raise _不會('每天都一樣多，不歸這裡')
     合們 = [d for d in 量們 if '、' in d['誰'] and d['誰'] != 求['誰'] and (求['誰'] in d['誰'].split('、'))]
     if 求['誰'] and (not 合們) and any((d['誰'] == 求['誰'] for d in 量們)):
-        量們 = [d for d in 量們 if d['誰'] == 求['誰']]
+        量們 = [d for d in 量們 if d['誰'] == 求['誰'] or (not d['誰'] and d['多少'] == '0')]
     if 求['誰'] and any((d['誰'] for d in 量們)) and all((求['誰'] not in (d['誰'], *d['誰'].split('、')) for d in 量們)):
         raise _不會('問的那個人，做了幾個沒說')
     if 求['做'] in {d['做'] for d in 量們}:

@@ -27,7 +27,7 @@ def _一句(句: str, 誰: str, 我: str) -> str:
     代們, 動們, 角們, _ = _行(句)
     字, 換 = (_字們(句), {})
     位在 = {p: i for i, (p, _) in enumerate(字)}
-    我們 = {d['號']: int(d['位']) for d in 代們 if d['線索'].split()[0] == 誰 and '多' not in d['線索'].split()}
+    我們 = {d['號']: int(d['位']) for d in 代們 if d['線索'].split()[0] == 誰 and '多' not in d['線索'].split() and ('-' not in (句[:int(d['位'])][-1:], 句[int(d['位']) + len(d['原字']):][:1]))}
     的 = {d['誰'] for d in 角們 if d['角色'] == '屬'}
     for d in 代們:
         if d['號'] in 我們:

@@ -2,7 +2,8 @@
 from __future__ import annotations
 from fractions import Fraction as F
 from 基本 import 查
-from 讀者寫行 import 數字
+import 螺旋語 as 語
+from 讀者寫行 import 名字, 數字
 from . import 比例
 from .行成事實_共用 import 不懂 as _不懂
 
@@ -25,6 +26,7 @@ def 比(寫, d) -> None:
     def 倍(i):
         return 數字(起, 整, str(F(份[i]) / F(份[i + 1])))
     依 = tuple((數字(int(n['位']), n['原字'], n['值']) for n in (數們[p] for p in 位們[1:])))
+    依 += tuple((名字(int(w['位']), w['原字']) for w in 語.取欄(料.行, '用處') if w['哪種'] == '每一個')) or tuple((名字(起 + k, w) for w in ('every', 'each', 'per') if (k := 整.find(w)) >= 0))
     if d['樣'] == '東西':
         if d['總']:
             raise _不懂('ratio 那句還說了一共幾個')
@@ -45,7 +47,7 @@ def 比(寫, d) -> None:
         if int(總['位']) not in 寫.用過:
             寫.筆.寫('加總', 寫.數(總), [(人, 物) for 人 in 人們], 角色='持有')
             寫.量的.add(總['位'])
-    寫.用字((*比例.字['比'], 'of', 'to', 'in', 'the', 'is', 'are', 'and', 'share', 'shared', 'divide', 'divided', 'split', 'have', 'has'), '照幾比幾')
+    寫.用字((*比例.字['比'], 'for', 'every', 'per', 'each', 'of', 'to', 'in', 'the', 'is', 'are', 'and', 'share', 'shared', 'divide', 'divided', 'split', 'have', 'has'), '照幾比幾')
     寫.說過的動 |= {*料.動}
 
 def _在哪(料, 號們: list) -> str:

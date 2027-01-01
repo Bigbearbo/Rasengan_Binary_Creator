@@ -6,6 +6,7 @@ import 單位換算
 import 答案單位
 import 詞形
 import 題文正規
+from 基本.查 import 一開始的話
 from 拔問 import 命令式
 _表 = json.loads(pathlib.Path(__file__).with_name('問什麼.json').read_text(encoding='utf-8'))
 _令 = re.compile("(?i)^(?:please )?(?:find|calculate|determine|compute|give|what(?:'s| is| are| was| were| will be)) ")
@@ -50,7 +51,7 @@ def _說成多少(問):
     return re.sub('^(?:What amount(?: of money)?|What sum(?: of money)?) (?=(?:did|does|do) )', 'How much money ', 問)
 
 def _時候尾(問):
-    if (m := re.fullmatch(f"(?i)(?:what|how much) (?:was|were) (.+?) ((?:{'|'.join(_表['起初的話'])})(?: [a-z' ]+)?)\\s*\\?", 問.strip())):
+    if (m := re.fullmatch(f"(?i)(?:what|how much) (?:was|were) (.+?) ((?:{'|'.join([一開始的話(), *_表['起初的話']])})(?: [a-z' ]+)?)\\s*\\?", 問.strip())):
         return (f'Find {m[1]}.', ' ' + m[2])
     return (re.sub("(?i)^how much (is|are|was|were) (?=(?:her|his|their|[A-Z][a-z]+'s) )", 'What \\1 ', 問), '')
 _有幾個那句 = '(?i)\\b(?:has|have|had|holds?|held|contain(?:s|ed)?|carr(?:y|ies|ied)|count(?:s|ed)|(?:start|began|begin|open)[a-z]*(?: [a-z]+){0,4} with|(?:is|are|was|were)) (?:about |only )?'
@@ -77,11 +78,11 @@ def _量的名字問的(題, 身, 問):
             物 = '' if 長的 or 剩['名'].lower() not in 身.lower().split() else f" of {剩['名'].lower()}"
             return f"How many {剩['單']}{物} are left?"
     m = re.fullmatch(f'(?i)(?:{命令式()}|what (?:is|was|will be)) the (?P<形>[a-z]+) (?P<名>{頭}|amount|sum)(?: of (?:the )?(?P<物>[a-z]+))?(?P<做> [a-z]+ed)?(?: in (?P<單>[a-z]+))?', q)
-    if not m or (m['物'] and (詞形.單(m['物']) in _數的物(身) or (m['物'] in _表['錢帳'] and m['名'] != 'amount'))):
+    if not m or (m['物'] and (詞形.單(m['物']) in _數的物(身) or re.search(f"(?i)\\b{詞形.單(m['物'])} weighs? \\d", 身) or (m['物'] in _表['錢帳'] and m['名'] != 'amount'))):
         return ''
     形 = m['形'].lower()
     尾 = 'left' if 形 in _表['剩下'] else 'at first' if 形 in _表['起初'] else 'in all' if 形 in _表['合起來'] else 'now' if 形 in _表['現在'] else ''
-    if not 尾 or (尾 == 'in all' and (not m['物'])):
+    if not 尾 or (尾 == 'in all' and (not m['物'] or m['名'].lower() == 'capacity')):
         return ''
     單 = m['單'] or (單位(f"{身} What is the {m['名']}?") or _去掉容器(身, m['名'].lower()) if m['名'].lower() not in ('amount', 'sum') else None)
     u = 單 and 單位換算.單位(單 if ' ' not in 單 else '')

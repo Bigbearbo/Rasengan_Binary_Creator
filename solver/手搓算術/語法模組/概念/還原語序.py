@@ -32,7 +32,10 @@ def 照題(題: str) -> str:
         哪 = '問句' if 句.endswith('?') else '敘述'
         別 = ' '.join(句們[:i] + 句們[i + 1:])
         新[i] = _到底(句, 哪, 別, 前)
-    return ' '.join(新) if 新 != 題文正規.切句(題) else 題
+    if 新 == 題文正規.切句(題):
+        return 題
+    from . import 照順序配
+    return 照順序配.第幾個補名字(' '.join(新))
 
 def _拿掉背景(句們: list) -> list:
     import 句子成分
@@ -70,7 +73,9 @@ def _別處有(丟: str, 別: str) -> bool:
     if 字們 & 別們 or {詞形.幹(w) or w for w in 字們} & {詞形.幹(w) or w for w in 別們}:
         return True
     先後 = set(_表()['分先後的字'])
-    是時 = lambda 們: any((w in 先後 or '時間' in 文法部件.型別(w) for w in 們))
+    from 讀者寫行 import 字表 as 共用
+    哪天 = set(共用()['哪天的字'])
+    是時 = lambda 們: any((w in 先後 or w in 哪天 or '時間' in 文法部件.型別(w) for w in 們))
     if 字們 & 先後 or (是時(字們) and 是時(別們)):
         return True
     頭 = re.match('[A-Za-z]+', 丟)[0].lower()
@@ -80,8 +85,16 @@ def _是做事的(字: str) -> bool:
     import 文法部件
     return 文法部件.主型(_變(字, '單')) in ('人', '一群人', '動物')
 
+def _各做各的(動: str) -> bool:
+    import 詞形
+    from 基本.查 import 動作類
+    return 動作類(詞形.動詞原形(動) or 動) not in ('是', '不明', None)
+
 def _變(字: str, 怎麼: str) -> str:
     import 詞形
+    if 怎麼 == '一個':
+        變 = 詞形.動詞變化(詞形.動詞原形(字) or 字) or {}
+        return str(變.get('三') or '') if 變.get('原') == 字 and 變.get('過') != 字 else 字
     from 還剩幾個要做 import _單數
     if 怎麼 == '單':
         return _單數(字)
@@ -107,6 +120,8 @@ def _變(字: str, 怎麼: str) -> str:
         return {'him': 'he', 'her': 'she', 'them': 'they'}.get(字.lower(), 字)
     if 怎麼 == '主':
         return {'him': 'He', 'her': 'She', 'them': 'They'}.get(字.lower(), 字[:1].upper() + 字[1:])
+    if 字.lower() == 'have':
+        return 詞形.動詞變化('have')[怎麼]
     if not 詞形.查動詞(字.lower()):
         return ''
     表 = 詞形.動詞變化(詞形.動詞原形(字.lower()) or 字.lower()) or {}
@@ -134,6 +149,8 @@ def _換(句: str, 哪: str, 別: str='', 前: dict | None=None) -> str:
             if (同 := 格.get('問的也是')) and (not re.search(f'(?i)\\bhow many (?:[a-z]+ )?{同}\\b', 別)):
                 continue
             if (做 := 格.get('做的人')) and (not all((_是做事的(x.split()[-1]) for x in re.split(',? and |, ', 做)))):
+                continue
+            if (做 := 格.get('各做')) and (not _各做各的(做)):
                 continue
             if '記物' in 格 and (not re.search('(?i)\\bhow (?:many|much|big|large)\\b[^?]*\\beach\\b', 別)):
                 continue

@@ -332,8 +332,9 @@ def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
                 if (名 := 跟著的.get(位(值文[1]))) and 名 != 物文[2].partition(' of ')[0].split()[-1]:
                     return None
                 號, 群名 = (f'{n}{f[1]}', 全字(底文[2]))
-                改掉的空 |= {x for x in f if re.fullmatch('空\\d+', str(x))}
-                出.append(f'''(率 {號} {f[2]} 空{號} "{全字(底文[2])}" "{物文[2]}" {(f[3] if 值文[0] == '總' else f[-1])})''')
+                值 = f[3] if 值文[0] == '總' else f[-1]
+                改掉的空 |= {x for x in f if re.fullmatch('空\\d+', str(x)) and x != 值}
+                出.append(f'(率 {號} {f[2]} 空{號} "{全字(底文[2])}" "{物文[2]}" {值})')
                 出.append(_源(號, 源們[f[1]][2], '每一個', [('底', 全字(底文[2]), str(位(底文[1]))), *((格, *搬(f'{w}@{p}').rpartition('@')[::2]) for 格, p, w in (('物', *物文[1:]), ('每', *值文[1:])))], (每字, 每位), 幾))
                 出.append(語.行('空', f'空{號}', '數', '', 源們[f[1]][2]))
                 continue
@@ -515,20 +516,77 @@ def 那裡就是(問句: str, 前句們: list) -> str:
         處們.add(' '.join(詞[處[0]:處[1]]))
     return ' '.join([*字[:位], 處們.pop(), *字[位 + 1:]]) + '?' if len(處們) == 1 else 問句
 
+def 說清楚在哪斷(題: str) -> str:
+    from .行成事實_共用 import 哪天的字
+    題 = re.sub('(?:(?<=^)|(?<=[.!?] ))([A-Z][a-z]+) (?=\\d)', lambda m: f'{m[1]}, ' if m[1].lower() in 哪天的字() else m[0], 題)
+    return re.sub('(?P<前>\\b(?:gave|gives|sent|sends|handed|bought|buys) (?:him|her|them)? ?\\d+ (?:[a-z]+ )?[a-z]+), which (?P<他>he|she|they) (?:added|adds|put|puts) (?:to|in|into) (?:his|her|their) [a-z]+(?=\\.)', lambda m: m['前'], 題)
+
+def 問法同一種(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    新身 = [re.sub('(?<=\\d) (?P<物>[a-z]+) (?P<時>the (?:first|second|third|fourth|next|following) (?:week|day|month|year|hour|round|night|season))(?=[.,]| and )', ' \\g<物> in \\g<時>', x) for x in 身]
+    新問 = re.sub(' at the end of (?=(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\\?$)', ' after ', 問)
+    新問 = re.sub(' (were|are) in stock (?:at the (?:beginning|start)|at first|originally|initially)\\?$', ' \\1 there at first?', 新問)
+    全 = ' '.join(身)
+    if (m := re.search('^(?P<頭>How many [a-z]+) from (?:his|her|their|the) [a-z]+ (?=did |does |do )', 新問)) and (not re.search('\\bfrom\\b', 全)):
+        新問 = m['頭'] + ' ' + 新問[m.end():]
+    if (多的 := re.search('(?i)\\bhow many extras (?:did|does|do|are|were) [^?]*\\?$', 新問)) and len((物 := {x.lower() for x in re.findall('(?<=\\d )([a-z]+s)\\b', 全)})) == 1:
+        新問 = 新問[:多的.start()] + 多的[0][:8] + f' {next(iter(物))} are left?'
+    if (m := (re.fullmatch('How many (?P<物>[a-z]+) (?P<哪>(?:in|on|at|inside) the [^?]+) are there\\?', 新問) or re.fullmatch('Count the (?P<物>[a-z]+) (?P<哪>(?:in|on|at|inside) the [^?.]+)\\.', 新問))):
+        新問 = f"How many {m['物']} are {m['哪']}?"
+    if any((re.search('\\baway free\\b', x) for x in [*新身, 新問])):
+        新身, 新問 = ([re.sub('\\baway free\\b', 'away', x) for x in 新身], re.sub('\\baway free\\b', 'away', 新問))
+    出 = []
+    for x in 新身:
+        if (m := re.fullmatch('(?P<前>(?:Later|Then|Today), )?(?P<誰>[A-Z][a-z]+) (?P<收>(?:receives|received|buys|bought|gets|got|finds|found) \\d+ [a-z]+) and (?:adds|added) them to (?:his|her|their) original (?P<原>\\d+ [a-z]+)\\.', x)):
+            出 += [*([f"{m['誰']} had {m['原']}."] if not any((re.search(f"\\b{m['原']}\\b", y) for y in 出)) else []), f"{m['誰']} {m['收']}."]
+        else:
+            出.append(x)
+    新身 = 出
+    return ' '.join([*新身, 新問]) if (新身, 新問) != (身, 問) else 題
+
+def 中午前後(題: str) -> str:
+    if re.search("(?i)\\b(?:mornings?|afternoons?|midnight|a\\.?m|p\\.?m|o'clock)\\b", 題) or re.search('(?i)\\b(?:hours?|minutes?|just|right|shortly|soon|until|from) (?:before|after) noon\\b', 題):
+        return 題
+    return re.sub('\\b(before|after) noon\\b', lambda m: 'in the morning' if m[1] == 'before' else 'in the afternoon', 題)
+
+def _點名的那幾天(問句: str, 問: list, 前句們: list) -> str:
+    import 接基本行
+    詞們, 動們 = ({d['號']: d for d in 語.取欄(問, '詞')}, {d['號']: d for d in 語.取欄(問, '動')})
+    日 = [(詞們[r['誰']], r) for r in 語.取欄(問, '角') if r['角色'] == '時' and r['誰'] in 詞們 and (詞們[r['誰']]['型別'] == '時間') and (r['號'] in 動們) and r['依據']]
+    if len(日) < 2 or len({(r['號'], r['依據']) for _, r in 日}) != 1 or any((n['值'] != 'x' for n in 語.取欄(問, '數'))) or any((r['角色'] in ('比', '每') for r in 語.取欄(問, '角'))):
+        return 問句
+    日 = sorted(日, key=lambda x: int(x[0]['位']))
+    起 = 問句.lower().rfind(f" {日[0][1]['依據']} ", 0, int(日[0][0]['位']))
+    尾 = 問句[int(日[-1][0]['位']) + len(日[-1][0]['原字']):].strip(' ?')
+    合 = {d['原字'] for d in 語.取欄(問, '字') for r in 語.取欄(問, '角') if r['角色'] == '共' and r['誰'] == d['號']} | {d['原字'] for d in 語.取欄(問, '用處') if d['哪種'] == '合起來'}
+    if 起 < 0 or (尾 and 尾.removeprefix('in ') not in 合 and (尾 not in 合)):
+        return 問句
+    動, 說過 = (動們[日[0][1]['號']]['原形'], [])
+    for 句 in 前句們:
+        行 = 接基本行.基本行(句)
+        詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+        if any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處'))):
+            return 問句
+        for 事 in (d['號'] for d in 語.取欄(行, '動') if d['原形'] == 動):
+            說過.append(tuple((詞[r['誰']]['原字'] for r in 語.取欄(行, '角') if r['號'] == 事 and r['角色'] == '時' and (r['誰'] in 詞))))
+    return f'{問句[:起]} in all?' if sorted(說過) == sorted(((d['原字'],) for d, _ in 日)) else 問句
+
 def 那幾次(問句: str, 前句們: list) -> str:
     import 接基本行
     from 讀者寫行 import 字表
     from .比較 import 哪一次
     問 = 接基本行.基本行(問句)
     詞們, 動們 = ({d['號']: d for d in 語.取欄(問, '詞')}, {d['號']: d for d in 語.取欄(問, '動')})
-    指 = [(n, 詞們[n['跟']], r) for n in 語.取欄(問, '數') if n['值'] in ('both', *map(str, range(2, 13))) and n['怎麼跟'] == '幾個' and (詞們.get(n['跟'], {}).get('型別') == '時間') for r in 語.取欄(問, '角') if r['誰'] == n['跟'] and r['角色'] in ('時', '久') and (r['號'] in 動們) and r['依據']]
+    指 = [(n, 詞們[n['跟']], r) for n in 語.取欄(問, '數') if n['值'] in ('both', *map(str, range(2, 13))) and n['怎麼跟'] == '幾個' and (n['跟'] in 詞們) for r in 語.取欄(問, '角') if r['誰'] == n['跟'] and r['角色'] in ('時', '久', '處') and (r['號'] in 動們) and r['依據'] and (r['角色'] != '處' or 詞們[n['跟']]['型別'] != '地方')]
+    指 = 指 if len({(n['位'], r['依據']) for n, _, r in 指}) != 1 else 指[:1]
     if len(指) != 1:
-        return 問句
+        return _點名的那幾天(問句, 問, 前句們)
     數, 時, 角 = 指[0]
     起, 迄 = (問句.lower().rfind(f" {角['依據']} ", 0, int(數['位'])), int(時['位']) + len(時['原字']))
     中, 尾 = (問句[起 + len(角['依據']) + 2:int(數['位'])].strip().lower(), 問句[迄:].strip(' ?'))
-    合 = {d['原字'] for d in 語.取欄(問, '用處') if d['哪種'] == '合起來'}
-    if 起 < 0 or 中 not in ({''} if 數['值'] == 'both' else 查.用處的字('指前面那個') | {'all ' + w for w in 查.用處的字('指前面那個')}) or (尾 and 尾 not in 合):
+    合 = {d['原字'] for d in 語.取欄(問, '用處') if d['哪種'] == '合起來'} | {d['原字'] for d in 語.取欄(問, '字') for r in 語.取欄(問, '角') if r['角色'] == '共' and r['誰'] == d['號']}
+    if 起 < 0 or 中 not in ({''} if 數['值'] == 'both' else 查.用處的字('指前面那個') | {'all ' + w for w in 查.用處的字('指前面那個')}) or (尾 and 尾.removeprefix('in ') not in 合 and (尾 not in 合)):
         return 問句
     單, 動 = (時['原形'].lower(), 動們[角['號']]['原形'])
     那種 = {'day': {w for 們 in 字表()['先後的日子'] if {'monday', 'today'} & {*們} for w in 們}, 'month': {*字表()['先後的月份']}}.get(單)
@@ -544,7 +602,7 @@ def 那幾次(問句: str, 前句們: list) -> str:
         角們, 修們 = (語.取欄(行, '角'), 語.取欄(行, '修'))
         for 事 in 事們:
             主 = next((詞[r['誰']]['原字'] if r['誰'] in 詞 else '' for r in 角們 if r['號'] == 事 and r['角色'] == '主'), '')
-            們 = [詞[r['誰']] for r in 角們 if r['號'] == 事 and r['角色'] == '時' and (r['誰'] in 詞)]
+            們 = [詞[r['誰']] for r in 角們 if r['號'] == 事 and r['角色'] in ('時', '處' if not 那種 and 角['角色'] == '處' else '時') and (r['誰'] in 詞)]
             名們 = [w['原字'].lower() if 那種 else ' '.join([*(m['修'].lower() for m in 修們 if m['號'] == w['號']), w['原字'].lower()]) for w in 們]
             if len(名們) != 1 or (名們[0] not in 那種 if 那種 else 們[0]['原形'].lower() != 單 or not 哪一次(名們[0])):
                 return 問句
@@ -596,7 +654,8 @@ def 那幾個(問句: str, 前句們: list) -> str:
             同 = {d['號'] for d in 語.取欄(前, '詞') if d['原形'] == 原形}
             每們 = {d['位'] for d in 語.取欄(前, '用處') if d['哪種'] == '每一個'} | {d['位'] for d in 語.取欄(前, '字') if d['級'] in ('每', '各')}
             數們 = {d['跟']: d['值'] for d in 語.取欄(前, '數') if d['跟'] in 同 and d['位'] not in 每們}
-            說過 += 數們.values()
+            再叫 = {d['號'] for d in 語.取欄(前, '提到') if d['怎麼'] == '前面的'}
+            說過 += [v for h, v in 數們.items() if not (h in 再叫 and v in 說過)]
             單 = {d['號'] for d in 語.取欄(前, '詞') if d['單複'] == '單'}
             修們 = {}
             for m in 語.取欄(前, '修'):
@@ -704,7 +763,7 @@ def 展開(f: list, 看) -> list | None:
         幾, 從 = 做了
     elif not 有們 and f[0] == '移轉' and (做的們 := 各做了幾個(底, 表, 看)):
         return _一人做的一筆(f, 底, 做的們, 表, 還有, 看)
-    elif len(有們) > 1 or 動們:
+    elif len({str(g[5]) for g in 有們}) > 1 or 動們:
         raise 分不清(f'{看.叫(底)} 有幾個，前後變過，每個指的是哪幾個沒說')
     else:
         幾, 從 = (有們[0][5], 有們[0][1]) if 有們 else (f"未{f[1][1:].replace('.', '0')}", '')

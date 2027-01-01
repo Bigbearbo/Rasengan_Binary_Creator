@@ -31,6 +31,9 @@ def 是一種(小: str, 大: str) -> bool:
         return False
     if (說 := 集合.總稱怎麼說(小, 大)) is not None:
         return 說 is True and _幹(小) != _幹(大)
+    import 文法部件
+    if 文法部件.主型(大) in ('人', '一群人') and 文法部件.主型(小) in ('車', '地方', '容器', '家具'):
+        return False
     if _補表 is None:
         _補表 = json.loads((Path(__file__).parent / '英文階梯' / '概念表_分' / '大類小類.json').read_text(encoding='utf-8'))['是一種']
     for x in _補表.get(_幹(大), ()):

@@ -50,7 +50,7 @@ def _比值(行們, 詞們) -> tuple:
 def 讀(行們) -> list:
     詞們 = {d['號']: d for d in 語.取欄(行們, '詞')}
     有比 = any((d['原形'] in 字['比'] for d in 詞們.values()))
-    每 = [n for n in 語.取欄(行們, '數') if n['值'] in ('every', 'each') and n['跟'] in 詞們]
+    每 = [n for n in 語.取欄(行們, '數') if n['值'] in ('every', 'each') and n['跟'] in 詞們 and (n['怎麼跟'] != '其中')]
     try:
         if 有比:
             return _照比(行們, 詞們)

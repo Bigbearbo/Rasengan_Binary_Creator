@@ -169,6 +169,11 @@ def 有這樣東西的(f, 帳) -> list:
     們 = list(dict.fromkeys((帳.填.get(g[3], g[3]) for g in 帳.事實 if (物 := (g[4] if g[0] in ('量', '裝載') else g[5] if g[0] == '比較' else None)) in 帳.提過 and 同(物) and (g[3] in 帳.提過) and ('x' not in g))))
     return [('+'.join(們), '有這樣東西的那幾個')] if len(們) > 1 else []
 
+def 每一個都有的(f, 帳) -> list:
+    from 事實種類 import 性質
+    們 = list(dict.fromkeys((帳.填.get(g[3], g[3]) for g in 帳.事實 if g[0] == '量' and len(g) > 6 and 性質(g).get('每個') and ('x' not in g) and (g[4] in f[3:]) and (g[3] in 帳.提過))))
+    return [('+'.join(們), '每一個都有的那幾種')] if 們 else []
+
 def 都做過的(f, 選的: str, 行們: list, 前行們: list, 句: str, 帳) -> list:
     import 接基本行
     import 螺旋語 as 語

@@ -128,13 +128,16 @@ def 讀(行們: list) -> list:
     if not 掛在(數['跟']):
         return []
     用 |= {數['跟'], *誰, *店}
+    替 = {w for x, 色, w, _ in 角 if x == 號 and 色 == '為' or (x in 詞 and 詞[x]['原形'].lower() in 表['替誰付'] and (色 == '內'))}
+    用 |= {w for w in 替 if w in 詞 and 詞[w]['型別'] in ('人', '一群人')} | {h for h, d in 詞.items() if d['原形'].lower() in 表['替誰付'] and 替}
+    用 |= {h for h, d in 代.items() if d['原字'].lower().endswith(('self', 'selves')) and 誰}
     是成 = 數['原字'].endswith('%') or 'percent' in 數['原字'].lower()
     是元 = '$' in 數['原字'] or 詞.get(數['跟'], {}).get('型別') == '錢' or any((d['號'] == 名 and d['修'].lower() == 'dollar' for d in 取('修')))
     if 是成 == 是元:
         return []
     if 是元 and 做['原形'] in ('be', 'cost') and (名 in 主):
         return []
-    for w in 到:
+    for w in [w for w in 到 if w not in 用]:
         d = 詞.get(w)
         if d is None or not (d['型別'] == '人' or d['原形'].lower() in 表['帳單']):
             return []

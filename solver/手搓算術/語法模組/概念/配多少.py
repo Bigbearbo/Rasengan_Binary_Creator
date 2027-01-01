@@ -3,7 +3,7 @@ from __future__ import annotations
 from functools import lru_cache
 import 文法部件
 import 螺旋語 as 語
-from 基本.查 import 數是, 查行
+from 基本.查 import 數是, 查行, 用處的字
 _算數的 = ('發生', '沒說', '能', '必須', '還沒', '打算', '不知道')
 
 @lru_cache(None)
@@ -65,6 +65,8 @@ def _兩邊(查, 動) -> tuple:
     if 類 == '用掉' or _要(動['原形'].lower()):
         if (人們 := _給幾個人(查, 動, 主)):
             return (動, 受, 人們, [])
+        if len(主) == 1 and _幾份要(查, 主[0]) and (查.類.get(號) != '用掉') and all((_是料(查, x) for x in 受)):
+            return (動, 受, 主, [])
         後 = [w for w in 查.動們 if int(w['位'] or 0) > int(動['位']) and any((r['角色'] == '主' and (r['寫的'] == '借主語' or (w['情形'] == '不知道' and [r['誰']] == 受)) for r in 查.角.get(w['號'], [])))]
         後 = 後 if 後 and _為了做(查, 後[0]) else []
         while len(後) > 1 and 後[0]['原形'].lower() in _做完() and (not 查.誰(後[0]['號'], '受')):
@@ -96,6 +98,10 @@ def _吃的(原形: str) -> bool:
     from 詞網帳 import wn
     return any((h.name() in ('food.n.01', 'food.n.02', 'helping.n.01') for s in wn.synsets(原形, 'n')[:3] for 路 in s.hypernym_paths() for h in 路))
 
+def _幾份要(查, 號) -> bool:
+    幾 = _多少(查, 號)
+    return 幾.isdigit() and int(幾) > 1 and _吃的(查.卡[號]['原形']) and (not any((數是(d, '每一個') for d in 查.全部('數'))))
+
 def _是料(查, 號) -> bool:
     return 查.型別(號) in ('食物', '度量') or (查.型別(號) != '' and _吃的(查.卡[號]['原形'])) or any((x in 查.卡 and _吃的(查.卡[x]['原形']) for x in 查.誰(號, '內')))
 
@@ -103,6 +109,7 @@ def _給幾個人(查, 動, 主) -> list:
     if len(主) > 1 or (主 and (查.是代(主[0]) or 查.型別(主[0]) in ('人', '一群人'))):
         return []
     邊 = [r['誰'] for r in 查.角.get(主[0], []) if r['角色'] == '到' and r['依據'] == 'for'] if 主 else 查.誰(動['號'], '到') + 查.誰(動['號'], '為')
+    邊 = 邊 or [x for x in 查.誰(動['號'], '到') if 主 and 查.類.get(動['號']) == '用掉' and (查.型別(x) in ('人', '一群人'))]
     別的 = [w for w in 查.動們 if w['號'] != 動['號']]
     if not 邊 and len(別的) == 1 and (主 and 主[0] in 查.誰(別的[0]['號'], '主') or (not 主 and any((r['寫的'] == '借主語' for r in 查.角.get(別的[0]['號'], []) if r['角色'] == '主')))):
         邊 = 查.誰(別的[0]['號'], '受')
@@ -110,8 +117,34 @@ def _給幾個人(查, 動, 主) -> list:
     料們 = [x for x in 查.誰(動['號'], '受') if x in 查.卡]
     return 邊 if 裝 and _多少(查, 邊[0]) or (料們 and all((_是料(查, x) for x in 料們)) and (len(邊) == 1) and (查.型別(邊[0]) in ('人', '一群人') or (主 and 查.卡[邊[0]].get('單複') == '多' and _吃的(查.卡[邊[0]]['原形']))) and _多少(查, 邊[0], 人=True)) else []
 
+def _每幾個配幾個(查) -> list:
+    每們 = {n['跟'] for n in 查.全部('數') if n['跟'] in 查.卡 and 數是(n, '每一個')} | {n['跟'] for n in 查.全部('數') if n['跟'] in 查.卡 and _每幾個(查, n['跟'])}
+    每們 |= {r['誰'] for 號 in 查.角 for r in 查.角[號] if r['角色'] == '每' and r['誰'] in 查.卡}
+    比 = [n for n in 查.全部('數') if n['怎麼跟'] == '比' and n['位'] and (n['跟'] in 查.卡)]
+    if not 每們 and len(比) == 2 and any((w['原形'].lower() in 用處的字('每一個') for w in 查.卡.values())):
+        每們 = {max(比, key=lambda n: int(n['位']))['跟']}
+    if len(每們) != 1 or 查.全部('沒讀'):
+        return []
+    底, = 每們
+    幾 = [n for n in 查.數.get(底, []) if n['位'] and (not 數是(n, '每一個')) and (not 數是(n, '一個'))]
+    旁 = [n for n in 查.全部('數') if n['位'] and n['跟'] != 底 and (n['跟'] in 查.卡) and (not 數是(n, '一個'))]
+    if len(幾) > 1 or len(旁) != 1 or 查.型別(底) == '時間' or (查.型別(旁[0]['跟']) in ('時間', '錢')) or any((n['位'] and n['跟'] not in 查.卡 for n in 查.全部('數'))):
+        return []
+    甲, 乙 = (旁[0]['值'], 幾[0]['值'] if 幾 else '1')
+    動 = [v for v in 查.動們 if v['情形'] in _算數的 and v['位'] and (旁[0]['跟'] in 查.誰(v['號'], '受') + 查.誰(v['號'], '主'))]
+    數字 = lambda v: v.replace('/', '').replace('.', '').isdigit()
+    from .重 import 字 as 重的字
+    if 動 and 動[0]['原形'].lower() in 重的字('動'):
+        return []
+    if not 動 or not 數字(甲) or (not 數字(乙)) or 旁[0]['跟'].startswith('字') or (乙 == '1' and (not 查.誰(底, '內'))):
+        return []
+    主 = [x for x in 查.誰(動[0]['號'], '主') if x in 查.卡 and x not in (底, 旁[0]['跟']) and (not 查.是代(x)) and (not (查.型別(x) == '人' and any((數是(n, '一個') for n in 查.數.get(x, [])))))]
+    return [語.行('配', 主[0] if len(主) == 1 else '', 動[0]['號'], 旁[0]['跟'], 甲, 底, 乙)]
+
 def 讀(行們: list) -> list:
     查 = 查行(行們)
+    if (每 := _每幾個配幾個(查)):
+        return 每
     for 動 in 查.動們:
         if 動['情形'] not in _算數的 or not 動['位']:
             continue

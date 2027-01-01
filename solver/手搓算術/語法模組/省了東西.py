@@ -94,9 +94,14 @@ def _幾成的(句: str, 前們: list) -> str:
         return 句
     return re.sub(f'(?P<前>\\b(?P<動>[a-z]+) )(?P<成>{_成})(?= (?:to|on|in|at|and|for)\\b|[,.])', lambda m: f"{m['前']}{m['成']} of them" if 詞形.查動詞(m['動']) and m['動'] not in ('is', 'are', 'was', 'were', 'be') else m[0], 句)
 
-def _多出來的(句: str, 前們: list) -> str:
+def _多出來的(句: str, 前們: list, 問: str='') -> str:
+    import 數詞
+    數 = f'(?:{_數}|{數詞.串(數詞.整數詞())})'
     物 = _說的是哪種(前們)
-    return re.sub(f'\\b({_數}) (spare|extra)s\\b', f'\\1 \\2 {物}', 句) if 物 else 句
+    if not 物 and (多 := re.search(f'(?i)\\b(?:each|every) (?:[a-z]+ ){{2,4}}{數} (?:spare|extra)s\\b', 句)) and (not re.search('\\b(?:spare|extra)s\\b', 問)):
+        數過 = next((們 for x in (句[:多.start()], *前們[-1:]) if (們 := {*re.findall(f'\\b{數} ((?!(?:spare|extra)s?\\b)[a-z]+)\\b', x)})), set())
+        物 = 數過.pop() if len(數過) == 1 else ''
+    return re.sub(f'\\b({數}) (spare|extra)s\\b', f'\\1 \\2 {物}', 句) if 物 else 句
 
 def _剩幾袋(句: str, 前們: list) -> str:
     if not re.search('\\b(?:left|remain|remains|remained|remaining)\\b', 句):
@@ -181,7 +186,7 @@ def 照題(題: str) -> str:
             continue
         if (m := _做一樣的.search(句)) and re.match(f'{_名} [a-z]+ [^,]*\\d', 句):
             句 = f"{句[:m.start()]}, and {m['誰'] or m['誰二']} did the same."
-        出.append(句 if 句.endswith('?') else _放回(_剩幾袋(_路多長(_誰動了(_多出來的(_幾成的(_補一句(_比誰多(_第幾個的(_誰的什麼(_那一個(句, 出)), 出), 出), 出), 出), 出), 出)), 出)))
+        出.append(句 if 句.endswith('?') else _放回(_剩幾袋(_路多長(_誰動了(_多出來的(_幾成的(_補一句(_比誰多(_第幾個的(_誰的什麼(_那一個(句, 出)), 出), 出), 出), 出), 出, 句們[-1]), 出)), 出)))
     return 題 if 出 == [x.strip() for x in 題文正規.切句(題)] else ' '.join(出)
 
 def 另一個什麼(題: str) -> str:

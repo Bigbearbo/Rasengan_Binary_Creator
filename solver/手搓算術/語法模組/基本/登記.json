@@ -723,6 +723,18 @@
  "剩零頭的字": [
   "leftover"
  ],
+ "一開始的說法": [
+  "at the beginning",
+  "in the beginning",
+  "to begin with",
+  "to start with",
+  "at the start",
+  "originally",
+  "initially",
+  "to begin",
+  "to start",
+  "at first"
+ ],
  "一次的事": [
   "event",
   "act",
@@ -1251,8 +1263,15 @@
   "合起來": [
    "altogether"
   ],
+  "排成一排": [
+   "row",
+   "line"
+  ],
   "一起做": [
-   "together"
+   "together",
+   "simultaneous",
+   "simultaneously",
+   "coincide"
   ],
   "大家分": [
    "share",
@@ -1548,6 +1567,17 @@
    "use",
    "put",
    "need"
+  ],
+  "裝得下": [
+   "hold",
+   "seat",
+   "carry",
+   "contain",
+   "fit",
+   "take",
+   "accommodate",
+   "transport",
+   "store"
   ],
   "把容器裝滿": [
    "fill",
@@ -2013,6 +2043,17 @@
    "object",
    "thing"
   ],
+  "用具的總稱": [
+   "equipment",
+   "gear",
+   "supply",
+   "stuff",
+   "merchandise"
+  ],
+  "點心的總稱": [
+   "treat",
+   "goody"
+  ],
   "上班的一段": [
    "shift",
    "workday"
@@ -2175,6 +2216,29 @@
    "earnings",
    "earning",
    "income"
+  ],
+  "到最後": [
+   "end",
+   "finish",
+   "wind"
+  ],
+  "數到": [
+   "reach",
+   "hit"
+  ],
+  "數量的名字": [
+   "number",
+   "stock",
+   "count",
+   "total",
+   "supply",
+   "collection"
+  ],
+  "過了一個晚上": [
+   "overnight"
+  ],
+  "裡面現在有": [
+   "contain"
   ],
   "又做一次": [
    "again",

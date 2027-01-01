@@ -190,18 +190,18 @@ def _早先說得出(題: str, 句: str) -> str:
     return f'問的是 {q[1]} 那一次，這句說的是另一次' if q and (not re.search(f'(?i)\\b{q[1]}\\b', 句) or len({w.lower() for w in re.findall(f'(?i)\\b{_先後}\\b', 句)}) == 2) else ''
 早先.說得出 = _早先說得出
 
-def 照題(題: str) -> str:
-    *身, 問 = 題文正規.切句(題) or ['']
+def 分(描述: list, 問: str) -> tuple:
+    身 = list(描述)
     if len(身) < 2 or not re.match('(?i)(?:how (?:many|much)\\b|(?:after|before|at|by|right|just)\\b.*, how (?:many|much)\\b)', 問):
-        return 題
+        return ()
     刻 = '(?:(?:right|just|immediately|directly) )?(?P<刻>after|before|at|by|following)'
     q = re.fullmatch(f'(?P<問>How (?:many|much) .+?),? {刻} (?P<名>[^?]+)\\?', 問) or re.fullmatch(f'(?i:{刻}) (?P<名>[^,?]+), (?P<問>how (?:many|much) [^?]+)\\?', 問)
     if q and q['刻'].lower() == 'by' and (re.fullmatch('(?:him|her|them)', q['名']) or (q['名'][:1].isupper() and __import__('句子成分').是人名(q['名'].split()[0]))):
-        return 題
+        return ()
     if not q or not _還有.search(q['問']) or re.search('\\b(?:than|total|altogether|in all|more|each|every)\\b|\\d', 問) or (re.search('\\b(?:did|got|gets?|goes|went)\\b', q['問']) and ' have' not in q['問']):
-        return 題
+        return ()
     if len(re.findall(_數, 身[0])) != 1 or not (段們 := _拆站(身[1:])) or (not 2 <= len(段們) <= 6):
-        return 題
+        return ()
     段們, 句號 = ([x for x, _ in 段們], [k for _, k in 段們])
     主 = m[1] if (m := re.match('((?:They|He|She|It|[A-Z][a-z]+|The [a-z]+(?: [a-z]+)?)) [a-z]+ \\$?\\d', _去站名(段們[0], '', '', q['名'])[0])) else ''
     站們, 前文 = ([], '')
@@ -209,7 +209,7 @@ def 照題(題: str) -> str:
         站們.append((*_去站名(x, 主, 前文, q['名']), k))
         前文 = 站們[-1][0]
     if not (號們 := _同一站(站們)) or max(號們) < 1:
-        return 題
+        return ()
     合 = [[i for i, h in enumerate(號們) if h == k] for k in range(max(號們) + 1)]
     名們 = [' '.join((f'{站們[i][1]} {段們[i]}' for i in 組)) for 組 in 合]
     時候 = [' '.join((站們[i][1] for i in 組 if 站們[i][1])) for 組 in 合]
@@ -224,14 +224,9 @@ def 照題(題: str) -> str:
         照時 = 幾 is not None
     第 = [_第幾[w] for _, 站, _, _ in 站們 for w in _字(站) if w in _第幾]
     if 幾 is None or 第 != sorted(第):
-        return 題
-    留 = [站們[i] for i, h in enumerate(號們) if h < 幾 + (1 if 照時 else not 嚴)]
+        return ()
+    留 = sum((h < 幾 + (1 if 照時 else not 嚴) for h in 號們))
     頭 = re.sub('(?<=\\bstarts) (?:on )?[A-Z][a-z]+day(?= with\\b)| (?:at|in|on|from) (?:the )?(?!\\w* ?\\d)(?:[a-z]+|[A-Z][a-z]+)\\.$', lambda m: '.' if m[0].endswith('.') else '', 身[0])
     頭 = 頭 if re.search(_數, 頭) else 身[0]
     問句 = q['問'][:1].upper() + q['問'][1:]
-    尾 = '' if re.search('\\b(?:remain\\w*|left|aboard|on board|now|still)$', 問句) else ' now'
-    return ' '.join([頭, *(f'{x[0]}.' for x in 留), f'{問句}{尾}?'])
-
-def _照題說得出(題: str, 句: str) -> str:
-    return '問的是其中一站，這句說的是那以後的事' if 照題(題) != 題 and 句 not in 照題(題) else ''
-照題.說得出 = _照題說得出
+    return ([頭, *(f'{x[0]}.' for x in 站們)], 1 + 留, f'{問句}?')

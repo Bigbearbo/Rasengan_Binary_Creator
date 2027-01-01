@@ -3,7 +3,7 @@ import re
 from fractions import Fraction as F
 import 詞形
 from 基本.查 import 動作類
-from 事實種類 import 一種, 分不清, 分著有, 動手的, 性質, 沒做過, 登記, 題目沒說
+from 事實種類 import 一種, 分不清, 分著有, 動手的, 性質, 拿, 沒做過, 登記, 題目沒說
 
 def _動了沒說幾個(f, 看) -> bool:
     動們 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '移轉' and g[5] == f[5] and {*g[3:5]} & {*f[3:5]}]
@@ -92,6 +92,12 @@ class 比較(一種):
             候 = [h for h, x in 看.帳.提過.items() if x.類 == '人' and x.字[0].isupper() and (x.字 != 收) and (補空格._性別(x.字) in (性, None, ''))]
             if len(候) == 1:
                 return (候[0], '不是收的那個人')
+        if 動 and 空['缺'] == '人' and (not 空['原字']) and (f[3] == f[4] == 空['代號']):
+            前 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[1] != f[1]]
+            們 = {p for g in 前 if 拿(g[0]).是事件 and 看.動詞(g) == 看.原形(動) for p, o in 看.帳格(g) if p != '外' and 看.同類(看.換(f, 看.帳.填)[5], [o])}
+            if len(們) == 1:
+                return (們.pop(), '前面同一種事記在那裡')
+            return None if 們 or any((x.類 in ('人', '動物') for x in 看.帳.提過.values() if x.號 != f[5])) else ('那裡', '整題沒說是誰的，記在那裡')
         if 動 and (not 看.問) and (空['缺'] == '人') and (空['代號'] == f[4]) and (not 空['原字']):
             他 = 看.換(f[3], 看.帳.填)
             前 = _比哪筆(看.換(f, 看.帳.填), 動, 看)
@@ -284,7 +290,7 @@ class 比較(一種):
                 raise 分不清(f'{看.叫(甲)} 的 {看.叫(物)} 有沒有變過，沒說')
             a, b = (f"({' + '.join(格)})", f"({' + '.join((re.sub('@t[0-9]+$', '@t0', g) for g in 格))})")
         else:
-            格甲, 格乙 = (看.格們(甲, 物), 看.格們(乙, 物))
+            格甲, 格乙 = (看.格們(x, 物) or [y for y in 看.加起來([(x, 物)])[:1] if y] for x in (甲, 乙))
             if not 格甲 or not 格乙:
                 return (None, f'表上沒有 {看.叫(乙 if 格甲 else 甲)} 的 {看.叫(物)}')
             a, b = (f"({' + '.join(g)})" for g in (格甲, 格乙))

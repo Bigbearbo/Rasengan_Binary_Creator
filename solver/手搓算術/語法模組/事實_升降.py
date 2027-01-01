@@ -138,6 +138,15 @@ def _剪接(f, 看):
         return None
     return ['升降', f[1], f[2], 長的.pop(), _無, '降' if f[4] == '外' else '升', '差', 單, f[6]]
 
+def _那一袋多重(f, 看):
+    if f[0] == '率' and len(f) == 9 and (原 := next((g for g in _都(看) if g[0] == '率' and g[1] == f[1]), None)):
+        f = 原
+    if f[0] != '率' or len(f) != 7 or f[4] not in 看.提過 or (f[5] not in 看.提過) or (not re.fullmatch('\\d+(?:[./]\\d+)?', str(f[6]))) or (_哪類(看.叫(f[5])) != '重量'):
+        return None
+    if any((g[0] in ('量', '移轉', '裝載') and g[1] != f[1] and (f[4] in g[4:6]) or (g[0] == '率' and g[1] != f[1] and (f[4] in g[4:6])) for g in _都(看))) or not re.fullmatch('k\\d+|空\\d+', str(f[3])):
+        return None
+    return ['量', f[1], f[2], f[4], f[5], f[6]]
+
 def _長胖長高(f, 看):
     if f[0] != '移轉' or (f[3] == '外') == (f[4] == '外') or (not (類 := _哪類(看.叫(f[5])))) or (' of ' in 看.叫(f[5])):
         return None
@@ -214,7 +223,7 @@ def 說出方向(句們: list, 事們) -> list:
 
 def _格們(看, 事們=None) -> list:
     長們 = {g[1]: g for f in _都(看) if (g := _一直長(f, 看))}
-    格們 = sorted((_格(g, 看) for f in [*(_都(看) if 事們 is None else 事們), *長們.values()] if f in 長們.values() or not _一直長過(f, 看) for g in [_剪接(f, 看) or _長胖長高(f, 看) or _債帳進帳(f, 看) or f] if _是格(g, 看)), key=lambda g: _句裡先後(g.f))
+    格們 = sorted((_格(g, 看) for f in [*(_都(看) if 事們 is None else 事們), *長們.values()] if f in 長們.values() or not _一直長過(f, 看) for g in [_剪接(f, 看) or _長胖長高(f, 看) or _債帳進帳(f, 看) or _那一袋多重(f, 看) or f] if _是格(g, 看)), key=lambda g: _句裡先後(g.f))
     if (沒主的 := [g for g in 格們 if g.變 and g.量 in 看.提過 and (看.提過[g.量].類 == '單位')]) and len((量過 := ({g.量 for g in 格們 if not g.量.startswith('空')} - {g.量 for g in 沒主的}))) == 1:
         for g in 沒主的:
             g.量 = min(量過)
@@ -695,7 +704,7 @@ class _升降類(一種):
         if any((g.f[1].endswith('整重') for g in 格們)):
             事們 = [f for f in 事們 if f[0] not in ('量', '裝載', '率') or f[3] != q.量]
         for f in 事們:
-            if not _是格(f, 看) and (not (f[0] == '移轉' and f[5] == 要[3] and (str(f[6]) == '1') and (要[0] == '尺寸' or _哪類(q.單) == '長度'))) and (not _剪接(f, 看)) and (not _長胖長高(f, 看)) and (not _債帳進帳(f, 看)) and (not _一直長過(f, 看)) and (not _同句歷時(f)) and (f[0] != '做') and (not (f[0] == '配' and 看.角色(f).endswith('·記了'))) and (not any((_另外寫的(f, x, 看) for x in 看.帳.事實))) and (q.名們 & {*攤(f[3:])} or 單位 & {_單(看.叫(x) if x in 看.提過 else str(x)) for x in 攤(f[3:])}):
+            if not _是格(f, 看) and (not (f[0] == '移轉' and f[5] == 要[3] and (str(f[6]) == '1') and (要[0] == '尺寸' or _哪類(q.單) == '長度'))) and (not _剪接(f, 看)) and (not _長胖長高(f, 看)) and (not _那一袋多重(f, 看)) and (not _債帳進帳(f, 看)) and (not _一直長過(f, 看)) and (not _同句歷時(f)) and (f[0] != '做') and (not (f[0] == '配' and 看.角色(f).endswith('·記了'))) and (not any((_另外寫的(f, x, 看) for x in 看.帳.事實))) and (q.名們 & {*攤(f[3:])} or 單位 & {_單(看.叫(x) if x in 看.提過 else str(x)) for x in 攤(f[3:])}):
                 raise 分不清('這個量還有別的事，先後或加減還不會算')
         import 字義
         import 問什麼

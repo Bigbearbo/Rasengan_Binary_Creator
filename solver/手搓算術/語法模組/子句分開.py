@@ -445,7 +445,11 @@ def 留下幾個(句: str) -> list:
         誰 = ' '.join(頭) if 頭[0].lower() not in _代主 | _限定 else ' '.join(頭).lower()
     甲 = ' '.join(字[:k]).rstrip(',')
     說 = f"Now {誰} {('have' if 誰 == 字表()['受格變主格']['them'] or ' and ' in 誰 else 'has')} " if 誰 else 'Now there are '
-    return [(段([(甲, 0), ('.', None)]), []), (段([(說, None), (' '.join(後), 位(起)), ('.', None)]), [])]
+    從 = ''
+    if 地 < len(後) and (not 誰) and (not {*字[:k]} & {'from', 'to', 'in', 'on', 'at', 'into'}):
+        import 詞形
+        從 = f" from {' '.join(後[地 + 1:]).rstrip('.')}" if any((詞形.動詞原形(w.lower()) in __import__('載入').表('移轉字.json')['一定有對方'] for w in 字[1:4])) else ''
+    return [(段([(甲, 0), (從, None), ('.', None)] if 從 else [(甲, 0), ('.', None)]), []), (段([(說, None), (' '.join(後), 位(起)), ('.', None)]), [])]
 
 def 找回的錢(句: str) -> list:
     字, 位 = _切字(句)
@@ -642,6 +646,8 @@ def _問那裡幾個(題: str) -> str:
     q = m and re.match(f'(How many (?:[a-z]+ ){{0,2}}{m[2]}) (?:are|were) (?:there|(?:on|in) (?:the|its) (?P<地>[a-z]+))(?: on (?P<天>[A-Z][a-z]+)| now| then)?\\?$', 問[0].upper() + 問[1:])
     if not q or re.search('\\b(?:to|into|onto|in|on|from) (?:the|a|an|its|his|her|their|another) ', ' '.join([前[0][len(m[1]):], *前[1:], 頭]).replace(' on the morning', '').replace(' in the morning', '')) or re.search('\\b(?!It\\b|They\\b)[A-Z][a-z]+ (?:has|had|have)\\b', ' '.join(前[1:])) or (q['地'] and re.search(f"\\b{q['地'][:4]}", ' '.join(前))):
         return 題
+    if any(((k := re.match('((?:The|A|An) (?:[a-z]+ )?[a-z]+) (?:has|had|holds|held|contains|contained) ', 句)) and k[1].split(' ', 1)[1] != m[1].split(' ', 1)[1] for 句 in 前[1:])):
+        return 題
     天 = [w for w in re.findall('[A-Z][a-z]+', ' '.join([*前, 頭])) if w in _表['一星期']]
     if q['天'] and (q['天'] not in _表['一星期'] or any((_表['一星期'].index(w) >= _表['一星期'].index(q['天']) for w in 天))):
         return 題
@@ -739,15 +745,12 @@ def 問餘額(題: str) -> str:
     *前, 問 = 題文正規.切句(題) or ['']
     if 問.startswith('How much cash '):
         return ' '.join([*前, 問.replace('cash', 'money', 1)])
-    if not (m := re.match("What(?: is|'s| was| will be) (?:his|her|the|their|[A-Z][a-z]+'s) (?:new |current |final |remaining )?(?:(?:bank |savings |checking )?account |bank )?balance(?: now)?\\?$", 問)):
+    if not (m := re.match("(?:(?P<頭>(?:After|Once|When) [^,?]+, )w|W)hat(?: is|'s| was| will be) (?:his|her|the|their|its|[A-Z][a-z]+'s) (?:new |current |final |remaining |resulting |ending )?(?:(?:bank |savings |checking )?account |bank )?balance(?: in dollars)?(?: now)?(?: in dollars)?\\?$", 問)):
         return 題
-    叫 = re.search('\\b(?:savings account|checking account|bank account|account|bank)\\b', ' '.join(前))
-    from 概念 import 漲跌
-    if any((漲跌.逐筆存領(s) for s in 前)):
-        return 題
+    叫 = re.search('\\b(?:savings account|checking account|bank account|account|bank)\\b', ' '.join(前)) or re.search('\\bbalance\\b', ' '.join(前))
     if 兩家戶頭(' '.join(前)):
         return 題
-    return ' '.join([*前, f'How much money is left in the {叫[0]}?']) if 叫 else 題
+    return ' '.join([*前, f"{(m['頭'] + 'h' if m['頭'] else 'H')}ow much money is left in the {叫[0]}?"]) if 叫 else 題
 
 def _船上的人(題: str) -> str:
     m = re.match('(?:The|An?) ((?:[a-z]+ )?[a-z]+) (?:has|had) (\\S+ [a-z]+) (?:aboard|on board)( (?:at|from) the first [a-z]+)?(?=[ .,])', 題)

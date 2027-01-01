@@ -4,8 +4,9 @@ from functools import lru_cache
 import 概念詞
 import 詞形
 from 讀者寫行 import 一句
+from 基本 import 查
 _合 = 'altogether|all together|together|in total|in all|combined|between them'
-_起 = 'at first|originally|initially|to start with|to begin with|at the (?:start|beginning)|in the beginning'
+_起 = 查.一開始的話()
 _今 = 'now|left|still|currently'
 _者 = '(?:(?:(?:Mr|Mrs|Ms|Dr)\\. )?[A-Z][a-z]+|[Tt]he (?!two\\b|three\\b)[a-z]+(?: [a-z]+)?)'
 _者們 = f'{_者}(?:(?:, and |, | and ){_者})*'

@@ -43,9 +43,10 @@ def 先換(題: str, 問一題) -> str:
         return ''
     from .認角色 import 後面只講一份
     import 出口檢查
+    import 句子成分
     if 出口檢查.說除了((題文正規.切句(題) or [''])[-1]):
         return ''
-    if 後面只講一份(題):
+    if 後面只講一份(題) or (句子成分.是人名(題.split()[0]) and re.search('[Tt]hey (?:all )?[a-z]+ all (?:of )?their ', 題)):
         return ''
     return _裝的那句(題, 問一題) or _每箱幾個(題, 問一題)
 

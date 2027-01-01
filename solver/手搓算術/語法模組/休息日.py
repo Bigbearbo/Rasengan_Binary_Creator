@@ -23,6 +23,20 @@ def 第幾天(字: str) -> int | None:
 def 周末們() -> set:
     return {_詞['一週'].index(w) for w in _詞['周末']}
 
+def 要說得出哪幾個(底: list, 日: dict, 天: set | None) -> None:
+    import 螺旋語 as 語
+    from 事實種類 import 分不清
+    from 基本.查 import 字的用處
+    數 = [d['原字'].lower() for d in 語.取欄(底, '數') if d['跟'] == 日['號'] and d['怎麼跟'] == '幾個']
+    隔 = any((d['號'] == 日['號'] and d['修'].lower() == 'other' for d in 語.取欄(底, '修')))
+    if 天 and len(天) < 7 and (隔 or any((w not in ('a', 'an') and '每一個' not in 字的用處(w) for w in 數))):
+        raise 分不清(f"{日['原字']} 是哪幾個，沒說")
+
+def 扣掉休息(天們: list, 文: str) -> set:
+    休 = [x for x in 天們 if 0 <= 說休息的位(文) < x[0]]
+    問的 = [x[1] for x in 天們 if x not in 休]
+    return (set().union(*問的) if 問的 else set(range(7))) - set().union(*(x[1] for x in 休))
+
 def 說休息(文: str) -> bool:
     return 說休息的位(文) >= 0
 

@@ -16,6 +16,8 @@ _一串 = f'{_串}(?:(?:,| and|, and) (?:then )?{_串})*'
 _前 = re.compile(f'(?i)^(?:after|following) (?P<串>{_一串}), (?P<剩>.+)$')
 _後 = re.compile(f'(?i)^(?P<剩>.+?),? (?:after|following) (?P<串>{_一串})(?P<尾>[.?!])$')
 _做了 = re.compile(f'(?i)^(?P<誰>.+?) (?P<動>makes?|made) (?P<件>{_一串})(?P<尾>\\.)$')
+_件不看後面 = _件.pattern[4:].rsplit('(?=', 1)[0]
+_被做了 = re.compile(f'(?i)^(?P<頭>(?:then|later|next),? )?(?P<件>{_件不看後面}) (?:is|was|are|were) (?:then |later )?(?P<動>made|received|recorded|taken out|given)\\.$')
 _有 = re.compile(f'(?i)^(?P<頭>(?:then|later|next|today|yesterday),? )?there (?:is|was|are|were) (?P<串>{_一串})\\.$')
 _餘 = re.compile('(?i)^the (?:(?:final|new|current|ending|resulting) )?(?:balance|total|count|number) (?:is|was) (?P<多>\\$?\\d+(?:\\.\\d+)?(?: [a-z]+)?)$')
 
@@ -57,6 +59,8 @@ def _換一句(句: str, 地方: str) -> str:
             變 = 詞形.動詞變化('spend' if 原 == 'buy' and re.match('\\$| dollars?\\b', 件['數'] + 件['物']) else 原)
             出.append(f"{m['誰']} { {'make': 變['原'], 'makes': 變['三'], 'made': 變['過']}[m['動'].lower()]} {件['數']}{件['物']}{件['哪']}.")
         return ' '.join(出)
+    if (m := _被做了.match(句)):
+        return _說(next(_件.finditer(m['件'] + '.')), '', 地方, '') or 句
     if (m := _有.match(句)):
         件 = [_說(x, '', 地方, '') for x in _件.finditer(m['串'] + '.')]
         return ' '.join(件) if all(件) else 句

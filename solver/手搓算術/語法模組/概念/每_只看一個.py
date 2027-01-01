@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+import 句子成分
 import 單位換算
 import 詞形
 import 詞形通用
@@ -164,7 +165,7 @@ def 要先求(題: str) -> dict:
     問 = re.sub('\\bindividual (?=[a-z]+s\\b)', '', 問) if not re.search('\\bindividual\\b', ' '.join(身)) else 問
     if (同樣 := _同樣幾個(身, 問)):
         return 同樣
-    if not 身 or not 問.endswith('?'):
+    if not 身 or not 問.endswith('?') or any((句子成分.是人名(w) and w not in ' '.join(身) for w in re.findall('(?<=[a-z] )[A-Z][a-z]+', 問))):
         return {}
     件們, 幾們 = ([], set())
     for 句 in 身:
@@ -177,7 +178,7 @@ def 要先求(題: str) -> dict:
         件們.append(件)
         幾們 |= {件['幾']} if 件['幾'] else set()
     有 = [d for d in 件們 if d['一個']]
-    if len(有) < 1 or len(幾們) != 1 or (not 有):
+    if len(幾們) != 1 or not 有 or _兩種同名(身, 有[0]['名']):
         return {}
     人們 = {d['名'] for d in 有 if d['人']}
     頭 = 有[0]['名']
@@ -228,6 +229,15 @@ def _一開始有(句: str, 頭: str) -> str:
     if (m := re.match(' of [a-z]+(?: [a-z]+)?(?=\\.$)', 句[尾:])):
         尾 += m.end()
     return f"{('An' if 頭[0] in 'aeio' else 'A')} {頭} has {句[int(數們[0]['位']):尾]}."
+
+def _兩種同名(身: list, 名: str) -> bool:
+    import 接基本行
+    種 = []
+    for s in 身:
+        行 = list(接基本行.基本行(s))
+        號們 = {d['號'] for d in 語.取欄(行, '詞') if d['原形'].split()[-1] == 名.split()[-1]}
+        種.append({m['修'].lower() for m in 語.取欄(行, '修') if m['號'] in 號們})
+    return any((甲 and 乙 and (not 甲 <= 乙) and (not 乙 <= 甲) for 甲 in 種 for 乙 in 種))
 
 def _叫法一樣(句們: list) -> str:
     import 接基本行

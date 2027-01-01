@@ -111,6 +111,10 @@ def _換(題: str) -> str:
         return 題
     if 兩半.問的是弄成的(' '.join(身), 問):
         return 題
+    from 概念.兩天 import 日子們
+    if (問的天 := {名 for 名, *_ in 日子們(問)}):
+        if len({名 for x in 身 for 名, *_ in 日子們(x)} | 問的天) > 1 and len(問的天) == 1 and (not re.search('(?i)\\b(?:still|there|left|have|has|had|[a-z]+ing)\\b', 問)):
+            return 題
     if re.search('\\bboth the [a-z]+ and the [a-z]+\\b', 問):
         return 題
     if re.search('\\bleft [a-z]+ing\\b', 問) and len(re.findall('\\d+ [a-z]+ [a-z]+ing\\b', ' '.join(身))) > 1:

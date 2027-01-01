@@ -47,7 +47,7 @@ def _換成數(文: str) -> str:
     個 = 數詞.一到(9)
     文 = re.sub(f'(?i)\\b({數詞.串(數詞.十)})(?:-({數詞.串(個)}))?\\b(?=[ -](?!of\\b))', lambda m: str(數詞.十[m[1].lower()] + (個[m[2].lower()] if m[2] else 0)), 文)
     整 = {w: n for n, w in enumerate(數詞.一到(20), 1)}
-    文 = re.sub('(?i)\\b(an?|one|two|three|four|five|seven)[- ](' + '|'.join(分) + ')s?\\b(?! (?:hour|minute|a))', lambda m: f'{整.get(m[1].lower(), 1)}/{分[m[2].lower()]}', 文)
+    文 = re.sub('(?i)\\b(an?|one|two|three|four|five|seven)[- ](' + '|'.join(分) + ')s?\\b(?! (?:hour|minute|an?)\\b)', lambda m: f'{整.get(m[1].lower(), 1)}/{分[m[2].lower()]}', 文)
     文 = re.sub("(?i)(?<![\\d/])\\bhalf(?= (?:full|empty|(?:of )?(?:(?:its|the|their) (?:[a-z']+ )?)?capacity)\\b)", '1/2', 文)
     return re.sub(f"(?i)\\b({'|'.join(sorted(整, key=len, reverse=True))})\\b(?=[ -](?!of\\b))", lambda m: str(整[m[1].lower()]) if m[1].lower() != 'one' else m[0], 文)
 
@@ -217,11 +217,14 @@ def _是桶(w: str) -> bool:
 def _小的向(整: str, 起: int, 片: str) -> int:
     後 = 整[起:]
     return 1 if re.search('(?i)\\b(?:poured|emptied|dumped|go|goes|added) into (?:an? |the |it\\b)', 後.split('❓')[0]) else -1
+_從幾到幾 = '(?P<起>^|(?<=[.?] ))(?:An addition of (?P<加>\\d+(?:\\.\\d+)? [a-z]+)|Adding (?P<加二>\\d+(?:\\.\\d+)? [a-z]+)(?: to (?:a|the) [a-z]+)?) (?:raises|raised|brings|brought|increases|increased) (?:the|its) (?:[a-z]+ )?level from (?P<從>\\d+(?:\\.\\d+)?(?:%| percent)) to (?P<到>\\d+(?:\\.\\d+)?(?:%| percent))(?: (?:of (?:(?:the|its) )?(?:(?:total|full) )?capacity|full))?\\.'
 
 def _寫完整(文: str) -> str:
     import 換成問的單位
     新 = re.sub('(?<=[a-zA-Z])/(min|hr|sec)\\b', lambda m: ' per ' + {'min': 'minute', 'hr': 'hour', 'sec': 'second'}[m[1]], 文)
     新 = re.sub('(?<=\\d )(hr|min|sec)s?\\b\\.?(?= |$)', lambda m: {'hr': 'hours', 'min': 'minutes', 'sec': 'seconds'}[m[1]], re.sub('\\b(hr|min)s\\.(?= [A-Z])', '\\1s .', 新)).replace(' . ', '. ')
+    新 = re.sub(_從幾到幾, lambda m: f"{m['起'] or ''}A tank is {m['從']} full. Adding {m['加'] or m['加二']} makes it {m['到']} full.", 新)
+    新 = re.sub('\\banother (?=\\d+(?:\\.\\d+)? [a-z]+ (?:makes|made|brings|brought) it\\b)', '', 新)
     新 = re.sub('\\banother (?=(?:pipe|hose|pump|tap|faucet|drain)\\b)', 'a ', 新)
     新 = re.sub('\\b([Hh]ow many (?:more )?)L\\b', '\\1liters', 新)
     新 = re.sub(f'(?<![a-z,] )\\b(?:Every|Each) {_時}(?P<久> for \\S+ [a-z]+)?, (?P<事>[^.,]*\\d[^.]*)\\.', lambda m: f"{m['事'][0].upper()}{m['事'][1:]} every {m['時']}{m['久'] or ''}.", 新)
@@ -245,7 +248,7 @@ def _問哪種(問: str, 出: dict) -> str:
         return '' if 'fraction' in 問 else '滿幾成' if m['怎'] in ('full', 'filled') else '空幾成'
     if re.match('(?i)how (?:long|much time) (?:until|before|till|will it be (?:until|before)|will it take (?:until|for|to)|(?:will|does|would) it take (?:to|until|for)|to)\\b', 問) or re.match('(?i)the time (?:required|needed|taken|it takes|it will take|until|to)\\b', 問):
         return '久'
-    if re.match('(?i)(?:the|its) (?:[a-z]+ )?capacity\\b', 問):
+    if re.match('(?i)(?:the|its) (?:[a-z]+ )?capacity\\b|how (?:much|many [a-z]+)(?: of [a-z]+| [a-z]+)? (?:can|could|will|would) (?:the [a-z ]+|it) hold\\b(?! now)', 問):
         return '滿'
     if re.match('(?i)the (?:total )?(?:volume|amount) of (?:the )?[a-z]+(?: (?:in|inside|contained in) (?:the [a-z]+|it))?(?: now)?\\??$', 問):
         return '有'

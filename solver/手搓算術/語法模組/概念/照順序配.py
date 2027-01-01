@@ -302,9 +302,9 @@ def 照題(題: str) -> str:
         新 = [] if 句.rstrip().endswith('?') or i == len(句們) - 1 else 配(句, ' '.join(句們[:i] + 句們[i + 1:]))
         出 += 新 or [句]
         換了 = 換了 or bool(新)
-    return _第幾個補名字(' '.join(出)) if 換了 else 題
+    return 第幾個補名字(' '.join(出)) if 換了 else 題
 
-def _第幾個補名字(題: str) -> str:
+def 第幾個補名字(題: str) -> str:
     import 數詞
     序 = '|'.join(數詞.第幾)
     名 = {m[1] for m in re.finditer(f'\\bThe (?:{序}) ([a-z]+) [a-z]+ \\$?\\d', 題)}

@@ -2,7 +2,7 @@
 from __future__ import annotations
 import 詞形
 import 螺旋語 as 語
-from 基本 import 查
+from 基本 import 多義的, 查
 
 def _拆名(字: str) -> tuple:
     頭, _, 裡 = 字.lower().partition(' of ')
@@ -48,6 +48,19 @@ def 後面叫短了(行們: list) -> list:
         先 = {k: min((int(f[1][1:].split('.')[0]) for f in 帳.事實 if k in f[3:6])) if 事們[k] else 0 for k in 事們}
         if 事們[h] and 事們[h] == 事們[像[0]] and (事們[h] <= {('移轉', True), ('量', False)}) and (len(事們[h]) == 1) and (先[像[0]] <= 先[h]):
             換[h] = 像[0]
+    for h, x in 帳.提過.items():
+        頭, 內 = _拆名(x.字)
+        裝 = [f[4] for f in 帳.事實 if f[0] == '率' and f[4] in 帳.提過 and (f[5] in 帳.提過) and (f[4] != h) and (詞形.單(帳.提過[f[4]].字.lower()) == 頭) and (詞形.單(帳.提過[f[5]].字.lower()) == 詞形.單(' '.join(內)))] if 內 else []
+        if h not in 換 and len({*裝}) == 1:
+            換[h] = 裝[0]
+    for h, x in 帳.提過.items():
+        名 = x.字.lower()
+        同頭 = [g for g, y in 帳.提過.items() if g != h and g not in 換 and (' of ' not in y.字) and (詞形.單(y.字.lower().split()[-1]) == 詞形.單(名))]
+        if ' ' in 名 or h in 換 or len(同頭) != 1 or (' ' not in 帳.提過[同頭[0]].字) or (帳.提過[同頭[0]].類 != x.類):
+            continue
+        長, 短 = ([f for f in 帳.事實 if k in f[3:7]] for k in (同頭[0], h))
+        if 短 and any((f[0] in ('量', '移轉') and str(f[5 if f[0] == '量' else 6]).isdigit() and (int(f[5 if f[0] == '量' else 6]) > 1) or (f[0] == '率' and f[5] == 同頭[0]) for f in 長)) and any((f[0] == '率' and f[4] == h for f in 短)) and (min(map(_第幾句, 長)) <= min(map(_第幾句, 短))):
+            換[h] = 同頭[0]
     補主, 也叫 = ({}, [])
     for h, x in 帳.提過.items():
         有們 = [f for f in 帳.事實 if f[0] == '量' and f[4] != h and (f[4] in 帳.提過) and (' ' in (y := 帳.提過[f[4]].字.lower())) and (' of ' not in y) and (詞形.單(y.split()[-1]) in (詞形.單(x.字.lower()), x.字.lower()))]
@@ -142,13 +155,31 @@ def _其餘那種(看, 人: str, 物: str) -> str:
     看.當作.append((f'{看.叫(物)} 就是其餘的 {看.叫(群[4])}', '沒說還有別的種類，當作沒有'))
     return f'{群[3]}.{群[4]}@t{看.現} - ' + ' - '.join((str(g[6]) for g in 份們))
 
+def _吃的(名: str) -> bool:
+    from 大類小類 import 是一種
+    return 是一種(詞形.單(名.lower().split()[-1]), 'food')
+
 def 每樣都算(看, 人: str, 物: str, 格們: list) -> str:
-    if 物 not in 看.提過 or 看.叫(物).lower() not in 查.用處的字('隨便哪一樣'):
+    if 物 not in 看.提過:
+        return ''
+    頭, 裡 = _拆名(看.叫(物).lower())
+    問的 = 詞形.單(裡[-1]) if 裡 and 詞形.單(頭) in 查.用處的字('隨便哪一樣') else 詞形.單(看.叫(物).lower())
+    種 = next((k for k in ('隨便哪一樣', '用具的總稱', '點心的總稱') if 問的 in 查.用處的字(k)), '')
+    if not 種:
         return ''
     有 = list(dict.fromkeys((o for p, o in 格們 if p == 人 and o in 看.提過)))
+    if 種 != '隨便哪一樣' and len(有) > 1 and (不算 := [o for o in 有 if _吃的(看.叫(o)) != (種 == '點心的總稱') or (看.提過[o].類 in ('動物', '植物') and (not 多義的.有過(看.叫(o).split()[-1], '東西')))]):
+        if len(不算) < len(有):
+            from 事實種類 import 分不清
+            raise 分不清(f'{看.叫(不算[0])} 算不算 {看.叫(物)}，說不準')
+        return ''
     if 物 in 有 or len(有) < 2 or any((看.提過[o].類 in ('錢', '時間', '度量', '單位', '人') for o in 有)):
         return ''
-    return ' + '.join((f'{人}.{o}@t{看.現}' for o in 有))
+
+    def 一樣(o):
+        筆 = [f for f in 看.事們 if f[0] in ('量', '移轉', '取分', '變倍') and 人 in f[3:5] and (o in f[4:6])]
+        return ' + '.join((f'({f[6]})' for f in 筆)) if 筆 and all((f[0] == '移轉' and f[3] == '外' and (f[4] == 人) for f in 筆)) else f'{人}.{o}@t{看.現}'
+    return ' + '.join(map(一樣, 有))
 
 def _幾樣合起來(看, 人: str, 物: str, 格們: list) -> str:
     from 大類小類 import 是一種
@@ -166,10 +197,29 @@ def _幾樣合起來(看, 人: str, 物: str, 格們: list) -> str:
         return ' + '.join((str(f[6]) for f in 裡面的))
     return ' + '.join((f'{處們[0]}.{o}@t{看.現}' for o in sorted(合)))
 
+def _那種箱子裡的(看, 箱: str, 物: str) -> str:
+    率們 = [f for f in 看.事們 if f[0] == '率' and len(f) > 8 and (f[5] == 物) and f[8]]
+    多少 = lambda g: str(g[5] if g[0] == '量' else g[6])
+    動們 = [g for g in 看.事們 if g[0] in ('量', '移轉') and len(g) > (5 if g[0] == '量' else 6) and (物 == (g[4] if g[0] == '量' else g[5]))]
+    乘的 = {str(f[3]): f[7] for f in 率們}
+    if '第一次' in 看.問法 or not any((f[7] == 箱 for f in 率們)) or any((多少(g) not in {*乘的, '0'} for g in 動們)) or any((g[0] in ('取分', '變倍') and 物 in g[3:6] for g in 看.事們)):
+        return ''
+    if not any((x.號 == 箱 and x.多 for x in 看.帳.提到們[0][1])) and any((f[7] == 箱 and str(f[4]) != '1' for f in 率們)):
+        return ''
+    句們 = [str(f[8]).split('.')[0] for f in 率們 if f[7] == 箱]
+    if len(句們) != len(set(句們)):
+        return ''
+    我的 = [g for g in 動們 if 乘的.get(多少(g)) == 箱]
+    是人 = lambda h: h in 看.提過 and 看.提過[h].類 == '人'
+    人拿走 = lambda g: 是人(g[4]) and g[3] != '外' and (not 是人(g[3]))
+    if any((g[0] == '移轉' and (g[3] == '外') == (g[4] == '外') and (not 人拿走(g)) for g in 我的)):
+        return ''
+    return ''.join((f" {('-' if g[0] == '移轉' and g[3] != '外' else '+')} ({多少(g)})" for g in 我的)).removeprefix(' + ')
+
 def 湊出(看, 人: str, 物: str, 格們: list) -> str:
     if 物 not in 看.提過:
         return ''
-    return _幾樣合起來(看, 人, 物, 格們) or _其餘那種(看, 人, 物)
+    return _幾樣合起來(看, 人, 物, 格們) or _那種箱子裡的(看, 人, 物) or _其餘那種(看, 人, 物)
 
 def 兩個都參加沒說(問底: list, 前底們: list) -> str:
     詞 = {d['號']: d for d in 語.取欄(問底, '詞')}

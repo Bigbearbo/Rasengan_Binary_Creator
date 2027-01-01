@@ -32,6 +32,10 @@ def _用處表() -> dict:
 def _一次的事() -> frozenset:
     return frozenset(json.loads(Path(__file__).with_name('登記.json').read_text(encoding='utf-8'))['一次的事'])
 
+@lru_cache(1)
+def 一開始的話() -> str:
+    return '|'.join(sorted(json.loads(Path(__file__).with_name('登記.json').read_text(encoding='utf-8'))['一開始的說法'], key=len, reverse=True))
+
 def 字的用處(字: str) -> frozenset:
     return frozenset(_用處表().get(字.lower(), ()))
 

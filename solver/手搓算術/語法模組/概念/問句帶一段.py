@@ -151,7 +151,9 @@ def 帶的那段拆開(題: str) -> str:
         動 = re.match(_一句話, 段)
         說 = re.sub('\\b(?:has|have) been ([a-z]+(?:ed|en|t|n))\\b', lambda x: f"{('is' if x[0].startswith('has') else 'are')} {x[1]}", 段)
         說 = re.sub('^(\\d+) belongs? to the ([a-z]+)$', 'there are \\1 \\2', 說)
-        if 動 and (not re.match('[a-z]+ing\\b', 段)) and (not re.search('\\b(?:would|could|should|might|were to|had|not|only|as many|possible)\\b', f'{段} {後}')) and re.search('\\d|\\b(?:one|half|a third|a quarter)\\b', 段) and (m['頭'] not in ('If', 'When') or 後.lower().startswith(('count', 'find'))) and (m['頭'] not in ('After', 'Once') or 說 != 段 or re.search('\\bpass(?:es|ed)?$', 段) or 後.lower().startswith(('count', 'find'))):
+        if 動 and __import__('換成問的單位').說的是換算(段):
+            問 = 文法還原.大寫開頭(後)
+        elif 動 and (not re.match('[a-z]+ing\\b', 段)) and (not re.search('\\b(?:would|could|should|might|were to|had|not|only|as many|possible)\\b', f'{段} {後}')) and re.search('\\d|\\b(?:one|half|a third|a quarter)\\b', 段) and (m['頭'] not in ('If', 'When') or 後.lower().startswith(('count', 'find'))) and (m['頭'] not in ('After', 'Once') or 說 != 段 or re.search('\\bpass(?:es|ed)?$', 段) or 後.lower().startswith(('count', 'find'))):
             身, 問 = ([*身, 文法還原.大寫開頭(說) + '.'], 文法還原.大寫開頭(後))
     身, 問 = _排好(身, 問)
     問 = _數一數(問)

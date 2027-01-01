@@ -51,6 +51,8 @@ def _拿(句: str, 別: str, 述: str) -> str:
     from 基本 import 查
     from 基本.共用 import 表
     from 文法部件 import 型別
+    import 休息日
+    import 詞形
     if re.search('(?i)\\b(?:only|just|except|than|weekdays|weekends)\\b', 句):
         return 句
     for 式, 看 in ((_時頭, '時'), (_時尾, '時'), (_地頭, '地'), (_地尾, '地')):
@@ -62,7 +64,7 @@ def _拿(句: str, 別: str, 述: str) -> str:
         if 看 == '時':
             if not 是哪一天(名) or (not m['介'] and 名.lower() not in {*表()['時間字'], *查.用處的字('以前的日子')}) or _別天(f'{餘} {別}', 名):
                 continue
-            if _先後(句, 述):
+            if _先後(句, 述) or 休息日.說休息(餘) or (詞形.單(名) != 名 and 名.endswith('s')):
                 continue
             if 式 is _時頭 and (not m['逗']) and (not re.match('(?:[A-Z]|the |a |an |his |her |there |\\d)', 餘)) or (m['介'] in ('One', 'That') and (not m['逗'])):
                 continue

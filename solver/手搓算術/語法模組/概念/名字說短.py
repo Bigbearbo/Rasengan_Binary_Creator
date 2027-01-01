@@ -39,6 +39,7 @@ def 照題(題: str) -> str:
     import 題文正規
     from 基本.查 import 字的用處, 用處的字
     from 常識 import 兩半
+    from 概念.總共 import 是一種
     if not 題.isascii() or 接基本行.中文題(題):
         return 題
     句們 = 題文正規.切句(題)
@@ -51,6 +52,8 @@ def 照題(題: str) -> str:
         if not 全 or len(同) < 2 or 同[0][7] in ('度量', '錢', '時間', '單位') or ('-' in 全) or bool(字的用處(幹) & {'一趟', '來回'}) or any((not _只多了好壞({*x[4]} - {*全} - 指) for x in 同)):
             continue
         if any((y[1] == x[1] and y[3] + len(y[8]) + 1 == x[2] for x in 同[1:] for y in 處 if y is not x)):
+            continue
+        if any((x[0] != 幹 and 是一種(x[0], 幹) is True for x in 處)):
             continue
         說 = _別處說到(同, 處, 句們)
         可 = {w for w in 全 if not _有意思(w) and w not in 說}

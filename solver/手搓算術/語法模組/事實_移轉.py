@@ -68,7 +68,7 @@ def _同一種動作(f, 要, 看) -> bool:
     付 = 動作是('付錢')
     if f[4] == '外' and 甲 in 付 and (乙 in 付) and (getattr(看.提過.get(f[5]), '類', '') == '錢'):
         return True
-    if f[3] != '外' and '抽走' in 字的用處(乙) and (動作類(甲) == '拿到') and (getattr(看.提過.get(f[3]), '類', '') == '容器'):
+    if f[3] != '外' and '抽走' in 字的用處(乙) and (動作類(甲) == '拿到' and getattr(看.提過.get(f[3]), '類', '') == '容器' or (要[3] == f[3] and 要[4] == '外' and (動作類(甲) in ('拿到', '移動', '交出去', '用掉')) and (f[3] in 看.提過) and (看.提過[f[3]].類 not in ('人', '一群人', '動物', '組織')))):
         return True
     if 甲 != 乙 and f[3] == '外' != f[4] and (要[3] == '外') and (乙 != 'borrow') and (__import__('文法部件').動型(甲, True)[0] == '交出去') and (__import__('文法部件').動型(乙)[0] == '拿到'):
         return True
@@ -487,11 +487,15 @@ class 移轉(一種):
         if not 有 and 自己 == {'外'}:
             from 常識 import 在那裡的身分
             有 = 處們 if len((處們 := 在那裡的身分.誰的地方(f[5], 前, 帳))) == 1 else {}
-        if not 有 and 來空:
+        if not 有 and (來空 or (自己 == {'外'} and f[5] in 帳.提過 and (帳.提過[f[5]].類 != '人'))):
             第幾句 = lambda g: int(re.match('\\D*(\\d+)', g[1])[1])
             箱們 = {帳.填.get(g[4], g[4]) for g in 前 if g[0] == '率' and _同物(帳, f[5], g[5])}
-            主們 = {p: f'{g[1]} 有裝這個的' for g in 前 if g[0] == '量' and 第幾句(g) < 第幾句(f) and (帳.填.get(g[4], g[4]) in 箱們) for p in 帳.可能是(g[3]) if p in 帳.提過 and p not in 自己}
-            有 = 主們 if len(主們) == 1 and 帳.填.get(f[4], f[4]) not in 箱們 else {}
+            while (外層 := ({帳.填.get(g[4], g[4]) for g in 前 if g[0] == '率' and any((_同物(帳, x, g[5]) for x in 箱們))} - 箱們)):
+                箱們 |= 外層
+            名們 = {看.叫(h).lower() for h in 箱們 if h in 帳.提過}
+            是箱 = lambda o: 帳.填.get(o, o) in 箱們 or (o in 帳.提過 and 看.叫(o).lower().split(' of ')[0] in 名們)
+            主們 = {p: f'{g[1]} 有裝這個的' for g in 前 if 第幾句(g) < 第幾句(f) for 主, o in 看.帳格(g) if 是箱(o) for p in 帳.可能是(主) if p in 帳.提過 and p not in 自己}
+            有 = 主們 if 帳.填.get(f[4], f[4]) not in 箱們 else {}
         if not 有 and 來空:
             裡面 = {帳.填.get(g[5], g[5]) for g in 前 if g[0] == '率' and _同物(帳, f[5], g[4])}
             主們 = {p: f'{g[1]} 有裡面的東西' for g in 前 if g[0] == '量' and 帳.填.get(g[4], g[4]) in 裡面 for p in 帳.可能是(g[3]) if p in 帳.提過 and p not in 自己}
@@ -669,7 +673,8 @@ class 移轉(一種):
             return 甲 == 乙 or not all(名) or 是誰的.小類(*名) or 是誰的.小類(*名[::-1])
         付過 = f[5] in 看.提過 and 看.提過[f[5]].類 == '錢' and any((g[0] == '移轉' and g[4] == f[4] and (g[5] != f[5]) and (看.動詞(g) in 動作是('買')) for g in 事們))
         剪掉過 = any((g[0] == '升降' and g[3] == f[5] and (g[5] == '降') for g in 事們))
-        if not 付過 and (not 剪掉過) and (not getattr(看.帳, '放好了', False)) and ('剩下' in 看.問法) and any((p == f[4] and 同樣(o, f[5]) for p, o in 看.帳格(要))) and (not any((拿(g[0]).是事件 and f[4] in (g[3], 是誰的.從哪拿(g, 事們, 看, {p for p, _ in 看.帳格(要)})[3]) for g in 事們))):
+        from 常識 import 地方的服務
+        if not 付過 and (not 剪掉過) and (not (f[4] in 看.提過 and f[5] in 看.提過 and 地方的服務.服務(看.提過[f[4]].字.lower(), 看.提過[f[5]].字.lower()).get('可以負'))) and (not getattr(看.帳, '放好了', False)) and ('剩下' in 看.問法) and any((p == f[4] and 同樣(o, f[5]) for p, o in 看.帳格(要))) and (not any((拿(g[0]).是事件 and f[4] in (g[3], 是誰的.從哪拿(g, 事們, 看, {p for p, _ in 看.帳格(要)})[3]) for g in 事們))):
             import 弄完的樣子
             if not any((弄完的樣子.是弄過的(g, f[4], f[5], 看) for g in 事們)) and (not __import__('事實_裝剩').湊得起(要, 看)):
                 raise 分不清('問剩下，可是只有拿進來、沒有拿走')
@@ -778,7 +783,9 @@ class 移轉(一種):
             return (None, 缺) if 缺 is not None else (' + '.join((式 for 式, _ in 各)), '')
         if 看.動詞(要) == 'save' and 來 == '外' and any((f[1].endswith('.流') and f[3] == 去 and (f[4] == '外') and 看.算是(物, f[5]) for f in 看.搬的們())):
             return (None, '每週存、每週也花，問存了幾元，花掉的扣不扣還不會看')
-        對上 = [f for f in 看.搬的們() if all((q in ('外', v) for q, v in zip((來, 去), f[3:5]))) and ('外' not in (來, 去) or _同一種動作(f, 要, 看))]
+        表上的 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] in ('量', '移轉', '率')]
+        主的 = lambda f: [*f[:3], 來, *f[4:]] if 來 not in ('外', f[3]) and 是誰的.箱子的主人(f, 表上的, 看, ()) == 來 else f
+        對上 = [f for f in map(主的, 看.搬的們()) if all((q in ('外', v) for q, v in zip((來, 去), f[3:5]))) and ('外' not in (來, 去) or _同一種動作(f, 要, 看))]
         替 = lambda f: 去 not in ('外', 動手的(f, 看) or 去) and (去 not in 看.提過 or 看.提過[去].類 in ('人', '一群人', '動物')) and (看.動詞(f) == 看.動詞(要)) and (動手的(要, 看) in ('', None, 去))
         別人做的 = lambda f: 來 == '外' == f[3] and (問手 := 動手的(要, 看)) and (問手 != (動手的(f, 看) or f[4]))
         中 = [f for f in 對上 if 看.算是(物, f[5]) and (not 替(f)) and (not 別人做的(f))]
@@ -809,7 +816,12 @@ class 移轉(一種):
                 return (None, 題目沒說(f"{合[0][6]} 是那幾天一共，{'、'.join(sorted(日))} 幾個沒說"))
             if 中 and (not any((日 <= d for d in 天))) and any((x.endswith(f' {y}') for d in 天 for x in d for y in 日)):
                 return (None, 題目沒說(f"只說了 {'、'.join(sorted(日))} 前後的，那天幾個沒說"))
-            中, 天 = ([f for f, d in zip(中, 天) if 日 <= d], [])
+            if all(天) and (沒寫 := 看.沒提過的天(日, 要)):
+                return (None, 題目沒說(f"{'、'.join(沒寫)} 幾個沒說"))
+            if (幾天 := 看.一天一筆的(日, 天)):
+                中, 天 = map(list, zip(*[(f, d) for f, d in zip(中, 天) if d & 幾天]))
+            else:
+                中, 天 = ([f for f, d in zip(中, 天) if 日 <= d], [])
         中, 因 = 看.為了哪個的(要, 中)
         if 因:
             return (None, 因)

@@ -250,6 +250,7 @@ def _一件(段: str, 物: str, 處: str, 前誰: str, 前被: bool=False, 資�
     段 = re.sub('(?<=\\bcame) to join (?:them|it|him|her|the others|in)$', '', 段)
     段 = re.sub('\\bcanceled (?:their|his|her) memberships?$', 'quit', 段)
     段 = re.sub(' and (?:placed|put|set) (?=(?:in|on) the [a-z]+$)', ' ', 段)
+    段 = re.sub('\\b(at|from) the next (?=[a-z]+$)', '\\1 the ', 段)
     if re.search('\\d+ of the (?!m\\b)', 段) and (not re.search(f'\\d+ of the {物字}\\b', 段)) if (物字 := re.escape(物.split()[-1])) else False:
         return None
     if len(re.findall('\\d+', 段)) != 1 or re.search(f"(?i)\\b{_或(_表['一定是別的事'])}\\b", 段):
@@ -645,6 +646,21 @@ def _作品的去處(題: str, 句: str) -> str:
     return ''
 照題.說得出 = _作品的去處
 
+def _它是這裡(身: list, 起: int, 處: str) -> list:
+    import 接基本行
+    import 螺旋語 as 語
+    出 = 身[:起 + 1]
+    for 句 in 身[起 + 1:]:
+        行們 = 接基本行.基本行(句)
+        它 = {d['號']: d for d in 語.取欄(行們, '代') if d['原字'].lower() == 'it' and d['位'] != ''}
+        去 = [它[r['誰']] for r in 語.取欄(行們, '角') if r['角色'] in ('到', '處') and r['誰'] in 它]
+        別的 = [d for x in 出[起 + 1:] for d in 語.取欄(接基本行.基本行(x), '詞') if d['單複'] == '單' and d['型別'] not in ('人', '時間', '時候') and (_單(d['原形']) != _單(處))]
+        if len(去) == 1 and (not 別的) and 處.islower():
+            p = int(去[0]['位'])
+            句 = f"{句[:p]}the {處}{句[p + len('it'):]}"
+        出.append(句)
+    return 出
+
 def _換(題: str) -> str:
     import 題文正規
     from 文法部件 import 型別
@@ -664,6 +680,7 @@ def _換(題: str) -> str:
         return 題
     if not _問什麼(問, ' '.join(身), 物, 處):
         return 題
+    身 = _它是這裡(身, i, 處)
     早就 = set()
     出, 誰, 被, 前段 = ([], 'it' if len(身) > i + 1 and 身[i + 1] in 接著們 else '', False, '')
     介紹過 = False

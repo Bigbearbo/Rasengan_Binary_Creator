@@ -17,6 +17,12 @@ def _差幾倍(甲: str, 乙: str):
         return None
     return 1 if a == b else 單位換算.倍(a.split()[-1], b.split()[-1])
 
+def _同樣或幾份(甲: str, 乙: str):
+    import 文法部件
+    份 = lambda w: _拆(w)[0].split()[-1:] in (['serving'], ['portion'])
+    人 = lambda w: '人' in 文法部件.型別((_拆(w)[0].split() or [''])[-1])
+    return _差幾倍(甲, 乙) or (1 if 份(甲) and 人(乙) or (份(乙) and 人(甲)) else None)
+
 def _算過(看) -> set:
     return 看.__dict__.setdefault('配算過', set())
 
@@ -48,6 +54,15 @@ def _一個用的們(做的, 人, 看, 錢=False) -> list:
         elif f[0] == '移轉' and f[3] == 做的 and (f[4] == '外') and str(f[6]).isdigit() and (f[5] in 看.提過) and any((isinstance(x, list) and x[:2] == ['性質', '每個'] for x in f)) and (__import__('基本.查', fromlist=['動作類']).動作類(看.動詞(f)) == '用掉'):
             們.append((f, f[5], int(f[6])))
     return 們 if len({物 for _, 物, _ in 們}) == len(們) else []
+
+def _幾個一共用(做的, 人, 看) -> list:
+    們 = [f for f in (看.換(g, 看.帳.填) for g in 看.帳.事實) if f[0] == '配' and _同樣或幾份(f[7], 看.叫(做的)) == 1]
+    if len(們) != 1 or not all((re.fullmatch('\\d+(?:/\\d+)?', str(x)) for x in (們[0][6], 們[0][8]))) or str(們[0][8]) in ('0', '1') or (not (們[0][3] in ('無', 人) or (們[0][3] in 看.提過 and 看.提過[們[0][3]].類 not in ('人', '動物')))) or 看.角色(們[0]).endswith('·記了'):
+        return []
+    f, = 們
+    有數 = {g[4] for g in 看.帳.事實 if g[0] == '量' and 'x' not in g}
+    料 = [o for o in 看.提過 if _差幾倍(看.叫(o), f[5]) == 1 and o in 有數]
+    return [(f, 料[0], F(f[6]) / F(f[8]))] if len(料) == 1 else []
 
 def _一個用幾個(做的, 人, 看, 錢=False, 料=None):
     們 = [x for x in _一個用的們(做的, 人, 看, 錢) if 料 in (None, x[1])]
@@ -135,6 +150,39 @@ def _逐個配(f, 看) -> bool:
     每 = 用處的字('每一個')
     return f[1] in 看.源們 and any((格 == '每值' and 字.lower() in 每 for 格, _, 字 in 看.文們(f)))
 
+def 照配用到(f, 要, 看) -> bool:
+    return _照配換(要, 看) is not None and f[0] != '配'
+
+def _照配換(要, 看):
+    欄 = {'量': (3, 4, 5), '移轉': (None, 5, 6), '目標': (3, 4, 5), '做量': (3, 5, 6), '裝載': (3, 4, 5)}
+    if 要[0] not in ('量', '移轉', '裝載', '做量') or 要[欄[要[0]][2]] != 'x' or '剩下' in 看.問法 or (len(看.帳.事實) > 40):
+        return None
+    名 = lambda o: 看.叫(o) if o in 看.提過 else str(o)
+    數 = lambda v: re.fullmatch('\\d+(?:\\.\\d+)?(?:/\\d+)?', str(v)) is not None
+    表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[1] != 要[1]]
+    配們, 問 = ([f for f in 表 if f[0] == '配'], 名(要[欄[要[0]][1]]))
+    if len(配們) != 1 or not 數(配們[0][6]) or (not 數(配們[0][8])) or any(('x' in map(str, g) for g in 表)) or 看.角色(配們[0]).endswith('·記了'):
+        return None
+    f, = 配們
+    用, 做 = (_差幾倍(f[5], 問), _差幾倍(f[7], 問))
+    if bool(用) == bool(做):
+        return None
+    那邊 = f[7] if 用 else f[5]
+    有 = [(g, 名(g[欄[g[0]][1]]), g[欄[g[0]][2]]) for g in 表 if g[0] in 欄]
+    這次 = [(g, 物, 幾) for g, 物, 幾 in 有 if _同樣或幾份(那邊, 物)]
+    if len(這次) != 1 or not 數(這次[0][2]) or any((_差幾倍(物, 問) for _, 物, _ in 有)) or (len(有) != 1):
+        return None
+    誰們 = {x for x in (f[3], *這次[0][0][3:5]) if x in 看.提過 and 看.提過[x].類 == '人'}
+    if f[3] in 誰們 and len(誰們) > 1:
+        return None
+    _, 物, 幾 = 這次[0]
+    物 = 物 if _差幾倍(那邊, 物) else 那邊
+    得 = F(幾) * (F(f[6]) / F(f[8]) if 用 else F(f[8]) / F(f[6])) if F(f[6]) and F(f[8]) else F(1, 2)
+    問的 = 看.提過.get(要[欄[要[0]][1]])
+    if 得.denominator > 1 and (問的 is None or 問的.類 not in ('單位', '錢', '時間', '度量')):
+        return None
+    return ['配', 要[1], 要[2], '無', f[4], 問, 'x', 物, str(幾)] if 用 else ['配', 要[1], 要[2], '無', f[4], 物, str(幾), 問, 'x']
+
 @登記
 class 配(一種):
     名, 分單複, 看同問, 重播欄 = ('配', False, True, ('誰', '動作', '用的', '用幾個', '做的', '做幾個'))
@@ -180,7 +228,7 @@ class 配(一種):
         for g in 事們:
             if g[0] != '移轉' or g[3] != '外' or (not re.fullmatch('\\d+', str(g[6]))) or (not _做出來(g, 看)):
                 continue
-            for k, (f, 料物, 幾) in enumerate(_一個用的們(g[5], g[4], 看)):
+            for k, (f, 料物, 幾) in enumerate(_一個用的們(g[5], g[4], 看) or _幾個一共用(g[5], g[4], 看)):
                 if 料物 not in 看.提過:
                     continue
                 if f[0] == '配' and 看.角色(f).endswith('·記了') and (f[1].split('.')[0] == g[1].split('.')[0]):
@@ -199,6 +247,9 @@ class 配(一種):
             if f[0] != '配' or f[1] in _算過(看) or 看.角色(f).endswith('·記了') or 問配 or (中問 and f[1] in _做法號們(要, 看)) or (走路 and 走路[0][1] == f[1]) or (動作類(看.原形(str(f[4]))) != '用掉') or _逐個配(f, 看) or (not re.fullmatch('\\d+(?:\\.\\d+)?(?:/\\d+)?', str(f[6]))) or (not re.fullmatch('\\d+(?:\\.\\d+)?(?:/\\d+)?', str(f[8]))):
                 continue
             if any((g is not f and g[0] != '配' and ('x' not in map(str, g)) and any((x in 看.提過 and _差幾倍(看.叫(x), f[7]) for x in g[3:] if isinstance(x, str))) for g in 事們)):
+                continue
+            import 文法部件
+            if f[3] == '無' and '人' in 文法部件.型別((_拆(f[7])[0].split() or [''])[-1]):
                 continue
             有料 = [(h, 倍) for h in 事們 if h[0] == '量' and 'x' not in map(str, h) and (h[4] in 看.提過) and re.fullmatch('\\d+(?:\\.\\d+)?(?:/\\d+)?', str(h[5])) and (倍 := _差幾倍(f[5], 看.叫(h[4])))]
             誰 = f[3] if f[3] in 看.提過 else ''
@@ -230,6 +281,8 @@ class 配(一種):
             return None
         if (走 := _照走的路(要, 看)) and 走[0][1] == f[1]:
             return None if 走[1] else 題目沒說('每走多遠用多少說了，這一次走多遠沒說')
+        if _照配換(要, 看):
+            return None
         if 看.角色(f).endswith('·記了') or f[1] in _算過(看) or f[1] in getattr(看, '率記', {}).get('分掉的做', ()) or (f[1] in _做法號們(要, 看)) or _剩的零頭(要, 看):
             return None
         問 = [看.叫(x) if x in 看.提過 else x for x in 要[3:] if isinstance(x, str)]
@@ -261,6 +314,8 @@ class 配(一種):
 
     @staticmethod
     def _這次用了幾個(要, 看):
+        if (換了 := _照配換(要, 看)):
+            return 換了
         if 要[0] != '移轉' or 要[3] != '外' or 要[6] != 'x' or (要[5] not in 看.提過) or {'合計', '剩下'} & {*看.問法}:
             return None
         表 = [g for g in 看.事們 if 'x' not in g]
@@ -276,6 +331,7 @@ class 配(一種):
         return ['配', 要[1], 要[2], 要[4], f[4], 看.叫(用[0][5]), str(用[0][6]), 看.叫(要[5]), 'x']
 
     def 找(self, 要, 事們, 看):
+        要 = _照配換(要, 看) or 要
         if 要[0] == '裝載':
             return (' + '.join((g[6] for g in self.要用的(要, 事們))), '')
         if (用了 := _做了用幾個(要, 事們, 看)):

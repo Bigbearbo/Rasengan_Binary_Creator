@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import json
 import re
 from collections import namedtuple
+from pathlib import Path
 import 容量讀者
 import 數詞
 import 詞形
@@ -273,7 +275,7 @@ def _合起來(句: str, 物們: list, 文, x, 筆) -> list:
     買 = 動們[0].lemma_ != 'sell'
     筆.寫('移轉', *((人, '外') if 買 else ('外', 人)), 筆.名(x.起, x.迄), x.數, 角色='付·合' if 買 else '收·合')
     return 筆.行們
-_整筆的字 = {'cost': '花', 'price': '花', 'bill': '花', 'expense': '花', 'spending': '花', 'revenue': '收', 'income': '收', 'earnings': '收', 'sales': '收', 'profit': '賺', 'gain': '賺'}
+_整筆的字 = json.loads((Path(__file__).resolve().parent / '名目.json').read_text(encoding='utf-8'))['整筆']
 
 def _整筆問(句: str, 筆) -> list:
     m = re.match('(?:The|His|Her|Their|Its) (?P<前>(?:[a-z]+ ){0,3})(?P<字>[a-z]+)(?: in dollars)? (?:is|was) (?:\\$ ?)?x(?: dollars?)?(?: (?:altogether|in total|in all|in dollars))?\\.$', 句)
@@ -391,6 +393,8 @@ def _讀(句: str, 筆) -> list:
                 記號 = (筆.名(標.start(), 標.start() + 3),)
             筆.寫('率', 筆.空('數'), 底名, 物名, x.數, 角色='每一個' + (f'·{做}' if 做 else ''), 依=tuple((筆.名(y.起, y.迄) for y in 誰)) + ((筆.名(動.idx, 動.idx + len(動.text)),) if 動 is not None else ()) + 記號 + ((底.數,) if 單一 else ()))
             件.update({d.位: 1 for d in 筆.數 if d.值 is None and d.字.lower() in _記})
+        if 底.數 is not None and _錢的(x) and (詞形.幹(底.頭.lower()) in __import__('概念.事件說成名詞', fromlist=['_做'])._做):
+            return 筆.不懂(句[底.起:_尾(x)])
         if 底.數 is not None and (not 單一) and (底.起 not in 件) and (底 is 物們[0]):
             件[底.起] = 1
             筆.寫('量', 筆.空('人'), 底名, 底.數, 角色='有這麼多')

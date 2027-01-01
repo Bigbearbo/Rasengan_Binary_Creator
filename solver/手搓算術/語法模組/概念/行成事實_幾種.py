@@ -58,7 +58,12 @@ def _問(寫, x) -> bool:
     能做 = any((d['情形'] == '能' and (料.類.get(v) == '做出' or d['原形'].lower() in 字()['搭起來']) for v, d in 料.動.items()))
     if 名 not in 字()['法'] | 字()['搭成的'] and (not (樣 & 字()['不一樣'] and (說可能 or 能做 or 挑))):
         return False
+    if 名 in 字()['搭成的'] - 字()['法'] and 做 and (not {*做} & (字()['挑'] | 字()['搭起來'] | 字()['發生'] | 字()['組成'] | {'create'})) and (not 能做) and (not 說可能) and (not 樣 & 字()['不一樣']) and (not 另):
+        return False
     名格 = lambda h: 寫.筆.名(*料.起迄(h))
+    做過的 = [d for v, d in 料.動.items() if 號 in 料.誰(v, '受') and d['情形'] == '發生' and (d['原形'].lower() not in 字()['挑'] | 字()['搭起來']) and (料.類.get(v) != '做出')]
+    if 做過的 and (not (樣 | 修樣) & 字()['不一樣']) and (not 另) and (名 not in 字()['法']):
+        return False
     if len((字頭 := [m for m in 料.修 if m['號'] == 號 and any((n['跟'] == 號 and n['值'] == '1' and (int(n['位']) + len(n['原字']) + 1 == int(m['位'])) for n in 料.數))])) >= 2 and len(字頭) == len(另):
         寫.筆.寫('幾種', '搭', 寫.筆.名(min((int(m['位']) for m in 料.修 if m['號'] == 號)), int(料.詞[號]['位']) + len(料.詞[號]['原字'])), '無', '無', 寫.數(x), 角色='幾種搭法', 依=tuple((寫.筆.名(int(m['位']), int(m['位']) + len(m['修'])) for m in 字頭)))
         return _交代(寫, '幾種搭法')

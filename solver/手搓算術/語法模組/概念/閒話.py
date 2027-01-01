@@ -55,13 +55,26 @@ def 是(句: str, 底: list) -> bool:
     if any((t.get('怎麼') == '另外' for t in 語.取欄(底, '提到'))):
         return False
     全, 幹 = _量詞表()
-    字 = {*re.findall('[a-z]+', 句.lower())} - ({'it', 'its'} if 數都是名字(底) else set()) - 每
+    字 = {*re.findall('[a-z]+', 句.lower())} - ({'it', 'its'} if 數都是名字(底) else set()) - 只是挪一挪(底) - 每
     詞根 = {d['原形'].lower() for d in 語.取欄(底, '動') if d.get('原形')} | {d['原形'].lower() for d in 語.取欄(底, '詞') if d.get('原形')}
     if (字 | 詞根) & 全:
         return False
     if {詞形.幹(w) for w in 字 | 詞根 if len(w) >= 4} & 幹:
         return False
     return True
+
+def 只是挪一挪(底: list) -> set:
+    動們, 角 = ([d for d in 語.取欄(底, '動') if d['位'].isdigit()], 語.取欄(底, '角'))
+    if len(動們) != 1:
+        return set()
+    動, 類, 詞 = (動們[0], {d['號']: d['類'] for d in 語.取欄(底, '類')}, {d['號']: d for d in 語.取欄(底, '詞')})
+    誰 = lambda *色: [r['誰'] for r in 角 if r['號'] == 動['號'] and r['角色'] in 色]
+    受, 代 = (誰('受'), {d['號']: d['原字'].lower() for d in 語.取欄(底, '代')})
+    if 動['原形'] == 'leave' and (not 受) and (len((主 := 誰('主'))) == 1) and (主[0] in 詞) and (詞[主[0]]['單複'] == '單') and (詞[主[0]]['型別'] != '一群人'):
+        return {動['原字'].lower()}
+    if len(受) != 1 or 受[0] not in 代 or (類.get(動['號']) not in ('移動', '放', '做') and (not (類.get(動['號']) == '做出' and 誰('到')))) or any((x in 代 or 詞.get(x, {}).get('型別') in ('人', '一群人', '動物', '容器', '車') for x in 誰('到', '處'))):
+        return set()
+    return {代[受[0]]} if not any((m['修'].lower() in ('away', 'out', 'off', 'apart') for m in 語.取欄(底, '修') if m['號'] == 動['號'])) else set()
 因名字 = '裡面的數只是門牌、第幾頁、哪一天、幾歲這種，不是有幾個'
 
 def 數都是名字(底: list) -> bool:
@@ -399,15 +412,33 @@ def 又做一次沒說多少(題: str) -> dict:
             return {'因': 因, '說了算': 因, **({} if 一樣 else {'題目沒說': True})}
     return {}
 
+@__import__('functools').lru_cache(1)
+def _喜歡() -> frozenset:
+    from 詞網帳 import wn
+    return frozenset((l.name() for x in ('prefer.v.01', 'like.v.02', 'love.v.01', 'enjoy.v.01') for l in wn.synset(x).lemmas()))
+
 def _說喜歡哪種(句: str, 問底: list) -> bool:
     import 接基本行
     底 = 接基本行.基本行(句)
     動, 修 = (語.取欄(底, '動'), 語.取欄(底, '修'))
     主 = {r['誰'] for r in 語.取欄(底, '角') if r['角色'] == '主'}
+    if len(動) == 1 and 動[0]['原形'] in _喜歡() and (not 語.取欄(底, '數')) and (動[0]['原形'] not in {v['原形'] for v in 語.取欄(問底, '動')}):
+        return True
+    問物 = {d['原形'] for d in 語.取欄(問底, '詞') for n in 語.取欄(問底, '數') if n['跟'] == d['號'] and n['值'] == 'x'}
+    最愛 = {d['原形'] for d in 語.取欄(底, '詞') if d['號'] in 主}
+    if {v['原形'] for v in 動} == {'be'} and len(動) == 1 and any((r['號'] in 主 and r['修'].lower() in ('favorite', 'favourite') for r in 修)) and 問物 and (not 問物 & 最愛) and (最愛 <= {'color', 'colour'}):
+        return not {r['修'].lower() for r in 語.取欄(問底, '修')} & {d['原字'].lower() for 欄 in ('詞', '字') for d in 語.取欄(底, 欄)}
     if {v['原形'] for v in 動} != {'be'} or len(動) != 1 or (not any((r['號'] in 主 and r['修'].lower() in ('favorite', 'favourite') for r in 修))):
         return False
     說到 = {r['修'].lower() for r in 修} | {d['原形'] for d in 語.取欄(底, '詞') if d['號'] not in 主 and d['型別'] != '人'}
     return not 說到 & ({r['修'].lower() for r in 語.取欄(問底, '修')} | {d['原形'] for d in 語.取欄(問底, '詞')})
+
+def _只是收著(句: str) -> bool:
+    import 接基本行
+    from 讀者寫行 import 字表
+    行 = 接基本行.基本行(句)
+    動 = 語.取欄(行, '動')
+    return bool(動) and all((v['原形'] in 字表()['東西沒動的動作'] and v['情形'] in ('發生', '沒說') for v in 動)) and all((n['原字'].lower() in ('a', 'an') for n in 語.取欄(行, '數')))
 
 def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
     行們 = _變完說了(行們)
@@ -438,4 +469,4 @@ def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
             return d['丟的']
     問類 = {動作類(v) for v in 問動}
     別件 = lambda 句: 問類 <= {'交出去', '用掉', '放'} and bool(問類) and ({動作類(v['原形']) for v in 語.取欄(接基本行.基本行(句), '動')} == {'拿到'})
-    return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and d['為什麼'] != 因沒再變 and (not 只是想知道(接基本行.基本行(d['丟的']))) and (not 沒做(d['丟的'])) and (not _說喜歡哪種(d['丟的'], 問底)) and (not 一次拿幾成.都還在(d['丟的'], 問底)) and (not 別件(d['丟的'])) and (not 多少沒說.別人的事(d['丟的'], 問底, 描述)) and (not _只是說道(d['丟的'])) and (not _早就說過(d, 問的)) and (not _還沒說多大(d['丟的'], 行們, 問的, [*描述])) and (not _先說有哪幾種(d['丟的'], [*描述])) and (問的 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())})), '')
+    return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and d['為什麼'] != 因沒再變 and (not 只是想知道(接基本行.基本行(d['丟的']))) and (not 沒做(d['丟的'])) and (not _只是收著(d['丟的'])) and (not _說喜歡哪種(d['丟的'], 問底)) and (not 一次拿幾成.都還在(d['丟的'], 問底)) and (not 別件(d['丟的'])) and (not 多少沒說.別人的事(d['丟的'], 問底, 描述)) and (not _只是說道(d['丟的'])) and (not _早就說過(d, 問的)) and (not _還沒說多大(d['丟的'], 行們, 問的, [*描述])) and (not _先說有哪幾種(d['丟的'], [*描述])) and (問的 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())})), '')

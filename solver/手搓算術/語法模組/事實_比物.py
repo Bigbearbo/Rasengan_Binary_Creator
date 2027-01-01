@@ -137,6 +137,10 @@ class 比物(一種):
             a, b = (看.那筆的數(_那次(主, x, 動, 看)) for x in (甲, 乙))
             return (f'{a} / {b}' if 型 == '倍' else f'{a} - {b}' if 值 == 'x' else f'{b} - {a}', '')
         格甲, 格乙 = (看.格們(主, 甲), 看.格們(主, 乙))
+        if not 格甲 and (not 格乙):
+            兩邊 = [拿('率')._答(['量', 要[1], 要[2], 主, 物, 'x'], 事們, 看) for 物 in (甲, 乙)]
+            if all((x and x[0] for x in 兩邊)):
+                格甲, 格乙 = ([f'({x[0]})'] for x in 兩邊)
         if not 格甲 or not 格乙:
             return (None, f'表上沒有 {看.叫(主)} 的 {看.叫(乙 if 格甲 else 甲)}')
         a, b = (f"({' + '.join(g)})" for g in (格甲, 格乙))

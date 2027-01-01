@@ -575,10 +575,11 @@ def _一動(行, 動) -> 比較 | None:
             return 比較(行.端(主, True).誰, 行.名(乙號), 型, 值, 物 or 單, _用(行, 動, 屬))
         if than and 主比:
             return 比較(None, None, 型, 值, 行.名(主), _用(行, 動, 屬), 行.名(乙號))
-        if _兩樣(行, 動, 主, 受, 乙號):
+        兩個地方 = 行.那裡有(動) and len(主們) == 1 and (主們[0] != 乙號) and (not 行.緊跟(乙號)) and (行.卡[主們[0]]['多'] == 行.卡[乙號]['多'])
+        if not 兩個地方 and _兩樣(行, 動, 主, 受, 乙號):
             人 = 行.端(主, True).誰 if 主 else None
             return 比較(人, 人, 型, 值, 物, _用(行, 動, 屬), 行.名(乙號) if 行.卡[乙號]['原'] != 'ones' else 名(' '.join([*行.修們(乙號), 行.卡[受]['字']]), 行.名(乙號).位, str(行.名(乙號))))
-        if 主 is None and 受 and 行.那裡有(動) and (len(主們) == 1) and (主們[0] != 乙號) and (行.卡[主們[0]]['型'] == 行.卡[乙號]['型'] or not any((行.卡[x]['多'] or 行.卡[x]['型'] in ('人', '動物', '度量', '錢') for x in (主們[0], 乙號))) or 行.卡[乙號]['型'] == '時間' or (行.中文 and '度量' not in (行.卡[主們[0]]['型'], 行.卡[乙號]['型']))):
+        if 主 is None and 受 and 行.那裡有(動) and (len(主們) == 1) and (主們[0] != 乙號) and (兩個地方 or 行.卡[主們[0]]['型'] == 行.卡[乙號]['型'] or (not any((行.卡[x]['多'] or 行.卡[x]['型'] in ('人', '動物', '度量', '錢') for x in (主們[0], 乙號)))) or (行.卡[乙號]['型'] == '時間') or (行.中文 and '度量' not in (行.卡[主們[0]]['型'], 行.卡[乙號]['型']))):
             主 = 主們[0]
         if 主 is None:
             raise 缺('誰在比，沒寫')
@@ -653,7 +654,7 @@ def _一動(行, 動) -> 比較 | None:
 
 def _那個(行, 動) -> str:
     那 = {x for 角 in ('比', '受') for x, _ in 行.角們(動, 角) if x in 行.那堆 or (x not in 行.卡 and '那個數' in 字的用處(行.字.get(x, '').lower()))}
-    那 = 那 or {h for h in 行.那堆 if h in 行.漏} or {k for k, w in 行.字.items() if (w.lower() in 字表()['量名'] or (w.lower() in 倍再加減.句型字 and w.lower() not in ('plus', 'minus'))) and 行.字位[k] > 行.動[動]['位'] and (not any((位 == 行.字位[k] for _, 位, _ in 行.量字)))}
+    那 = 那 or {h for h in 行.那堆 if h in 行.漏} or {k for k, w in 行.字.items() if (w.lower() in 字表()['量名'] or (w.lower() in 倍再加減.句型字 and w.lower() not in ('plus', 'minus'))) and 行.字位[k] > 行.動[動]['位'] and (k not in {x for x, _ in 行.角們(動, '共')}) and (not any((位 == 行.字位[k] for _, 位, _ in 行.量字)))}
     return 那.pop() if len(那) == 1 else ''
 
 def _跟那個數比(行, 動, 主們, 受) -> 比較 | None:

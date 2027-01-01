@@ -280,8 +280,8 @@ def 答(題: str) -> tuple:
     from . import 傳行
     句, 底 = 切成(題)
     try:
-        if len(句) < 2:
-            raise 不乘('只有一句')
+        if len(句) < 2 or __import__('問句還原').問沒說過的重(句[-1], ' '.join(句[:-1])):
+            raise 不乘('只有一句，或問的那種東西沒提過')
         from . import 沿邊放
         if any(((沿 := 沿邊放.看(list(x))) and 沿[3] for x in 底[:-1])):
             raise 不乘('角上那個兩邊都算到，不能每邊幾個乘幾邊')

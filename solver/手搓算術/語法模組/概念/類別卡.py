@@ -149,6 +149,8 @@ class 卡本:
 
     def 算(self, c: 卡, 名: str, 樣=frozenset()):
         像 = 是(c, 名, 樣)
+        if 像 is True and c.原 != 名 and any((x is not c and x.原 == 名 and (not x.樣) and (x.句 == c.句) and (x.在 is c.在) and ((x.每 is None) == (c.每 is None)) for x in self.卡們)):
+            return False
         if 像 is not True and 名 == 'member' and (not 樣) and _是人字(c.原) and (c.在 is not None) and (c.在.型 == '一群人' or c.在.原 in _一群人的字()):
             return True
         if 像 is None and 是(c, 名) is None and (not (c.型 != '人' and _是人字(c.原))) and (not c.人名) and (c.原 not in _什麼人都可能是() | _一群人的字()) and (not (c.型 == '一群人' and _是人字(名))) and (not c.原.endswith(名)):
