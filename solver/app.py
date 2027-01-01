@@ -825,7 +825,7 @@ def _batch_results(items, version, mode):
 with gr.Blocks(title="Speaking Python") as demo:
     gr.Markdown(_version_line())
     gr.Markdown(INTRO)
-    version = gr.Radio([FACT, BETA], value=FACT, label="English solver / 英文版本（中文維持原版）")
+    version = gr.Radio([("Beta 最新版 / Beta, latest", BETA), ("正式版（12-28 舊版）/ Official, older (Dec 28)", FACT)], value=BETA, label="English solver / 英文版本（中文維持原版）")          # 預設 Beta：使用者 01-01 08:32「預設按鈕是事實表，忘了按 beta 就跑到舊版了」；後面那個值不改，用程式呼叫的照舊
     gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: runs the latest development version from the start, once per problem (not yet full-ruler verified). "
                 "Its answers are marked Beta and are not part of the official record. / 直接用最新的開發版，每題只跑一遍（未過全尺）；Beta 答案會標記，不算正式成績。")
     with gr.Tab("Solve / 解題"):
