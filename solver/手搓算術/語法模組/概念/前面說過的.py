@@ -40,7 +40,7 @@ def _第幾個(句們: list) -> list:
     if (m := re.search('\\bthe (?:second|first) ([a-z]+)\\b', 問)):
         起 = [i for i, s in enumerate(前) if re.match(f'(?:An?|One) {m[1]} [a-z]+ ', s)]
         後 = [i for i, s in enumerate(前) if re.match(f'(?:Another|The other)(?: {m[1]})? [a-z]+ ', s)]
-        if len(起) == len(後) == 1 and 起[0] < 後[0]:
+        if len(起) == len(後) == 1 and 起[0] < 後[0] and (' average ' not in 問):
             前 = [*前]
             前[起[0]] = re.sub('^(?:An?|One) ', 'The first ', 前[起[0]])
             前[後[0]] = re.sub(f'^(?:Another|The other)(?: {m[1]})? ', f'The second {m[1]} ', 前[後[0]])
@@ -51,7 +51,7 @@ def _誰的幾個(句們: list) -> list:
     for i, s in enumerate(句們):
         if (m := re.search(f"\\b([A-Z][a-z]+'s|[Hh]is|[Hh]er|[Tt]heir) ({_數}) (?=(?:is|are|was|were|and|in|on)\\b)", s)) and (名 := re.findall(f"(?:'s|[Hh]is|[Hh]er|[Tt]heir) {_數} ([a-z]+s)\\b", ' '.join([*句們[:i], s[:m.start()]]))):
             s = f'{s[:m.end()]}{名[-1]} {s[m.end():]}'
-        if (m := re.search(f'\\b({_數}) others(?=[.,?]| (?:in|on|at)\\b)', s)) and (名 := _只有一種([*出, s[:m.start()].rstrip(', ') + '.'] if s[:m.start()].count(' ') > 3 else 出)):
+        if (m := re.search(f'(?<!with )\\b({_數}) others(?=[.,?]| (?:in|on|at)\\b)', s)) and (名 := _只有一種([*出, s[:m.start()].rstrip(', ') + '.'] if s[:m.start()].count(' ') > 3 else 出)):
             s = f'{s[:m.start()]}{m[1]} other {名}{s[m.end():]}'
         s = re.sub(f"^([A-Z][a-z]+)'s ({_數}) ([a-z]+s) (are|were) ([a-z]+)\\.$", lambda m: f"{m[1]} {('has' if m[4] == 'are' else 'had')} {m[2]} {m[5]} {m[3]}." if _是樣子(m[5]) else m[0], s)
         出.append(s)
@@ -73,7 +73,7 @@ def _其中幾個(句們: list) -> list:
 def _每一個(句們: list) -> list:
     出 = []
     for i, s in enumerate(句們):
-        if i and (m := re.match('Each of (?:them|these|those) (?=[a-z]+ )', s)) and (名 := _只有一種(出)):
+        if i and (m := re.match('Each of (?:them|these|those) (?=[a-z]+ )', s)) and (名 := _只有一種(出)) and (not re.search('[A-Z][a-z]+ and [A-Z][a-z]+ ', 出[-1])):
             s = f'Each {詞形.單(名) or 名} {s[m.end():]}'
         elif i and m and _都是人(出[-1]) and (len((們 := _說過幾個(出[-1:]))) > 1) and all((n.isdigit() for n, _ in 們)):
             s = f'Each of the {sum((int(n) for n, _ in 們))} people {s[m.end():]}'

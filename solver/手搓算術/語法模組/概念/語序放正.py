@@ -247,7 +247,7 @@ def 問句放正(問: str, 前們: list) -> str:
             return f'How many {什麼} are there in all?'
     if (m := re.fullmatch('Left with how many ([a-z ]+?) (?:is|was) ([A-Z][a-z]+|the [a-z]+)\\?', 問)):
         return f'How many {m[1]} does {m[2]} have left?'
-    if (m := re.fullmatch("What (?:is|was) ([Hh]er|[Hh]is|[Tt]heir|[Ii]ts|[A-Z][a-z]+'s|the [a-z]+'s|the) (?:total )?((?:[a-z]+ )?[a-z]+) count( now| at this point| at the end)?\\?", 問)):
+    if (m := re.fullmatch("What (?:is|was) ([Hh]er|[Hh]is|[Tt]heir|[Ii]ts|[A-Z][a-z]+'s|the [a-z]+'s|the) (?:total )?((?:(?!original|initial|starting)[a-z]+ )?(?!original|initial|starting)[a-z]+) count( now| at this point| at the end)?\\?", 問)):
         誰的 = 誰.get(m[1].lower()) or m[1].removesuffix("'s")
         尾 = ' now' if m[3] else ''
         return f'How many {_多個(m[2])} are there{尾}?' if 誰的 == 'the' else f'How many {_多個(m[2])} {做(誰的)} {誰的} have{尾}?'
@@ -293,6 +293,9 @@ def 變了幾個(句: str) -> str:
 def 哪一種幾個(前句: str, 句: str) -> str:
     甲 = re.fullmatch('(?:Each|Every|An?|One) ([a-z]+(?: [a-z]+)?) (?:has|holds|contains|carries|seats) (\\w+) [a-z]+(?: [a-z]+)*\\.', 前句)
     乙 = re.fullmatch('(There are|[A-Z][a-z]*(?: [a-z]+){1,3}) (\\w+) of (?:them|these|those)( (?:in|on|at|for) .+)?\\.', 句)
+    動 = 乙[1].split()[-1] if 乙 else ''
+    if 動 and 動 not in ('are', 'fills', 'filled') and (動 not in ('has', 'have', 'had', 'owns', 'holds') or (甲 and (not 前句.startswith(('Each ', 'Every '))) and (not re.search('\\bof (?:these|those)\\b', 句)))):
+        return 句
     if not 甲 or not 乙 or (not _數(甲[2])) or (not _數(乙[2])) or (甲[2] == 乙[2]):
         return 句
     return f"{乙[1]} {乙[2]} such {_多個(甲[1])}{乙[3] or ''}."
@@ -356,7 +359,8 @@ def 先補好(題: str) -> str:
         return 題
     句們 = 題文正規.切句(題)
     句們 = 前面說過的.補回來(句們)
-    句們 = [y for x in [*句們[:-1], *(問句放正(x, 句們[:-1]) for x in 句們[-1:])] for y in 題文正規.切句(兩個裡比較的(說有幾個(x)))]
+    分著說 = bool(re.search('\\bthe (?:first|second|third|fourth|last|top|bottom) [a-z]+\\b', 題))
+    句們 = [y for x in [*句們[:-1], *(問句放正(x, 句們[:-1]) for x in 句們[-1:])] for y in 題文正規.切句(兩個裡比較的(x if 分著說 and ', each ' in x else 說有幾個(x)))]
     句們 = [哪一種幾個(前, s) for 前, s in zip(['', *句們], map(變了幾個, 句們))]
     新 = [補省的(括號裡的(x)) if 括號裡的(x) == x else ' '.join((補省的(y) for y in 題文正規.切句(括號裡的(x)))) for x in (一群幾個人(s, 句們[-1]) for s in 句們)]
     return ' '.join(新) if 新 != 題文正規.切句(題) else 題
