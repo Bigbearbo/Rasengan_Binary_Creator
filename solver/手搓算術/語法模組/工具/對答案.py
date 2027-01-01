@@ -45,7 +45,7 @@ def 數們(x) -> list[tuple[F, bool, int]]:
 
 def 該拒(標) -> bool:
     字 = str(標).strip(' .*').lower()
-    return 字 in ('拒', 'x', 'none') or bool(re.match("(?:the answer )?(?:should |must )?(?:be )?(?:refuse|refusal|can ?not be (?:determined|answered|solved)|can't be (?:determined|answered|solved)|cannot determine|not enough info|insufficient info|not (?:determinable|answerable)|undetermined|unanswerable|unknown\\b)|拒答|應拒|該拒|不該答|不能答|無法(?:計算|判斷|確定|作答|回答)|(?:條件|資料|資訊)不足|題目沒說", 字))
+    return 字 in ('拒', 'x', 'none', '沒說', '沒有說') or bool(re.match("(?:the answer )?(?:should |must )?(?:be )?(?:refuse|refusal|can ?not be (?:determined|answered|solved)|can't be (?:determined|answered|solved)|cannot determine|not enough info|insufficient info|not (?:determinable|answerable)|undetermined|unanswerable|unknown\\b)|拒答|應拒|該拒|不該答|不能答|無法(?:計算|判斷|確定|作答|回答)|(?:條件|資料|資訊)不足|題目沒說", 字))
 
 def _除得盡(v: F) -> bool:
     d = v.denominator
