@@ -156,6 +156,8 @@ class 去回(一種):
     def 沒算到(self, f, 要, 看):
         if 要[0] in ('做量', '做率') and 要[3] != f[3] and ('人' == getattr(看.提過.get(要[3]), '類', '')):
             return None
+        if 要[0] == '做量' and 要[3] == '外' and (__import__('單位換算').單位(要[5]) is None):
+            return None
         if 要[0] not in ('做量', '做率') or _一趟多遠(看, f) or _去的那段(看, f) or (f[7] == '1/2' and f[6] != _無 and (not _路(看)) and (not [g for g in _走過(看, f) if _第幾句(g) < _第幾句(f)])):
             return None
         前 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[3:4] == [f[3]] and 'x' not in g and (_第幾句(g) < _第幾句(f))]

@@ -133,6 +133,9 @@ def 拿掉尾巴(題: str) -> tuple:
         出.append(短 or 句)
         掉 += [句[len(短) - 1:].strip(' .')] if 短 else []
     return (' '.join([*出, 問]), 掉) if 掉 else (題, [])
+_句尾在做 = re.compile('(?<=[a-z]) (?P<枝>(?P<動>[a-z]+ing) (?:in|on|at|near|by|around|along|under|through|across) (?:the|a|an|his|her|their|its) [a-z]+(?: [a-z]+)?)\\.$')
+_句頭沒數 = re.compile('(?P<枝>(?P<頭>While|After|During|Throughout|As) [^,\\d]{3,70}), (?=[A-Za-z])')
+_到那時候 = re.compile('(?<=[a-z]) (?P<枝>by (?:closing(?: time)?|nightfall|bedtime|lunchtime|dinnertime|the end of the (?:day|week|month|year|season)))\\.$')
 _旁枝的角 = ('advmod', 'prep', 'relcl', 'acl', 'advcl', 'amod', 'appos', 'npadvmod')
 
 def _旁枝們(句: str, 別處: str) -> list:
@@ -165,7 +168,15 @@ def _旁枝們(句: str, 別處: str) -> list:
         if 又提 != (t.dep_ == 'acl' and t.tag_ == 'VBN' and (len(段) == 1)):
             continue
         出.append((段[0].idx, 段[-1].idx + len(段[-1].text)))
-    return sorted(dict.fromkeys(出), key=lambda x: x[1] - x[0])[:8]
+    if (m := _句尾在做.search(句)) and any(map(_是數字, 句[:m.start()].split())) and (詞形.動詞原形(m['動']) not in ('', m['動'])) and (not any((幹(w) in 別 for w in re.findall('[a-z]{4,}', m['枝'])))):
+        出.append(m.span('枝'))
+    if (m := _句頭沒數.match(句)) and (not {*re.findall('[a-z]+', m['枝'].lower())} & {'each', 'every', 'all', 'half', 'more', 'fewer', 'less', 'other', 'another', 'no', 'not', 'never', 'both', 'twice', 'gave', 'giving', 'sold', 'selling', 'lost', 'losing', 'bought', 'buying', 'some', 'several'}) and (m['頭'] == 'While' or not any((幹(w) in 別 for w in re.findall('[a-z]{4,}', m['枝'])))):
+        出.append((0, m.end('枝') + 1))
+    if (m := _到那時候.search(句)) and m['枝'][3:] not in 別處.lower():
+        出.append(m.span('枝'))
+    出 = sorted(dict.fromkeys(出), key=lambda x: x[1] - x[0])
+    外 = [x for x in 出 if any((x != y and x[0] <= y[0] and (y[1] <= x[1]) for y in 出))]
+    return [*外, *(x for x in 出 if x not in 外)][:8]
 
 def _剪(句: str, 段們) -> str:
     for 起, 迄 in sorted(段們, reverse=True):
@@ -176,6 +187,8 @@ def _剪(句: str, 段們) -> str:
 def 拿掉旁枝(題: str, 懂) -> tuple:
     import 題文正規
     *身, 問 = 題文正規.切句(題) or ['']
+    if (m := re.fullmatch('(?P<前>[^;]*\\d[^;]*?) ?[;,\\u2014\\u2013] ?(?:so |and |then )?(?P<問>(?:what|how|which)\\b[^,;]*\\?)', 問)):
+        身, 問 = ([*身, m['前'] + '.'], m['問'][0].upper() + m['問'][1:])
     出, 掉 = ([], [])
     for i, 句 in enumerate(身):
         新 = 句

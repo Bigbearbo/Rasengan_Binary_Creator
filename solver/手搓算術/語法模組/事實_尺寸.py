@@ -322,7 +322,7 @@ class _有尺寸(一種):
         if f[0] == '圍' and f[3] == 空['代號']:
             return ('外', '拿去圍的是哪一條，問剩多少的時候才看')
         句 = f[1].split('.')[0]
-        if f[0] == '尺寸' and f[4] == '剩面積' and (not 空['原字']):
+        if f[0] == '尺寸' and f[4] in ('剩面積', '塗面積') and (not 空['原字']):
             整 = {h[3] for h in (看.換(g, 看.帳.填) for g in 看.帳.事實) if h[0] == '佔' and h[5] == '整塊'}
             if len(整) == 1 and (那塊 := 整.pop()) in 看.提過:
                 return {空['代號']: [(那塊, '挖掉一塊的就是它')]}
@@ -364,6 +364,7 @@ class _有尺寸(一種):
         return [f] if 看.問 and f[0] == '尺寸' and (f[4] == '長') and ('+' in str(f[3])) and ('合計' in 看.帳.問法) else super().變成(f, 看)
 
     def 找(self, 要, 事們, 看):
+        事們 = [f for f in 事們 if f[0] != '量' or 看.源們.get(f[1], ('',) * 3)[2] != '整理_水量']
         try:
             if (幾個 := _圍得幾個(要, 事們, 看)) is not None:
                 return (str(幾個), '')
@@ -392,7 +393,7 @@ class _有尺寸(一種):
                 return (None, 題目沒說(f'尺寸：{e}') if e.args and isinstance(e.args[0], 題目沒說) else f'尺寸：{e}')
             if isinstance(要, F):
                 return (str(要), '')
-        要 = _塗的料(要, 事們, 看) or _架子多長(要, 事們, 看) or 要
+        要 = _塗的料(要, 事們, 看) or _扣掉門窗(要, 事們, 看) or _架子多長(要, 事們, 看) or 要
         if (車長 := __import__('整列通過').車多長(要, 事們, 看)) is not None:
             return (str(車長), '')
         if (變 := next((f for f in 事們 if f[0] == '做率' and (f[3] == 要[3] or str(f[3]).startswith('不明')) and (f[5].rstrip('s') == str(要[5]).rstrip('s'))), None)):
@@ -620,6 +621,13 @@ def _單位(字):
         raise 不接(f'不是尺寸的單位：{字}')
     u = u[0][2]
     return (u[0] + ('' if u[3] == 1 or 'liter' in u[0] else f'^{u[3]}'), u)
+
+def 單位倍(從: str, 到: str):
+    try:
+        (_, u), (_, v) = (_單位(從), _單位(到))
+    except 不接:
+        return None
+    return F(u[1]) ** u[3] / F(v[1]) ** v[3] if u and v and (u[2] == v[2]) and (u[3] == v[3]) else None
 
 class _換寫:
 
@@ -882,6 +890,10 @@ def _沿一邊幾塊(要, 全, 看):
     說了 = {f[3] for f in 全 if f[0] == '尺寸' and f[4] in ('長', '寬')}
     地 = min(說了) if len(說了) == 1 and (not any((f[0] == '尺寸' and f[3] == 切[0][3] for f in 全))) else 切[0][3]
     邊 = {f[4]: F(str(f[6])) * _單位(f[5])[1][1] for f in 全 if f[0] == '尺寸' and f[3] == 地 and (f[4] in ('長', '寬', '高'))}
+    if len(邊) == 3:
+        if _頭(看, 切[0][3], 切[0]) in 法.說尺寸的字('直立'):
+            raise 不接(題目沒說('沿哪一面牆，沒說'))
+        邊.pop('高')
     哪 = {'length': '長', 'width': '寬'}.get((沿[2] or '').lower()) or ('長' if {*邊} == {'長'} and 沿[1].lower().startswith('long') else None)
     if 哪 and 哪 not in 邊 or (not 哪 and len(邊) < 2):
         raise 不接(題目沒說('沿那一邊排幾塊，那一邊多長沒說'))
@@ -1103,6 +1115,16 @@ def _塗的料(要, 事們, 看):
         return None
     return ['尺寸', *要[1:3], 面[0][3], '塗面積', 單, 'x']
 
+def _扣掉門窗(要, 事們, 看):
+    from 基本.查 import 字的用處
+    if 要[0] == '尺寸' and 要[4] == '塗面積' and (not any((f[0] == '尺寸' and f[4] == '幾面' for f in 事們))):
+        要 = [*要[:4], '面積', *要[5:]]
+        return _扣掉門窗(要, 事們, 看) or 要
+    if 要[0] != '尺寸' or 要[4] != '面積' or 要[-1] != 'x' or (not any((re.match('(?i)(?:.*, )?how many square ', d['原問句']) for d in 語.取欄(看.帳.行們, '問法')))):
+        return None
+    洞 = [f for f in 事們 if f[0] == '佔' and f[3] == 要[3] and (f[5] == '整塊') and ('牆上的洞' in 字的用處(_頭(看, f[4], f)))]
+    return [*要[:4], '剩面積', *要[5:]] if 洞 else None
+
 def _架子多長(要, 事們, 看):
     架 = [f for f in 事們 if f[0] == '尺寸' and f[4] in ('沿稜', '圈數')]
     if len(架) != 1 or 要[0] not in ('移轉', '量') or 要[-1] != 'x' or (要[-2] not in 看.提過) or (架[0][3] not in 看.提過) or (_頭(看, 要[-2], 要) != _頭(看, 架[0][3])) or any((f[0] in ('移轉', '量') and 要[-2] in f[3:] for f in 事們)):
@@ -1323,9 +1345,12 @@ def _當作問(號, 性, 單, 全, 看):
     return ['尺寸', *f[1:3], 號, 性, 單, 'x']
 
 def 面積多大(號: str, 要, 看) -> F:
-    自 = [f for f in (看.換(g, 看.帳.填) for g in 看.帳.事實) if f[0] == '尺寸' and f[3] == 號 and (f[1] != 要[1])]
+    return 一格多大(號, '面積', 要[5], 看)
+
+def 一格多大(號: str, 格: str, 單: str, 看) -> F:
+    自 = [f for f in (看.換(g, 看.帳.填) for g in 看.帳.事實) if f[0] == '尺寸' and f[3] == 號 and ('x' not in map(str, f))]
     try:
-        return F(str(_算(_當作問(號, '面積', 要[5], 自, 看), 自, 看, True)))
+        return F(str(_算(_當作問(號, 格, 單, 自, 看), 自, 看, True)))
     except (不接, 排表.接不上, 法.不懂, 法.條件不夠) as e:
         raise 分不清(f'尺寸：{e}') from e
 

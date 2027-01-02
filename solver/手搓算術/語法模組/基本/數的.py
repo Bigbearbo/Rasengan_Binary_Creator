@@ -232,6 +232,10 @@ def 認數(句, 文, 行們):
         if t.text.lower() == 'all' and t.i + 1 < len(文) and (文[t.i + 1].text.lower() in ('but', 'except')):
             continue
         if (t.text.lower() in 表()['沒說死的數'] or (t.text.lower() in ('number', 'amount', 'total') and 是份(t))) and (not any((a <= t.idx < b for a, b in 蓋))) and (t.dep_ in ('det', 'amod', 'predet') or any((c.text.lower() == 'of' for c in t.children))):
+            if t.text.lower() in ('number', 'amount') and any((c.dep_ == 'det' and c.text.lower() in ('a', 'an') for c in t.children)):
+                跟 = _跟(文, t.idx, t.idx + len(t.text), 有)
+                出.append(語.行('數', 'some', t.text, t.idx, 跟[0], '幾個', *跟[2:], '認數'))
+                continue
             出.append(語.行('數', t.text.lower(), t.text, t.idx, *_跟(文, t.idx, t.idx + len(t.text), 有), '認數'))
     return 出 + _字母編號(文, 有)
 

@@ -148,7 +148,9 @@
   "secret",
   "mystery",
   "same",
-  "certain"
+  "certain",
+  "hidden",
+  "undisclosed"
  ],
  "一開始": [
   "start",
@@ -184,6 +186,56 @@
   "we",
   "he",
   "she"
+ ],
+ "說有一個數": [
+  "think",
+  "choose",
+  "pick",
+  "have",
+  "write",
+  "imagine",
+  "type",
+  "enter",
+  "hide",
+  "jot",
+  "select",
+  "invent",
+  "start",
+  "begin"
+ ],
+ "變多變少": {
+  "lose": "減",
+  "gain": "加",
+  "remove": "減"
+ },
+ "算數的機器": [
+  "calculator",
+  "number machine",
+  "function machine",
+  "math machine",
+  "math app",
+  "math game",
+  "math program",
+  "computer program",
+  "spreadsheet"
+ ],
+ "算到的": [
+  "number",
+  "integer",
+  "input",
+  "output",
+  "entry",
+  "value",
+  "amount",
+  "result",
+  "answer",
+  "outcome",
+  "total",
+  "sum",
+  "product",
+  "difference",
+  "quotient",
+  "score"
  ],
  "想到": [
   "think",

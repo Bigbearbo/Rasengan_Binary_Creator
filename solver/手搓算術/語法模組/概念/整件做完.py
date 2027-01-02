@@ -52,6 +52,9 @@ def 補(事們: list, 要: list, 看, 單位) -> tuple:
         if not 件:
             一件 = [g for g in 事們 if g[0] == '做量' and g[1].split('.')[0] == f[1].split('.')[0] and (g[3:5] == f[3:5]) and (str(g[6]) == '1') and (單位(g[5])[0] not in ('長', '時'))]
             件 = 詞形.幹(一件[0][5].lower()) if len(一件) == 1 else ''
+        目標們 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '目標' and g[3] == f[3] and (g[4] in 看.提過) and _數.fullmatch(str(g[5]))] if not 件 and f is 要 and (詞形.動詞原形(f[4].split('·')[0].lower()) in 用處的字('做完')) else []
+        if not 件 and f is 要 and (詞形.動詞原形(f[4].split('·')[0].lower()) in 用處的字('做完')):
+            件 = 'it'
         if not 件:
             continue
         率們 = [g for g in [*事們, 要] if g[0] == '做率' and 單位(g[5])[0] != '時' and (單位(g[6])[0] == '時') and (g[3] == f[3] or '無' in (g[3], f[3]))]
@@ -61,7 +64,7 @@ def 補(事們: list, 要: list, 看, 單位) -> tuple:
             continue
         種, 率 = (種們.pop(), 照的[0])
         做過 = [g for g in 事們 if g[0] == '做量' and 單位(g[5])[0] == 種 and (g[3] in (f[3], 率[3]))]
-        大 = _多大(件, 種, 看, 單位)
+        大 = [(g, 看.叫(g[4]).split(' of ')[0].replace(' ', '·'), F(str(g[5]))) for g in 目標們 if 單位(看.叫(g[4]).split(' of ')[0])[0] == 種] or _多大(件, 種, 看, 單位)
         if len(大) != 1 or not _說的是同一種做(f[4], 率[4], 件):
             continue
         筆, 字, 值 = 大[0]

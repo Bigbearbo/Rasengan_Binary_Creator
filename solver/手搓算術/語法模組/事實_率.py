@@ -133,9 +133,6 @@ def _問哪段時間(看) -> bool:
     問 = next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')
     return any(('時間' in 文法部件.型別(w) for w in 問.lower().rstrip('?').split() if w.isalpha()))
 
-def 算過了(看, 號: str) -> None:
-    _記(看)['開'].add(號)
-
 def _問一開始(看) -> bool:
     import 螺旋語 as 語
     問 = next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')

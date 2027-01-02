@@ -244,7 +244,7 @@ def _問法(新: list, 問: str, 原文: str) -> str:
 def 拆(身: list, 問: str) -> tuple:
     原 = (身, 問)
     _縫多大沒說(身)
-    if (m := (re.fullmatch('(?:If|Given that|Suppose|Since) (.+?(?:\\d|\\bdoubl|\\btripl|\\btwice\\b|\\bthree times\\b).*?), (?:then )?((?:how|what) .+)', 問) or re.fullmatch('(.+?\\d.*?), so ((?:how|what) .+)', 問))):
+    if (m := (re.fullmatch('(?:If|Given that|Suppose|Since) (.+?(?:\\d|\\bdoubl|\\btripl|\\btwice\\b|\\bthree times\\b).*?), (?:then )?((?:how|what) .+)', 問) or re.fullmatch('(.+?\\d.*?), so ((?:how|what|which) .+)', 問))):
         身, 問 = ([*身, f'{m[1][0].upper()}{m[1][1:]}.'], m[2][0].upper() + m[2][1:])
     if (m := re.fullmatch('(How many .+?|What .+?),? if (each .+?\\d.*)\\?', 問)):
         身, 問 = ([*身, f'{m[2][0].upper()}{m[2][1:]}.'], f'{m[1]}?')

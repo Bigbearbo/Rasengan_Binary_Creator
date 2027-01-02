@@ -146,6 +146,12 @@ class _容量:
         做 = next((w for w in 動的 if (self.看.原形(w) or w) not in 不動), '')
         return f'{做} 以後位子多了還是少了，還不會' if 做 else ''
 
+    def 只看訂的(self) -> None:
+        原 = next((d['原問句'].lower() for d in __import__('螺旋語').取欄(self.看.帳.行們, '問法')), '')
+        m = re.search('\\bare (?:not |un)?(reserved|booked)\\b', 原)
+        if m and any((self.況(f)[0] == '佔了' and m[1] in self.況(f) for f in self.裝)):
+            self.裝 = [f for f in self.裝 if 'x' in map(str, f) or self.況(f)[0] not in ('坐下', '坐著')]
+
     def 只看那時候(self) -> str:
         from 基本.查 import 用處的字
         時字 = {'today', 'tonight', 'now', *_字['別的時候'], *(w.lower() for w in 用處的字('一天裡的時段') if w.isascii())} - {'will', 'would', 'might', 'could', 'may', 'should', 'if'}
@@ -474,7 +480,7 @@ class _容量:
         大 = self._說滿的那個(箱)
         大 = 大[3] if 大 else ''
         出 = [(f[6], f[5]) for f in self.限 if f[3] != 大 and self.同箱(箱, f[3], f) or self.趟(箱, f)]
-        出 += [(f[6], f[5]) for f in self.事們 if f[0] == '率' and ['性質', '上限'] not in f and self.同箱(箱, self.底(f), f)]
+        出 += [(f[6], f[5]) for f in self.事們 if f[0] == '率' and ['性質', '上限'] not in f and self.同箱(箱, self.底(f), f) and (not (f[5] in self.看.提過 and self.看.提過[f[5]].類 == '錢'))]
         出 += [(f[5], f[4]) for f in self.裝 if self.況(f)[0] == '載著' and self.同箱(箱, f[3], f)]
         共 = self.箱裡一共(箱) + [f for f in self.事們 if f[0] == '量' and any((f[4] == g[5] and self.同箱(箱, g[3], g) for g in self.限))]
         return 出 + [(f[5], f[4]) for f in self.事們 if f[0] == '量' and f not in 共 and self.同箱(箱, f[3], f)]
@@ -1095,6 +1101,8 @@ class 裝載(一種):
         if (載 := self._載的(要, 看)):
             return (' + '.join((str(g[5]) for g in 載)), '')
         算 = _容量(事們, 看)
+        if 要[0] == '裝載' and 算.況(要)[0] in ('空的', '佔了'):
+            算.只看訂的()
         if 要[0] == '移轉' and 問用上幾個(要[5], 看):
             return 算.要用幾個(['裝載', *要[1:3], '外', 要[5], 'x'])
         if (種 := self.分裝(要, 事們, 看)) == '裝剩':

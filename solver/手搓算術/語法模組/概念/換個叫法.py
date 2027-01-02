@@ -126,7 +126,10 @@ def _脫掉(字: str, 前: dict, 表: list) -> str:
 
 def 問句改叫(空句: str, 前帳, 後帳) -> str:
     前, 後 = (前帳.提過, 後帳.提過)
+    尾 = lambda 字: 詞形.單(字.lower().split()[-1])
     for h, g in 同一樣(前, 後).items():
+        if len({x.字.lower().split(' of ')[-1] for x in 前.values() if ' ' in x.字.split(' of ')[-1] and 尾(x.字) == 尾(後[h].字)}) > 1 and ' ' not in 後[h].字.split(' of ')[-1]:
+            continue
         空句 = 空句.replace(_複名(後[h].字), _複名(前[g].字), 1)
     for h, x in 後.items():
         if h not in 前 and ' ' in x.字 and (新 := _脫掉(x.字, 前, 前帳.事實)):

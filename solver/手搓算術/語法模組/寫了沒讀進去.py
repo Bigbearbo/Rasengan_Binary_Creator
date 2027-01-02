@@ -887,7 +887,7 @@ def 裝的不一樣多卻照舊乘(q, 問, 表, r) -> str:
     句們 = 題文正規.切句(q.strip())[:-1]
     for i, 句 in enumerate(句們):
         m = re.search('(?i)\\b(?:different|unknown|varying) (?:numbers?|amounts?|quantit(?:y|ies)) of ([a-z]+)|\\bnot (?:all )?(?:have|hold|contain|has) the same (?:number|amount) of ([a-z]+)', 句)
-        if not m:
+        if not m or re.search('(?m)^量 k\\d+ = \\?', 表):
             continue
         根 = re.sub('(?:ies|es|s)$', '', (m[1] or m[2]).lower())
         下 = 句們[i + 1] if i + 1 < len(句們) else ''

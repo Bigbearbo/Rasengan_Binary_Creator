@@ -92,6 +92,8 @@ def _照句型(題: str) -> str:
     i, m = 比段[0]
     d = m.groupdict()
     共段 = ' '.join((s for j, s in enumerate(段們) if j != i))
+    if re.match('(?:Of|Among) [^,]+, [A-Z][a-z]+ (?:[A-Z] |\\d+ )?[a-z]+ \\$?\\d', 共段):
+        return 題
     幾個數 = lambda s: [x for x in re.findall(f'(?<![\\w.])({_n})', s) if x not in ('1', '2')]
     數 = 幾個數(共段)
     if len(數) != 1 or 幾個數(d['甲'] + ' ' + (d.get('甲二') or '') + ' ' + (d.get('乙') or '')):

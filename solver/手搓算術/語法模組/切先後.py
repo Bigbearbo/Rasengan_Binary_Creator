@@ -83,7 +83,7 @@ def _對得上(代: str, 名: str) -> bool:
     if 代 == 'they':
         return _類(名) == '群'
     if 代 == 'it':
-        return _類(名) == '東西'
+        return _類(名) == '東西' and (not re.match(f'{_數} ', 名))
     if _類(名) != '人':
         return bool(re.match('(?i)(?:the|a|an) (?:boy|girl|man|woman|teacher|farmer|baker|student|child|chef|worker)\\b', 名))
     import 每句出事實

@@ -62,7 +62,6 @@ def 照題(題: str) -> str:
     if 接基本行.中文題(題):
         return 題
     *身, 問 = 題文正規.切句(題.strip()) or ['']
-    import 詞形
     問的 = {d['原形'] for d in 語.取欄(接基本行.基本行(問), '動')}
     新 = [x if 問的 & {詞形.動詞原形(w.lower()) or w.lower() for w in 換了} else y for x in 身 for y, 換了 in [標準說法(x)]]
     return ' '.join([*新, 問]) if 新 != 身 else 題

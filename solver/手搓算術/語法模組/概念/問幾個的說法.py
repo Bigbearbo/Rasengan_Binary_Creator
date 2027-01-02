@@ -16,6 +16,40 @@ def _原動(句: str, 主: str) -> str:
     動 = [d['原形'] for d in 語.取欄(接基本行.基本行(句), '動') if d['情形'] == '發生']
     return 主 if 動 == [主] else ''
 
+def _沒寫什麼東西(問: str, 身: str) -> str:
+    if (如 := re.fullmatch('If ([^,]+), (how many [^,]+\\?)', 問)) and (新 := _沒寫什麼東西(如[2], f'{身} {如[1]}.')):
+        return f'{如[1][0].upper()}{如[1][1:]}. {新}'
+    if (光 := re.fullmatch('(How many(?: [a-z]+)? are) [a-z]+ly ((?:in|on|at) .+)', 問)):
+        return f'{光[1]} {光[2]}'
+    m = re.fullmatch('[Hh]ow many ([a-z]+) (in|into|on|onto|inside) (each|one|(?:the|that) other)(?: ([a-z]+))?\\?', 問)
+    if not m or (not 詞形.查動詞(m[1]) and m[1] != 'are') or m[1] in ('do', 'does', 'did'):
+        return ''
+    import 題文正規
+    器 = m[4] or next(iter(們), '') if (們 := {x for x in re.findall('\\b(?:one|1) ([a-z]+)\\b', 身)}) is not None and (m[4] or len(們) == 1) else ''
+    物們 = {物 for 句 in 題文正規.切句(身) if (物 := _數的東西(句)) and 詞形.幹(物) != 詞形.幹(器)} | {n for _, n in re.findall('\\b(\\d+) ([a-z]+s|people|fish|children)\\b', 身) if 詞形.幹(n) != 詞形.幹(器)}
+    if not 器 or len(物們) != 1:
+        return ''
+    return f"How many {物們.pop()} are {dict(into='in', onto='on', inside='in').get(m[2], m[2])} {m[3]} {器}?"
+
+def _說法換掉(問: str, 身: str) -> str:
+    if (m := re.fullmatch('(How many [a-z]+(?: [a-z]+)?) result(?:ed)?\\?', 問)):
+        return f'{m[1]} are there?'
+    if (m := re.fullmatch('(How many [a-z]+(?: [a-z]+)?) (?:remain|are left) between them\\?', 問)):
+        return f'{m[1]} do they have left in total?'
+    if (m := re.fullmatch('(How many [a-z]+(?: [a-z]+)?) (do|did) both [a-z]+ (have .+)', 問)):
+        return f'{m[1]} {m[2]} they {m[3]}'
+    if (m := re.fullmatch('(How many(?: [a-z]+)?) are (?:of )?(?:another|a different|some other) colou?r\\?', 問)):
+        from .前面說過的 import 是顏色
+        色 = {w for w in re.findall('\\b(?:is|are|were) ([a-z]+)\\b', 身) if 是顏色(w)}
+        return f'{m[1]} are not {色.pop()}?' if len(色) == 1 else ''
+    if (m := re.fullmatch('How many ([a-z]+) (?:attended|came|arrived|showed up)\\?', 問)) and re.search(f'\\bs(?:ends?|ent) [a-z0-9]+ {m[1]}\\b', 身) and (len(re.findall(f'\\b{m[1]}\\b', 身)) == 1):
+        return f'How many {m[1]} were sent?'
+    if (m := re.fullmatch('(How many [a-z]+ (?:are|were)) distributed (to [a-z ]+\\?)', 問)) and 'distribut' not in 身 and re.search('\\bg(?:ives?|ave)\\b', 身):
+        return f'{m[1]} given {m[2]}'
+    if (m := re.fullmatch('(How much [a-z]+ is) (?:present|there)(?: now)?\\?', 問)) and len((桶 := {x[1] for x in re.finditer('\\b(?:[Aa]n?|[Tt]he) ([a-z]+) (?:originally |now )?(?:contains|contained|holds|has|had)\\b', 身)})) == 1:
+        return f'{m[1]} in the {桶.pop()} now?'
+    return ''
+
 def _換(問: str, 前: str) -> str:
     字 = 問.rstrip('?.').split()
     低 = [w.lower() for w in 字]
@@ -167,4 +201,4 @@ def 照題(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     問 = (或 := _這樣或那樣(問, ' '.join(身))) or 問
     題 = ' '.join([*身, 問]) if 或 else 題
-    return ' '.join([*身, 新]) if 身 and (新 := (_最少的說法(問, ' '.join(身)) or _一共有(問) or _換(問, 身[-1]) or _換名目(問, ' '.join(身)))) else 題
+    return ' '.join([*身, 新]) if 身 and (新 := (_說法換掉(問, ' '.join(身)) or _沒寫什麼東西(問, ' '.join(身)) or _最少的說法(問, ' '.join(身)) or _一共有(問) or _換(問, 身[-1]) or _換名目(問, ' '.join(身)))) else 題

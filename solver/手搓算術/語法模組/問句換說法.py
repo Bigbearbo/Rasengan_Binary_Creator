@@ -191,6 +191,99 @@ def 裝滿幾個(句, 描述們):
         return
     if _一份幾個(描述們, 器, ''):
         yield (f'x {器} can be filled.', '裝滿的有幾個＝可以裝滿幾個')
+_被做 = re.compile('x (?P<物>.+?) (?:can|could|must|should|(?:have|has|need|needs) to|will (?:have|need) to|are|is|will) be (?P<動>[a-z]+)\\.|x (?P<物二>.+?) (?:are|is|will be) (?P<動二>[a-z]+)\\.')
+
+def _牆上的洞(描述們) -> list:
+    import 基本
+    from 基本.查 import 字的用處
+    出, 前 = ([], '')
+    for x in 描述們:
+        行 = 基本.讀(x)
+        詞, 代 = ({d['號']: d for d in 語.取欄(行, '詞') if d['位'].isdigit()}, {d['號'] for d in 語.取欄(行, '代')})
+        for v in (d['號'] for d in 語.取欄(行, '類') if d['類'] == '有'):
+            主, 受 = ([r['誰'] for r in 語.取欄(行, '角') if r['號'] == v and r['角色'] == 色] for 色 in ('主', '受'))
+            if len(主) == len(受) == 1 and 受[0] in 詞 and ('牆上的洞' in 字的用處(詞[受[0]]['原形'])) and (詞[受[0]]['單複'] == '單') and re.search('\\d', x[int(詞[受[0]]['位']):]):
+                出 += [(詞[主[0]]['原形'] if 主[0] in 詞 else 前, 詞[受[0]]['原形'])] if 主[0] in 詞 or (主[0] in 代 and 前) else []
+        前 = next((d['原形'] for d in sorted(詞.values(), key=lambda d: int(d['位'])) if d['型別'] not in ('度量', '時間')), 前)
+    return 出
+
+def _可以必須(句, 描述們):
+    import 基本
+    from 基本.查 import 動作類, 字的用處
+    m = _被做.fullmatch(句)
+    if not m:
+        return
+    物, 行 = ((m['物'] or m['物二']).replace(' at most', ''), 基本.讀(句))
+    動 = [d for d in 語.取欄(行, '動') if d['位'].isdigit() and d['原字'] == (m['動'] or m['動二'])]
+    if len(動) != 1:
+        return
+    要 = '說要幾個' in 字的用處(動[0]['原字'])
+    if (動[0]['情形'] == '必須' or re.search(' (?:have|has|need|needs) to be ', 句)) and 動作類(動[0]['原形']) in ('用錢換進來', '拿到', '做', '做出'):
+        yield (f'x {物} are needed.', '一定要買＝需要')
+    if 要 and 物.startswith('square ') and (len((洞 := _牆上的洞(描述們))) == 1):
+        yield (f"The area of the {洞[0][0]} without the {洞[0][1]} is x {物.split(' of ')[0]}.", '鋪滿要多少＝扣掉門以後多大')
+    elif 要 and 物.startswith('square '):
+        yield (f'x {物} are used.', '鋪滿要多少＝用了多少')
+    if 動[0]['情形'] == '能' and 動作類(動[0]['原形']) not in ('用錢換進來', '做出', '有'):
+        一 = 詞形.幹(物.split()[-1]) or 物.split()[-1]
+        樣們 = {d['原形'] for x in 描述們 for 底 in [基本.讀(x)] if re.match(f'(?i)(?:each|every|one|a|an) (?:[a-z]+ )*{re.escape(一)} ', x) for d in 語.取欄(底, '詞') if any((n['跟'] == d['號'] and n['怎麼跟'] == '幾個' for n in 語.取欄(底, '數'))) and (not any((r['誰'] == d['號'] and r['角色'] in ('處', '時') for r in 語.取欄(底, '角'))))} - {一}
+        for x in 描述們 if len(樣們) == 1 else ():
+            份 = [n for n in 語.取欄(基本.讀(x), '數') if n['怎麼跟'] == '幾個' and n['值'].isdigit() and (n['值'] != '1')]
+            if re.match(f"(?i)(?:{字式('每一個')}) (?:[a-z]+ )*{re.escape(一)} ", x) and len(份) == 1:
+                料 = re.sub('^(\\d+) (?:complete|full|whole) ', '\\1 ', x[int(份[0]['位']):].rstrip('.'))
+                yield (f'x groups of {料} can be made.', '一個人一份，夠幾個人＝湊得成幾份')
+                yield (f'x {物} can be filled.', '一個人一份，夠幾個人＝幾個人那一份湊得滿')
+        for x in 描述們:
+            底 = 基本.讀(x)
+            詞 = {d['號']: d for d in 語.取欄(底, '詞') if d['位'].isdigit()}
+            有 = [d['號'] for d in 語.取欄(底, '類') if d['類'] == '有']
+            主 = [詞[r['誰']] for r in 語.取欄(底, '角') if r['號'] in 有 and r['角色'] == '主' and (r['誰'] in 詞)]
+            if len(樣們) > 1 and len(主) == 1 and (樣們 <= {d['原形'] for d in 詞.values()}) and (主[0]['原形'] != 一):
+                名 = x[:int(主[0]['位']) + len(主[0]['原字'])]
+                yield (f"{re.sub('^An? ', 'The ', 名)} can make x {物}.", '一套幾樣都有了，能出幾套＝湊得成幾套')
+
+def _它裝多少(句, 描述們):
+    import 基本
+    import 單位換算
+    import 文法部件
+    m = re.fullmatch('It (?P<後>(?:can )?[a-z]+ x (?P<單>[a-z]+)(?: of [a-z]+)?)\\.', 句)
+    if not m or not (u := 單位換算.單位(m['單'])) or (not u.dim.startswith('容量')):
+        return
+    桶 = {d['原字'] for x in 描述們 for d in 語.取欄(基本.讀(x), '詞') if '容器' in 文法部件.型別(d['原形']) and (not 單位換算.單位(d['原形']))}
+    if len(桶) == 1:
+        yield (f"The {桶.pop()} {m['後']}.", '它＝前面那個裝東西的')
+
+def _拿得到一整份(句, _):
+    from 基本.查 import 動作類
+    m = re.fullmatch('x (?P<人>[a-z]+(?: (?!at\\b)[a-z]+)?)(?: at most)? can (?P<動>[a-z]+) (?:(?:enough|an?|the|their|his|her) )?(?:(?:full|complete|whole) (?:share|set|portion)s?(?: of [a-z ]+)?|(?!more\\b)[a-z]+(?: [a-z]+)?)\\.', 句)
+    if m and 動作類(m['動']) in ('拿到', '有'):
+        yield (f"x {m['人']} can be served.", '拿得到自己那一份＝夠分')
+
+def 還要多久(句, 描述們):
+    import 單位換算
+    from 基本.查 import 字的用處, 字式
+    m = re.fullmatch('(?:(?P<誰>[A-Z][a-z]+|The [a-z]+) needs?|It takes (?P<受>[A-Za-z]+|the [a-z]+)) x (?P<多>more )?(?P<時>[a-z]+)(?: to (?P<做>[a-z]+)(?P<後>(?: [a-z]+){0,5}))?\\.', 句)
+    u = 單位換算.單位(m['時']) if m else None
+    if not u or not u.dim.endswith('時間') or any((re.search(f"\\d {m['時']}\\b", x) for x in 描述們)):
+        return
+    剩 = (m['後'] or '').split()[:2] == ['the', 'rest']
+    if m['做'] and (not 剩) and ('做完' not in 字的用處(m['做'])) and (not ((m['後'] or '').split()[:2] == ['the', 'end'] and '走完' in 字的用處(m['做']))) or (not m['多'] and (not 剩) and (not m['誰']) and ('the end of' not in (m['後'] or ''))):
+        return
+    誰 = {'he': 'him', 'she': 'her', 'they': 'them'}.get((m['誰'] or '').lower(), m['誰'] or m['受'])
+    後 = m['後'] if m['做'] and (not 剩) and ('做完' in 字的用處(m['做'])) else ''
+    yield (f"It takes {(誰[0].lower() + 誰[1:] if 誰.startswith('The ') else 誰)} x {m['時']} to finish{後}.", '還要多久做完＝把剩下的做完要多久')
+
+def _連停一起(句, _):
+    import 單位換算
+    from 概念 import 一趟, 走一段
+    m = re.fullmatch('(?:The|His|Her|Their) (?:whole |entire |total )?(?P<路>[a-z]+) (?:takes?|took|lasts?|lasted) x (?P<單>[a-z]+),? including (?:the|all|all the|her|his|their) (?:[a-z]+ )?(?P<停>[a-z]+)\\.', 句)
+    if m and 走一段.是路(m['路']) and 一趟.是停(詞形.幹(m['停']) or m['停'], 'n') and (u := 單位換算.單位(m['單'])) and u.dim.endswith('時間'):
+        yield (f"The whole trip lasts x {m['單']}.", '連停的一起算＝整趟多久')
+
+def _照做要多少(句, 描述們):
+    from 基本.查 import 字式
+    if (m := re.fullmatch('(?P<主>(?:The )?[A-Za-z]+) needs? (?P<量>x [a-z]+ of [a-z ]+)\\.|(?P<量二>x [a-z]+ of [a-z ]+) (?:is|are) (?:needed|required)\\.', 句)) and any((re.search(f"(?i)\\b(?:{字式('照著做的')})\\b", x) or (re.match(f"(?i)(?:one|an?|{字式('每一個')}) ", x) and re.search(f"\\d (?:{詞形.幹(料[0]) or 料[0]}|{料[0]}) {' '.join(料[1:])}\\b", x)) for 料 in [(m['量'] or m['量二']).split()[1:]] for x in 描述們)):
+        yield (f"{m['主']} uses {m['量']}." if m['主'] else f"{m['量二']} are used.", '照食譜做，需要多少＝用掉多少')
 
 def 裝滿放後面(問: str) -> str:
     m = re.fullmatch(f'After (?P<事>{_盡量裝} as many [a-z ]+ as (?:possible|[a-z]+ can)), how (?P<問>many .+)\\?', 問.strip())
@@ -330,7 +423,7 @@ def 換們(句: str, 描述們=()) -> list:
     待 = [(句, '')]
     while 待:
         這, 因 = 待.pop(0)
-        for 換 in (_同義, _中文能買, _跟另一件事比, _全部那幾個, _省掉的東西, _大家, _點名的幾個人, _到最後, _剩, _還是他的, _裝不進去的, 裝滿幾個, _照那個快慢, _比另一個, _沒走的, _裡面, _達標, _差多少錢, _要做):
+        for 換 in (_同義, _中文能買, _跟另一件事比, _全部那幾個, _省掉的東西, _大家, _點名的幾個人, _到最後, _剩, _還是他的, _裝不進去的, 裝滿幾個, _可以必須, _照做要多少, _它裝多少, _連停一起, 還要多久, _拿得到一整份, _照那個快慢, _比另一個, _沒走的, _裡面, _達標, _差多少錢, _要做):
             for 新, 為 in 換(這, 描述們):
                 if 新 not in 見:
                     見.add(新)

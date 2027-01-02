@@ -50,7 +50,7 @@ def 答(題: str) -> tuple:
     補們 = [(k, v) for k, s in enumerate(前) if (v := _補幾倍(s)) is not None]
     字 = {*re.findall('[a-z]+', 問.lower())}
     比別人 = any((re.search('\\bthan (?:[A-Z]|his|her|their|the)', s) for s in 前)) or len({w for s in 前 for w in re.findall('(?<!^)\\b[A-Z][a-z]+', s)}) > 1
-    if not 補們 and (not 比別人) and (len(前) in (1, 2)) and (not 字 & (_表()['差'] | _表()['超過'] | _表()['後來'] | _表()['目標'] | {'more', 'still'})) and re.search('\\bhow many\\b.*\\b(?:did|does|were|was|are|is|has|have)\\b', 問.lower()):
+    if not 補們 and (not 比別人) and ('plan' not in 字) and (len(前) in (1, 2)) and (not 字 & (_表()['差'] | _表()['超過'] | _表()['後來'] | _表()['目標'] | {'more', 'still'})) and re.search('\\bhow many\\b.*\\b(?:did|does|were|was|are|is|has|have)\\b', 問.lower()):
         try:
             目標, 差 = _兩個數(前)
         except 不乘 as e:

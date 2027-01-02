@@ -26,6 +26,11 @@ def 是一隊(w: str) -> bool:
 def _不改數(動: str) -> bool:
     return 動作類(詞形.動詞原形(動.lower()) or 動.lower()) in ('放', '做', '有')
 
+@lru_cache(1)
+def _保管的字() -> set:
+    import 載入
+    return {w for x in 載入.表('常識/地方的服務.json')['地方'].values() if not x['在身上'] for w in x['叫'] if ' ' not in w}
+
 def 可拿(段: str, 別處: str, 只看末=False) -> bool:
     from . import 能丟嗎
     段 = re.sub('\\b[A-Z][a-z]+ \\d+\\b', 'Group', 段)
@@ -35,6 +40,8 @@ def 可拿(段: str, 別處: str, 只看末=False) -> bool:
         return False
     from 事實_率 import 哪天的字
     if 哪天的字() & {w.lower() for w in 字} and 哪天的字() & {w.lower() for w in re.findall('[A-Za-z]+', 別處)}:
+        return False
+    if {w.lower() for w in 字} & {'own'} and all((_保管的字() & {w.lower() for w in re.findall('[A-Za-z]+', 文)} for 文 in (段, 別處))):
         return False
     別 = {_幹(w) for w in re.findall('[A-Za-z]+', 別處)}
     字 = 字[-1:] if 只看末 else 字

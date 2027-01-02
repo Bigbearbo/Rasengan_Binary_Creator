@@ -5,7 +5,7 @@ from collections import namedtuple
 from fractions import Fraction
 import 螺旋語 as 語
 import 詞形
-from 基本.查 import 字的用處, 用處的字
+from 基本.查 import 動作類, 字的用處, 用處的字
 名 = '成對動作'
 事 = namedtuple('事', '動 從 到 物 數 段 原字')
 _說不準 = frozenset(用處的字('沒說幾個') - {'any'}) | {'couple'}
@@ -76,7 +76,6 @@ def _說(從: str, 到: str, 數, 那: 事, 字: dict) -> str:
 
 def _哪一種(動: dict, 修: set) -> str:
     from 移轉字 import 字
-    from 基本.查 import 動作類
     原 = 動['原形']
     if 原 in 字['還'] or ('back' in 修 and (f'{原} back' in 字['還'] or 動作類(原) == '交出去')):
         return '還'
@@ -145,6 +144,29 @@ def _留在手上(底: list) -> str:
         return ''
     數們 = [n for n in 語.取欄(底, '數') if n['怎麼跟'] == '其中' and n['值'].isdigit()]
     return 數們[0]['值'] if len(數們) == 1 else ''
+
+def _其餘沒動(底: list) -> str:
+    動們 = 語.取欄(底, '動')
+    角 = {r['角色']: r['誰'] for r in 語.取欄(底, '角') if 動們 and r['號'] == 動們[0]['號']}
+    餘 = [d for d in 語.取欄(底, '詞') if d['號'] == 角.get('受') and d['原形'].lower() in 用處的字('其餘')]
+    return '其餘的留在原來那裡，沒有動' if len(動們) == 1 and 動們[0]['情形'] == '發生' and (動們[0]['原形'] == 'leave') and 餘 and ('到' not in 角) and (not 語.取欄(底, '數')) else ''
+
+def _其餘是他弄來的(句: str, 底: list, 行們: list) -> str:
+    動們, 詞 = (語.取欄(底, '動'), {d['號']: d for d in 語.取欄(底, '詞')})
+    if 句.endswith('?') or len(動們) != 1 or 動們[0]['情形'] != '發生' or 語.取欄(底, '數'):
+        return ''
+    角 = {r['角色']: r['誰'] for r in 語.取欄(底, '角') if r['號'] == 動們[0]['號']}
+    餘 = 詞.get(角.get('受'), {})
+    if 餘.get('原形', '').lower() not in 用處的字('其餘') or {'從', '到'} & {*角} or 角.get('主') not in 詞:
+        return ''
+    事們, _, _ = 前面的事(行們)
+    if not 事們 or any((e.從 != '外' or e.到 == '外' or (詞形.動詞原形(e.動) != 動們[0]['原形'] and e.動 != 動們[0]['原形']) for e in 事們)) or len({e.物 for e in 事們}) != 1 or (not 事們[-1].原字):
+        return ''
+    if any((isinstance(x, str) and re.match(f'\\((?:量 \\S+ \\S+ \\S+ {re.escape(事們[-1].物)}|加總) ', x) for x in 行們)):
+        return ''
+    起 = int(餘['位'])
+    前 = 句[:起].rstrip()
+    return f"{(前[:-4] if 前.lower().endswith(' the') else 前)} some {事們[-1].原字}{句[起 + len(餘['原字']):]}"
 
 def _放進去(句: str, 底: list, 行們: list) -> tuple:
     動們 = 語.取欄(底, '動')
@@ -501,6 +523,8 @@ def _全給掉(句: str, 底: list, 行們: list) -> tuple:
     屬 = next((詞[r['誰']] for r in 角 if r['號'] == 受['號'] and r['角色'] == '屬' and (r['誰'] in 詞)), None)
     全 = [int(u['位']) for u in 語.取欄(底, '用處') if u['哪種'] in ('全部', '每一個') and u['位'] and (int(動們[0]['位']) < int(u['位']) < int(受['位']))]
     最後 = [int(m['位']) for m in 語.取欄(底, '修') if m['號'] == 受['號'] and m['位'] and (m['修'].lower() in ('last', 'remaining'))]
+    if 數 is not None and 數['怎麼跟'] == '其中' and 最後 and (not 全):
+        return ([], '')
     if 數 is None or not (全 and (屬 or 最後) or 最後) or (屬 and (not 屬['號'].startswith('代'))):
         return ([], '')
     起 = min([*全, *最後, int(數['位']), *([int(屬['位'])] if 屬 else [])])
@@ -585,6 +609,8 @@ def 補(句: str, 底: list, 行們: list) -> tuple:
         return 拆
     if (完 := _全給掉(句, 底, 行們))[0]:
         return 完
+    if (弄 := _其餘是他弄來的(句, 底, 行們)):
+        return ([弄], '其餘的是他弄來的，幾個要看總數')
     if (無 := _一個也沒有(句, 底, 行們)):
         return ([無], '說的是前面那種東西，0 個')
     if (分 := __import__('概念.合起來平分', fromlist=['補']).補(句, 底, 行們))[0]:
@@ -716,8 +742,10 @@ def 沒成(句: str, 整句: str, 底: list) -> str:
     代 = {d['號'] for d in 語.取欄(底, '代')}
     if (合 := __import__('概念.合起來平分', fromlist=['沒動']).沒動(底)):
         return 合
-    if (留 := _留在手上(底)):
+    if (留 := _留在手上(底)) and any(((w0 := (詞形.動詞原形(w.strip(',.').lower()) or '')) in _收放 and w0 != 'keep' or (w0 and 動作類(w0) == '放') for w in 整句.split())):
         return f'{_留}{留}'
+    if (留 := _其餘沒動(底)):
+        return 留
     if _欠著(句, 底):
         return _欠著呢
     if 句.endswith('?') or _寫了幾個(底):

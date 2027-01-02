@@ -6,6 +6,7 @@ from 基本.共用 import 動的號, 叫人算的, 旁有硬幣, 表
 from 詞網帳 import wn
 _要受 = {'交出去', '拿到', '用掉', '放', '用錢換進來', '用錢換出去'}
 看型別的 = ('是時間', '可是到一樣東西', '寫的是度量')
+不是動詞 = '不是動詞'
 
 def 怪(句, 文, 行們) -> list:
     角, 出 = ({}, [])
@@ -96,7 +97,7 @@ def 怪(句, 文, 行們) -> list:
         if '主' not in 色 and (not 比的) and (d['情形'] not in ('不知道', '打算', '能', '必須', '不能')) and (not (len(動) == 1 and 文[0].tag_ == 'VB')) and (not 叫人算的(next((t for t in 文 if 文.user_data['號'][t.i] == d['號']), None))):
             加(d['號'], '沒有誰做的')
         if d['原形'] != 'be' and (not wn.synsets(d['原形'], 'v')) and (not (d['原形'].startswith('out') and wn.synsets(d['原形'][3:], 'v') and ('受' in 色))):
-            加(d['號'], f"{d['原字']} 不是動詞")
+            加(d['號'], f"{d['原字']} {不是動詞}")
         幾 = {c: len({誰 for x, 誰 in 格 if x == c}) for c in ('受', '每', '久', '價')}
         幾['每'] -= any((c == '每' and 誰 in 各字 for c, 誰 in 格)) and 幾['每'] > 1
         受們 = {誰 for c, 誰 in 格 if c == '受'}

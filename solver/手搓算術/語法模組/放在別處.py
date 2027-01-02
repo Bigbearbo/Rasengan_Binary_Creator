@@ -98,11 +98,11 @@ def 重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們: 
         新 = [[*f[:3], *盒(f), *f[4:]] if f[0] == '移轉' and 角色(f) == '提' and (f[3] == '外') and (len(盒(f)) == 1) else f for f in 表上]
         if 新 != 表上 and (not any((角色(f) in ('存', '提') and '外' in f[3:5] for f in 新 if f[0] == '移轉'))):
             return (新, 問, set(), None)
-    果 = _重排(_花錢買(表上, 問), 問, 帳, 行們, 問行們, 源們, 題)
+    果 = _重排(花錢買(表上, 問), 問, 帳, 行們, 問行們, 源們, 題)
     沒定 = [f for f in 表上 if f[0] == '移轉' and 角色(f) in ('存', '提') and ('外' in f[3:5])]
     return 果 or ('存到哪裡、從哪裡提的，這樣問還排不出來' if 沒定 and 問[0] != '移轉' else None)
 
-def _花錢買(表上: list, 問: list) -> list:
+def 花錢買(表上: list, 問: list) -> list:
     買 = {f[5]: f for f in 表上 if f[0] == '移轉' and len(f) > 6 and (f[3] == '外')}
     是數 = lambda x: str(x).replace('.', '', 1).isdigit()
     出, 付過 = ([], set())
@@ -123,6 +123,8 @@ def _重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們:
     if len(問) != 6 or 問[0] != '量' or 問[5] != 'x' or (問[3] not in 提過) or (問[4] not in 提過):
         return None
     表上 = [[x for x in f if not (isinstance(x, (list, tuple)) and list(x[:2]) == ['性質', '動手'])] for f in 表上]
+    自己存的 = {f[1].split('.')[0] for f in 表上 if f[0] == '做流' and f[3] in 提過 and (提過[f[3]].類 == '人') and (提過[問[3]].類 == '人') and (f[3] != 問[3]) and (_寫了自己的(行們, f[1]) or any((k in 提過 and 提過[k].字.lower().startswith('own ') for k in f[6:8])))}
+    表上 = [f for f in 表上 if not (f[0] in ('做率', '做流') and f[1].split('.')[0] in 自己存的)]
     物 = 問[4]
     收 = {d['代號']: d['值'].lower() for d in 語.取欄(行們, '歸') if d['哪種'] == '收在'}
     同物 = lambda f: f[4 if f[0] == '量' else 5] == 物
@@ -153,6 +155,9 @@ def _重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們:
     有戶頭 = {f[3] for f in 那些 if f[1] in 在}
     替他存 = {f[3] for f in 那些 if f[0] == '移轉' and 角色(f) == '存' and (f[4] == '外') and (f[3] not in 有戶頭)} if len(有戶頭) == 1 and 範圍 in ('那裡', '餘額') else set()
     主們 = {問[3]} if 人的(問[3]) else {f[3] for f in 那些 if f[1] in 在} | {k for f in 那些 if f[0] == '移轉' and (是地方(f[4]) or 是地方(f[3]) or 角色(f) in ('存', '提', '用戶頭')) for k in f[3:5] if 人的(k)} - {f[3] for f in 那些 if f[0] == '移轉' and _別人存的(f, 行們, 提過)} - 替他存
+    if len(主們) > 1 and 是地方(問[3]):
+        誰的 = {d['值'].lower() for d in 語.取欄(問行們, '歸') if d['哪種'] == '誰的' and d['代號'] == 問[3]}
+        主們 = {k for k in 主們 if 提過[k].字.lower() in 誰的} or 主們
     if not 主們 and len(地方們) == 1 and (範圍 in ('那裡', '餘額')) and (提過[物].類 == '錢'):
         主們 = {''}
     if len(主們) != 1:
@@ -162,6 +167,25 @@ def _重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們:
         return _排(那些, 表上, 問, 主, 範圍, 認(問處) if 問處 else '', 在, 認, 是地方, 角色, 提過, 物, 行們, 題)
     except LookupError as e:
         return 題目沒說(str(e.args[0]))
+
+def _誰的戶頭(f: list, 行們: list, 提過: dict, 是地方) -> str:
+    import 螺旋語 as 語
+    處們 = [k for k in f[3:5] if 是地方(k)]
+    人們 = [k for k in f[3:5] if k in 提過 and 提過[k].類 in ('人', '一群人')]
+    值 = ''
+    for x in 行們:
+        if 語.種類(x) == '句':
+            值 = ''
+        elif 語.種類(x) == '歸' and (d := 語.拆(x)[1])['哪種'] == '誰的' and (d['代號'] in 處們):
+            值 = d['值'].lower()
+        elif x.startswith(f'(移轉 {f[1]} ') or x.startswith(f'(源 {f[1]} '):
+            return 提過[人們[0]].字.lower() if 值.startswith('代詞') and len(人們) == 1 else '' if 值.startswith('代詞') else 值
+    return ''
+
+def _寫了自己的(行們: list, 號: str) -> bool:
+    import 螺旋語 as 語
+    號們 = {號, *(d['原號'] for d in 語.取欄(行們, '展開') if 號 in d['新號們'].split())}
+    return any((x.startswith(f'(源 {k} ') and ' "own' in x for k in 號們 for x in 行們))
 
 def _寫了從哪(行們: list, 號: str) -> bool:
     import 螺旋語 as 語
@@ -210,10 +234,12 @@ def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 
                 身, 說過身上 = (n, True)
                 新.append(f)
             continue
+        if 主 in 提過 and (別人的 := _誰的戶頭(f, 行們, 提過, 是地方)) and (別人的 != 提過[主].字.lower()):
+            continue
         來, 去, 怎 = (認(f[3]) if 是地方(f[3]) else f[3], 認(f[4]) if 是地方(f[4]) else f[4], 角色(f))
         if _別人存的(f, 行們, 提過) and f[3] != 主:
             來 = '外'
-        if 怎 == '存' and 去 == '外' and (來 not in ('外', 主)) and (範圍 in ('那裡', '餘額')) and (len(裡) == 1) and (not any((g[0] == '量' and g[3] == f[3] and (g[1] in 在) for g in 那些))):
+        if 怎 == '存' and 去 == '外' and (來 not in ('外', 主)) and (範圍 in ('那裡', '餘額')) and (len(裡) == 1) and (not any((g[0] == '量' and g[3] == f[3] and (g[1] in 在) for g in 那些))) and (not _寫了自己的(行們, f[1])):
             來, 去 = ('外', 只剩哪裡())
         if 怎 in ('存', '提') and 範圍 in ('那裡', '餘額') and (len(裡) == 1) and {來, 去} - {'外'} - {*提過}:
             來, 去 = ('外', 只剩哪裡()) if 怎 == '存' else (只剩哪裡(), '外')
@@ -222,7 +248,8 @@ def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 
         elif 怎 == '提' and 來 == '外' and (去 in 裡):
             來, 去 = (去, '外')
         if 主 not in (來, 去) and (not {來, 去} & {*裡}) and (not (來 == '外' and 是地方(去))):
-            新.append(f)
+            if 怎 != '提':
+                新.append(f)
             continue
         if 怎 == '提' and 來 == '外':
             來 = 只剩哪裡()

@@ -793,7 +793,7 @@ def 平常話(題: str) -> str:
     if len((全 := re.findall(f'\\ba total of ({_數字式()}) ([a-z]+)', 新))) == 1 and len(re.findall(f'\\b{_數字式()} (?:[a-z]+ )?{全[0][1]}\\b|\\b(?:more|other|rest)\\b', 新)) == 1:
         新 = 新.replace('a total of ', '', 1)
     新 = re.sub('(?<=\\d )such (?=[a-z]+s\\b)|(?<=many )such (?=[a-z]+s\\b)', '', 新)
-    新 = re.sub('(?<=[a-z])(?<! did)(?<! does)(?<! do)(?<! is)(?<! are)(?<! has)(?<! have)(?<! was),? (?:though|too)(?=[.,?])', '', 新)
+    新 = re.sub('(?<=[a-z])(?<! did)(?<! does)(?<! do)(?<! is)(?<! are)(?<! has)(?<! have)(?<! was),? though(?=[.,?])', '', 新)
     新 = re.sub('(?<=[Hh]ow many )total (?=[a-z]+)([^?]*)\\?', lambda m: m[1] + ' in total?' if not re.search('\\b(?:total|altogether|all)\\b', m[1]) else m[1] + '?', 新)
     新 = re.sub('(?<=[a-z]) total\\?$', ' in total?', 新) if not re.search('\\b(?:in|the|a|his|her|their) total\\?$', 新) else 新
     新 = re.sub('\\ball together(?=[?.])', 'altogether', 新)
@@ -1357,7 +1357,43 @@ def 最多幾個(題: str) -> str:
         拿 = 詞形.動詞原形(m['被']) in 用處的字('分到一份') if m['被'] else m['動'] in 用處的字('分到一份') and m['一'] == 單(容)
         if 拿 and '人' in 文法部件.型別(單(m['人'])) and (單(m['人']) not in {單(w.lower()) for w in re.findall('[A-Za-z]+', ' '.join(身))}):
             新 = f'How many {容} can be made?'
+    身, 新 = _可以幾個(身, 新)
     return 題 if 新 == 問 else ' '.join([*身, 新])
+
+def _照做幾份(倍, 物: str, 身: list) -> str:
+    from 基本.查 import 字式
+    名 = next((m[0].lower() for m in [re.search(f"(?i)\\b(?:{字式('照著做的')})\\b", ' '.join((x for x in 身 if re.search('(?i)\\b(?:one|a|each|every) batch\\b', x))).replace('recipe', ''))] if m), 物)
+    return f'{倍} {名}' if 倍 <= 1 else f"{倍} {名}{('es' if 名.endswith('ch') else 's')}"
+
+def _可以幾個(身: list, 問: str) -> tuple:
+    import 接基本行
+    import 螺旋語 as 語
+    from 基本.查 import 動作類, 字的用處, 字式 as 查字式
+    from 讀者寫行 import 字表
+    新 = re.sub('^(How many [a-z ]+?) at (?:the )?most (?=(?:can|could)\\b)', '\\1 ', re.sub('^At (?:the )?most,? how (?=many [a-z ]+? (?:can|could)\\b)', 'How ', 問))
+    import 數詞
+    新 = re.sub(f"(?<=\\bmake )(?P<倍>{'|'.join(數詞.倍數詞)}) (?:an? |the )?(?P<物>{查字式('照著做的')})\\b", lambda m: _照做幾份(數詞.倍數詞[m['倍']], m['物'], 身), 新)
+    if (m := re.fullmatch('(?P<頭>|.+, )(?i:how) many (?P<多>more )?(?P<時>[a-z]+) (?:(?:does|do|did|will|would) (?P<誰>[A-Za-z]+|the [a-z]+) need|(?:does|did|will|would) it take (?P<受>[A-Za-z]+|the [a-z]+))(?P<後> to [a-z ]+)?\\?', 新)):
+        import 問句換說法
+        for 句, _ in 問句換說法.還要多久((f"{m['誰'][0].upper()}{m['誰'][1:]} needs" if m['誰'] else f"It takes {m['受']}") + f" x {m['多'] or ''}{m['時']}{m['後'] or ''}.", 身):
+            誰, 尾 = re.fullmatch('It takes (.+?) x [a-z]+( .+)\\.', 句).groups()
+            新 = f"{m['頭']}{('how' if m['頭'] else 'How')} many {m['時']} does it take {誰}{尾}?"
+    行 = list(接基本行.基本行(新)) if re.search('\\bcan\\b', 新) else []
+    動, 角, 詞 = ([d for d in 語.取欄(行, '動') if d['位'].isdigit() and d['原形'] != 'be'], 語.取欄(行, '角'), {d['號']: d for d in 語.取欄(行, '詞')})
+    if len(動) != 1 or 動[0]['情形'] != '能':
+        return (身, 新)
+    if 動作類(動[0]['原形']) == '用錢換進來' and (m := re.fullmatch('(?:At most, h|H)(?P<頭>ow many [a-z ]+?) can (?:be [a-z]+|(?P<誰>you|[A-Z][a-z]+|he|she|they) [a-z]+) (?:with|for) (?P<錢>\\$\\d[\\d,]*(?:\\.\\d+)?|\\d+(?:\\.\\d+)? (?:dollars|cents))(?: at most)?\\?', 新)):
+        全 = ' '.join(身)
+        叫 = 字表()['沒有名字的叫']
+        名 = m['誰'] if m['誰'] and m['誰'][0].isupper() else next((x for x in (叫['m'], *叫['備用']) if not re.search(f'\\b{x}\\b', 全)), '')
+        if 名 and m['誰'] not in ('he', 'she', 'they'):
+            return ([*身, f"{名} has {m['錢']}."], f"H{m['頭']} can {名} {動[0]['原形']}?")
+    數 = [n for n in 語.取欄(行, '數') if n['值'] == 'x']
+    修 = {d['修'].lower() for d in 語.取欄(行, '修') if 數 and d['號'] == 數[0]['跟']}
+    可能 = re.fullmatch('(?:What is the (?:total )?number of|(?:At most, h|H)ow many) (?P<修>(?:(?:possible|individual) )+)(?P<物>[a-z]+) (?:that )?can be (?P<動>[a-z]+)\\?', 新)
+    if 可能 and ('possible' in 可能['修'] or 修 & {'possible'}) and (動作類(動[0]['原形']) in ('移動', '拿到', '做')) and re.search(f"\\b{可能['物']}\\b", ' '.join(身)):
+        return (身, f"How many {可能['物']} are there in total?")
+    return (身, 新)
 _兩 = re.compile(f'^Both (?P<a>{_人}) and (?P<b>{_人}) (?P<動>[a-z]+) (?P<餘>\\d+ [^,?]+)\\.$')
 _兩個 = re.compile('^Both (?:of the |of his |of her |the )?(?P<x>[a-z]+s) (?P<動>[a-z]+) (?P<餘>\\d+ [^,?]+)\\.$')
 _全都 = re.compile(f'^(?P<頭>[^,]*?\\b\\d+ (?P<x>[a-z]+s)\\b[^,\\d]*), (?:all of them|each of them|each|all) (?:with|holding|containing) (?P<量>\\d+ {_物}?)(?: inside| in it| in them)?\\.$')

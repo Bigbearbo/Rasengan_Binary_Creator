@@ -12,15 +12,15 @@ def _有幾個的群(行們: list) -> dict:
     詞 = {d['號']: d for d in 語.取欄(行們, '詞') if d['位']}
     return {d['跟']: (詞[d['跟']], d) for d in 語.取欄(行們, '數') if d['位'] and d['跟'] in 詞 and (詞[d['跟']]['單複'] == '多') and (詞[d['跟']]['型別'] not in ('錢', '度量', '時間')) and (d['值'].isdigit() and int(d['值']) > 1 or d['值'] == 兩個都)}
 
-def _兩句(句: str, 詞: dict, 數: dict, 後塊: list) -> list:
-    先, 後 = 拆兩句.寫(句, [*_有幾個那句(句, 詞, 數), '.'], 後塊)
+def _兩句(句: str, 詞: dict, 數: dict, 後塊: list, 止: int=0) -> list:
+    先, 後 = 拆兩句.寫(句, [*_有幾個那句(句, 詞, 數, 止), '.'], 後塊)
     位 = int(數['位'])
     return [(先[0], [*先[1], *([('值', '2', 位)] if 數['值'] == 兩個都 else []), ('就是有幾個', 數['原字'], 位)]), 後]
 
-def _有幾個那句(句: str, 詞: dict, 數: dict) -> list:
+def _有幾個那句(句: str, 詞: dict, 數: dict, 止: int=0) -> list:
     迄 = int(數['位']) + len(數['原字'])
     幾 = 'two' if 數['值'] == 兩個都 else (int(數['位']), 迄)
-    return ['There are ', 幾, (迄, int(詞['位']) + len(詞['原字']))]
+    return ['There are ', 幾, (迄, 止 or int(詞['位']) + len(詞['原字']))]
 
 def _形容詞加單數(句: str, 詞: dict, 數: dict) -> str:
     return 句[int(數['位']) + len(數['原字']):int(詞['位'])].strip() + (' ' if 句[int(數['位']) + len(數['原字']):int(詞['位'])].strip() else '') + 詞['原形']
@@ -71,4 +71,6 @@ def 拆(句: str) -> list:
     前 = (句[詞止:動起].replace('each', '') if 詞止 < 起 < 動起 else 句[詞止:動起]).strip()
     if 中 and 中 != 前:
         return []
+    if not 中 and 前.startswith('of ') and any((r['角色'] == '內' and r['號'] == 詞['號'] or (r['角色'] == '屬' and r['號'] == 詞['號']) for r in 語.取欄(行們, '角'))):
+        return _兩句(句, 詞, 數, [f'Each {_形容詞加單數(句, 詞, 數)} ' + _單數動詞(動), *去(動起 + len(動['原字']), 尾)], 詞止 + len(句[詞止:動起].rstrip()))
     return _兩句(句, 詞, 數, [f'Each {_形容詞加單數(句, 詞, 數)} ' + (前 + ' ' if 前 else '') + _單數動詞(動), *去(動起 + len(動['原字']), 尾)])

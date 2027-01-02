@@ -336,6 +336,11 @@ def _兩個受詞(文):
             改[t.i], 改[物.i] = ((動.i, 'dobj'), (動.i, 'dative'))
             if (友 := next((c for c in 動.children if c.dep_ == 'dobj' and c.i + 1 == 物.i and (c.pos_ == 'NOUN') and 是人(c)), None)) is not None:
                 改[友.i], 改[物.i] = ((動.i, 'dative'), (友.i, 'appos'))
+        有錢號 = t.pos_ == 'NUM' and any((c.text == '$' for c in t.children))
+        if 有錢號 and t.dep_ in ('appos', 'npadvmod') and (動.pos_ == 'VERB') and ((收 := (物 if 物.dep_ == 'dobj' else next((c for c in 物.children if c.dep_ == 'dobj'), None))) is not None) and (收.i + 2 == t.i) and 是人(收) and (收.head == 動):
+            改[t.i], 改[收.i] = ((動.i, 'dobj'), (動.i, 'dative'))
+        if t.dep_ == 'npadvmod' and 物.pos_ == 'VERB' and (物.tag_ == 'VBN') and (t.left_edge.i == 物.i + 1) and any((c.dep_ == 'nsubjpass' and 是人(c) for c in 物.children)) and (not any((c.dep_ == 'dobj' for c in 物.children))) and (有錢號 or (t.pos_ == 'NOUN' and _有幾個(t) and (not 是時間(t)) and (主型(t) != '度量'))):
+            改[t.i] = (物.i, 'dobj')
         if t.pos_ == 'NOUN' and t.dep_ == 'ccomp' and (物.pos_ == 'VERB') and (物.i + 1 < t.i) and ((收 := next((c for c in t.children if c.dep_ == 'nsubj' and any((n.dep_ == 'nummod' and n.i == c.i + 1 for n in t.children))), None)) is not None) and (收.left_edge.i == 物.i + 1) and 是人(收):
             改[t.i], 改[收.i] = ((物.i, 'dobj'), (物.i, 'dative'))
         if t.pos_ == 'NOUN' and t.dep_ == 'appos' and _有幾個(t) and _有幾個(物) and (not 是人(物)) and 文[物.i:t.i].text.count(',') and any((c.dep_ == 'conj' for c in [*t.children, *物.children, *(動.children if 動.pos_ == 'VERB' else [])])):

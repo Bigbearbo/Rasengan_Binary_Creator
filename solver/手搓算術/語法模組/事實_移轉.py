@@ -15,6 +15,12 @@ from 常識.兩半 import 另一半
 from 讀者寫行 import 字表
 _收到 = 動作是('收到', 還有=('get',))
 
+def _賺的裡面存起來(f, 要, 看):
+    if f[3] != '外' or 看.動詞(f) != 'save' or (not ('剩下' in 看.問法 or 動作類(看.動詞(要)) == 動作類('spend'))):
+        return f
+    前 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '移轉' and g[3] == '外' and (g[4:6] == f[4:6]) and (看.動詞(g) != 'save') and (int(g[2][1:]) < int(f[2][1:]))]
+    return [*f[:3], f[4], '外', *f[5:]] if 前 else f
+
 def _一起過手(f, 看) -> list:
     出去 = '+' in f[3]
     出 = []
@@ -612,6 +618,7 @@ class 移轉(一種):
         if 看.問 or not (要 := _問的(看)):
             return super().變成(f, 看)
         f = _加進裝著的那裡(f, 看)
+        f = _賺的裡面存起來(f, 要, 看)
         放著 = 看.角色(f).endswith('·放著') and (not getattr(看.帳, '放好了', False))
         if '擁有' in 看.問法 and (放著 or {看.角色(f), 看.動詞(f)} & {*字表()['借的動作']}):
             return []
@@ -620,6 +627,7 @@ class 移轉(一種):
         if 放著 and 是誰的.問的沒說在不在身上(看):
             raise 分不清(f'{看.動詞(f)} 在別處的 {看.叫(f[5])} 還算不算有，沒說')
         事們 = [['量', *g[1:]] if g[0] == '裝載' and 看.角色(g) == '載著' else g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != 要[1]]
+        事們 = [_賺的裡面存起來(g, 要, 看) if g[0] == '移轉' else g for g in 事們]
         *事們, f = 換成問的單位.先換好([*事們, f], 要, 看)
         事們 += [g for g in 看.出 if g[0] == '量' and '裡' in g[1] and ('起' not in g[1]) and (g[2] == 't0') and (g[4:5] == [f[5]]) and (int(g[2][1:]) < int(f[2][1:]))]
         f = 是誰的.從哪拿(f, 事們, 看, {p for p, _ in 看.帳格(要)})
@@ -761,7 +769,9 @@ class 移轉(一種):
     def _沒說誰發的(要, 看) -> str:
         from 概念 import 動作
         原 = next((g for g in 看.帳.事實 if g[1] == 要[1]), 要)
-        if not str(原[3]).startswith('空') or 要[4] != '外' or 看.哪天(要) or (動作.看(看.動詞(要)).哪種 != '交出去'):
+        import 螺旋語 as 語
+        寫了代名詞 = any((d['代號'] == 原[3] and d['原字'] for d in 語.取欄(看.帳.行們, '空')))
+        if not str(原[3]).startswith('空') or 寫了代名詞 or 要[4] != '外' or 看.哪天(要) or (動作.看(看.動詞(要)).哪種 != '交出去'):
             return ''
         那 = [f for f in 看.搬的們() if 看.算是(要[5], f[5])]
         收 = [f for f in 那 if f[3] == '外' and f[4] != '外']
@@ -815,6 +825,7 @@ class 移轉(一種):
             中 = [f for f in 看.搬的們() if f[4] in 全名 and f[3] != '外' and 看.同類(物, [f[5]])] if len(全名) == 1 and 看.動詞(要) in _收到 else 中
         中 = 中 or [f for f in 看.搬的們() if 去 == '外' == f[4] and 來 != f[3] and (來 == 動手的(f, 看)) and (看.動詞(f) == 看.動詞(要)) and (看.算是(物, f[5]) or 看.算是(f[5], 物))]
         中 = 中 or [f for f in 看.搬的們() if 來 == '外' and 去 == 動手的(f, 看) and (看.動詞(f) == 看.動詞(要)) and 看.算是(物, f[5]) and (not 別人做的(f))]
+        中 = 中 or [f for f in 看.搬的們() if 去 == '外' == f[4] and f[3] == 來 and (看.角色(f) == '留著以外') and 看.算是(物, f[5])]
         日們 = 看.哪天(要)
         if ' of ' not in 看.叫(物) and (裝 := [看.叫(f[5]) for f in 對上 if re.search(f' of (?:[a-z]+ )*{re.escape(看.叫(物).lower())}$', 看.叫(f[5]).lower()) and (not 日們 or not 看.哪天(f) or 日們 <= 看.哪天(f)) and (not any((g[0] == '率' and f[1] in g[8:] for g in 看.事們)))]):
             return (None, 題目沒說(f"{'、'.join(裝)} 裡有幾個沒說"))

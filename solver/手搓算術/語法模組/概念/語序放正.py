@@ -146,8 +146,10 @@ def _子句(身: str) -> str:
 def 補省的(句: str) -> str:
     if (m := re.fullmatch("([A-Z][a-z]*(?: [a-z]+){0,2})'s ([a-z]+) is ([^,]+?) and its ([a-z]+) is ([^.]+?)\\.", 句)) and all((_數(x.split()[0]) for x in (m[3], m[5]))):
         return f'{m[1]} has {m[2]} {m[3]} and {m[4]} {m[5]}.'
-    if (m := re.fullmatch('(?:Determine|Find|Calculate|Compute) the ([a-z]+) length in ([a-z]+)[?.]', 句)):
+    if (m := re.fullmatch('(?:Determine|Find|Calculate|Compute) the (?![a-z]+er )([a-z]+) length in ([a-z]+)[?.]', 句)):
         return f'What is its {m[1]} in {m[2]}?'
+    if re.search('\\s*\\((?:24|12)[- ]hour clock\\)', 句, re.I):
+        句 = re.sub('\\s*\\((?:24|12)[- ]hour clock\\)', '', 句, flags=re.I)
     if re.search('\\bextends (?=\\S+ (?:[a-z]+ )?by )', 句):
         句 = re.sub('\\bextends\\b', 'measures', 句, count=1)
     if (m := re.fullmatch('((?:A|An|The) (?:[a-z]+ )?cube) has edges of ([^.]+?) each\\.', 句)):
@@ -342,6 +344,73 @@ def 兩個裡比較的(句: str) -> str:
     if not m or not _數(m[4]) or (not _數(m[8])) or (not m[5]):
         return 句
     return f'The {m[1]} {_一個(m[2])} {m[3]} {m[4]}{m[5]}{m[6]}. The {m[7]} {_一個(m[2])} {m[3]} {m[8]}{m[5]}{m[6]}.'
+_原本有幾個 = re.compile('(?:What (?:is|was)|Find|Determine|Calculate) the (?P<早>original |initial |starting )?number of (?P<物>[a-z]+(?: [a-z]+)??)(?P<早二> originally| initially)?(?P<處> (?:in|on|at) (?:the|his|her|their) [a-z]+(?: [a-z]+)?)?(?P<早三> originally| initially| at first| at the start| at the beginning)?[?.]')
+_留在那裡 = re.compile("How many (?:more |of the )?(?P<物>[a-z]+(?: [a-z]+)?) did (?P<誰>(?:the )?[A-Za-z]+) leave(?: (?P<裡>(?:behind|home|on|at|in|there)(?: [a-z' ]+)?))?\\?")
+_打算過 = re.compile('(?P<頭>How many [a-z]+(?: [a-z]+)? did (?:the )?[A-Za-z]+(?: [a-z]+)? plan to [a-z]+)(?: at first| originally| initially| in the beginning)\\?')
+_那之前 = re.compile('(?P<頭>How many [a-z]+(?: [a-z]+)? (?:was|were) (?:in|on|at) (?:the|his|her|their) [a-z]+(?: [a-z]+)?) before (?:she|he|they|it) (?:started|began)\\?')
+_堆裡 = re.compile('(?P<頭>How many [a-z]+(?: [a-z]+)? (?:was|were)) in the (?P<堆>[a-z]+)(?P<尾> (?:at|in) (?:first|the start|the beginning)| originally| initially)\\?')
+
+def _問原本(問: str, 前們: list) -> str:
+    from 基本.查 import 用處的字
+    if (m := _原本有幾個.fullmatch(問)) and (m['早'] or m['早二'] or m['早三']):
+        return f"How many {m['物']} were{m['處'] or ' there'} at first?"
+    if (m := _留在那裡.fullmatch(問)):
+        說過 = [前[x.end():].split() for 前 in 前們 for x in re.finditer('\\b(?:left|leaves?|leaving)\\b', 前)]
+        if not any(map(_數, [w.strip(',.') for 字們 in 說過 for w in 字們])):
+            if re.search('\\b(?:kept|keeps?)\\b', ' '.join(前們)):
+                return f"How many {m['物']} did {m['誰']} give away?"
+            if m['裡'] and m['裡'].split()[0] in ('at', 'behind', 'home'):
+                return f"How many {m['物']} are left?"
+    if (m := _打算過.fullmatch(問)):
+        return m['頭'] + '?'
+    if (m := _那之前.fullmatch(問)):
+        return f"{m['頭']} at first?"
+    if (m := _堆裡.fullmatch(問)) and m['堆'] in 用處的字('沒說幾個的一堆') and any((f"a {m['堆']} of " in x for x in 前們)):
+        return f"{m['頭']} there at first?"
+    return 問
+_問合計 = re.compile('(?P<頭>What (?:is|was|will be)|Find|Determine|Calculate|Compute) the (?:(?:grand|overall|combined|total) (?:total|sum|number|count)|sum|total) of (?:all (?:of )?(?:the )?|the )?(?P<物>[a-z]+(?: [a-z]+)??)(?P<後>(?: (?:that|which) (?:were|was))? [a-z]+(?:ed|ught|old|aten|own|en))?(?P<尾> (?:in|on|at) the [a-z]+)?(?: altogether| in all| in total| combined)?[?.]')
+
+def _問總數(問: str, 前們: list) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    import 詞形
+    from 文法部件 import 型別
+    m = _問合計.fullmatch(問)
+    if not m:
+        return 問
+    末 = m['物'].split()[-1]
+    if 末 == 詞形.單(末) and 末 not in ('fish', 'sheep', 'deer', 'people', 'children') or {'錢', '時間', '度量', '單位'} & {*型別(詞形.單(末))} or 詞形.單(末) in ('age', 'number', 'length', 'width', 'height', 'weight', 'perimeter', 'area', 'volume', 'price', 'cost', 'digit', 'score', 'angle', 'side', 'distance', 'money'):
+        return 問
+    if m['後']:
+        return f"How many {m['物']} were {m['後'].split()[-1]}{m['尾'] or ''} in all?"
+    做的 = []
+    for 句 in 前們:
+        行 = 接基本行.基本行(句)
+        if not any((d['值'] not in ('一',) and d['怎麼跟'] == '幾個' and str(d['值']).isdigit() for d in 語.取欄(行, '數'))):
+            continue
+        動 = 語.取欄(行, '動')
+        類 = {d['號']: d['類'] for d in 語.取欄(行, '類')}
+        主 = [r for r in 語.取欄(行, '角') if 動 and r['號'] == 動[0]['號'] and (r['角色'] == '主')]
+        if len(動) != 1 or 類.get(動[0]['號']) != '做' or (not 主) or (動[0]['情形'] != '發生'):
+            return f"How many {m['物']} are there{m['尾'] or ''} in all?"
+        做的.append((re.sub('^(?:Altogether|In all|In total|Together), a', 'A', 句[:int(動[0]['位'])].strip()), 動[0]['原形']))
+    if len({v for _, v in 做的}) == 1 and len({s for s, _ in 做的}) == 1 and (',' not in 做的[0][0]) and (not any(map(_數, 做的[0][0].split()))):
+        誰 = re.sub('^(?:An?|The) ', 'the ', 做的[0][0])
+        return f"How many {m['物']} did {誰} {做的[0][1]} in all?"
+    return f"How many {m['物']} are there{m['尾'] or ''} in all?"
+_少了幾個 = re.compile('(?:How many (?P<多>fewer|less|more) (?P<物>[a-z]+(?: [a-z]+)??)(?: (?:does|do|did) (?P<誰>(?:the )?[A-Za-z]+(?: [a-z]+)?) have| (?:are|were)(?: there)?| (?:remain|remained|are left|were left))|What is the difference in the number of (?P<物二>[a-z]+(?: [a-z]+)??))(?: left| remaining| remained)?(?: (?:in|on|at) the [a-z]+(?: [a-z]+)?)?(?P<現> now| today| left| at the end)?\\?')
+
+def _問少了幾個(問: str, 前們: list) -> str:
+    m = _少了幾個.fullmatch(問)
+    if not m or (m['多'] == 'more' and m['現'] not in (' now', ' today')) or any((re.search('\\b(?:than|as many|times)\\b', x) for x in 前們)):
+        return 問
+    主 = {y[1].lower() for x in 前們 if (y := re.match('(?:[A-Z][^,]*, )?((?:[Tt]he |[Aa]n? |His |Her )?[A-Za-z]+(?: [a-z]+)?) (?:has|had|have) (?:only )?\\d', x))}
+    if len({w.removeprefix('a ').removeprefix('the ') for w in 主 if w not in ('he', 'she', 'it', 'they', 'now he', 'now she')}) > 1:
+        return 問
+    if m['物二']:
+        return f"How many {m['物二']} are left?" if ' left' in 問 or ' remain' in 問 else 問
+    多, 物 = ('more' if m['多'] == 'more' else 'fewer', m['物'] or m['物二'])
+    return f"How many {多} {物} does {m['誰']} have now than at first?" if m['誰'] else f'How many {多} {物} are there now than at first?'
 
 def 問句放正(問: str, 前們: list) -> str:
     誰 = {'her': 'she', 'his': 'he', 'their': 'they', 'its': 'it'}
@@ -363,6 +432,7 @@ def 問句放正(問: str, 前們: list) -> str:
     if (m := re.fullmatch('What (?:is|was) the (?:(?:combined|total|overall) count|combined number) of ([a-z]+(?: [a-z]+)?)((?: (?:in|on|at) .+)?)\\?', 問)):
         return f'How many {m[1]} are there{m[2]} in all?'
     問 = re.sub('^What (is|was) the count of ', 'What \\1 the number of ', 問)
+    問 = _問少了幾個(_問總數(_問原本(問, 前們), 前們), 前們)
     if (m := (re.fullmatch('(?:Not counting|Excluding|Not including|Apart from|Other than) (?:the )?([a-z]+), how many (?:pieces of )?([a-z]+) (.+)\\?', 問) or re.fullmatch('(?P<a>)How many (?:pieces of )?([a-z]+) ([^,]+),? (?:not counting|excluding|not including) (?:the )?([a-z]+)\\?', 問))):
         除, 什麼, 後 = (m[4], m[2], m[3]) if m.re.groups == 4 else (m[1], m[2], m[3])
         if __import__('做和休息').說停(除):

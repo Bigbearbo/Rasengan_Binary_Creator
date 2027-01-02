@@ -4,6 +4,10 @@ from fractions import Fraction as F
 from 事實種類 import 一種, 分不清, 拿, 性質, 登記, 題目沒說
 from 事實_比較 import _那次, 化, 算
 
+def _換個字說(甲: str, 乙: str) -> bool:
+    from 基本.查 import 動作類
+    return 動作類(甲) == 動作類(乙) == '做出'
+
 @登記
 class 比物(一種):
     名, 說有多少 = ('比物', True)
@@ -103,7 +107,7 @@ class 比物(一種):
 
     @staticmethod
     def _做過(f, 動, 看) -> list:
-        return [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] in ('移轉', '比較') and g[1] != f[1] and (f[3] in g[3:5]) and (看.原形(性質(g).get('事', '')) in ('', 看.原形(動))) and (g[0] == '比較' or 看.動詞(g) == 看.原形(動)) and (not {'x', '-x'} & {str(x) for x in g})]
+        return [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] in ('移轉', '比較') and g[1] != f[1] and (f[3] in g[3:5]) and (看.原形(性質(g).get('事', '')) in ('', 看.原形(動))) and (g[0] == '比較' or 看.動詞(g) == 看.原形(動) or (_換個字說(看.動詞(g), 看.原形(動)) and g[5] in f[4:6])) and (not {'x', '-x'} & {str(x) for x in g})]
 
     def 沒算到(self, f, 要, 看):
         動 = 性質(f).get('事')

@@ -50,7 +50,7 @@ def 說了兩次(看) -> tuple:
     又一次 = 隔著 or (bool(原句[0]) and re.search(' and |\\bthen ', 原句[0]) is not None and (not re.search('\\d+/\\d+[^,]*,|, [^,]*\\d+/\\d+', 原句[0])))
     if 原句[0] and 原句[0] == 原句[1] and (not 又一次) and (not 寫明另一次(*原句)) and any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] == '量' and 'x' not in map(str, g))):
         return (f, 幾個[0], '')
-    if any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] not in ('份', '做', '早於') and g is not f and (g is not 幾個[0]) and ('x' not in map(str, g)))):
+    if any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] not in ('份', '做', '早於') and g is not f and (g is not 幾個[0]) and ('x' not in map(str, g)) and (not (g[0] == '量' and re.fullmatch('k\\d+', str(g[5])))))):
         return ()
     if not 同一次(f, 幾個[0], 看):
         return ()
@@ -214,6 +214,8 @@ class 取分(一種):
             return 拿('移轉').變成(['移轉', *f[1:6], str(走)], 看)
         if 看.問 or 誰 == '外' or f[5] in 有:
             return [f]
+        if any((g[0] == '率' and g[4] in 有 and (g[5] == f[5]) and ('x' not in g) for g in (看.換(x, 看.帳.填) for x in 看.帳.事實))):
+            return [f]
         if f[7:8] == ['現在'] and (份 := 事實_份.那一份幾個(f, 看)):
             return 拿('移轉').變成(_那一份的幾成(f, *份, 看), 看)
         if (裡 := 事實_份.上一份(f[5], [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] == '份'], 看.提過)):
@@ -327,7 +329,8 @@ def _就是那種(o, 物, 看) -> bool:
 
 def _誰有那堆(f, 看) -> set:
     前 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1] and 'x' not in g and (int(g[2][1:]) <= int(f[2][1:]))]
-    return {g[3] for g in 前 if (g[0] == '量' or (g[0] == '裝載' and 看.角色(g) == '載著')) and _就是那種(g[4], f[5], 看)} | {g[4] for g in 前 if g[0] == '移轉' and _就是那種(g[5], f[5], 看)} - {'外'}
+    裝 = {g[4] for g in 前 if g[0] == '率' and g[5] in 看.提過 and _就是那種(g[5], f[5], 看)}
+    return {g[3] for g in 前 if (g[0] == '量' or (g[0] == '裝載' and 看.角色(g) == '載著')) and (_就是那種(g[4], f[5], 看) or g[4] in 裝)} | {g[4] for g in 前 if g[0] == '移轉' and g[5] in 裝} - {'外'} | {g[4] for g in 前 if g[0] == '移轉' and _就是那種(g[5], f[5], 看)} - {'外'}
 _先後子句 = re.compile('\\b(?:[Aa]fter|[Bb]efore) (?:(?:he|she|they|it|[a-z]+ing)\\b|(?!(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|Christmas|Easter|New )[A-Z][a-z]+ [a-z]+)')
 
 def _隔開(前, f, 看) -> bool:

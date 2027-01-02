@@ -2,7 +2,7 @@
 from fractions import Fraction
 import 事實_容量
 import 事實_結果
-from 事實種類 import 一種, 分不清, 拿, 登記, 題目沒說
+from 事實種類 import 一種, 分不清, 性質, 拿, 登記, 題目沒說
 from 讀者寫行 import 字表
 _有 = '有'
 
@@ -61,6 +61,15 @@ def _能動的(事們, 要, 看) -> list:
 def _一定要付(f, 看) -> bool:
     from 基本.查 import 動作類
     return any((格 == '依' and w.isalpha() and (動作類(看.原形(w)) == '交出去') for 格, _, w in 看.文們(f)))
+
+def _比打算的差多少(誰: str, 物: str, 看) -> str:
+    表 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+    比 = [(g, 質) for g in 表 if g[0] == '比較' and g[3] == g[4] == 誰 and (g[6] == '差') and (質 := 性質(g)).get('底事') and (看.原形(質['底事']) == 'plan')]
+    if len(比) != 1 or not 看.同類(物, [比[0][0][5]]):
+        return ''
+    動 = 看.原形(比[0][1].get('事', ''))
+    做 = [g[6] for g in 表 if g[0] in ('移轉', '做量') and 誰 in g[3:5] and (看.動詞(g) == 動) and str(g[6]).isdigit()]
+    return f'{做[0]} - ({比[0][0][7]})' if len(做) == 1 else ''
 
 @登記
 class 目標(一種):
@@ -176,6 +185,8 @@ class 目標(一種):
             return None
         if 看.角色(f) == '要·留著' and 要[0] == '量' and (看.角色(要) != '還能花'):
             return None
+        if f[1] in getattr(看, '整件用了', ()):
+            return None
         說的 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
         if any((g[0] == self.名 and g[5] != 'x' and (看.角色(g) == '還差') for g in 說的)):
             return None
@@ -216,6 +227,8 @@ class 目標(一種):
         _, _, _, 誰, 物, _, 做 = 要[:7]
         if 看.角色(要) == '問':
             們 = [f for f in 事們 if f[0] == self.名 and f[1] != 要[1] and (f[3:5] == 要[3:5]) and (f[5] != 'x')]
+            if not 們 and (式 := _比打算的差多少(誰, 物, 看)):
+                return (式, '')
             return (str(們[0][5]), '') if len(們) == 1 else (None, '要幾個說了不只一次')
         if 看.角色(要) == '買得起':
             差 = next((f[5] for f in 事們 if f[0] == self.名 and f[5] != 'x' and (看.角色(f) == '還差')))

@@ -27,6 +27,10 @@ def _照成員(個: str, 群們: list, 員們: dict) -> list:
     是 = [h for h in 群們 if 個 in 員們.get(h, ((), ''))[0]]
     return 是 or [h for h in 群們 if h not in 員們 or str(len(員們[h][0])) != 員們[h][1]]
 
+def _哪幾群(個: str, 群們: list, 員們: dict, 在: dict) -> list:
+    照 = _照成員(個, 群們, 員們)
+    return 照 if any((個 in 員們.get(h, ((), ''))[0] for h in 照)) else _明說的(個, 照, 在)
+
 def 收(行們: list) -> list:
     帳 = 指揮帳(行們)
     說過 = 帳.說過好幾個()
@@ -40,7 +44,7 @@ def 收(行們: list) -> list:
     員們 = {d['代號']: ({*d['成員'].split()}, d['個數']) for d in 語.取欄(行們, '集')}
     在 = {h: _在誰那裡(h, 表, 在哪, 說過) for h in 說過}
     for 個, x in 說過.items():
-        群們 = [] if 個 in 說好的 else _明說的(個, _照成員(個, [h for h, y in 說過.items() if h != 個 and _是其中一個(x, y)], 員們), 在)
+        群們 = [] if 個 in 說好的 else _哪幾群(個, [h for h, y in 說過.items() if h != 個 and _是其中一個(x, y)], 員們, 在)
         中們 = [率們[h] for h in 群們 if h in 率們]
         if not 中們 or len(中們) != len(群們) or len({g[5] for g in 中們}) != 1:
             continue

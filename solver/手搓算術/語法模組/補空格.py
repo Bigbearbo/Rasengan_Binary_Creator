@@ -60,6 +60,8 @@ def 分類別(空: dict, 候選: list, 提過: dict, 已知: dict={}) -> list:
     if 空['缺'] == '誰或什麼' and (not 代.get('指地方')):
         候選 = _做得來(空, 候選, 提過) or (候選 if 原 == 'it' else [])
     if 空.get('角') == '受':
+        if 空['缺'] == '東西' and 代.get('好幾個') and (原 not in _其中):
+            候選 = [c for c in 候選 if 提過[c[0]].多] or 候選
         候選 = _配動作(空.get('動'), 候選, 提過, bool(原) or 空.get('誰') != '做了讀者')
     if 代.get('好幾個') and 原 not in _其中:
         群 = [(h, 因 + '、好幾個') for h, 因 in 候選 if 提過[h].多]

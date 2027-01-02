@@ -143,6 +143,8 @@ def _手上的小類(人, 物, 提過, 有量) -> list:
     return [] if (人, 物) in 有量 or 物 not in 提過 else [o for q, o in 有量 if q == 人 and o in 提過 and 小類(提過[o].字, 提過[物].字)]
 
 def 歸到(f, 提過, 有量):
+    if f[3] == '外':
+        return None
     小 = _手上的小類(f[3], f[5], 提過, 有量)
     return 小[0] if len(小) == 1 else None
 
@@ -675,9 +677,10 @@ def 箱子們就是那裡(表: list, 要: list, 帳) -> tuple:
         return (表, 要)
     是群 = {d['代號']: d['值'] for d in 語.取欄(帳.行們, '歸') if d['哪種'] in ('裡的一個', '哪一群沒說')}
     if 要[3] in 是群 and (not any((x.號 == 要[3] for x in 帳.提到們[0][1]))):
-        要 = [*要[:3], *好幾個箱子放在(帳, 箱=是群[要[3]].split('+')[0])[:1], *要[4:]]
-        if len(要) != 6:
+        處們 = [好幾個箱子放在(帳, 箱=h) for h in 是群[要[3]].split('+')]
+        if {len(x) for x in 處們} != {1} or len({x[0] for x in 處們}) != 1:
             return (表, 要)
+        要 = [*要[:3], 處們[0][0], *要[4:]]
     裝們 = [f for f in 表 if f[0] == '率' and len(f) > 6 and (f[5] == 要[4])]
     if '+' in 要[3] and {*要[3].split('+')} == {f[4] for f in 裝們} and (len((共 := {x for f in 裝們 for x in 好幾個箱子放在(帳, 箱=f[4])})) == 1):
         要 = [*要[:3], *共, *要[4:]]

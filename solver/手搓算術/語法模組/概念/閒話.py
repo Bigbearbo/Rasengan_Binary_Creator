@@ -43,6 +43,9 @@ def 天天這樣(底: list) -> set:
 
 def 是(句: str, 底: list) -> bool:
     import 數詞
+    from . import 某個數
+    if 某個數.拆(句):
+        return False
     每 = 天天這樣(底)
     為了 = bool(re.match('To [a-z]+ ', 句)) and len((動們 := 語.取欄(底, '動'))) == 1 and (動們[0]['位'] == '3')
     每 |= {'one'} if 為了 else set()
@@ -449,7 +452,7 @@ def 每個不一樣(句: str) -> bool:
     return any((m['號'] in 格 and m['修'].lower() == 'different' for m in 語.取欄(底, '修')))
 
 def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
-    行們 = _變完說了(行們)
+    行們 = [x for x in _變完說了(行們) if not ('I think of a number.' in x and 語.種類(x) == '丟')]
     各異 = {d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and 每個不一樣(d['丟的'])}
     if 各異 and __import__('問平均').讀問句(問底):
         行們 = [x for x in 行們 if not any((d['丟的'] in 各異 for d in 語.取欄([x], '丟')))]

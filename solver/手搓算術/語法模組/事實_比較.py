@@ -136,6 +136,8 @@ class 比較(一種):
         if '給' in 性質(f):
             return [self._給誰的(f, 看, 甲, 乙, 物, 動, 型, 值)]
         if (質 := {k: v for k, v in 性質(f).items() if k in ('底時', '底事', '底數')}):
+            if 看.原形(質.get('底事', '')) == 'plan':
+                return []
             return [self.照底算(f, 看, 甲, 乙, 物, 型, 值, 質)]
         if (兩格 := self._合起來說過(f, 看, 甲, 乙, 物, 動)):
             return [['比較', *f[1:3], *兩格, 物, 型, 值]]

@@ -1,14 +1,20 @@
 # -*- coding: utf-8 -*-
+from functools import lru_cache
 import 數詞
 import 文法部件
 import 螺旋語 as 語
+from 常識 import 平分
 from 基本.共用 import 反的, 是人, 是時間, 是錢, 動們, 表
 _換手 = {'拿到', '交出去', '用掉', '做出', '用錢換進來', '用錢換出去', '放', '有'}
 _會改意思 = ('每一個', '又一份', '比多少', '全部', '沒有', '沒說幾個', '其餘', '另外的', '接著那段')
 
+@lru_cache(1)
+def _算法的字() -> frozenset:
+    return frozenset((w for 們 in 表()['算什麼的字'].values() for w in 們))
+
 def _沒關係(段, 動的) -> bool:
-    字們 = {w for k in _會改意思 for w in 表()['用處'][k]} | {'half', 'both', 'than', 'except', 'without', 'if', 'unless', 'instead', 'until', 'same', 'amount', 'number', *數詞.倍數詞, 'times'}
-    return not any((t.like_num or t.pos_ in ('NUM', 'SYM') or t.dep_ == 'neg' or (t.text in '$%') or (t.text.lower() in 字們) or 反的(t) for t in 段)) and (not any((文法部件.動型(文法部件._原(t.text))[0] in 動的 for t in 段 if t.pos_ == 'VERB')))
+    字們 = {w for k in _會改意思 for w in 表()['用處'][k]} | {'half', 'both', 'than', 'except', 'without', 'if', 'unless', 'instead', 'until', 'same', 'amount', 'number', *數詞.倍數詞, 'times'} | _算法的字()
+    return not any((平分.是平分(t.text) or t.like_num or t.pos_ in ('NUM', 'SYM') or (t.dep_ == 'neg') or (t.text in '$%') or (t.text.lower() in 字們) or 反的(t) for t in 段)) and (not any((文法部件.動型(文法部件._原(t.text))[0] in 動的 for t in 段 if t.pos_ == 'VERB')))
 
 def 沒關係(段) -> bool:
     return _沒關係(段, _換手)

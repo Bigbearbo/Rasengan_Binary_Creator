@@ -15,6 +15,8 @@ def _只是強調(句: str, 行們: list, 數: dict, 位: int) -> bool:
         return False
     說了怎麼算 = any((r['角色'] in ('每', '共') for r in 角))
     錢 = {d['號'] for d in 語.取欄(行們, '詞') if d['型別'] == '錢'}
+    if 前 == ['and']:
+        return False
     if any((r['角色'] == '處' and r['誰'] == 數['跟'] for r in 角)):
         return False
     return not 主 or not 別的 or 說了怎麼算 or all((n['跟'] in 錢 for n in 別的))

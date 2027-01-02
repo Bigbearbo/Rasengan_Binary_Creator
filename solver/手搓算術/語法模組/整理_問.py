@@ -12,7 +12,8 @@ def 支們() -> list:
     import 整理_隔
     import 整理_群和份
     import 整理_要幾個
-    return [整理_工錢, 整理_群和份, 整理_平分再付, 整理_買賣, 整理_隔, 整理_分完, 整理_在哪裡, 整理_要幾個]
+    import 整理_某個數
+    return [整理_工錢, 整理_群和份, 整理_平分再付, 整理_買賣, 整理_隔, 整理_分完, 整理_在哪裡, 整理_要幾個, 整理_某個數]
 
 def _問行有錯(行, 已有, 問的基本行, 表):
     from 看表 import 拆
@@ -47,7 +48,7 @@ def _問行有錯(行, 已有, 問的基本行, 表):
             事.add(號)
             欄 = 語.版本表()['詞'][f[0]].get('參', [])
             性 = [v for v in f[3:] if isinstance(v, list) and v[:1] == ['性質']]
-            參 = [v for v in f[3:] if v not in 性]
+            參 = [v for v in f[3:] if not (isinstance(v, (list, tuple)) and v[:1] in (['性質'], ('性質',)))]
             if len(欄) != len(參) or any((not isinstance(v, str) for v in 參)):
                 return '問行只收已登記的單層欄'
             所求 = [名 for 名, 值 in zip(欄, 參) if 值 in {'x', '-x'}]
@@ -56,6 +57,8 @@ def _問行有錯(行, 已有, 問的基本行, 表):
                 return '所求必須在唯一開放的欄'
             if any((v[1] not in 規.get('可帶性質', ()) for v in 性)):
                 return '這一欄不收這種性質'
+            if f[0] == '份' and any(('非' in v[1:] for v in 性)) and __import__('整理_群和份').問的就是這份(x, list(問的基本行)):
+                return '問的就是那一份，不是它以外的'
             if 規['看時候'] and 時 != {f[2]}:
                 return '指揮必須選定唯一且一致的時點'
             if any((v not in 帳.提過 for 名, v in zip(欄, 參) if 名 in 規['實體'])):

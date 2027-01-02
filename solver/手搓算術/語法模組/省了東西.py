@@ -7,7 +7,7 @@ import 數詞
 import 題文正規
 from 基本.查 import 字式
 _數 = '\\d[\\d,]*'
-_成 = '(?:\\d+/\\d+|\\d+(?:\\.\\d+)?%|half|(?:one|two|three|four|five)[- ](?:thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?))'
+_成 = '(?:\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent\\b)|half|(?:one|two|three|four|five)[- ](?:thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?))'
 _名 = '(?!(?:He|She|They|It|We|You|The|His|Her|Their|This|That|Later|Then|Next|After|Each)\\b)[A-Z][a-z]+'
 _不是物 = '(?!(?:in|on|at|from|to|for|and|but|with|before|after|during|of|than|more|fewer|less|back|away|later|yesterday|today|each|every|left|now|altogether)\\b)'
 _物 = f'(?P<物>{_不是物}[a-z]+(?: {_不是物}[a-z]+)?)'
@@ -30,7 +30,7 @@ def _同一個動作(甲: str, 乙: str) -> bool:
 
 def _是好幾個(物: str) -> bool:
     末 = 物.split()[-1]
-    return 詞形.幹(末) not in (None, 末)
+    return 詞形.幹(末) not in (None, 末) or __import__('詞形通用').生(末, 'n', '複') == 末
 
 def _前面做的(前: str, 動: str) -> str:
     們 = {m['物'] for m in re.finditer(f'\\b(?P<做>[a-z]+) {_數} {_物}', 前) if _同一個動作(m['做'], 動) and _是好幾個(m['物'])}
@@ -96,34 +96,46 @@ def _幾成的(句: str, 前們: list) -> str:
         return 句
     return re.sub(f'(?P<前>\\b(?P<動>[a-z]+) )(?P<成>{_成})(?= (?:to|on|in|at|and|for)\\b|[,.])', lambda m: f"{m['前']}{m['成']} of them" if 詞形.查動詞(m['動']) and m['動'] not in ('is', 'are', 'was', 'were', 'be') else m[0], 句)
 _一群裡 = re.compile(f'(?i)^(?:in|of|among|out of) (?:(?:an?|the) (?P<群>[a-z]+) (?:of|by|with) |the )?(?P<全>{_數}) (?P<物>[a-z]+)(?P<處>(?: [a-z]+ed)?(?: (?:on|in|at) (?:an?|the|his|her|their) [a-z]+(?: [a-z]+)?)?), ')
+_沒說幾個 = re.compile('(?i)^(?:of|among|out of) (?:all )?(?:the|his|her|their|its) (?P<物>[a-z]+)(?P<處> (?:in|on|at|inside) [^,]+), ')
+_是哪種 = re.compile(f'(?P<幾>{_數}) (?:of them |(?P<物>[a-z]+) )?(?:are|were) (?P<樣>[a-z-]+(?: [a-z-]+)?)', re.I)
+_這些裡 = re.compile('(?i)^(?:of|among|out of) (?:these|those|them), ')
 _冒號開 = re.compile(f'(?P<頭>[^:]*?\\b(?P<全>{_數}) (?P<物>[a-z]+)(?: [a-z ]+)?): ')
 _一份是 = re.compile(f'(?P<幾>{_成}|{_數}|the (?:rest|others)) (?:of them )?(?P<後>(?:are|were) [a-z ]+)', re.I)
-_兩樣的 = re.compile('(?i)\\b(?:both|neither|either|only|also|at least|all)\\b')
-_一份做 = re.compile(f'(?P<幾>{_成}|{_數}|the (?:rest|others)) (?:of them )?(?P<動>[a-z]+)\\b(?P<後>[^,;]*)', re.I)
-_接著一份 = re.compile(f'(?:, and |, | and |; )(?=(?:{_成}|{_數}|the (?:rest|others)) [a-z]+\\b)', re.I)
+_兩樣的 = re.compile('(?i)\\b(?:both|neither|either|only|also|at least|all(?! (?:the )?others\\b))\\b')
+_一份做 = re.compile(f'(?P<幾>{_成}|{_數}|(?:the|all) (?:rest|others?)|all the others?|every(?:one|body) else) (?:of (?:them|the (?P<裡>[a-z]+)) )?(?P<動>[a-z]+)\\b(?P<後>[^,;]*)', re.I)
+_接著一份 = re.compile(f'(?:, and |, | and |; )(?=(?:{_成}|{_數}|(?:the|all) (?:rest|others)|all the others|every(?:one|body) else) [a-z]+\\b)', re.I)
 
 def _一群裡的(句: str, 前們: list) -> str:
     if (冒 := _冒號開.match(句)) and _是好幾個(冒['物']):
         件們 = [_一份是.fullmatch(x) for x in re.split(', and |, | and ', 句[冒.end():].rstrip('.'))]
         if len(件們) > 1 and all(件們) and (any((re.match('the ', m['幾'], re.I) or re.match(_成, m['幾'], re.I) for m in 件們)) or sum((int(m['幾']) for m in 件們)) == int(冒['全'])):
             return f"{冒['頭']}. " + ' '.join((f"{m['幾'][0].upper()}{m['幾'][1:]} of the {冒['物']} {m['後']}." for m in 件們)).replace('The others of', 'The rest of')
+    if (無 := _沒說幾個.match(句)) and _是好幾個(無['物']) and (not 句.endswith('?')) and (len((件們 := [_是哪種.fullmatch(x) for x in re.split(', and |, | and ', 句[無.end():].rstrip('.'))])) > 1) and all((m and m['物'] in (None, 無['物']) for m in 件們)):
+        名 = [f"{m['幾']} {m['樣']}" + ('' if _是好幾個(m['樣'].split()[-1]) else f" {無['物']}") for m in 件們]
+        return f"There are {', '.join(名[:-1])}{',' * (len(名) > 2)} and {名[-1]}{無['處']}."
     開 = _一群裡.match(句)
     物 = 開['物'] if 開 and _是好幾個(開['物']) else '' if 開 else _說的是哪種(前們)
     if not 物 or 物 in ('dollars', 'cents') or 句.endswith('?'):
         return 句
     if _兩樣的.search(句):
         return 句
+    if not 開 and (這 := _這些裡.match(句)) and (一 := _一份做.fullmatch(句[這.end():].rstrip('.'))) and (一['裡'] in (None, 物)):
+        return f"{一['幾'][0].upper()}{一['幾'][1:]} of the {物} {一['動']}{一['後']}."
     是動 = lambda w: (v := 詞形.查動詞(w)) and v['形'] in ('原', '過', '過分') and (w not in ('are', 'were', 'be')) and (not _像樣子(w))
     if (m := re.match('(?:Everyone|Everybody) else (?P<動>[a-z]+)\\b', 句)) and (動 := 詞形.查動詞(m['動'])) and ('人' in __import__('文法部件').型別(詞形.幹(物) or 物)):
         return f"The rest of the {物} {(動['原形'] if 動['形'] == '三' else m['動'])}{句[m.end():]}"
     件們 = [_一份做.fullmatch(x) for x in _接著一份.split(句[開.end() if 開 else 0:].rstrip('.'))]
-    if not all(件們) or not all((是動(m['動']) or (m['動'] in ('are', 'were') and re.match(' [a-z]+ing\\b', m['後'])) for m in 件們)) or len(件們) < 2 or (not 開 and (not any((re.match(_成, m['幾'], re.I) for m in 件們)))):
+    件們 = [m and (_一份做.fullmatch(f"{m['幾']} {詞形.查動詞(m['動'])['原形']}{m['後']}") if re.match('(?i)every', m['幾']) and (詞形.查動詞(m['動']) or {}).get('形') == '三' else m) for m in 件們]
+    件們 = [m and (_一份做.fullmatch(f"{m['幾']} are {m['動']}{m['後']}") if m['動'] not in ('are', 'were') and m['幾'].lower().startswith(('the ', 'all ')) and (not 是動(m['動'])) and 有是 else m) for m in 件們] if (有是 := any((m and m['動'] in ('are', 'were') for m in 件們))) else 件們
+    if not all(件們) or any((m['裡'] not in (None, 物) for m in 件們)) or (not all((有是 and m['動'] in ('are', 'were') and (開 or 件們[0]['裡']) or 是動(m['動']) or (m['動'] in ('are', 'were') and re.match(' [a-z]+ing\\b', m['後'])) for m in 件們))) or (len(件們) < 2) or (not 開 and (not 件們[0]['裡']) and (not any((re.match(_成, m['幾'], re.I) for m in 件們)))):
         return 句
     整 = [int(m['幾']) for m in 件們 if m['幾'].isdigit()]
     if 開 and 開['全'].isdigit() and (sum(整) > int(開['全'])):
         return 句
-    頭 = f"There are {開['全']} {物}{開['處'] or ''}{(' in the ' + 開['群'] if 開['群'] and '一群人' in __import__('文法部件').型別(開['群'].lower()) else '')}. " if 開 else ''
-    return 頭 + ' '.join((f"{m['幾'][0].upper()}{m['幾'][1:]} of the {物} {m['動']}{m['後']}." for m in 件們)).replace('The others of', 'The rest of')
+    處 = 開['處'] or '' if 開 else ''
+    處 = '' if re.fullmatch(' [a-z]+ed', 處) else 處
+    頭 = f"There are {開['全']} {物}{處}{(' in the ' + 開['群'] if 開['群'] and '一群人' in __import__('文法部件').型別(開['群'].lower()) else '')}. " if 開 else ''
+    return 頭 + ' '.join((f"{m['幾'][0].upper()}{m['幾'][1:]} of the {物} {m['動']}{m['後']}." for m in 件們)).replace('The others of', 'The rest of').replace('All others of', 'The rest of').replace('All the others of', 'The rest of').replace('Everyone else of', 'The rest of').replace('Everybody else of', 'The rest of')
 
 def _多出來的(句: str, 前們: list, 問: str='') -> str:
     import 數詞

@@ -106,9 +106,10 @@ def _一起(句們: list) -> list:
 def _比誰快(句們: list) -> list:
     出 = []
     for s in 句們:
-        m = re.fullmatch(f'(?P<甲>[A-Z][a-z]+(?: [a-z]+)?) (?P<動>[a-z]+)(?: [a-z]+)?? {_幾倍} as fast\\.', s)
+        m = re.fullmatch(f'(?P<甲>(?:The|His|Her) [a-z]+|(?!The |His |Her )[A-Z][a-z]+) (?P<動>[a-z]+)(?: (?P<物>[a-z]+))?? {_幾倍} as fast\\.', s)
         原 = m and 詞形.動詞原形(m['動'])
-        誰 = {k[1] for x in 出 if 原 and (k := re.match('([A-Z][a-z]+(?: (?!can |could )[a-z]+)?) (?:can |could )?([a-z]+) ', x)) and (k[1] != m['甲']) and ((詞形.動詞原形(k[2]) or k[2]) == 原)}
+        們 = [(k[1], x) for x in 出 if 原 and (k := re.match('([A-Z][a-z]+(?: (?!can |could )[a-z]+)?) (?:can |could )?([a-z]+) ', x)) and (k[1] != m['甲']) and ((詞形.動詞原形(k[2]) or k[2]) == 原)]
+        誰 = {誰 for 誰, x in 們 if not m['物'] or re.search(f"\\b{re.escape(m['物'])}\\b", x)}
         出.append(f"{s[:-1]} as {re.sub('^The ', 'the ', next(iter(誰)))}." if len(誰) == 1 else s)
     return 出
 
@@ -117,6 +118,98 @@ def _第幾寫成字(句們: list) -> list:
     from 文法部件 import 型別
     字 = {v: k for k, v in reversed(list(數詞.第幾.items()))}
     return [re.sub('(?<=\\bthe )(\\d+)(?:st|nd|rd|th) ([a-z]+)', lambda m: f'{字[int(m[1])]} {m[2]}' if int(m[1]) in 字 and '時間' in 型別(m[2]) else m[0], s) for s in 句們]
+_星期 = '(?:' + '|'.join((w.capitalize() for w in sorted(__import__('載入').表('描述入口.json')['哪天的字']) if re.fullmatch('[a-z]{3,6}day', w) and w not in ('today', 'yesterday'))) + ')'
+
+def _那天的那場(句們: list) -> list:
+    出 = []
+    for s in 句們:
+        s = re.sub(f"\\b({_星期})'s ([a-z]+) than ({_星期})'s(?: \\2)?(?=[.?])", 'the \\2 on \\1 than on \\3', s)
+        出.append(re.sub(f"(?<=[a-z] )({_星期})'s ([a-z]+)(?=[.?])", 'the \\2 on \\1', s))
+    說過 = {*re.findall(f'\\b{_星期}\\b', ' '.join(出[:-1]))}
+    if (m := re.search(f' on ({_星期}) and (?:on )?({_星期})(?: combined| together| altogether| in all| in total)?\\?$', 出[-1])) and 說過 == {m[1], m[2]}:
+        出[-1] = 出[-1][:m.start()] + ' in all?'
+    return 出
+
+def _省了裝什麼(句們: list) -> list:
+    全 = ' '.join(句們)
+    們 = {(m[1], m[3]): m[4] for m in re.finditer('\\b([a-z]+) (\\d+) ([a-z]+s) of ([a-z]+)\\b', 全)}
+    內 = {k[1]: {v for (_, 器), v in 們.items() if 器 == k[1]} for k in 們}
+    return [re.sub('\\b([a-z]+) (\\d+) ([a-z]+s)(?=[.,])', lambda m: f'{m[0]} of {們[m[1], m[3]]}' if (m[1], m[3]) in 們 and len(內[m[3]]) == 1 else m[0], s) for s in 句們[:-1]] + 句們[-1:]
+
+def _原來那些的幾成(句們: list) -> list:
+    名 = {m[1] for m in re.finditer('\\b\\d+ ([a-z]+)\\b', 句們[0])}
+    if len(名) != 1:
+        return 句們
+    物, 出 = (next(iter(名)), [])
+    for s in 句們:
+        s = re.sub('\\b(?:another|one|a) (third|half|quarter|fourth|fifth|sixth|tenth) of the original (?:number|amount|total)\\b', f'one \\1 of the original {物}', s)
+        出.append(re.sub(f'((?:One|Half|Two|Three)[a-z ]*?) ((?:is|are|was|were) [a-z]+) (for [a-z]+) and (one [a-z]+ of the original {物}) (?=for )', '\\1 \\2 \\3 and \\4 \\2 ', s))
+    return 出
+
+def _動類(字: str) -> str:
+    import 文法部件
+    return 文法部件.動型(詞形.動詞原形(字.lower()) or 字.lower())[0]
+
+def _路還剩多少(句們: list) -> list:
+    在走 = lambda w: _動類(w) == '移動'
+    出 = list(句們)
+    for i, s in enumerate(句們[:-1]):
+        m = re.match('((?:An?|The|Her|His)? ?[A-Za-z]+(?: [a-z]+)?) (?:still )?has (\\d[\\d.,]* (?:km|kilometers?|miles?)) (?:remaining|left|to go)(?: to ([a-z]+))?\\.$', s)
+        走 = re.match('(?:(?:It|He|She|The [a-z]+) (?:then )?|After )([a-z]+) (?!.* to (?:get|come|reach|arrive))', 句們[i + 1])
+        if m and (not m[3] or 在走(m[3])) and 走 and 在走(走[1]) and re.search('\\d', 句們[i + 1]):
+            出[i] = f'{m[1]} has to travel {m[2]}.'
+    return 出
+
+def _在別人手上(句們: list) -> list:
+    import 文法部件
+    誰的 = re.match('(?:An?|The) ([a-z]+) ([a-z]+) \\d+ [a-z]+(?=[.,])', 句們[0])
+    if not 誰的 or _動類(誰的[2]) != '有' or '人' in 文法部件.型別(誰的[1]):
+        return 句們
+
+    def 換(m):
+        if '人' not in 文法部件.型別(m[2].lower()) or _動類(m[3]) != '有':
+            return m[0]
+        return ('. ' if m[1] else '') + f'{m[2].capitalize()} borrowed {m[4]} of them'
+    return [re.sub('(?:(, but )|^)([A-Za-z]+s) (?:currently |now )?([a-z]+) (\\d+) of them(?=\\.$)', 換, s) for s in 句們]
+
+def _誰的幾成(句們: list) -> list:
+    出 = []
+    for s in 句們:
+        m = re.match('([A-Z][a-z]+|The [a-z]+) ([a-z]+)((?: away)?) ((?:half|[a-z]+ (?:third|quarter|fifth|tenth)s?|\\d+/\\d+)) of (\\d+ [a-z]+)(?=[.,])', s)
+        if m and _動類(m[2]) in ('交出去', '用錢換出去', '用掉') and (not any((re.search(f'\\b{m[1]}\\b', x) for x in 出))):
+            出 += [f'{m[1]} has {m[5]}.', f"{m[1]} {m[2]}{m[3]} {m[4]} of the {m[5].split(' ', 1)[1]}{s[m.end():]}"]
+        else:
+            出.append(s)
+    return 出
+
+def _說在裡面的(句們: list) -> list:
+    出 = []
+    for s in 句們:
+        裡 = re.match('([A-Z][a-z]+(?: [a-z]+)?) ([a-z]+) ([a-z0-9]+) ([a-z]+s) (?:from|out of) an? ([a-z]+) ([a-z]+) (\\d+)(?: \\4)?(?=[ .,])', s)
+        分 = re.match('((?:An?|The) ([a-z]+)|[A-Z][a-z]+) [a-z]+ (\\d+) ([a-z]+s) equally, ([a-z]+) (\\d+|[a-z]+) to each ([a-z]+)\\.$', s)
+        if 裡 and (裡[6] == 'with' or _動類(裡[6]) == '有'):
+            出 += [f'A {裡[5]} contains {裡[7]} {裡[4]}.', f'{裡[1]} {裡[2]} {裡[3]} {裡[4]} from the {裡[5]}{s[裡.end():]}']
+        elif 分 and _動類(分[5]) == '交出去':
+            出 += [f'{分[1]} has {分[3]} {分[4]}.', f"{('The ' + 分[2] if 分[2] else 分[1])} gives {分[6]} {分[4]} to each {分[7]}."]
+        else:
+            出.append(s)
+    return 出
+
+def 是顏色(字: str) -> bool:
+    from 詞網帳 import wn
+    return any(('color' in h.name() for s in wn.synsets(字)[:3] for p in s.hypernym_paths() for h in p))
+
+def _其餘補全(句們: list) -> list:
+    import 文法部件
+    出, 車 = ([], {m[1] for s in 句們 for m in re.finditer('\\b(?:[Aa]n?|[Tt]he) ([a-z]+)\\b', s) if '車' in 文法部件.型別(m[1])})
+    for i, s in enumerate(句們):
+        s = re.sub('\\b(are|were) ([a-z]+)(,? and) the rest (?!are\\b|were\\b|is\\b|was\\b|of\\b)([a-z]+)(?=[.,])', lambda m: f'{m[1]} {m[2]}{m[3]} the rest {m[1]} {m[4]}' if 是顏色(m[4]) or not 詞形.查動詞(m[4]) else m[0], s)
+        if 'equally' in s and (m := re.search('\\b([a-z]+ the rest) of the ([a-z]+)\\b', s)) and (前 := re.findall('\\b\\d+ ([a-z]+)\\b', ' '.join([*句們[:i], s[:m.start()]]))) and (前[-1] == m[2]):
+            s = s[:m.end(1)] + s[m.end(2):]
+        if len(車) == 1:
+            s = re.sub('\\b(are|were) aboard(?=[.?])', f'\\1 on the {next(iter(車))}', s)
+        出.append(s)
+    return 出
 
 def _每次多少(句們: list) -> list:
     for i, (甲, 乙) in enumerate(zip(句們[:-1], 句們[1:-1])):
@@ -125,7 +218,7 @@ def _每次多少(句們: list) -> list:
         if not 原:
             continue
         次 = re.fullmatch(f'(?P<誰>[A-Z][a-z]+) (?P<動>[a-z]+) (?:for )?(?P<量>{_數} [a-z]+) each time\\.', 乙)
-        一次 = re.fullmatch(f'Each {原} (?:takes|lasts|is) (?P<量>{_數} [a-z]+)\\.', 乙)
+        一次 = re.fullmatch(f'Each {原} [a-z]+ (?P<量>{_數} [a-z]+)\\.', 乙)
         if 次 and 次['誰'] in (m['誰'], 'He', 'She') and (詞形.動詞原形(次['動']) == 原) or 一次:
             return [*句們[:i], f"{m['誰']} {m['動']} {(次 or 一次)['量']} {m['次']}.", *句們[i + 2:]]
     return 句們
@@ -224,7 +317,7 @@ def _跟他的(句們: list) -> list:
     if not m or len(句們) != 3 or (not (乙 := re.fullmatch(f'((?:The )?{m[2]}) ([a-z]+) ({_數}) of them\\.', 句們[1]))) or (not re.search(f'\\b(?:{m[3]}|the) {m[4]} [a-z]+\\?$', 句們[2])):
         return 句們
     return [f'There are {m[6]} {m[7]}.', f"{m[1] or ''}{m[2]} {乙[2]} {乙[3]} of them.", f'{m[3].capitalize()} {m[4]} {m[5]} the rest.', 句們[2]]
-_要看的字 = re.compile("How many [a-z]+ [a-z]+ed(?: in all| in total| altogether| combined)?\\?|\\bthe \\d+(?:st|nd|rd|th) |(?:twice|times) (?:a|per|each|every) |\\b(?:the first|ha(?:s|ve|d) \\d+ (?:on|in|at)|[Bb]y how many|the (?:larger|bigger|smaller)|are away|as fast(?=\\.)|lets? [a-z0-9]+(?: [a-z]+){0,3} go|many ones|one|others?|the former|the latter|the same (?:number|amount)|and (?:his|her|its|their) [a-z]+ [a-z]+ \\d+|of (?:his|hers|theirs)|do these|both|in them|on them|each of|[Oo]ne of|the first|Together|of them|of these|of those|that number|that amount|that many|the pair|the (?:two|2)|[Aa]nother|[Aa]ll (?:of )?the)\\b|'s \\d+ (?:is|are|was|were|and|[a-z]+s (?:are|were))|\\bare not\\?|\\bwere not\\?|\\band (?:his|her|the|their) [a-z]+ [a-z]+\\?")
+_要看的字 = re.compile("How many [a-z]+ [a-z]+ed(?: in all| in total| altogether| combined)?\\?|\\bthe \\d+(?:st|nd|rd|th) |day's [a-z]|\\d+ [a-z]+s of [a-z]+|of the original (?:number|amount|total)|\\d [a-z]+ (?:remaining|left|to go)\\b|the rest|[a-z\\d] of \\d|aboard[.?]|\\b(?:containing|holding|with) \\d|, giving |day and (?:on )?[A-Z][a-z]+day|(?:twice|times) (?:a|per|each|every) |\\b(?:the first|ha(?:s|ve|d) \\d+ (?:on|in|at)|[Bb]y how many|the (?:larger|bigger|smaller)|are away|as fast(?=\\.)|lets? [a-z0-9]+(?: [a-z]+){0,3} go|many ones|one|others?|the former|the latter|the same (?:number|amount)|and (?:his|her|its|their) [a-z]+ [a-z]+ \\d+|of (?:his|hers|theirs)|do these|both|in them|on them|each of|[Oo]ne of|the first|Together|of them|of these|of those|that number|that amount|that many|the pair|the (?:two|2)|[Aa]nother|[Aa]ll (?:of )?the)\\b|'s \\d+ (?:is|are|was|were|and|[a-z]+s (?:are|were))|\\bare not\\?|\\bwere not\\?|\\band (?:his|her|the|their) [a-z]+ [a-z]+\\?")
 
 def _壞的好的(句們: list) -> list:
     from 常識 import 兩半
@@ -272,6 +365,6 @@ def _省了名字(句們: list) -> list:
 def 補回來(句們: list) -> list:
     if len(句們) < 2 or not _要看的字.search(' '.join(句們)):
         return 句們
-    for 步 in (_第幾寫成字, _跟他的, _比誰快, _每次多少, _誰做的, _分成幾段, _第幾個, _那兩個, _順口的, _在每一個, _誰的幾個, _其中幾個, _每一個, _怎樣, _一起, _全部和一份, _其他的都做, _壞的好的, _省了名字):
+    for 步 in (_第幾寫成字, _那天的那場, _省了裝什麼, _原來那些的幾成, _路還剩多少, _誰的幾成, _說在裡面的, _在別人手上, _其餘補全, _跟他的, _比誰快, _每次多少, _誰做的, _分成幾段, _第幾個, _那兩個, _順口的, _在每一個, _誰的幾個, _其中幾個, _每一個, _怎樣, _一起, _全部和一份, _其他的都做, _壞的好的, _省了名字):
         句們 = [y for x in 步(句們) for y in 題文正規.切句(x)]
     return 句們

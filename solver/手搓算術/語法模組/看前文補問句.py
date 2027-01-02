@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import json
 import re
+import 螺旋語 as 語
 from functools import lru_cache
 from pathlib import Path
 import 一塊地的兩格
@@ -187,6 +188,16 @@ def _夾的多重(問: str) -> list:
         return [問]
     return [f"Each {詞形.幹(m['誰'])} weighs {m['多']}.", m['前'] + m['末']]
 
+def _說的是現在(句們: list) -> list:
+    import 接基本行
+    from 基本.查 import 變哪邊
+    from 概念.行成事實 import 說哪時候
+    問 = re.sub(' (?:at first|(?:at|in) the (?:start|beginning)(?: of the [a-z]+)?)\\?$', ' originally?', 句們[-1])
+    if len(句們) != 3 or 說哪時候(re.findall('[a-z]+', 問.lower())) != '原' or (not (m := re.match('(?:An?|The) [a-z]+(?: [a-z]+)? (is) (?=\\d[\\d.]* [a-z]+ [a-z]+\\.$)', 句們[0]))):
+        return 句們
+    動們 = [d for d in 語.取欄(接基本行.基本行(句們[1]), '動') if 變哪邊(d['原形'])]
+    return [f'{句們[0][:m.end(1)]} now{句們[0][m.end(1):]}', 句們[1], 問] if len(動們) == 1 and 動們[0]['時態'] == '過去' else 句們
+
 def 照題(題: str) -> str:
     import 題文正規
     題 = re.sub('(?i)\\bhalf[- ]circles?\\b', 'semicircle', _圓周率放前面(題))
@@ -198,6 +209,7 @@ def 照題(題: str) -> str:
     if (如 := re.fullmatch('If ((?:the|both|its|each|all) .+?), (by how (?:many|much) .+)', 句們[-1])):
         句們[-1:] = [如[1][0].upper() + 如[1][1:] + '.', 如[2][0].upper() + 如[2][1:]]
     句們[-1:] = _夾的多重(句們[-1])
+    句們 = _說的是現在(句們)
     句們 = 一樣的幾塊.照題(一塊地的兩格.照題(一塊地的幾格.照題(改過的地.照題(一塊裡的一塊.照題(句們)))))
     現在 = 句們[-1].endswith(' now?') and ' more ' not in 句們[-1] and (not __import__('概念.圖形帳', fromlist=['x']).說拿掉或剩下(re.findall('[a-z]+', ' '.join(句們[:-1]).lower())))
     兩邊 = re.search('(?i)\\b(?:trapezoid\\w*|trapezium|parallelogram|bases|parallel (?:sides|edges))\\b', ' '.join(句們[:-1]))

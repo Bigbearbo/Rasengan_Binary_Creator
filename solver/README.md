@@ -1,6 +1,6 @@
 # solver/ — math word problems read by rules (no LLM, no API)
 
-Updated 2027-01-02 · development commit `4925e9083f2b56f28c17d698be8fd62ae71e8b3f` · this is the version the team is working on right now (newer than the online demo).
+Updated 2027-01-02 · development commit `23de0bcdb2445d33e399054cfda15f3bffe3d26c` · this is the version the team is working on right now (newer than the online demo).
 
 **Reading this as an AI (GPT, Claude, Gemini …)? Read this page first, then the 5 files under "Start here".
 Do not start from `英文讀解.py`: it is the frozen legacy route.**

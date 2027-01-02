@@ -426,6 +426,15 @@ def 省的是同一種(句: str) -> list:
         return []
     return _寫(句, [(0, 看.迄(比[0])), ' ', 看.詞[主們[0]]['原字']])
 
+def 省了裝法(句: str) -> list:
+    if not (看 := _開(句)) or not (動 := 看.主要動()) or len((比 := 看.誰(動['號'], '比'))) != 1 or (比[0] not in 看.詞):
+        return []
+    後 = 看.詞[比[0]]
+    器們 = [看.詞[h] for h in 看.誰(動['號'], '受') if h in 看.詞 and len((內 := 看.誰(h, '內'))) == 1 and (內[0] in 看.詞) and (內[0] != 比[0]) and (看.詞[內[0]]['型別'] == 後['型別'] != '人')]
+    if len(器們) != 1 or 看.誰(比[0], '內') or 句[:int(後['位'])].split()[-1:] != ['than']:
+        return []
+    return _寫(句, [(0, int(後['位'])), 器們[0]['原字'], ' of ', (int(後['位']), len(句))])
+
 def 省了名字(句: str, 帳) -> list:
     if not (看 := _開(句)) or not 看.動們 or (not 看.數):
         return []
@@ -453,7 +462,7 @@ def _人數們() -> str:
     return '|'.join(_字('人數的名字'))
 
 def 人數就是有(句: str) -> list:
-    m = re.fullmatch(f"(?i)(?:the )?(?:(?:{'|'.join(_字('一開始的字'))}) )?(?P<名>{_人數們()}) (?P<動>[a-z]+)(?: at| with)? (?P<列>\\d[^.]*)\\.", 句)
+    m = re.fullmatch(f"(?i)(?:the )?(?:(?:{'|'.join(sorted({*用處的字('原來那些'), 'first'}))}) )?(?P<名>{_人數們()}) (?P<動>[a-z]+)(?: at| with)? (?P<列>\\d[^.]*)\\.", 句)
     if not m or (詞形.動詞原形(m['動']) or m['動']) not in ('be', 'begin', 'start', 'stand') or (not re.fullmatch('\\d+ [a-z]+(?:(?:, and |, | and )\\d+ [a-z]+)*', m['列'])):
         return []
     return _寫(句, ['the ', _字('人數的名字')[m['名'].lower()], ' has ', m.span('列')])

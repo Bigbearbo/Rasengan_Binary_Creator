@@ -112,6 +112,14 @@ def 還有別種(字: str) -> bool:
     return any((字.lower() in 組['甲'] + 組['乙'] for 組 in _組們()))
 
 @lru_cache(1)
+def _怎麼做的() -> frozenset:
+    表 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))
+    return frozenset((w for 組 in _組們() if 組['名'] in 表['怎麼做的組'] for w in 組['甲'] + 組['乙']))
+
+def 是怎麼做的(字: str) -> bool:
+    return 字.lower() in _怎麼做的()
+
+@lru_cache(1)
 def 占地方的字() -> frozenset:
     return frozenset((w for 組 in _組們() for w in 組['甲']))
 

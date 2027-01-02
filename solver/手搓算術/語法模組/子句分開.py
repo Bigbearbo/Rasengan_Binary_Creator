@@ -444,6 +444,9 @@ def 留下幾個(句: str) -> list:
     if not 誰 and 地 == len(後) and (not _是幾個(頭[0])) and (頭[0].lower() not in ('there', 'in', 'on', 'at', 'after', 'then')):
         誰 = ' '.join(頭) if 頭[0].lower() not in _代主 | _限定 else ' '.join(頭).lower()
     甲 = ' '.join(字[:k]).rstrip(',')
+    後 = 後[:-1] if 後[-1].rstrip('.') == 'behind' and 地 == len(後) and (len(後) > 1) else 後
+    if 誰 and 地 >= len(後) and ('with' not in 字[k + 1:k + 4]) and __import__('分開說')._是拿進來(甲):
+        return [(段([(甲, 0), ('.', None)]), []), (段([('There are ', None), (' '.join(後).rstrip('.'), 位(起)), (' left.', None)]), [])]
     說 = f"Now {誰} {('have' if 誰 == 字表()['受格變主格']['them'] or ' and ' in 誰 else 'has')} " if 誰 else 'Now there are '
     從 = ''
     if 地 < len(後) and (not 誰) and (not {*字[:k]} & {'from', 'to', 'in', 'on', 'at', 'into'}):
@@ -590,7 +593,7 @@ def 裝了幾個(句: str) -> list:
 def _會動到幾個(字們: list) -> bool:
     import 移轉字
     from 概念 import 數之間
-    if any((w.rstrip(',').lower() in 數之間.算的動作 for w in 字們[1:3])):
+    if any((w.rstrip(',').lower() in 數之間.算的動作 or w.rstrip(',').lower() in ('increase', 'decrease', 'reduce') for w in 字們[1:3])):
         return True
     return any((w.rstrip(',').lower() in 用處的字('沒說幾個', '全部', '其餘') | {'half'} or w.rstrip(',').lower() in 移轉字.動詞表() for w in 字們))
 
@@ -746,7 +749,7 @@ def 問餘額(題: str) -> str:
     前 = [re.sub('^(A|The) bank balance (starts?|started|begins?|began) (?:at|with|out at) ', lambda m: f"{('An' if m[1] == 'A' else 'The')} account {m[2]} with ", s) for s in 前]
     if 問.startswith('How much cash '):
         換 = 問.replace('cash', 'money', 1)
-        if re.search('\\b(?:account|bank)\\b', ' '.join(前)) and (not re.search('\\b(?:with|in|from|across|between|both|accounts?|banks?|total|altogether|all|deposit(?:ed)?|withdraw)\\b', 問)):
+        if any((re.search("\\d[^.]*\\b(?:in|into|from) (?:the|an?|his|her|their|[A-Z][a-z]+'s) (?:[a-z]+ )?(?:account|bank)\\b|\\b(?:account|bank) [a-z]+ \\$?\\d", s) for s in 前)) and (not re.search('\\b(?:with|in|from|across|between|both|accounts?|banks?|total|altogether|all|deposit(?:ed)?|withdraw)\\b', 問)):
             換 = re.sub('\\b(?P<誰>he|she|they) have\\b', lambda m: f"{m['誰']} have with {dict(he='him', she='her', they='them')[m['誰']]}", 換, count=1)
         return ' '.join([*前, 換])
     if not (m := re.match("(?:(?P<頭>(?:After|Once|When) [^,?]+, )w|W)hat(?: is|'s| was| will be) (?:his|her|the|their|its|[A-Z][a-z]+'s) (?:new |current |final |remaining |resulting |ending )?(?:(?:bank |savings |checking )?account |bank )?balance(?: in dollars)?(?: now| after (?:that|this|(?:all )?(?:of )?(?:these|those|the) (?:deposits|withdrawals|transactions))| afterwards?|(?P<過> after (?:\\d+|[a-z]+) (?:days?|weeks?|months?|years?)))?(?: in dollars)?\\?$", 問)):

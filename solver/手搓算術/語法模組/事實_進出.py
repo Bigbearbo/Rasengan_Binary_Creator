@@ -47,6 +47,9 @@ def _多久(要, 事們, 看, 誰們: set):
     if (刻們 := 開到關(事們)):
         單, 久 = 鐘.相減(*刻們, 鐘.隔幾天(*刻們))
         們.add(F(str(久)) * _單位(單)[1])
+    照 = [f for f in 事們 if f[0] == '做量' and '照平均' in 看.角色(f).split('·') and (f[3] in 誰們) and (_單位(f[5])[0] == '時') and _是數(f[6])]
+    if 照 and len((別 := [f for f in 事們 if f[0] == '做量' and f not in 照 and (_單位(f[5])[0] == '時') and _是數(f[6]) and (看.角色(f).split('·')[0] not in ('停', '其中停'))])) == 1 and (not 刻們) and (not any((f[0] == '做量' for f in 看.同問))):
+        return sum((F(str(f[6])) * _單位(f[5])[1] for f in (*別, *照)))
     return 們.pop() if len(們) == 1 else None
 
 def _是數(v) -> bool:

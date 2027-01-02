@@ -189,7 +189,7 @@ def _讀次數(句: str, 夾) -> list | None:
     頭, 尾 = (m.end('前'), m.end())
     新 = f'{句[:頭]} on each of {幾字} {_借用}{句[尾:]}'
     行們 = _讀(新, 夾)
-    if not 行們 or 語.取欄(行們, '不懂'):
+    if not 行們 or 語.取欄(行們, '不懂') or (not any((x.startswith('(做流 ') for x in 行們))):
         return None
     數起, 單起 = (頭 + len(' on each of '), 頭 + len(f' on each of {幾字} '))
     原數, 原單 = (m.start('幾'), m.start('單')) if m['幾'] else (m.start('兩'),) * 2
@@ -808,6 +808,15 @@ def 同一句說的(f: list, 有們: list, 看) -> list:
         return []
     return 同
 
+def _走了以後幾個(f: list, 有們: list, 動們: list) -> tuple:
+    if len(有們) != 1 or not 動們 or any((g[0] != '移轉' or not str(g[6]).isdigit() for g in 動們)) or (not str(有們[0][5]).isdigit()):
+        return ()
+    那裡, 刻, 句 = (有們[0][3], lambda g: int(re.sub('\\D', '', g[2]) or 0), lambda g: int(g[1][1:].split('.')[0]))
+    if any(((g[3] == 那裡) == (g[4] == 那裡) or 刻(g) < 刻(有們[0]) for g in 動們)):
+        return ()
+    幾 = int(有們[0][5]) + sum((int(g[6]) * (1 if g[4] == 那裡 else -1) for g in 動們 if (刻(g), 句(g)) < (刻(f), 句(f))))
+    return (str(幾), 有們[0][1]) if 幾 > 0 else ()
+
 def 展開(f: list, 看) -> list | None:
     from 事實種類 import 性質, 分不清, 是性質
     if '每個' not in 性質(f):
@@ -835,6 +844,8 @@ def 展開(f: list, 看) -> list | None:
         幾, 從 = 做了
     elif not 有們 and f[0] == '移轉' and (做的們 := 各做了幾個(底, 表, 看)):
         return _一人做的一筆(f, 底, 做的們, 表, 還有, 看)
+    elif (現在 := _走了以後幾個(f, 有們, 動們)):
+        幾, 從 = 現在
     elif len({str(g[5]) for g in 有們}) > 1 or 動們:
         raise 分不清(f'{看.叫(底)} 有幾個，前後變過，每個指的是哪幾個沒說')
     else:

@@ -653,6 +653,8 @@ class _升降類(一種):
         if f[0] == '量':
             f單 = _單(帳.提過[f[4]].字 if len(f) > 4 and f[4] in 帳.提過 else str(f[4] if len(f) > 4 else ''))
             return any((g[0] == '量值' and g[5] in ('欠', '餘額') and (帳.填.get(g[3], g[3]) == 號) and (not f單 or _單(帳.提過[g[6]].字 if len(g) > 6 and g[6] in 帳.提過 else str(g[6] if len(g) > 6 else '')) == f單) for g in 帳.事實))
+        if 字.replace('·', ' ').lower().split(' ')[-1] == 'number':
+            return True
         if f[0] != '量值':
             return False
         if f[5] in ('欠', '餘額') or bool({*字.lower().split()} & 用處的字('會有零下的')):

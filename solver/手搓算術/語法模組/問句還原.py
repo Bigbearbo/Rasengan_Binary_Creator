@@ -845,10 +845,22 @@ def _說的那種(前: str) -> str:
 def 問多重(問: str, 前文: str) -> str:
     if (m := re.fullmatch('What area is outside the [a-z]+ but (?:inside|within) the ([a-z]+)\\?', 問.strip())):
         問 = f'What is the remaining area of the {m[1]}?'
-    問 = _問比出來的(問, 前文) if 問.isascii() else 問
+    問 = _問有多少水(_問比出來的(問, 前文), 前文) if 問.isascii() else 問
     return _換多重(問, 前文) or 問 if 問.isascii() else 問
 _多少的哪個 = re.compile('^(?P<頭>What is) the (?:(?P<甲>[a-z]+er) (?P<屬>[a-z]+)|(?P<屬二>[a-z]+) of the (?P<乙>[a-z]+er))(?P<尾>(?: in [a-z]+)?\\?)$')
 _多長的哪個 = re.compile('^(?P<頭>How (?:much does|many [a-z]+ (?:does|[a-z]+ is)|[a-z]+ is)) the (?P<乙>[a-z]+er)(?P<尾>(?: weigh)?(?: in [a-z]+)?\\?)$')
+_裡面多少 = re.compile('^How much (?P<物>[a-z]+) (?P<是>is|are|was)(?: there)?(?: (?:inside|present))?(?: (?P<在>in (?:it|the [a-z]+(?: [a-z]+)?)))?(?P<現> now)?\\?$')
+
+def _問有多少水(問: str, 前文: str) -> str:
+    import 事實_尺寸
+    m = _裡面多少.match(問)
+    if not m:
+        return 問
+    單們 = {w for w in re.findall('(?<=[\\da-z] )[a-z]+', 前文.lower()) if 事實_尺寸.單位倍(w, 'liters')}
+    別的 = {裡 for w in 單們 for 裡 in re.findall(f'\\b{w} of ([a-z]+)', 前文.lower())} - {m['物']}
+    if 別的 or len(單們) != 1:
+        return 問
+    return f"How many {min(單們)} of {m['物']} are {(m['在'] if m['在'] and m['在'] != 'in it' else 'in the ' + 箱 if (箱 := _先說的那個(前文)) else 'in it')}{m['現'] or ''}?"
 
 def _問比出來的(問: str, 前文: str) -> str:
     import 尺寸句
@@ -870,10 +882,20 @@ def _問比出來的(問: str, 前文: str) -> str:
     物 = min(東西)
     return f"{g['頭']} the {屬} of the {哪個} {物}{g['尾']}" if 屬 else f"{g['頭']} the {哪個} {物}{g['尾']}"
 _問裡多大 = re.compile('(?P<前>How (?:many|much) [^?]* to (?:cover|tile|pave|fill)) (?P<冠>an?) (?P<大>[\\d./]+[- ][a-z]+ (?:by|x) [\\d./]+[- ][a-z]+) (?P<物>[a-z]+(?: [a-z]+)?)\\?')
+_跟另一塊比 = re.compile('(?:How much|By how much) (?P<大>[a-z]+er) is (?:its|the) (?P<屬>[a-z]+)(?: of the (?:first )?[a-z]+)? than (?:the (?P=屬)|that) of an? (?P<物>[a-z]+) with (?P<邊>edges|sides) (?:of length |of |measuring |that are )?(?P<長>(?:[\\d./]+|[a-z]+) [a-z]+)(?: long)?\\?')
 
-def 問裡說多大(問: str) -> list:
+def _先說的那個(前文: str) -> str:
+    m = re.match('(?:An?|The) ((?:[a-z]+ )*?[a-z]+) (?:originally |now )?(?:is|was|has|had|holds?|held|contains|contained|measures)\\b', 前文)
+    return m[1] if m else ''
+
+def 問裡說多大(問: str, 前文: str='') -> list:
     if (均 := re.fullmatch('(What is the (?:average|mean) [^?\\d]*?),? (?:if|when|given that) ([a-z0-9][^?]*\\d[^?]*|[^?]*\\d[^?]*)\\?', 問.strip())):
         return [均[2][0].upper() + 均[2][1:] + '.', 均[1] + '?']
+    if (比 := _跟另一塊比.fullmatch(問.strip())):
+        大, 屬, 物 = (比['大'], 比['屬'], 比['物'])
+        if (甲 := _先說的那個(前文).split()[-1:]) and 甲 != [物]:
+            return [f"A {物} has {比['邊']} of {比['長']}.", f'How much {大} is the {屬} of the {甲[0]} than the {屬} of the {物}?']
+        return [f"A second {物} has {比['邊']} of {比['長']}.", f'How much {大} is the {屬} of the first {物} than the {屬} of the second {物}?']
     m = _問裡多大.fullmatch(問.strip())
     return [f"{m['冠'].capitalize()} {m['物']} is {m['大'].replace('-', ' ')}.", f"{m['前']} the {m['物']}?"] if m else [問]
 

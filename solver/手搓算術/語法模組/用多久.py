@@ -19,6 +19,11 @@ def _同(甲: str, 乙: str) -> bool:
     import 詞形
     return (詞形.幹(甲) or 甲) == (詞形.幹(乙) or 乙)
 
+def _是做過的(前: str) -> bool:
+    import 詞形
+    m = re.search('(?i)\\b(?:has|have|had) (?:(?:already|just|only|so far) )*([a-z]+)(?: (?:already|only|the|his|her))* $', 前)
+    return bool(m) and m[1].lower() not in ('had', 'got') and bool(詞形.查動詞(m[1].lower()))
+
 def _聽(身: str) -> dict | None:
     import 到那麼多
     每 = f"(?:\\b(?:per|{字式('每一個')}|an?) {到那麼多.時段式()}\\b|\\b(?P<ly>daily|hourly|weekly|monthly)\\b)"
@@ -42,6 +47,8 @@ def _聽(身: str) -> dict | None:
                     return None
                 出['用'].append((寫, 主['誰'].split()[-1] if 主 else 群['誰'].split()[-1] if 群 else ''))
                 出['時'].add(時.lower())
+            elif _是做過的(句[:m.start()]):
+                return None
             elif _有('有的', 句[:m.start()]) or re.match('(?i)[A-Z][a-z]+ gives [A-Z]', 句):
                 出['有'].append((寫, 一))
                 if m['質']:

@@ -160,6 +160,8 @@ def _只剩那一段(f, 同: list, 要, 看):
 
 def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> list:
     幾個 = lambda 句, 要合: _做了幾個(接基本行.基本行(句), 要合)
+    if 要[0] == '量' and 要[5] == 'x' and any((f[0] in ('取分', '比較') and 要[4] in f for f in 事們)):
+        事們 = [f for f in 事們 if not (f[0] == '量' and f[2:5] == 要[2:5] and re.fullmatch('k\\d+', str(f[5])))]
     if 接基本行.部件們() and (有合 := {x for 句 in 描述 for x in _做了幾個(接基本行.基本行(句), True, True)}):
         事們 = _有的又說(有合, 事們, 要, 看)
     if not 接基本行.部件們() or not (合的 := {x for 句 in 描述 for x in 幾個(句, True)}):
@@ -196,6 +198,10 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
             continue
         if f[0] == '做量' and 事實_做量.合起來和比(f, 看):
             continue
+        是數 = lambda g: re.fullmatch('\\d+(?:/\\d+)?', str(g[6]))
+        只說一些 = [g for g in 同 if not 是數(g) and (not any((是數(h) and 人(h) == 人(g) for h in 同)))]
+        if 只說一些 and 是數(f) and (not 沒讀) and all((是數(g) for g in 同 if g not in 只說一些)) and (各 := _還有人沒說(f, [g for g in 同 if g not in 只說一些], 要, 人, 做, 看)):
+            return [各 if g is f else g for g in 事們 if not any((g is x for x in 只說一些)) and (not (各 is f and any((g is x for x in 同))))]
         if any((not re.fullmatch('\\d+(?:/\\d+)?', str(g[6])) for g in (f, *同))):
             return 事們
         有半 = lambda g: any(('half' in str(w).lower().split() for _, _, w in 看.文們(g)))

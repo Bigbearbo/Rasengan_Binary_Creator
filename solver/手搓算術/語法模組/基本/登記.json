@@ -920,6 +920,14 @@
    "priced at",
    "which cost"
   ],
+  "一份一份來": [
+   "sell",
+   "come",
+   "pack",
+   "package",
+   "supply",
+   "deliver"
+  ],
   "一包一包賣": [
    "come",
    "are sold",
@@ -1230,6 +1238,27 @@
    "none",
    "any"
   ],
+  "沒說幾個的一堆": [
+   "collection",
+   "pile",
+   "heap",
+   "stack",
+   "bunch",
+   "batch",
+   "stock",
+   "supply",
+   "crowd",
+   "flock",
+   "herd",
+   "group"
+  ],
+  "沒說多少的樣子": [
+   "certain",
+   "unknown",
+   "unspecified",
+   "large",
+   "small"
+  ],
   "沒說幾個": [
    "some",
    "several",
@@ -1456,6 +1485,19 @@
    "take",
    "last",
    "require"
+  ],
+  "寄來的管道": [
+   "mail",
+   "post",
+   "email",
+   "courier"
+  ],
+  "說好的時候": [
+   "due",
+   "scheduled",
+   "expected",
+   "supposed",
+   "planned"
   ],
   "快慢的名字": [
    "speed",
@@ -1875,6 +1917,16 @@
    "drip",
    "evaporate"
   ],
+  "照著做的": [
+   "recipe",
+   "batch"
+  ],
+  "牆上的洞": [
+   "door",
+   "doorway",
+   "window",
+   "opening"
+  ],
   "開車的人": [
    "driver",
    "pilot",
@@ -1904,7 +1956,8 @@
    "pile",
    "heap",
    "stock",
-   "collection"
+   "collection",
+   "donation"
   ],
   "弄清楚的動作": [
    "know",
@@ -2581,6 +2634,9 @@
  ],
  "替身": {
   "大寫": {
+   "數的修飾": [
+    "About"
+   ],
    "人": [
     "Tom",
     "Ann",

@@ -367,9 +367,33 @@ def _換類(行們: list, 改: dict) -> list:
         出.append('｜'.join([頭, *格]))
     return 出
 
+def _不是動詞的(句: str, 行們: list) -> list:
+    import 基本
+    from 基本 import 多義的
+    from 基本.合理 import 不是動詞
+    import 文法部件
+    錯 = {d['號'] for d in 語.取欄(行們, '疑') if d['為什麼'].endswith(不是動詞)}
+    當 = {int(d['位']): 文法部件.主型(d['原字']) for d in 語.取欄(行們, '動') if d['號'] in 錯 and d['位']}
+    if not 當 or any((型 in ('', '不明') or 型 not in 多義的.表()['替身']['小寫'] for 型 in 當.values())):
+        return 行們
+    新 = 基本.照著讀(句, 當=當)
+    return 行們 if 語.取欄(新, '疑') else 新
+
+def _開頭的修飾(句: str, 行們: list) -> list:
+    import 基本
+    from 基本 import 多義的
+    首 = 句.split(' ')[0]
+    if not 首[:1].isupper() or not 語.取欄(行們, '疑') or 首.lower() not in 多義的.表()['數的修飾'] or (not 句[len(首) + 1:len(首) + 2].isdigit()):
+        return 行們
+    新 = 基本.照著讀(句, 當={0: '數的修飾'})
+    if 語.取欄(新, '疑'):
+        return 行們
+    開頭用處 = lambda x: 語.種類(x) == '用處' and 語.取欄([x], '用處')[0]['位'] == '0'
+    return [x for x in 新 if not 開頭用處(x)] + [x for x in 行們 if 開頭用處(x)]
+
 def 讀(句: str) -> list:
     import 基本
-    行們 = 基本.照著讀(句)
+    行們 = _開頭的修飾(句, _不是動詞的(句, 基本.照著讀(句)))
     當, 出 = 挑(句, 行們)
     if 當:
         行們 = 基本.照著讀(句, 當=當)

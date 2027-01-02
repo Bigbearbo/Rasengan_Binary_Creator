@@ -61,6 +61,10 @@ def 起始沒提到補零再算(q, 簿):
     elif re.fullmatch('[^()\\s]+@t\\d+(?: \\+ [^()\\s]+@t\\d+)+', 簿問):
         問帳們 |= set(re.findall('([^()\\s]+)@t\\d+', 簿問))
     問帳們 |= {f'{f[3]}.{f[5]}' for f in 簿.事實 if f[0] == '移轉' and (str(f[6]) == 問帳 or re.fullmatch(f'\\({re.escape(str(f[6]))}\\) / \\d+', 問帳)) and (f[3] != '外')}
+    問帳們 |= {f'{f[3]}.{f[5]}' for f in 簿.事實 if f[0] == '移轉' and f'{f[4]}.{f[5]}' == 問帳 and (f[3] != '外') and (not re.fullmatch('[\\d./]+', str(f[6])))}
+    for f in 簿.事實:
+        if f[0] == '移轉' and f[3] == '外' and (str(f[6]) == 問帳) and any((g[0] == '移轉' and (g[3], g[5]) == (f[4], f[5]) and (g[2] > f[2]) for g in 簿.事實)):
+            問帳們.add(f'{f[4]}.{f[5]}')
     for f in 簿.事實:
         if f[0] == '比較' and str(f[4]).split('@')[0] == 問帳:
             問帳們.add(str(f[3]).split('@')[0])

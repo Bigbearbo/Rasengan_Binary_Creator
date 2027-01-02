@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 from types import SimpleNamespace
+from 基本.查 import 用處的字
 from functools import lru_cache
 from pathlib import Path
 
@@ -69,6 +70,10 @@ def _沒說的一批(句們: list, 們: list, 空: list) -> str:
         原 = m[0].strip()
         if 種 == '一些' and (m['of'] or (not m['中'].strip() and m['詞'].lower().startswith('a ')) or re.search('\\bones\\b', m['中'])):
             名 = 物
+        if 種 == '一些' and re.match(' ?(?:are|were)\\b', 空[i][起 + 4:]):
+            continue
+        if 種 == '一些' and any((x.句 != i and _末(x.名) in (物, '') and 用處的字('合起來', '說加起來', '一起做', '全部') & {w.strip(',.').lower() for w in 空[x.句].split()} for x in 們)):
+            continue
         if _有('其餘', 空[i][max(0, 起 - 25):起]):
             continue
         if 種 == '一些' and m['of'] and re.search('\\band [A-Z]', 問):
@@ -325,3 +330,12 @@ def 答(題: str) -> tuple:
     if 批向 and 批向 * (乙.值 - 甲.值) < 0:
         return (None, '')
     return (str(abs(甲.值 - 乙.值)), f'{max(甲.值, 乙.值)} − {min(甲.值, 乙.值)}，就是沒說的那一批')
+
+def 沒人拿走過(問行: list, 問的: set, 說過: set) -> str:
+    import 移轉字
+    import 螺旋語 as 語
+    import 詞形
+    向 = lambda w: (移轉字.動詞表().get(詞形.動詞原形(w) or w) or ('', ''))[1]
+    被 = {r['號'] for r in 語.取欄(問行, '角') if r['角色'] == '受' and r['寫的'] == '被動' and (r['誰'] in 問的)}
+    沒發生 = next((d['原字'].lower() for d in 語.取欄(問行, '動') if d['號'] in 被 and 向(d['原形']) == '失'), '')
+    return '' if not 沒發生 or any(map(向, 說過)) else 沒發生

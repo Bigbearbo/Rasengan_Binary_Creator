@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 from 基本 import 查
+from . import 場合動詞
 
 @lru_cache(1)
 def 字() -> dict:
@@ -142,6 +143,8 @@ def _提供(寫) -> bool:
     if d['原形'].lower() not in 字()['提供'] or d['情形'] != '發生' or len(主) != 1 or (主[0] not in 料.詞) or any((r['號'] == v and r['角色'] not in ('主', '受') for r in 料.角)):
         return False
     if any((h not in 料.誰(v, '受') or h not in 料.詞 or 料.詞[h]['型別'] in ('錢', '時間', '人') for _, h in 另)) or len(另) != len(料.誰(v, '受')):
+        return False
+    if d['時態'] == '過去' and any((場合動詞.照字(d['原形'], 料.詞[h]['原形']) == '失' for _, h in 另)):
         return False
     if 料.句[max((料.起迄(h)[1] for _, h in 另)):].strip(' .') and (not any((料.誰(h, '內') for _, h in 另))):
         return False

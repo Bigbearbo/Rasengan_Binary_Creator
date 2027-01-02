@@ -106,6 +106,38 @@
    "\\1 "
   ],
   [
+   "( \\$?\\d[^.?]*?),? each time\\. (?:[Hh]e|[Ss]he|[Tt]hey|[Ii]t|[Tt]his|[A-Z][a-z]+) (?:(?:did|does|do|kept doing|keeps doing|repeated|repeats) (?:this|that|it|so)|(?:happened|happens|continued|continues|went on|goes on)) (\\d+|[a-z]+) (times)\\.",
+   "\\1 \\2 \\3."
+  ],
+  [
+   "( \\$?\\d[^.?]*?) (each|every|a|per) (day|week|month|year|hour|minute)\\. (?:[Hh]e|[Ss]he|[Tt]hey|[Ii]t|[Tt]his|[A-Z][a-z]+) (?:(?:did|does|do|kept doing|keeps doing|repeated|repeats) (?:this|that|it|so)|(?:happened|happens|continued|continues|went on|goes on)) for (\\d+|[a-z]+) (\\3s?)\\.",
+   "\\1 \\2 \\3 for \\4 \\5."
+  ],
+  [
+   "( \\$?\\d[^.?]*?)\\. (?:[Hh]e|[Ss]he|[Tt]hey|[Ii]t|[Tt]his|[A-Z][a-z]+) (?:(?:did|does|do|kept doing|keeps doing|repeated|repeats) (?:this|that|it|so)|(?:happened|happens|continued|continues|went on|goes on)) ((?:\\d+|two|three|four|five|six|seven|eight|nine|ten) times|twice)\\.",
+   "\\1 \\2."
+  ],
+  [
+   "\\b(per|each|every) (minute|hour|day|week|month) of (?:use|service|parking|rental|work|play)\\b",
+   "\\1 \\2"
+  ],
+  [
+   "\\b(?:per|(?:for )?(?:each|every)) (?:quarter of an hour|quarter[- ]hour)\\b",
+   "for every 15 minutes"
+  ],
+  [
+   "\\b(?:per|(?:for )?(?:each|every)) (?:half of an hour|half an hour|half[- ]hour)\\b",
+   "for every 30 minutes"
+  ],
+  [
+   "(?<=\\d )per (\\d+ (?:minutes?|hours?|days?|weeks?|months?|years?))\\b",
+   "for every \\1"
+  ],
+  [
+   "\\b(?:returns|returned) an? (\\d+(?:\\.\\d+)?)-dollar [a-z]+ for a (?:full |complete )?refund\\b",
+   "gets a refund of \\1 dollars"
+  ],
+  [
    "(?:^|(?<=[.?] ))Each ([a-z]+(?: [a-z]+)?) (originally|initially) (costs?)\\b",
    "The \\1 \\2 \\3"
   ],
@@ -606,11 +638,11 @@
    "\\1 \\2 \\3. \\1 pays \\4 \\5"
   ],
   [
-   "\\bcalls for (?=(?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) )",
+   "\\bcalls for (?=(?:\\d+(?:[./]\\d+|(?: \\d+/\\d+))?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) )",
    "needs "
   ],
   [
-   "\\bcalled for (?=(?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) )",
+   "\\bcalled for (?=(?:\\d+(?:[./]\\d+|(?: \\d+/\\d+))?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) )",
    "needed "
   ],
   [
@@ -916,6 +948,10 @@
  ],
  "敘述": [
   [
+   "(?P<前>(?:<名>|He|She|They|It|(?:An?|The) [a-z]+) (?P<動>[a-z]+)) (?P<甲>\\$?\\d+(?:\\.\\d+)?(?: [a-z]+){0,3}?) (?P<幾>(?:<數> times|twice)),? and (?P<乙>\\$?\\d+(?:\\.\\d+)?(?: [a-z]+){0,3}?) (?P<幾二>(?:<數> times|twice))",
+   "{前} {甲} {幾}. {前} {乙} {幾二}"
+  ],
+  [
    "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) (?P<動>[a-z]+) (?P<尾>(?:on|in) each of <數> [a-z]+|(?:each|every|per) (?P<單>[a-z]+) for <數> (?P=單)s|<數> times|twice)",
    "Someone {動|三} {錢} {尾}",
    "(?i)\\b(?:account|bank)\\b"
@@ -969,7 +1005,7 @@
    "The number of {物} {動|過} by {幾} and is now {到}"
   ],
   [
-   "(?P<誰>(?:An?|The) [a-z]+|<名>) (?P<付>pays|paid) (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) for (?:two|2) [a-z]+ priced at (?P<甲>\\$?\\d+(?:\\.\\d+)?)(?: dollars)? and (?P<乙>\\$?\\d+(?:\\.\\d+)?)(?: dollars)?",
+   "(?P<誰>(?:An?|The) [a-z]+|<名>) (?P<付>pays|paid)(?: with)? (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) for (?:two|2) [a-z]+ priced at (?P<甲>\\$?\\d+(?:\\.\\d+)?)(?: dollars)? and (?P<乙>\\$?\\d+(?:\\.\\d+)?)(?: dollars)?",
    "{誰} buys one item for {甲} dollars. {誰|那} buys one item for {乙} dollars. {誰|那} pays {錢}"
   ],
   [
@@ -2097,6 +2133,36 @@
  ],
  "問句": [
   [
+   "(?:(?:At|For) (?:the same|this|that) (?:unit )?(?:price|rate|cost)(?: per [a-z]+)?,? )?(?:[Ww]hat|[Hh]ow much(?: money)?|[Hh]ow many dollars) (?P<助>do|does|did|would|will|should) (?P<幾><數>)(?: of (?:them|these|those))? cost(?: in dollars| in all| in total| altogether)?\\?",
+   "How much {助} {幾} {物} cost?",
+   "\\b\\d+ (?:(?:identical|such|similar|equal) )?(?P<物>(?!dollars|cents)[a-z]+s)(?: [a-z]+)? cost\\b"
+  ],
+  [
+   "(?:How much(?: money)? is (?:charged|paid|due|owed)|What is (?:the|his|her) (?:total )?(?:charge|cost|price|fee|bill)) for (?P<幾><數>|one|an) (?P<單>(?:minutes?|hours?|days?|weeks?|months?|years?))(?: in dollars| in all| in total| altogether)?\\?",
+   "How much is the {名} for {幾} {單}?",
+   "(?:The|A|An) (?:[a-z]+ )?(?P<名>fee|charge|price|cost|rate|fare|rent) is \\$?\\d[^.]* every \\d"
+  ],
+  [
+   "(?:How much(?: money)? is (?:charged|paid|due|owed) for|What is the (?:total )?(?:charge|cost|price|fee|bill) (?:for|of)|How much (?:do|would|will)|What (?:do|would|will)) (?P<幾><數>) (?P<單>(?:minutes?|hours?|days?|weeks?|months?|years?))(?: cost)?(?: in dollars| in all| in total| altogether)?\\?",
+   "How much does the {物} cost for {幾} {單}?",
+   "(?:A|An|The) (?P<物>[a-z]+(?: [a-z]+)?) costs \\$?\\d[^.]* (?:every|each|for|per) (?:\\d+ )?(?:minutes?|hours?|days?|weeks?|months?|years?)"
+  ],
+  [
+   "(?:How many dollars|How much(?: money)?|What amount) (?:is|are|was|were) (?:returned|given back|handed back)(?: to (?:him|her|them|the [a-z]+|<名>))?\\?",
+   "How much change does {代|小} get?",
+   "\\b(?P<代>He|She|[Tt]he [a-z]+) (?:pays|paid) (?:with )?(?:an? )?\\$?\\d"
+  ],
+  [
+   "(?:How many dollars|How much(?: money)?|What amount) (?:is|are|was|were) (?:returned|given back|handed back)(?: to (?:him|her|them|the [a-z]+|<名>))?\\?",
+   "How much change does the {客} get?",
+   "\\bAn? (?P<客>[a-z]+) (?:pays|paid) (?:with )?(?:an? )?\\$?\\d"
+  ],
+  [
+   "(?:How many dollars|How much(?: money)?|What amount) (?:is|are|was|were) (?:returned|given back|handed back)(?: to (?:him|her|them|the [a-z]+|<名>))?\\?",
+   "How much change does {人} get?",
+   "\\b(?P<人>(?!He\\b|She\\b|The\\b|They\\b|It\\b)[A-Z][a-z]+) (?:pays|paid) (?:with )?(?:an? )?\\$?\\d"
+  ],
+  [
    "How much (?P<助>does|did|will) each (?P<物>[a-z]+(?: [a-z]+)?) cost(?P<後> now| after [^?]+)\\?",
    "How much {助} the {物} cost{後}?"
   ],
@@ -2120,6 +2186,36 @@
   [
    "How many dollars (?P<助>do|does|did|will|would) (?P<什>(?:\\d+|the|both|all)\\b[^?]*?) cost(?P<尾> (?:together|altogether|in all|in total))?\\?",
    "How much {助} {什} cost{尾}?"
+  ],
+  [
+   "How much (?:remains|is left|is remaining|was left|will remain|will be left)\\?",
+   "How many {物} are left?",
+   "\\b(?:contains?|contained|holds?|held) (?:about )?[\\w-]+ (?P<物>(?!dollars\\b|cents\\b)[a-z]+s)\\b(?! and\\b)"
+  ],
+  [
+   "How many (?P<動>go|went|will go|are|were|fit) (?P<介>into|in|to) (?:each|every|one|a single) (?P<盒>[a-z]+)\\?",
+   "How many {物} {動} {介} each {盒}?",
+   "\\b(?P<物>(?!them\\b)[a-z]+s) (?:(?:are|were) (?:then )?[a-z]+ )?(?:evenly|equally) (?:among|into|between|in|to)\\b"
+  ],
+  [
+   "(?:What|How much(?: money)?|How many dollars) (?:is|are|was|were|will be) (?:earned|made|received) for (?P<幾><數>) (?P<單>[a-z]+)\\?",
+   "How much does the {客} earn for {幾} {單}?",
+   "\\b(?:An?|The) (?P<客>[a-z]+) (?:is |was )?[a-z]+ \\$?\\d[^.]* (?:every|each|per) "
+  ],
+  [
+   "(?:What|How much(?: money)?|How many dollars) (?:is|are|was|were|will be) (?:earned|made|received) for (?P<幾><數>) (?P<單>[a-z]+)\\?",
+   "How much does {人} earn for {幾} {單}?",
+   "\\b(?P<人>(?!He\\b|She\\b|The\\b|They\\b|It\\b)[A-Z][a-z]+) (?:is |was )?[a-z]+ \\$?\\d[^.]* (?:every|each|per) "
+  ],
+  [
+   "What is (?:the|his|her) (?:total )?(?:pay|wage|payment) for (?P<幾><數>) (?P<單>[a-z]+)\\?",
+   "How much does the {客} earn for {幾} {單}?",
+   "\\b(?:An?|The) (?P<客>[a-z]+) (?:is |was )?[a-z]+ \\$?\\d[^.]* (?:every|each|per) "
+  ],
+  [
+   "What is (?:the|his|her) (?:total )?(?:pay|wage|payment) for (?P<幾><數>) (?P<單>[a-z]+)\\?",
+   "How much does {人} earn for {幾} {單}?",
+   "\\b(?P<人>(?!He\\b|She\\b|The\\b|They\\b|It\\b)[A-Z][a-z]+) (?:is |was )?[a-z]+ \\$?\\d[^.]* (?:every|each|per) "
   ],
   [
    "What is (?:the|his|her) (?:total )?(?:pay|wage)(?: in dollars)?\\?",
@@ -2155,17 +2251,17 @@
   [
    "(?:What is the change(?: in dollars)?|How many dollars is the change|How much change is there)\\?",
    "How much change does {代|小} get?",
-   "\\b(?P<代>He|She|[Tt]he [a-z]+) (?:pays|paid) \\$?\\d"
+   "\\b(?P<代>He|She|[Tt]he [a-z]+) (?:pays|paid) (?:with )?(?:an? )?\\$?\\d"
   ],
   [
    "(?:What is the change(?: in dollars)?|How many dollars is the change|How much change is there)\\?",
    "How much change does the {客} get?",
-   "\\bAn? (?P<客>[a-z]+) (?:pays|paid) \\$?\\d"
+   "\\bAn? (?P<客>[a-z]+) (?:pays|paid) (?:with )?(?:an? )?\\$?\\d"
   ],
   [
    "(?:What is the change(?: in dollars)?|How many dollars is the change|How much change is there)\\?",
    "How much change does {人} get?",
-   "\\b(?P<人>(?!He\\b|She\\b|The\\b|They\\b|It\\b)[A-Z][a-z]+) (?:pays|paid) \\$?\\d"
+   "\\b(?P<人>(?!He\\b|She\\b|The\\b|They\\b|It\\b)[A-Z][a-z]+) (?:pays|paid) (?:with )?(?:an? )?\\$?\\d"
   ],
   [
    "How many visited (?P<後>(?:on|in|last|this|yesterday|today)[^?]*)\\?",

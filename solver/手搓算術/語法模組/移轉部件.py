@@ -438,7 +438,7 @@ def _寫(記, 料, v, 原, 向) -> None:
         車 = [x for x in 角['處'] if 料.型別(x) == '車'][:1]
         去處 = [x for x in 到 if 料.型別(x) in {*裝得下, '一群人'}][:1] if not v['原字'].isascii() else []
         住處 = [x for x in 料.誰(主[0], '處') if 料.型別(x) not in ('人', '一群人', '動物', '時間', '度量', '錢', '數', '')][:1] if 主 else []
-        角['受'], 主, 到, 從 = (主, [], (角['受'] or 到 or 車 or [r['誰'] for r in 料.角.get(號, []) if v['原形'] in 字['到達'] and r['角色'] == '處' and (r['依據'] in ('at', 'in', 'on')) and (料.型別(r['誰']) not in ('', '時間', '數')) and (料.起迄(r['誰'])[0] > int(v['位']))])[:1] if 向 == '自己得' else 去處, 從 or 車 or 住處 if 向 == '自己失' else [])
+        角['受'], 主, 到, 從 = (主, [], (角['受'] or 到 or 車 or [r['誰'] for r in 料.角.get(號, []) if v['原形'] in 字['到達'] and r['角色'] == '處' and (r['依據'] in ('at', 'in', 'on')) and (料.字(r['誰']).lower() not in 用處的字('寄來的管道')) and (料.型別(r['誰']) not in ('', '時間', '數')) and (料.起迄(r['誰'])[0] > int(v['位']))])[:1] if 向 == '自己得' else 去處, 從 or 車 or 住處 if 向 == '自己失' else [])
         向 = '失' if 向 == '自己失' else '得' if 到 else '多了'
     elif 原 in 字['上下車'] and 頭是(原, 'get') and (not 角['受']) and 主:
         車 = [x for x in 角['處'] if 料.型別(x) == '車'][:1]

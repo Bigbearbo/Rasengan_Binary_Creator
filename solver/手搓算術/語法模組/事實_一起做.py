@@ -12,17 +12,19 @@ def _數(v):
 
 def _收(事們, 看) -> list:
     from 事實_做量 import 是哪種單位, 每幾
+    每人的 = lambda f: '每人' in f[1]
     出 = []
     for g in 事們:
         if g[0] != '量' or 看.角色(g) not in ('一起做', '持有'):
             continue
         句 = g[1].split('.')[0]
         我 = [f for f in 事們 if f[1].split('.')[0] == 句 and f[0] in ('做量', '做率') and (f[3] == g[4])]
+        我 = 原 if len((原 := [f for f in 我 if not 每人的(f)])) else 我
         率 = [f for f in 我 if f[0] == '做率']
         時 = [f for f in 我 if f[0] == '做量' and 是哪種單位(f[5]) == '時']
         物 = [f for f in 我 if f[0] == '做量' and f not in 時]
         if len(率) == 1 and len(我) == 1:
-            出.append(一件(句, g[4], 看.原形(str(率[0][4])), g[5], str(率[0][5]), 率[0][7], str(每幾(率[0])), 是哪種單位(率[0][6], True)[1]))
+            出.append(一件(句, g[4], 看.原形(str(率[0][4])), '1' if 每人的(率[0]) else g[5], str(率[0][5]), 率[0][7], str(每幾(率[0])), 是哪種單位(率[0][6], True)[1]))
         elif len(時) == len(物) == 1 and len(我) == 2:
             出.append(一件(句, g[4], 看.原形(str(物[0][4])), g[5], str(物[0][5]), 物[0][6], 時[0][6], 是哪種單位(時[0][5], True)[1]))
     號們 = {x.句 for x in 出}

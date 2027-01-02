@@ -55,6 +55,9 @@ def _變幾倍(句們: list) -> list:
 def 照題(句們: list) -> list:
     import 詞形
     from 一塊地的幾格 import _字, _形, _長度, _哪格, _問哪格
+    import 數詞
+    數 = 數詞.一到(20)
+    句們 = [re.sub(f"\\bby ({'|'.join(數)}) (?={_長度}\\b)", lambda m: f'by {數[m[1]]} ', s) for s in 句們]
     if (換 := _變幾倍(句們)):
         return 換
     if (m := re.fullmatch('(?i)(?:if|when|after|suppose) (.+?), ((?:what|how) .+)', 句們[-1])):
@@ -117,7 +120,7 @@ def 照題(句們: list) -> list:
             舊[不改] = 新[不改]
         elif 要 != 哪邊 or not (舊 and 新):
             return 句們
-    if len({法._單數(改[0][1])} | {法._單數(u.removeprefix('square ')) for d in (舊, 新) for _, u in d.values()}) != 1 or (not 舊 and (not 新)):
+    if len({詞形.單(改[0][1])} | {詞形.單(u.removeprefix('square ')) for d in (舊, 新) for _, u in d.values()}) != 1 or (not 舊 and (not 新)):
         return 句們
     if 形 == 'square' and 舊 and (not 新) and 整句.lower().startswith(('each', 'every')):
         return 句們

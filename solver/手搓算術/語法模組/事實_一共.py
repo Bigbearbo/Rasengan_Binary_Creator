@@ -65,11 +65,11 @@ def _手上幾種(全: list, 看):
     if len(沒說) != 1 or len(有) != len(全):
         return None
     主 = 沒說[0][3]
-    候 = [t for t in 有 if t[3] == 主 and re.fullmatch('\\d+', str(t[5])) and (t[4] != 沒說[0][4]) and 看.算是(t[4], 沒說[0][4])]
+    候 = [t for t in 有 if t[3] in (主, '那裡') and re.fullmatch('\\d+', str(t[5])) and (t[4] != 沒說[0][4]) and 看.算是(t[4], 沒說[0][4])]
     if len(候) != 1:
         return None
     種 = [g for g in 有 if g[3] == 主 and g is not 候[0] and 看.算是(候[0][4], g[4])]
-    if len(種) < 2 or len({g[4] for g in 種}) != len(種) or any((g[3] != 主 for g in 有)) or any((a is not b and 看.算是(a[4], b[4]) for a in 種 for b in 種)):
+    if len(種) < 2 or len({g[4] for g in 種}) != len(種) or any((g[3] != 主 and g is not 候[0] for g in 有)) or any((a is not b and 看.算是(a[4], b[4]) for a in 種 for b in 種)):
         return None
     import 事實_份
     for i, a in enumerate(種):

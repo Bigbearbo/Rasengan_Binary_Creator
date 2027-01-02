@@ -2,6 +2,16 @@
  "說明": "同一件幾何的事換個說法 → 連到讀者本來就認得的講法（；視窗opus4號 12-26）。一條＝[長怎樣, 換成什麼, 例句]；一句一句比，整句對上才換；＜名＞＝一兩個字的東西、＜量＞＝數＋單位、＜數＞＝數、＜它或乙＞＝乙，沒寫就 it、＜乙名＞＝乙去掉 the。加說法＝加一條。只換說法，數一個都不能少。問句放 問，敘述放 說。",
  "說": [
   [
+   "(?:The water|Water) (?:now )?(?:fills|reaches|rises in) (?:it|the ＜名＞) (?:up )?to (?:a (?:depth|height|level) of )?(?P<一>＜量＞),? (?:and )?then (?P<後>.+)\\.",
+   "The water in it is \\g<一> deep. Then \\g<後>.",
+   "Water fills it to 15 cm, then four liters are added."
+  ],
+  [
+   "(?:The water|Water) (?:now )?(?:fills|reaches|rises in) (?:it|the ＜名＞) (?:up )?to (?:a (?:depth|height|level) of )?(?P<一>＜量＞)\\.",
+   "The water in it is \\g<一> deep.",
+   "Water fills it to 15 cm."
+  ],
+  [
    "(?P<甲>(?:A|An|The) ＜名＞) has sides (?P<一>＜量＞) long\\.",
    "\\g<甲> has sides of \\g<一>.",
    "A square has sides 9 centimeters long."
@@ -168,6 +178,11 @@
   ]
  ],
  "問": [
+  [
+   "How long was (?:it|the ＜名＞) (?:before(?: (?:that|then))?|originally|(?:at|in) the (?:start|beginning)(?: of the [a-z]+)?)\\?",
+   "What was its original length?",
+   "How long was it before?"
+  ],
   [
    "How many (?P<塊>[a-z]+) (?:(?:will |can |could |would )?(?:fit|go|be laid|be placed)|are(?: there)?) (?:in a row )?along (?:the|its) (?P<沿>(?!length|width|(?:long|short)(?:er)? |path|road|street|route|edge|way|river|line)[a-z]+)\\?",
    "How many \\g<塊> are needed along the length of the \\g<沿>?",

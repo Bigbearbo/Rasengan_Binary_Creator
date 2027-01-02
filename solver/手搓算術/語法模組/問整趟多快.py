@@ -86,3 +86,20 @@ def 問的(問句: str):
         名 = f'The {名}'
     單 = lambda 欄, 形: 詞.get(問[欄], {}).get(形, '')
     return 整趟(名, 單('單位', '原字') or (詞[快]['原字'] if 快 in 詞 and 詞[快]['原形'] != 'speed' else ''), 單('每什麼', '原形'), 說, 不含停)
+
+def 問哪段多快(問句: str) -> str:
+    import 基本
+    import 概念.幾段路
+    from 事實_做量 import 是一趟
+    from 基本.查 import 字的用處, 用處的字
+    行 = 基本.讀(問句) if 問句.isascii() and 問句.endswith('?') else []
+    問, 詞, 數 = (語.取欄(行, '問'), {d['號']: d for d in 語.取欄(行, '詞') if d['位']}, 語.取欄(行, '數'))
+    if len(問) != 1 or any((n['值'] not in ('x', '1') for n in 數)) or (not (問[0]['原字'].lower() == 'how fast' or 詞.get(問[0]['什麼'], {}).get('原形') in 用處的字('快慢的名字'))):
+        return ''
+    段 = set()
+    for r in 語.取欄(行, '角'):
+        if r['角色'] in ('處', '到', '時', '久') and r['誰'] in 詞:
+            字 = 問句[:int(詞[r['誰']]['位'])].lower().split()[-2:] + [詞[r['誰']]['原字'].lower()]
+            後 = 問句[int(詞[r['誰']]['位']):].lower().rstrip('?').split()[1:]
+            段.add(2 if 字[-1] == 'way' and len(後) == 1 and {'回來', '回家'} & {*字的用處(後[0])} else 0 if 後 else 概念.幾段路.叫第幾段(字) or (1 if '去的那趟' in 字的用處(字[-2]) else 2 if '回來的那趟' in 字的用處(字[-2]) else 0) * 是一趟(字[-1]))
+    return {1: 'The average speed for the outward trip is x.', 2: 'The average speed for the return trip is x.'}.get(段.pop(), '') if len(段) == 1 and (not (行 and 語.取欄(行, '比'))) else ''

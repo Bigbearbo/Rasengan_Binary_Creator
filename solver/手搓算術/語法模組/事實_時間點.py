@@ -286,6 +286,25 @@ def _問幾點(要, 事們, 看) -> tuple:
     式, 分, 知 = _哪一刻(要, 事們, 看)
     return 照鐘面答(式, 分, _說了午(知), 看) if 式 else (None, 分)
 
+def _晚早(要, 事們, 看):
+    全 = [看.換(f, 看.帳.填) for f in 看.帳.事實 if f[1] != 要[1] and f not in 看.同問]
+    刻們 = [f for f in 全 if f[0] == '事刻' and 'x' not in f and (f[3] == 要[3])]
+    from 基本.查 import 用處的字
+    預定標記 = 用處的字('說好的時候')
+    預定 = [f for f in 刻們 if any((字.lower() in 預定標記 for 格, _, 字 in 看.文們(f) if 格 == '依'))]
+    實際 = [f for f in 刻們 if f not in 預定]
+    if len(預定) != 1 or len(實際) != 1:
+        return (None, 題目沒說(f'{看.叫(要[3])} 原定與實際幾點，沒說清楚'))
+    偏 = next((字.lower() for 格, _, 字 in 看.文們(要) if 格 == '依' and 字.lower() in ('late', 'early')), '')
+    if not 偏:
+        return (None, 題目沒說('問的是早到還是晚到，沒說'))
+    甲, 乙 = (_照寫的(預定[0]), _照寫的(實際[0])) if 偏 == 'late' else (_照寫的(實際[0]), _照寫的(預定[0]))
+    try:
+        單, 差 = _相減(甲, 乙, _隔幾天(甲, 乙))
+    except 分不清 as e:
+        return (None, str(e))
+    return (f'({差}) / ({_幾分鐘(要[6].strip(chr(34)))})', '') if 單 == 'minutes' else (None, '一頭是哪一年，問的是幾分鐘')
+
 def _離那一點(要, 事們, 看) -> tuple:
     點 = [f for f in map(_照寫的, 看.同問) if f[0] == '事刻' and f[3] == '外']
     if len(點) != 1 or len(看.同問) != 1:
@@ -424,7 +443,8 @@ class 事刻(一種):
                 久, 事們 = (str(F(久) * int(天[0][6])), [f for f in 事們 if f is not 天[0]])
             新.append((g := ['做量', f'{甲[1]}久', 甲[2], 甲[3], 動, 單, 久]))
             看.抄來源(甲, g, '持續' if 看.角色(要) == '持續' else '停' if _是停(看.原形(動), 'v') else '做')
-        return ([*事們, *新], 要)
+        有了 = {(g[1], g[3]) for g in 新}
+        return ([*(f for f in 事們 if f[0] != '做量' or (f[1], f[3]) not in 有了), *新], 要)
 
     def 找(self, 要, 事們, 看):
         if 要[6] != 'x' or 要[7] == '年後':
@@ -571,6 +591,8 @@ class 鐘差(一種):
     def 找(self, 要, 事們, 看):
         if 看.角色(要).endswith('離那一點'):
             return _離那一點(要, 事們, 看)
+        if 看.角色(要).endswith('晚早'):
+            return _晚早(要, 事們, 看)
         全 = [看.換(f, 看.帳.填) for f in 看.帳.事實 if f[1] != 要[1] and f not in 看.同問]
         if 要[0] == self.名 and 看.角色(要).endswith('兩個') and (not any((f[0] == self.名 or (f[0] == '事刻' and f[5] == '鐘') for f in 全))):
             return _兩次隔多久([w.lower() for 格, _, w in 看.文們(要) if 格 == '依' and (not re.fullmatch('(?i)two|2', w))], 全, 要, 看)

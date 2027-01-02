@@ -113,7 +113,7 @@ def 看路(行們: list, 誰: dict | None, 單們: list) -> tuple | None:
     長 = (長們 + 量們)[0] if len(長們 + 量們) == 1 else (None, None)
     if 怎麼 == 'around':
         return None if 頭尾 or len(長們 + 量們) > 1 else ('繞一圈', '繞一圈', 詞[路], *長, '周長')
-    沒 = sorted([int(d['位']) for 種 in ('字', '數') for d in 語.取欄(行們, 種) if d['位'] and d['原字'].lower() in 排著.字表()['沒有']])
+    沒 = sorted([int(d['位']) for 種 in ('字', '數', '動') for d in 語.取欄(行們, 種) if d['位'] and d['原字'].lower() in 排著.字表()['沒有']])
     格, 前 = ({}, -1)
     for d in 頭尾:
         有 = '沒有' if any((前 < p < _照位(d) for p in 沒)) else '有'
@@ -123,6 +123,9 @@ def 看路(行們: list, 誰: dict | None, 單們: list) -> tuple | None:
                 return None
             格[哪] = f'{哪}{有}'
         前 = _照位(d)
+    動們 = 語.取欄(行們, '動')
+    if not 頭尾 and any((v['原形'] in 頭尾字 for v in 動們)) and (len((含 := [v['原形'] for v in 動們 if v['原形'] in ('include', 'exclude')])) == 1):
+        格 = {哪: f"{哪}{('有' if 含[0] == 'include' else '沒有')}" for 哪 in ('頭', '尾')}
     if 頭尾 and len(格) != 2 or (沒 and (not 頭尾)) or len(長們 + 量們) > 1:
         return None
     return (格.get('頭', '路邊'), 格.get('尾', '路邊'), 詞[路], *長, '長')

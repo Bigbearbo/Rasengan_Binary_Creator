@@ -65,6 +65,10 @@ def 照題(題: str) -> str:
         return ' '.join((f'Tom walks {x[1]} {x[2]}.' for x in 段)) + f' How many {段[0][2]} does Tom walk in all?'
     if not 段 or len(段) < 2 or len({x[2] for x in 段}) != 1 or (len({x[3] for x in 段}) != 1):
         return 題
+    if (早 := re.search('\\bbefore\\b(.*)', 問)):
+        if len(段) < 3 or not re.match(' (?:the|his|her|its) last (?:[a-z]+ )?(?:leg|part|stretch|section|walk|run|move)\\?', 早[1]):
+            return 題
+        段 = 段[:-1]
     人 = list(dict.fromkeys((x[0] for x in 段)))
     單 = 段[0][2]
     if len(人) == 2 and re.search('(?i)\\b(?:apart|between them|from each other|away from [A-Z]|from [A-Z][a-z]+)\\b', 問) and re.search('(?i)\\b(?:start|starts|started|leave|leaves|left|from|at|begin|began|depart|departed)\\b[^.]*\\bsame (?!time\\b(?! and)|direction|way|speed|distance)[a-z]+', 身):

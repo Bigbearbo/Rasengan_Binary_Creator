@@ -116,6 +116,7 @@ def _比較字(形: str, 向: str) -> str:
         return 向
     們 = [w for w, a in 比.items() if a and 屬.get(a) == 軸 and ((w in 小) == (向 in 小)) and (w in 小 or w.startswith(形[:3]))]
     return 們[0] if 們 else 'shorter' if 向 in 小 and 形 == 'tall' else ''
+_每個角都有 = re.compile('^(?P<前>.*? around .*?),? including (?:all|the)(?: of)?(?: the)?(?: four)? corners\\.$')
 _占多大 = re.compile(f'^(?P<甲>{_冠} {_名}) (?!is\\b|was\\b|measures?\\b)[a-z]+s (?P<多>{_乘})\\.$')
 _一開始 = re.compile(f'^[A-Z][a-z.]*(?: [A-Z][a-z]+)? (?:starts|started|begins|began) with (?P<甲>an? {_名}(?: of [a-z]+)?),? (?:that (?:is|measures) |measuring )?(?P<多>{_兩邊})\\.$')
 _挖幾個 = re.compile(f"(?P<幾>(?i:{'|'.join(數詞.一到(12))})|\\d+) (?P<物>[a-z]+(?: [a-z]+)??s) are cut out of (?:(?P<它>it)|the (?P<整>[a-z]+(?: [a-z]+)?))\\.")
@@ -132,6 +133,8 @@ def _別的(句: str) -> list:
         return 拆兩句.寫(句, [m.span('甲'), ' has a side length of ', m.span('多')])
     if (m := _又說差多少.match(句)) and (比 := _比較字(m['形'], m['向'])):
         return 拆兩句.寫(句, [m.span('甲'), m.span('多大')], [m.span('甲'), ' is ', m.span('差'), f' {比} ', m.span('乙')])
+    if (m := _每個角都有.match(句)):
+        return 拆兩句.寫(句, [m.span('前')])
     if (m := _占多大.match(句)):
         return 拆兩句.寫(句, [m.span('甲'), ' is ', m.span('多')])
     if (m := _一開始.match(句)):

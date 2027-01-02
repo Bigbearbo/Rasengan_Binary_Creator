@@ -40,14 +40,15 @@ def 做完的工時(事們: list, 要: list, 看):
     位 = str(要[-2] if 要[0] == '鐘差' else 要[5])
     if not 動 or 是哪種單位(位) != '時':
         return None
-    久 = [f for f in 事們 if f[0] == '做量' and f[3] == '無' and (是哪種單位(f[5]) == '時') and _數.fullmatch(str(f[6]))]
+    久 = [f for f in 事們 if f[0] == '做量' and f[3] == '無' and (not str(f[1]).endswith('共')) and (是哪種單位(f[5]) == '時') and _數.fullmatch(str(f[6]))]
     一件 = [f for f in 事們 if len(久) == 1 and f[0] == '做量' and (f[3] == '無') and (str(f[6]) == '1') and (str(f[1]).split('.')[0] == str(久[0][1]).split('.')[0]) and (f[4] == 久[0][4]) and (f is not 久[0]) and 是工作(f[5])]
     if len(一件) != 1:
         return None
     物們 = [h for h in 看.提過 if 單(看.叫(h).lower()) == 單(str(一件[0][5]).lower())]
     完 = [f for f in 事們 if any((_做完了(f, h, 看) for h in 物們))]
     有 = [f for f in 事們 if f[0] == '量' and f[4] in 物們]
-    if [f for f in 事們 if f not in 完 and f not in 有 and (f not in 久) and (f not in 一件)] or len(完) > 1:
+    乘好 = [f for f in 事們 if f[0] == '做量' and re.sub('整*共$', '', str(f[1])) in {g[1] for g in 久} and (f not in 久)]
+    if [f for f in 事們 if f not in 完 and f not in 有 and (f not in 久) and (f not in 一件) and (f not in 乘好)] or len(完) > 1:
         return None
     誰 = 要[3] if 要[0] == '做量' else '無'
     if not 完 or (誰 != '無' and 完[0][0] == '做量' and (完[0][3] != 誰)):
@@ -96,7 +97,11 @@ def 換(事們: list, 要: list, 看) -> tuple:
     elif 是哪種單位(看.叫(要[4]).lower().split(' of ')[0]) == '時' and len(久) == len(一件) == 1:
         位 = 是哪種單位(看.叫(要[4]).lower().split(' of ')[0], True)
         倍, 物 = (F(str(久[0][6])) * F(是哪種單位(久[0][5], True)[1]) / F(位[1]), 要[4])
-        if 完 and (not 剩):
+        if 完 and (not 剩) and ('合計' in 看.問法):
+            看.弄完了, 完 = ({*getattr(看, '弄完了', ()), *(f[1] for f in 完)}, [])
+        elif 完 and (not 剩) and 問工時:
+            raise 分不清('問的是全部幾小時，還是剩下的，沒說')
+        elif 完 and (not 剩):
             return (事們, 原要)
     else:
         return (事們, 原要)

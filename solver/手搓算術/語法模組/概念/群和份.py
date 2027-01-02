@@ -174,6 +174,10 @@ class 看(查行):
             return set()
         return set().union(*(self.意(r['誰']) for r in self.角.get(h, []) if h in self.誰(動, '受') and self.誰(動, '主') and (self.誰(動, '主') != ['空']) and (r['角色'] == '到') and (r['依據'] == 'for') and (r['誰'] in self.卡) and (self.型別(r['誰']) not in _度量)))
 
+    def 說怎麼做的(self, 動: str) -> bool:
+        from 常識 import 兩半
+        return any((兩半.是怎麼做的(m['修']) for m in self.修.get(動, [])))
+
     def 全字(self) -> set:
         return set().union(*(self.意(x) for x in self.卡 if self.卡[x].get('級') not in ('問', '的', '量詞')), {_根(v['原形']) for v in self.動們})
 
@@ -536,7 +540,7 @@ def _讀(料們: list) -> list:
         前 = lambda a: int(料.卡[d['號@']]['位']) < next((int(v['位']) for v in 料.動們 if v['號'] == a))
         主事 = [a for a in 事 if d['號@'] in 料.誰(a, '主') or (前(a) and any((r['依據'] == '那裡有' for r in 料.角.get(a, [])))) or ('空' in 料.誰(a, '主') and '那裡有' not in {r['依據'] for r in 料.角.get(a, [])})]
         動 = lambda a: next((_根(v['原形']) for v in 料.動們 if v['號'] == a))
-        if int(d['值']) >= int(群['值']) or not 主事 or any((料.類[a] in _變動 and (not (d['號@'] in 料.誰(a, '主') and (料.誰(a, '受') or 料.誰(a, '樣')))) for a in 主事)):
+        if int(d['值']) >= int(群['值']) or not 主事 or any((料.類[a] in _變動 and (not (d['號@'] in 料.誰(a, '主') and (料.誰(a, '受') or 料.誰(a, '樣') or 料.說怎麼做的(a)))) for a in 主事)):
             if d['名'] in _什麼人都可能是() and int(d['值']) < int(群['值']) and (int(d['句']) == gk):
                 份原.append((料, (int(料.卡[d['號@']]['位']), d['值'], '', set(), {d['名']}, False, '')))
                 continue
@@ -554,7 +558,7 @@ def _讀(料們: list) -> list:
     for 料 in 料們:
         if (漏 := _漏數(料)):
             raise 不懂(f'有數沒交代：{漏}')
-        if len([d for d in 料.全部('角') if d['角色'] == '樣']) > 1 and any((料.卡.get(x['號'], {}).get('原形') == 'or' for x in 料.全部('沒讀'))):
+        if len([d for d in 料.全部('角') if d['角色'] == '樣']) > 1 and any((料.卡.get(x['號'], {}).get('原形') == 'or' for x in 料.全部('沒讀'))) and (not any((n['怎麼跟'] in ('其中', '幾個') and re.fullmatch('\\d+(?:/\\d+)?\\*?', n['值']) for n in 料.全部('數')))):
             raise 不懂('分成哪兩種，沒讀好')
         for x in 料.全部('沒讀'):
             位 = int(料.卡.get(x['號'], {}).get('位') or 0)

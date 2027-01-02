@@ -32,13 +32,25 @@ def 一個的(候: list, 帳) -> list:
     群 = {帳.填.get(f[4], f[4]) for f in 帳.事實 if f[0] == '量' and len(f) > 5 and 幾個(str(f[5]))}
     return [c for c in 候 if c[0] not in 群] or 候
 
-def 剛動過的(候: list, 空: dict, f: list, 帳) -> list:
+def 剛動過的(候: list, 空: dict, f: list, 帳, 旁=()) -> list:
     from 事實種類 import 拿
     from 基本.查 import 用處的字
-    if 空['缺'] != '東西' or 空['原字'].split('@')[0].lower() not in 用處的字('其餘'):
+    if 空['缺'] != '東西' or 空['原字'].split('@')[0].lower().split(' ')[-1] not in 用處的字('其餘') | {'remainder'}:
         return 候
-    動過 = [o for g in 帳.事實 if g[1] != f[1] and (g[0] == '取分' or 拿(g[0]).搬東西) and ('x' not in map(str, g)) for o in [帳.填.get(g[5], g[5])] if o in 帳.提過]
+    動過 = [(帳.填.get(g[3], g[3]), o) for g in 帳.事實 if g[1] != f[1] and (g[0] == '取分' or 拿(g[0]).搬東西) and ('x' not in map(str, g)) for o in [帳.填.get(g[5], g[5])] if o in 帳.提過]
+    誰們 = {帳.填.get(x, x) for x in 旁}
+    動過 = [o for p, o in 動過 if p in 誰們] or [o for _, o in 動過]
     return [(動過[-1], '剛動過的是這一種，剩下的就是它')] if 動過 else 候
+
+def 剩在原來那裡(候: list, f: list, 說的: str, 帳) -> list:
+    if len(候) < 2 or f[0] != '量' or 說的 != '剩下':
+        return 候
+    真 = lambda x: 帳.填.get(x, x)
+    搬 = [g for g in 帳.事實 if g[0] == '移轉' and g[1] != f[1] and (真(g[5]) == 真(f[4]))]
+    if not 搬:
+        return 候
+    少過, 拿到 = ({真(g[3]) for g in 搬}, 真(搬[-1][4]))
+    return [(h, f'{因}、剩下的在被拿走的那裡') for h, 因 in 候 if h != 拿到 or h in 少過] or 候
 
 def 挑(候: list, 行們: list) -> list:
     前, 那些, 主角, 說到 = (None, {c[0] for c in 候}, {}, set())

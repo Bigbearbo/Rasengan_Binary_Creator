@@ -89,6 +89,16 @@ def _省動詞(段) -> list:
     先 = _省動詞(頭段) or [頭段]
     前 = 骨架._剖(str(先[0]))
     動們 = [t for t in 前 if t.pos_ in ('VERB', 'AUX') and t.dep_ not in ('aux', 'auxpass')]
+    from 基本.剖 import 剖
+    一件 = len(動們) == 1 and 動們[0].dep_ == 'ROOT' and any((c.dep_ == 'nsubj' for c in 動們[0].children))
+    給 = [c for c in 剖(str(先[0])) if 一件 and c.dep_ == 'dative' and (c.pos_ != 'ADP')]
+    if 給:
+        頭 = 動們[0].idx + len(動們[0].text) + 1
+        樣 = next((c for c in 給[0].head.children if c.dep_ == 'dobj' and c.i > 給[0].i), None)
+        if m['介'] or 給[0].idx != 頭 or 樣 is None or (str(段)[:頭] != str(先[0])[:頭]):
+            return []
+        物 = [] if re.match(' [a-z]', m['餘']) or '$' in m['數'] else [(' ', None), *_切片(段, 樣.idx, 樣.idx + len(樣.text))]
+        return [*先, 補省略段(_切片(段, 0, 頭) + _切片(段, m.start('名'), m.end('名') + 1) + _切片(段, m.start('數'), m.end('餘')) + 物 + [('.', None)])]
     if len(動們) != 1 or 動們[0].dep_ != 'ROOT' or 動們[0].lemma_ == 'be' or (not any((c.dep_ == 'nsubj' and c.pos_ == 'PROPN' for c in 動們[0].children))) or any((c.dep_ == 'dative' or c.text.lower() == 'to' for c in 動們[0].subtree)):
         return []
     餘 = 骨架._剖(m['名'] + ' got ' + s[m.start('數'):])

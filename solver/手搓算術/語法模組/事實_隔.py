@@ -17,6 +17,16 @@ def 公倍(甲: F, 乙: F) -> F:
     a, b = (int(甲 * 母), int(乙 * 母))
     return F(a * b // gcd(a, b), 母)
 
+def 排著的也有幾個(事們: list, 要: list, 看) -> list:
+    if 要[0] != '量' or 要[5] != 'x' or any((f[0] == '量' and f[4] == 要[4] for f in 事們)) or (要[3] != '那裡' and (not any((f[0] == '移轉' and f[5] == 要[4] and (要[3] in f[3:5]) for f in 事們)))):
+        return 事們
+    排 = [f for f in 事們 if f[0] == '隔' and f[3] == 要[4] and str(f[7]).isdigit()]
+    if len(排) != 1:
+        return 事們
+    補 = ['量', f'{排[0][1]}排', 排[0][2], *要[3:5], 排[0][7]]
+    看.抄來源(排[0], 補, '持有')
+    return [*事們, 補]
+
 @登記
 class 隔(一種):
     名, 整句歸我, 分單複, 重播欄 = ('隔', True, False, ('誰', '動', '單位', '每隔', '幾個', '起', '迄'))
@@ -43,6 +53,10 @@ class 隔(一種):
 
     def _一路幾個(self, 那, 步, 看) -> tuple:
         長們 = {F(str(g[6])) * self._倍長(str(g[5]), 看) for g in (看.換(f, 看.帳.填) for f in 看.帳.事實 if f[0] == '尺寸' and 'x' not in map(str, f)) if g[4] == ('周長' if 那[9] == '繞一圈' else '長')}
+        if not 長們 and 那[9] == '繞一圈':
+            import 事實_尺寸
+            塊們 = {g[3]: str(g[5]) for g in (看.換(f, 看.帳.填) for f in 看.帳.事實 if f[0] == '尺寸' and 'x' not in map(str, f)) if g[4] in ('長', '寬', '邊')}
+            長們 = {事實_尺寸.一格多大(號, '周長', 單, 看) * self._倍長(單, 看) for 號, 單 in 塊們.items()} if len(塊們) == 1 else 長們
         if len(長們) != 1 or 0 in 長們:
             return (None, '一路（一圈）有多長，沒說')
         段 = 長們.pop() / 步

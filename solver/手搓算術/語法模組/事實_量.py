@@ -14,6 +14,20 @@ def _裝不下(處, f, 看) -> bool:
     數 = lambda x: Fraction(str(x)) if re.fullmatch('\\d+(?:/\\d+)?', str(x)) else None
     return 數(f[5]) is not None and any((g[0] == '率' and 性質(g).get('上限') is not None and (看.帳.填.get(g[3], g[3]) == 處) and (看.帳.填.get(g[5], g[5]) == 看.帳.填.get(f[4], f[4])) and (數(g[6]) is not None) and (數(g[6]) < 數(f[5])) for g in 看.帳.事實))
 
+def _留下以外的(f, 看) -> list:
+    帳 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+    我 = 看.換(f, 看.帳.填)
+    人, 物, 留 = 我[3:6]
+    前 = [g for g in 帳[:next((i for i, g in enumerate(帳) if g[1] == f[1]))] if 物 in g]
+    if not str(留).isdigit() or not 前 or any((g[0] != '移轉' for g in 前)) or any((g[0] in ('移轉', '取分', '裝載', '份') and g[3] == 人 for g in 帳 if g[1] != f[1] and 'x' not in g)):
+        return []
+    式 = [str(g[6]) for g in 前 if g[4] == 人]
+    if not 式 or not all((x.isdigit() for x in 式)) or sum(map(int, 式)) <= int(留):
+        return []
+    新 = ['移轉', f[1] + '外', f[2], 人, '外', 物, str(sum(map(int, 式)) - int(留))]
+    看.抄來源(f, 新, '留著以外')
+    return 新
+
 @登記
 class 量(一種):
     名, 說有多少, 重播欄 = ('量', True, ('主體', '物品', '值'))
@@ -35,6 +49,10 @@ class 量(一種):
         填 = 帳.填
         if 看.角色(f) == '剩下' and f[5] != 'x' and str(f[4]).startswith('空') and (f[4] not in 填):
             少 = [看.換(g, 填) for g in 看.帳.事實 if g[0] == '移轉' and g[1] != f[1]]
+            if 少 and 少[-1][3] == '外' and (len({g[5] for g in 少}) == 1) and (少[-1][5] in 看.帳.提過):
+                有的 = sorted({填.get(g[3], g[3]) for g in 看.帳.事實 if g[0] == '量' and g[1] != f[1] and (填.get(g[4], g[4]) == 少[-1][5])} - {少[-1][4]})
+                if len(有的) == 1:
+                    return {空['代號']: [(有的[0], '剩下的在被拿走的那裡')], f[4]: [(少[-1][5], '剛剛被拿走的那一種')]}
             少 = {(g[3], g[5]) for g in 少 if g[1].split('.')[0] == 少[-1][1].split('.')[0]}
             if len(少) == 1 and (那 := 少.pop())[0] not in ('外', '那裡') and (那[1] in 看.帳.提過):
                 return {空['代號']: [(那[0], '剛剛少掉的那一堆')], f[4]: [(那[1], '剛剛少掉的那一堆')]}
@@ -64,6 +82,7 @@ class 量(一種):
         if f[5] == 'x' and 出過 and (看.角色(f) == '剩下') and (not self._自己有(f, 看, set()) & 出過) and (主們 := [g[3] for g in (看.換(x, 填) for x in 看.帳.事實 if x[1] != f[1]) if g[0] == '量' and g[4] == 填.get(f[4], f[4]) and ('x' not in g)]) and (len({*主們}) == 1) and (主們[0] in 看.帳.提過) and any((g[0] == '取分' and 看.角色(g).endswith('·那堆') for g in 看.帳.事實)):
             return (主們[0], '動手的人自己沒有，剩的是說過有幾個的那個人的')
         候 = [(p, f'{事} 有那樣東西') for p, 事 in 有的人.items() if not 出過 or p in 出過]
+        候 = __import__('整理_介紹').剩在原來那裡(候, f, 看.角色(f), 帳)
         if not 候 and f[5] == 'x':
             近 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(f[4], f[4]) in 帳.提過 and 填.get(o, o) in 看.帳.提過 and (填.get(p, p) in 看.帳.提過) and (看.同類(填.get(f[4], f[4]), [填.get(o, o)]) or __import__('是誰的').算在裡面(填.get(o, o), 填.get(f[4], f[4]), 看.帳.提過))}
             近 = 近 or {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) in 看.帳.提過 and 填.get(p, p) in 看.帳.提過 and (f[4] in 看.帳.提過) and (看.叫(f[4]).lower() in 看.叫(填.get(o, o)).lower().partition(' of ')[::2])}
@@ -175,6 +194,10 @@ class 量(一種):
             出 = [[*f[:2], t, *f[3:]], ['移轉', f[1] + '差', t, *要[3:6], '未差']]
             看.抄來源(f, 出[1], 看.動詞(要))
             return 出
+        if not 看.問 and 看.角色(f) == '留著' and (len((給 := [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '移轉' and [g[3], g[5]] == 看.換(f, 看.帳.填)[3:5] and (str(g[6])[:1] == 'k') and (int(g[2][1:]) > int(f[2][1:]))])) == 1):
+            return [[*f[:2], 給[0][2], *f[3:]]]
+        if not 看.問 and 看.角色(f) == '留著' and (走 := _留下以外的(f, 看)):
+            return [走]
         if not 看.問 and (那裡 := 問的那裡(f, 看)) is not None:
             return 那裡
         if not 看.問 and (各 := 各處各有(f, 看)):
@@ -231,12 +254,17 @@ class 量(一種):
             raise 分不清(f'先講了有進有出，才說 {看.叫(f[3])} 有 {f[5]} 個 {看.叫(f[4])}：是之前還是之後，沒說')
 
     def 整理(self, 事們, 要, 看):
+        import 事實_份
+        換了, 新要 = 事實_份.全部和其中一半(事們, 要, 看)
+        if 新要[0] == '份':
+            return 拿('份').整理(換了, 新要, 看)
         import 幾種加起來
         import 弄完的樣子
         from 概念 import 一堆裡的
         import 事實_份
         import 換成元
         事們 = _同一句說了兩堆(事們)
+        事們 = __import__('事實_隔').排著的也有幾個(事們, 要, 看)
         事們 = 事實_份.那一份另外用(事們, 要, 看)
         要 = 一堆裡的.問那一堆(事們, 要, 看)
         事們, 要 = 幾種加起來.整理(事們, 要, 看)

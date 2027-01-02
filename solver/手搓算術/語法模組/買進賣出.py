@@ -64,6 +64,8 @@ def 讀(句: str, 底=None) -> list:
         return 不懂('每一件好幾筆，歸 買單')
     找, (句, 成們) = (數在哪(句, 底), 塗掉幾成.塗(句, 底))
     成們, 句 = ([x[0] for x in 成們], ' '.join(先算再問.句們(句)))
+    if re.search('(?i)\\bfor every (?!1\\b)\\d+ [a-z]', 句) and re.search('(?i)\\b(?:is|are|was|were) paid\\b', 句):
+        return 不懂('每幾個得多少，不是買賣')
     句 = re.sub('(?i)\\b(\\d+) (?:dozen|12)(?: of)? (?=[a-z])', lambda m: f'{int(m[1]) * 12} ', 句)
     if not re.search('\\d', 句) and (not any((字表()[k].search(句) for k in ('進', '賣', '差')))) and (not 成們):
         return [語.行('買賣話', '少了沒說', '', '', '')] if 字表()['壞了'].search(句) else []
@@ -226,6 +228,9 @@ def _讀問(問: str) -> list:
     數們 = 先.數們(re.sub('\\$ ?\\d+', '', 問))
     if len(數們) > 1 or '$' in 問:
         return []
+    import 數 as 數字
+    if not 數們 and 要 in ('問利', '問總收', '問總花') and (字數 := re.search('(?i)\\bfor (?P<幾>[a-z]+)(?= [a-z]+s\\b)', 問)) and ((幾 := 數字.取值(字數['幾'])) is not None) and (幾 > 1):
+        return [語.行('求買賣', '問賺' if 要 == '問利' and 只說賺 else 要, str(幾), 字數['幾'], str(字數.start('幾')))]
     return [語.行('求買賣', '問賺' if 要 == '問利' and 只說賺 else 要, 數們[0] if 數們 else '', *(數在哪(問)(數們[0]) if 數們 else ('', '')))]
 
 def 補(行們: list, 回條們=()) -> list:
@@ -390,6 +395,8 @@ def _算(求: dict, 錢們: list, 數們: list, 話們: list) -> tuple:
         得 = 收 if 要 == '問總收' else 花
         if not 得 or 單件:
             raise _不會('這樣問還不會')
+        if 問數 and 問數 != (賣 if 要 == '問總收' else 買):
+            raise _不會(f"問的是 {求['幾']} 個，說的不是這麼多個")
         return (得, f"{(賣 if 要 == '問總收' else 買)} 個的錢")
     if not 收 or not 花:
         raise _不會('收多少、花多少，沒有都說')
