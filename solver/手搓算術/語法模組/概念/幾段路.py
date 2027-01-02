@@ -43,6 +43,22 @@ def 叫第幾段(字: list) -> int:
         return 0
     return next((數詞.第幾[w] for w in 字[:-1] if w in 數詞.第幾), 0) or (1 if any(('去的那趟' in 字的用處(w) for w in 字)) else 2 if any(('回來的那趟' in 字的用處(w) for w in 字)) else 0)
 
+def 問哪段多快(問句: str) -> str:
+    import 基本
+    from 事實_做量 import 是一趟
+    from 基本.查 import 字的用處, 用處的字
+    行 = 基本.讀(問句) if 問句.isascii() and 問句.endswith('?') else []
+    問, 詞, 數 = (語.取欄(行, '問'), {d['號']: d for d in 語.取欄(行, '詞') if d['位']}, 語.取欄(行, '數'))
+    if len(問) != 1 or any((n['值'] not in ('x', '1') for n in 數)) or (not (問[0]['原字'].lower() == 'how fast' or 詞.get(問[0]['什麼'], {}).get('原形') in 用處的字('快慢的名字'))):
+        return ''
+    段 = set()
+    for r in 語.取欄(行, '角'):
+        if r['角色'] in ('處', '到', '時', '久') and r['誰'] in 詞:
+            字 = 問句[:int(詞[r['誰']]['位'])].lower().split()[-2:] + [詞[r['誰']]['原字'].lower()]
+            後 = 問句[int(詞[r['誰']]['位']):].lower().rstrip('?').split()[1:]
+            段.add(2 if 字[-1] == 'way' and len(後) == 1 and {'回來', '回家'} & {*字的用處(後[0])} else 0 if 後 else 叫第幾段(字) or (1 if '去的那趟' in 字的用處(字[-2]) else 2 if '回來的那趟' in 字的用處(字[-2]) else 0) * 是一趟(字[-1]))
+    return {1: 'The average speed for the outward trip is x.', 2: 'The average speed for the return trip is x.'}.get(段.pop(), '') if len(段) == 1 and (not (行 and 語.取欄(行, '比'))) else ''
+
 def 問哪段多長(要: list, 事們: list, 看):
     if 要[0] not in ('尺寸', '整份') or len(要) < 6 or str(要[-1]) != 'x' or any((f[0] in ('尺寸', '尺寸比', '整份', '份', '取分', '目標') for f in 事們)):
         return None
@@ -199,6 +215,11 @@ def 問多久(趟們: list, 要: list, 角: list, 倍, 事們: list, 看, 名):
     if len(走) < 2 or len({t.主 for t in 走} - {'無'}) > 1 or len(走) + len(停) != len(趟們) or (not (趟名 or 叫第幾段(字) or '無' in (要[3], 走[0].主) or (要[3] == 走[0].主))):
         return None
     if any((t.加 for t in 趟們)):
+        return None
+    from 概念.一趟 import 是停
+    if any((是停(w, 'v') for w in 看.沒說多少的動作())) and '不含停' not in 角:
+        return None
+    if 趟名 and 有('來回') and (not any((t.回程 or t.段 == 2 for t in 走))) and (not any((f[0] == '去回' for f in 看.帳.事實))):
         return None
     加 = lambda 們: ('(' + ' + '.join((名(t, '時') for t in 們)) + f') / ({倍})', '')
     if (段 := 叫第幾段(字)):

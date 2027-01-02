@@ -144,7 +144,7 @@ def _子句(身: str) -> str:
     return 身
 
 def 補省的(句: str) -> str:
-    if (m := re.fullmatch("([A-Z][a-z]*(?: [a-z]+){0,2})'s ([a-z]+) is ([^,]+?) and its ([a-z]+) is ([^.]+?)\\.", 句)):
+    if (m := re.fullmatch("([A-Z][a-z]*(?: [a-z]+){0,2})'s ([a-z]+) is ([^,]+?) and its ([a-z]+) is ([^.]+?)\\.", 句)) and all((_數(x.split()[0]) for x in (m[3], m[5]))):
         return f'{m[1]} has {m[2]} {m[3]} and {m[4]} {m[5]}.'
     if (m := re.fullmatch('(?:Determine|Find|Calculate|Compute) the ([a-z]+) length in ([a-z]+)[?.]', 句)):
         return f'What is its {m[1]} in {m[2]}?'
@@ -152,6 +152,19 @@ def 補省的(句: str) -> str:
         句 = re.sub('\\bextends\\b', 'measures', 句, count=1)
     if (m := re.fullmatch('((?:A|An|The) (?:[a-z]+ )?cube) has edges of ([^.]+?) each\\.', 句)):
         return f'{m[1]} has edges of {m[2]}.'
+    _點 = '(?:(?<=\\bat )|(?<=\\bfrom )|(?<=\\bto )|(?<=\\buntil )|(?<=\\btill )|(?<=\\bby )|(?<=\\bsince )|(?<=\\bbetween )|(?<=\\bis )|(?<=\\bwas )|(?=\\d{1,2}:))'
+    if re.search(_點 + '\\b(?:0?[1-9]|1[0-2])(?::\\d{2})? in the (?:morning|afternoon|evening)\\b', 句):
+        句 = re.sub(_點 + '\\b((?:0?[1-9]|1[0-2])(?::\\d{2})?) in the morning\\b', '\\1 a.m.', 句)
+        句 = re.sub(_點 + '\\b((?:0?[1-9]|1[0-2])(?::\\d{2})?) in the (?:afternoon|evening)\\b', '\\1 p.m.', 句)
+    if re.search('\\b(?:is|was|are|were) scheduled to (?:finish|end|start|begin|arrive|depart|leave|open|close) at \\d', 句):
+        句 = re.sub('\\b(?:is|was|are|were) scheduled to (finish|end|start|begin|arrive|depart|leave|open|close)\\b', lambda m: m[1] + ('es' if m[1].endswith('sh') else 's'), 句)
+    if (m := re.fullmatch('([A-Z][^,.]*? (?:lasts?|runs?|takes?|lasted|ran|took) \\S+ (?:seconds?|minutes?|hours?)) and ((?:ends?|finish(?:es|ed)?|starts?|begins?|ended|started|began) at \\d{1,2}(?::\\d{2})?(?:\\s*[ap]\\.?m\\.?)?)\\.', 句, re.I)):
+        尾點 = '' if m[2].endswith('.') else '.'
+        return f'{m[1]}. It {m[2]}{尾點}'
+    if (m := re.fullmatch('(?:What (?:is|was)|Find|Give|Calculate) the time in (seconds?|minutes?|hours?)(?:, expressed as a decimal)?[?.]', 句, re.I)):
+        return f'How many {m[1].lower()} did it take?'
+    if (m := re.fullmatch('How many (seconds?|minutes?|hours?) elapse(?:s|d)? from (?:departure|the start) to the end of the (?:wait|stop|rest|trip|journey)\\?', 句, re.I)):
+        return f'How many {m[1].lower()} does the whole trip take?'
     if (m := re.fullmatch('(?:What (?:is|was)|Find|Give|Calculate) (the total [a-z]+ing time) in ([a-z]+)[?.]', 句)):
         return f'How many {m[2]} is {m[1]}?'
     if (m := re.fullmatch('(?:What (?:is|was)|Find|Give|Calculate|Compute|Determine) the (?:accumulated|total|combined|overall|net) (?:travel|traveled|moving|driven|walked|flown|covered) distance in ([a-z]+)[?.]', 句)):
@@ -197,6 +210,7 @@ def 補省的(句: str) -> str:
     if 句.endswith('?') and (not re.search('\\b(?:after|later|hours?|minutes?|seconds?|apart)\\b', 句)):
         句 = re.sub('\\b([Tt]he (?:actual |straight |straight-line |total )?(?:distance|gap)) between them\\b', '\\1', 句)
     句 = re.sub('\\b((?:he|she|it|they|[A-Z][a-z]+) [a-z]+ (\\w+)) (?:extra|additional) (?=[a-z]+s\\b(?! (?:on|in|left)\\b))', lambda n: f'{n[1]} more ' if _數(n[2]) else n[0], 句) if 句.startswith('On ') else 句
+    句 = re.sub('\\b(the) same (?=\\d+ (?:[a-z]+ ){0,2}[a-z]+ (?:leave|leaves|left|depart|departs|departed|return|returns|returned|exit|exits|exited)\\b)', '\\1 ', 句)
     句 = re.sub('\\bapiece\\b', 'each', 句)
     句 = re.sub('\\beach own(s|ed)? (?=\\w+ [a-z]+s\\b)', lambda m: f"each {('had' if m[1] == 'ed' else 'has' if m[1] else 'have')} ", 句)
     句 = re.sub('\\b(keeps?|kept|saves?|saved) the remaining (?:ones|[a-z]+s)(?=[.,]|$)', '\\1 the rest', 句)
@@ -366,9 +380,9 @@ def 問句放正(問: str, 前們: list) -> str:
         return f'{m[1]} start?'
     if (m := re.fullmatch('How many ([a-z]+) are in the row\\?', 問)) and any(((x := re.fullmatch('A row of ([a-z]+) is numbered consecutively from (\\d+) to (\\d+)\\.', s)) and int(x[3]) >= int(x[2]) and (_幹(x[1]) == _幹(m[1])) for s in 前們)):
         return f'How many {m[1]} are there?'
-    if re.fullmatch('What (?:is|was) (?:the |his |her |their )?(?:total )?(?:pay|earnings?)(?: in dollars)?\\?', 問) and 前們 and (not re.search('\\bunpaid\\b', ' '.join(前們))) and (主 := re.search('\\b([Tt]he [a-z]+|[A-Z][a-z]+) (?:earns?|earned|makes?|made)\\b', ' '.join(前們))):
+    if re.fullmatch('What (?:is|was) (?:the |his |her |their )?(?:total )?(?:pay|earnings?)(?: in dollars)?\\?', 問) and 前們 and (not re.search('\\bunpaid\\b', ' '.join(前們)) or re.search('\\bpaid hours?\\b', ' '.join(前們))) and (主 := re.search('\\b([Tt]he [a-z]+|[A-Z][a-z]+) (?:earns?|earned|makes?|made)\\b', ' '.join(前們))):
         return f"How much does {(主[1].lower() if 主[1].lower().startswith('the ') else 主[1])} earn?"
-    if re.fullmatch('What (?:is|was) (?:the |his |her |their )?(?:total )?(?:pay|earnings?)(?: in dollars)?\\?', 問) and 前們 and (not re.search('\\bunpaid\\b', ' '.join(前們))) and (主 := re.search('\\b[Aa]n? ([a-z]+) (?:earns?|earned|makes?|made)\\b', ' '.join(前們))):
+    if re.fullmatch('What (?:is|was) (?:the |his |her |their )?(?:total )?(?:pay|earnings?)(?: in dollars)?\\?', 問) and 前們 and (not re.search('\\bunpaid\\b', ' '.join(前們)) or re.search('\\bpaid hours?\\b', ' '.join(前們))) and (主 := re.search('\\b[Aa]n? ([a-z]+) (?:earns?|earned|makes?|made)\\b', ' '.join(前們))):
         return f'How much does the {主[1]} earn?'
     if (m := re.fullmatch('If (\\w+ ([a-z]+)) (?:are|were) (?:completed|finished|done), how many ([a-z]+)(?: of ([a-z]+))? remain\\?', 問)):
         if not m[4] or _幹(m[4]) == _幹(m[2]):
@@ -561,6 +575,8 @@ def 放正(句: str) -> str:
     尾 = 句[-1:] if 句[-1:] in '.?' else ''
     身 = 句[:-1] if 尾 else 句
     if 尾 == '?':
+        if (m := re.fullmatch('What (area|length|width|height) of (the [a-z]+(?: [a-z]+)*?) is (?:visible|exposed|showing|shown)( in .+)?', 身)):
+            return f"What is the {m[1]} of {m[2]}{m[3] or ''}?"
         if (m := re.fullmatch('Than ([^,]+), how many more ([a-z]+(?: [a-z]+)*?) (are|were) (there|left)', 身)):
             return f'How many more {m[2]} than {m[1]} {m[3]} {m[4]}?'
         if (m := re.fullmatch('([A-Z][a-z]+(?: [a-z]+)*), how many ((?:do|does|did) .+)', 身)):
@@ -570,6 +586,8 @@ def 放正(句: str) -> str:
         if (換 := _一段(身.split())) and 換[0] == 'how':
             return _大(' '.join(換)) + '?'
         return 句
+    if (m := re.fullmatch('([A-Za-z0-9]+) (identical|equal|congruent|matching) (\\d+(?:\\.\\d+)? [a-z]+ by \\d+(?:\\.\\d+)? [a-z]+) ([a-z]+s)(?: (?:form|make|build|create|cover) [a-z]+ [a-z]+)?', 身)):
+        return f'{m[1]} {m[2]} {m[4]} each measure {m[3]}{尾}'
     if (子 := _子句(身)) != 身:
         return 子 + 尾
     if (m := re.fullmatch('([A-Z][a-z]+(?: [a-z]+)*), (\\d+ of (?:them|the [a-z]+)) (are|were)', 身)):

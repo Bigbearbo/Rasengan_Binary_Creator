@@ -2,6 +2,7 @@
 import json
 import os
 import re
+from functools import lru_cache
 import 問句點名
 import 詞形
 import 詞形通用
@@ -195,6 +196,8 @@ def _換成描述(問句: str, 前文: str) -> str:
         單 = 單 or (m['單'] or _寫過的單位(f"\\d ({{}}) {m['多']}\\b", 前文)).lower()
         if 單 in _單位們() and (明 or m['單'] or m['多'].lower() != 'long') and (明 or m['單'] or m['今'] or m['那時'] or (' ' in m['誰'].partition(' ')[2])):
             return f"{m['誰'][0].upper() + m['誰'][1:]} {m['是'].lower()} {占} {單} {m['多'].lower()}{(m['那時'] or '').replace('originally', 'at first').replace('initially', 'at first').replace('before', 'at first')}{尾巴}."
+    if (m := re.fullmatch('(?i)how many (?P<單>[a-z]+) (?P<樣>[a-z]+) (?P<是>is|are|was|were) (?P<誰>(?!there\\b|it that\\b)[^,]+?)(?P<補> (?:(?:for|to|from|at) [^,]+|of [A-Z][a-z]+)|(?<=\\bthey) in [^,]+|(?<=\\bit) in [^,]+)?', s)) and m['單'].lower() in _單位們() and _說差多遠(m['樣'].lower()) and (not re.search('\\b(?:than|if|when)\\b', m['誰'])):
+        return f"{m['誰'][0].upper() + m['誰'][1:]} {m['是'].lower()} {占} {m['單']} {m['樣'].lower()}{m['補'] or ''}{尾巴}."
     if (m := re.fullmatch('(?i)how many ([a-z]+) (?:(?:is|are|was|were) (?:it|there)|pass|passed|elapse|elapsed|go by|went by) (?:from (.+?) (?:to|until|till) (.+)|between (.+) and (.+))', s)) and m[1].lower() in _單位們():
         return f'{占} {m[1]} pass from {m[2] or m[4]} to {m[3] or m[5]}.'
     if (m := re.fullmatch('(?i)how many ([a-z]+) (after|before) ((?:the |(?-i:[A-Z]))[a-z]+(?: [a-z]+)?) [a-z]+ (?:did|does|will) ((?:the |(?-i:[A-Z]))[a-z]+(?: [a-z]+)?) [a-z]+', s)) and m[1].lower() in _單位們():
@@ -332,6 +335,11 @@ def _有剩(文, 助, 主, 有, 眾: bool, 字: str, 單: str, 前文: str) -> s
 
 def 量杯() -> list:
     return _表()['單位資訊']['much']['單位']
+
+@lru_cache(None)
+def _說差多遠(字: str) -> bool:
+    from 詞網帳 import wn
+    return not 字.endswith('s') and 字 not in _多高() and bool(wn.synsets(字, 'r')) and (not 字.endswith('ly') or bool(wn.synsets(字, 'a')))
 
 def _單位們() -> set:
     d = _表()
@@ -835,7 +843,39 @@ def _說的那種(前: str) -> str:
     return 們.pop().lower() if len(們) == 1 else ''
 
 def 問多重(問: str, 前文: str) -> str:
+    if (m := re.fullmatch('What area is outside the [a-z]+ but (?:inside|within) the ([a-z]+)\\?', 問.strip())):
+        問 = f'What is the remaining area of the {m[1]}?'
+    問 = _問比出來的(問, 前文) if 問.isascii() else 問
     return _換多重(問, 前文) or 問 if 問.isascii() else 問
+_多少的哪個 = re.compile('^(?P<頭>What is) the (?:(?P<甲>[a-z]+er) (?P<屬>[a-z]+)|(?P<屬二>[a-z]+) of the (?P<乙>[a-z]+er))(?P<尾>(?: in [a-z]+)?\\?)$')
+_多長的哪個 = re.compile('^(?P<頭>How (?:much does|many [a-z]+ (?:does|[a-z]+ is)|[a-z]+ is)) the (?P<乙>[a-z]+er)(?P<尾>(?: weigh)?(?: in [a-z]+)?\\?)$')
+
+def _問比出來的(問: str, 前文: str) -> str:
+    import 尺寸句
+    from 概念.重 import 字 as 重的字
+    問 = re.sub('^(How old (?:is|was) .+) in years\\?$', '\\1?', 問.strip())
+    m = _多少的哪個.match(問) or _多長的哪個.match(問)
+    if not m:
+        return 問
+    g = m.groupdict()
+    屬, 哪個 = (g.get('屬') or g.get('屬二'), g.get('甲') or g['乙'])
+    屬們 = {*尺寸句.說尺寸的字('屬'), *重的字('名'), 'age'}
+    import 螺旋語 as 語
+    import 接基本行
+    if 屬 and 屬 not in 屬們 or not any((d['原字'] == 哪個 and d['級'] == '比較' for d in 語.取欄(接基本行.基本行(f'The {哪個} box is red.'), '字'))):
+        return 問
+    東西 = {w for w in re.findall(f'\\bthe {哪個} ([a-z]+)\\b', 前文.lower()) if w not in 屬們 | {'of', 'one', 'is', 'was', 'and', 'than'}}
+    if len(東西) != 1:
+        return 問
+    物 = min(東西)
+    return f"{g['頭']} the {屬} of the {哪個} {物}{g['尾']}" if 屬 else f"{g['頭']} the {哪個} {物}{g['尾']}"
+_問裡多大 = re.compile('(?P<前>How (?:many|much) [^?]* to (?:cover|tile|pave|fill)) (?P<冠>an?) (?P<大>[\\d./]+[- ][a-z]+ (?:by|x) [\\d./]+[- ][a-z]+) (?P<物>[a-z]+(?: [a-z]+)?)\\?')
+
+def 問裡說多大(問: str) -> list:
+    if (均 := re.fullmatch('(What is the (?:average|mean) [^?\\d]*?),? (?:if|when|given that) ([a-z0-9][^?]*\\d[^?]*|[^?]*\\d[^?]*)\\?', 問.strip())):
+        return [均[2][0].upper() + 均[2][1:] + '.', 均[1] + '?']
+    m = _問裡多大.fullmatch(問.strip())
+    return [f"{m['冠'].capitalize()} {m['物']} is {m['大'].replace('-', ' ')}.", f"{m['前']} the {m['物']}?"] if m else [問]
 
 def 問裡說一個多重(問: str) -> list:
     m = _問重.match(問)

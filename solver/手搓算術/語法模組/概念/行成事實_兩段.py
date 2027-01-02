@@ -261,9 +261,9 @@ def _問平均多快(寫, 頭, 動, 幾) -> bool:
     from 事實_做量 import 是一趟
     料 = 寫.料
     修 = lambda 號: [m['修'].lower() for m in 料.修 if m['號'] == 號]
-    if 動['原形'] != 'be' or 'average' not in 修(頭['號']) or any((w != 'average' and (not _有(w, '全部')) for w in 修(頭['號']))):
+    if 動['原形'] != 'be' or any((w != 'average' and (not _有(w, '全部')) for w in 修(頭['號']))):
         return False
-    誰 = [r['誰'] for r in 料.角 if r['號'] == 頭['號'] and r['角色'] in ('屬', '內', '到') and (r['誰'] in 料.詞)]
+    誰 = [r['誰'] for r in 料.角 if r['號'] == 頭['號'] and r['角色'] in ('屬', '內', '到', '處') and (r['誰'] in 料.詞)]
     趟們 = [h for h in 誰 if 是一趟(料.詞[h]['原形']) or (__import__('文法部件').走動(料.詞[h]['原形']) and 料.詞[h]['型別'] not in ('車', '人'))]
     from 概念.幾段路 import 叫第幾段
     段 = 0
@@ -273,6 +273,8 @@ def _問平均多快(寫, 頭, 動, 幾) -> bool:
         elif h in 趟們 and any((_有(w, '回來的那趟', '回來') for w in 修(h))):
             段 = 2
     人們 = [h for h in 誰 if h not in 趟們]
+    if not 段 and 'average' not in 修(頭['號']):
+        return False
     if {*料.詞} != {頭['號'], *誰} or len(趟們) > 1 or len(人們) > 1 or (not 段 and any((not _有(w, '全部', '來回') for h in 趟們 for w in 修(h)))) or any((修(h) for h in 人們)) or any((料.詞[h]['型別'] in ('時間', '度量', '單位') for h in 人們)):
         return False
     if any((n['值'] not in ('x', '1') for n in 料.數)) or (not 段 and any((_有(d['原形'], '回來', '回來的那趟', '去的那趟') for d in 料.字.values()))):

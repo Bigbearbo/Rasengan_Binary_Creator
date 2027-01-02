@@ -440,8 +440,21 @@ def _只是收著(句: str) -> bool:
     動 = 語.取欄(行, '動')
     return bool(動) and all((v['原形'] in 字表()['東西沒動的動作'] and v['情形'] in ('發生', '沒說') for v in 動)) and all((n['原字'].lower() in ('a', 'an') for n in 語.取欄(行, '數')))
 
+def 每個不一樣(句: str) -> bool:
+    import 接基本行
+    import 尺寸句
+    from .重 import 字 as 重的字
+    底 = 接基本行.基本行(句)
+    格 = {d['號'] for d in 語.取欄(底, '詞') if d['原形'] in {*重的字('名'), *尺寸句.說尺寸的字('屬'), 'size', 'price'}}
+    return any((m['號'] in 格 and m['修'].lower() == 'different' for m in 語.取欄(底, '修')))
+
 def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
     行們 = _變完說了(行們)
+    各異 = {d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and 每個不一樣(d['丟的'])}
+    if 各異 and __import__('問平均').讀問句(問底):
+        行們 = [x for x in 行們 if not any((d['丟的'] in 各異 for d in 語.取欄([x], '丟')))]
+    elif 各異 and any((n['值'] != 'x' for n in 語.取欄(問底, '數'))):
+        return min(各異)
     詞 = {d['號']: d for d in 語.取欄(問底, '詞')}
     問號 = {n['跟'] for n in 語.取欄(問底, '數') if n['值'] == 'x' and n['跟'] in 詞}
     問號 |= {r['誰'] for r in 語.取欄(問底, '角') if r.get('角色') == '內' and r.get('號') in 問號 and (r.get('誰') in 詞)}

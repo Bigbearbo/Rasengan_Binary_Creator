@@ -49,6 +49,8 @@ def 做了就在那裡(句: str, 帳) -> list:
     r = next((r for r in 料.全部('角') if r['號'] == 動['號'] and r['角色'] == '處'))
     if 誰.get('型別') not in ('人', '動物') or 地.get('型別') in (None, '時間', '度量', '錢', '人') or any((r['角色'] not in ('主', '處') for r in 料.全部('角') if r['號'] == 動['號'])) or 語.取欄(料.行們, '沒讀'):
         return []
+    if 地['原形'].lower() in __import__('載入').表('概念/每一個裡面.json')['人排成的']:
+        return []
     if 字義.進出方向(動['原形']):
         return []
     from 詞形 import 單

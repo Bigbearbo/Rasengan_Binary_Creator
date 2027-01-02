@@ -1,5 +1,20 @@
 {
- "說明": "事件說成名詞.py 用（視窗opus9號 12-31； 改成每個名詞自己記）。名詞 → 做＝哪個動作（原形），後面是它的特性。加說法就加一行，不用改程式。",
+ "收捐的地方": [
+  "library",
+  "school",
+  "shelter",
+  "museum",
+  "church",
+  "charity",
+  "hospital",
+  "pantry",
+  "orphanage",
+  "center",
+  "clinic",
+  "classroom",
+  "drive"
+ ],
+ "說明": "收捐的地方＝6 books are donated 分不出捐進來還是捐出去的；店、農場、人不在裡面，就是捐出去（總指揮 2027-01-02 09:19）。事件說成名詞.py 用（視窗opus9號 12-31； 改成每個名詞自己記）。名詞 → 做＝哪個動作（原形），後面是它的特性。加說法就加一行，不用改程式。",
  "名詞": {
   "withdrawal": {
    "做": "withdraw",

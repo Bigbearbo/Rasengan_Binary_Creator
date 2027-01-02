@@ -220,7 +220,8 @@ def _到某時底(文) -> list:
                     return [_句(_文(文, k + 1, len(文)), _文小頭(文, 4, k))]
                 if _段有數(文, 4, k):
                     return []
-                return [_句(_文(文, 0, k)), _句(_文(文, k + 1, len(文)))]
+                from 基本 import 共用
+                return [] if 共用.是一段的頭尾(文[2]) else [_句(_文(文, 0, k)), _句(_文(文, k + 1, len(文)))]
     if 文[0].lower_ in _每時介詞 and 文[1].lower_ in _每次:
         for k in range(3, min(6, len(文) - 2)):
             if 文[k].text == ',' and _有主有動(文, k + 1, len(文)):

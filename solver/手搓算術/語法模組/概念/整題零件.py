@@ -112,6 +112,10 @@ def 答(題: str, 只=None, 誰來答=None) -> dict:
     import 接基本行
     import 描述搬到前面
     題 = 描述搬到前面.從那天起(描述搬到前面.做幾天就變(_各樣分開(題 if 接基本行.中文題(題) else 描述搬到前面.問個數(題))))
+    if 接基本行.那裡不知道是哪(題):
+        return {'答': None, '誰': [], '因': 'there 是前面哪個地方，看不出來', '行們': []}
+    for 起, 迄, 新 in reversed(__import__('基本.換寫', fromlist=['在旁邊的說法']).在旁邊的說法(題)):
+        題 = 題[:起] + 新[0][0] + 題[迄:]
     for 名, 檔 in 們.items():
         if 只 and 名 not in 只:
             continue

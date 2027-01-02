@@ -104,6 +104,12 @@ def _份們(物: str, 看, 要) -> list:
                 raise 分不清(題目沒說(f'{物}  可能各有一份，沒說問哪一份'))
             出.append((誰, 看.原形(動.split()[0]), {字.lower() for 格, _, 字 in 看.文們(g) if 格 == '依'}, 份, g))
         elif (有 := 裡面有(物, 看, _讀成整份(看))) and (g[0] == '移轉' and g[4] == '外' and (g[5] == 有[0]) and str(g[6]).isdigit() or (g[0] == '做量' and _叫(g[5], 看) == _叫(有[0], 看) and str(g[6]).isdigit())):
+            from 事實_率 import 每人的乘開
+            from 整理_每人做的 import 說了幾個
+            表, 原 = ([看.換(h, 看.帳.填) for h in 看.帳.事實], g)
+            g = 每人的乘開(g, 表, 看)
+            if g != 原:
+                看.記下(f'{看.叫(g[3])} 每個人都一樣', f"算進去 {' '.join((號 for 號, 叫, _ in 說了幾個(表, 看.提過) if 叫 == 看.叫(g[3])))}：每個人幾個乘幾個人")
             出.append((g[3], 看.原形(看.動詞(g).split('·')[0] if g[0] == '移轉' else str(g[4]).split('·')[0]), {字.lower() for 格, _, 字 in 看.文們(g) if 格 == '依'}, F(int(g[6]), 有[1]), g))
         elif g[0] in ('量', '量值') and (留 := 剩多少(看)) and (g[1] == 留[2]):
             continue
@@ -159,6 +165,18 @@ def 那份的價(要, 看):
     誰的 = {d['值'].lower() for d in 語.取欄(看.帳.行們, '歸') if d['代號'] == 價們[0][4] and d['哪種'] == '誰的'}
     return F(價們[0][6]) / F(份們[0][6]) if 誰的 == {看.叫(份們[0][3]).lower()} else None
 
+def 剩多大(要, 看):
+    if 要[0] != '尺寸' or 要[4] != '剩面積':
+        return None
+    們 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[1] != 要[1]]
+    份們, 塊們 = ([g for g in 們 if g[0] == '整份'], {g[3] for g in 們 if g[0] == '尺寸'})
+    if not 份們 or len(塊們) != 1 or {g[4] for g in 份們} != 塊們 or any((g[0] not in ('整份', '尺寸') for g in 們)) or (not all((re.fullmatch('\\d+/\\d+', str(g[6])) and ['性質', '非'] not in g and (not _是其餘的(g, 看)) for g in 份們))):
+        return None
+    if (留 := (1 - sum((F(str(g[6])) for g in 份們)))) < 0:
+        raise 分不清(題目沒說('每一份加起來比整個還多'))
+    import 事實_尺寸
+    return 事實_尺寸.面積多大(min(塊們), 要, 看) * 留
+
 @登記
 class 整份(一種):
     名, 倒著補 = ('整份', False)
@@ -175,7 +193,9 @@ class 整份(一種):
         return None
 
     def 沒算到(self, f, 要, 看):
-        return None if 那份的價(要, 看) is not None or self._問什麼(要, 看) else '說的是整個的幾分之幾，不知道一共幾個'
+        if 要[0] == '尺寸' and 要[4] != '剩面積' and (要[3] in 看.提過) and (f[4] in 看.提過) and (f[4] != 要[3]):
+            return None
+        return None if 那份的價(要, 看) is not None or 剩多大(要, 看) is not None or self._問什麼(要, 看) else '說的是整個的幾分之幾，不知道一共幾個'
 
     def 變成(self, f, 看):
         return [f]
@@ -214,11 +234,13 @@ class 整份(一種):
         return str(總)
 
     def 接手(self, 要, 事們, 看):
-        return 要[0] != '整份' and (那份的價(要, 看) is not None or self._問什麼(要, 看) is not None)
+        return 要[0] != '整份' and (那份的價(要, 看) is not None or 剩多大(要, 看) is not None or self._問什麼(要, 看) is not None)
 
     def 找(self, 要, 事們, 看):
         if (整個 := 那份的價(要, 看)) is not None:
             return (str(整個), '')
+        if (剩的 := 剩多大(要, 看)) is not None:
+            return (str(剩的), '')
         if not (問 := self._問什麼(要, 看)):
             if (流 := self._流動總量(要, 事們, 看)) is not None:
                 return (流, '')

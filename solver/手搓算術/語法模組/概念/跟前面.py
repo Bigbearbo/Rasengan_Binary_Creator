@@ -98,7 +98,7 @@ class _讀:
             誰 = self._誰(料, v)
             if 誰 and 誰 != {'那裡'} and (not 誰 <= _指著的):
                 self.說過誰.append(sorted(誰))
-            self.做過.append((k, int(v['位']), 誰, ('沒 ' if v['情形'] == '沒做' else '') + v['原形'].lower()))
+            self.做過.append((k, int(v['位'] or 0), 誰, ('沒 ' if v['情形'] == '沒做' else '') + v['原形'].lower()))
             有數 = False
             for h in [x for 角 in ('受', '量') for x in 料.誰(v['號'], 角) if x in 料.卡]:
                 數們 = [n for n in 料.數.get(h, []) if n['怎麼跟'] in ('幾個', '其中') and n['原字'].lower() not in ('a', 'an', 'the') and n['值'].isdigit() and (n['位'] not in 比位)]

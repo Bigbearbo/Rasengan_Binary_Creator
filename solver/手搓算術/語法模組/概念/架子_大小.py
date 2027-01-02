@@ -140,6 +140,8 @@ def _後面(看: _句) -> list:
                 說 = 'has sides of'
             elif 隔 in (' ', ' measuring ', ' that is ', ' which is ') and (有樣 or 幾段 > 1):
                 說 = 'is'
+            elif 隔 in (' originally ', ' initially ', ' that was originally ', ' that is originally ') and 有樣:
+                說 = 'was'
             else:
                 continue
             if not (名 := 看.全名(號)):

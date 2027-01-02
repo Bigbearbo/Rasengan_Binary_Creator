@@ -4,13 +4,13 @@ import re
 import 數詞
 from functools import lru_cache
 import 詞形
-from 基本.查 import 字式, 字的用處
+from 基本.查 import 字式, 字的用處, 用處的字
 from 基本.共用 import 表 as 在的字
 from 讀者寫行 import 字表
 _數 = '\\$?\\d+(?:,\\d{3})*(?:\\.\\d+)?'
 _字塊 = '(?:\\d{1,3}(?:,\\d{3})+|[^\\s,;])+|[,;]'
 _字 = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|x'
-_介 = {'on', 'in', 'at', 'during', 'by', 'after', 'before', 'to', 'from', 'for', 'with', 'into', 'onto', 'under', 'inside', 'yesterday', 'today', 'tonight', 'last', 'this', 'next', 'every', 'each', 'per'} | frozenset(在的字()['在的介詞']) - {'past', 'through', 'across'}
+_介 = {'on', 'in', 'at', 'during', 'by', 'after', 'before', 'afterward', 'afterwards', 'to', 'from', 'for', 'with', 'into', 'onto', 'under', 'inside', 'yesterday', 'today', 'tonight', 'last', 'this', 'next', 'every', 'each', 'per'} | frozenset(在的字()['在的介詞']) - {'past', 'through', 'across'}
 _時地 = {'on', 'in', 'at', 'during', 'yesterday', 'today', 'last', 'after', 'before', 'to', 'from'}
 _限 = {'the', 'a', 'an', 'his', 'her', 'their', 'its', 'my', 'our', 'another'}
 _代 = {'he', 'she', 'they', 'it', 'we', 'i'}
@@ -114,7 +114,7 @@ def _主長(字: list) -> int:
     return 0
 
 def _句頭(s: str):
-    m = re.match('(?:(?:At|In|On|By|During|For|Inside|Within|Behind|Beside|Near) (?:the |that|his |her )?[^,\\d]{0,30}?, |(?:At|In|On) the (?:next|first|second|third|last) [a-z]+ (?=\\d)|(?:Last|This|Next) (?P<時>[a-z]+), |(?:Then|Later|Next|Yesterday|Today|Finally|First),? (?=[A-Z\\dhst]))', s)
+    m = re.match('(?:(?:At|In|On|By|During|For|Inside|Within|Behind|Beside|Near) (?:the |that|his |her )?[^,\\d]{0,30}?, |(?:At|In|On) the (?:next|first|second|third|last) [a-z]+ (?=\\d)|(?:Last|This|Next) (?P<時>[a-z]+), |(?:Then|Later|Next|Yesterday|Today|Finally|First),? (?=[A-Z\\dhst]|it\\b))', s)
     if m and m['時'] and (not __import__('詞網帳').wn.synsets(m['時'], 'v')):
         return 0
     if not m and (前 := _那時候以前.match(s)) and (not any((_是數(w) or w.endswith('ing') for w in 前['時'].split()))) and (not any((w in _講了多少 or __import__('基本.查', fromlist=['字的用處']).字的用處(w) & {'每一個', '全部', '其餘', '又一份'} for w in 前['時'].split()))):
@@ -266,6 +266,11 @@ def _東西多少錢(右: list) -> bool:
     i = 右.index('for') if 'for' in 右[2:6] else 0
     return bool(i) and all((w.isalpha() and w.islower() for w in 右[1:i])) and (len(右) > i + 1) and _是數(右[i + 1]) and (右[i + 1].startswith('$') and len(右) == i + 2 or (len(右) == i + 3 and _是錢(右[i + 2])))
 
+def _又一份(右: list, 左: list) -> list:
+    新 = 右[1:] if 右[0] == 'for' and any((w == 'for' and _是數(x) for w, x in zip(左, 左[1:]))) else 右
+    新 = 新[1:] if 新[:1] == ['another'] else 新
+    return 新 if 新 and _是數(新[0]) else 右
+
 def _切(s: str):
     出, 起, 缺, 比過 = ([], 0, '', False)
     for m in _接.finditer(s):
@@ -285,7 +290,7 @@ def _切(s: str):
             continue
         if not 左有動 or (not (比過 and _比開頭.match(s[m.end():])) and re.search('\\b(?:who|which|that|if|when|than|between|both)\\b', ' '.join(左))):
             continue
-        新 = None
+        新, 跳 = (None, 0)
         餘 = _其餘長(右) if m['接'].strip(' ,') == 'and' else 0
         if (主長 := _主長(右)) and _比到人(左) and (not any((_是數(w) for w in 右))):
             continue
@@ -307,9 +312,11 @@ def _切(s: str):
             新 = ''
         elif len(右) == 1 and (動 := _動(右[0])) and (動[1] in ('三', '過')) and ('自己就是回來' in 字的用處(動[0])):
             新 = '主'
+        elif 左有動 and (動 := _動(右[0])) and (動[1] in ('三', '過')) and (len(右) == 1 or 右[1] in ('for', 'at', 'in', 'to')) and __import__('概念.一趟', fromlist=['是停']).是停(動[0], 'v'):
+            新 = '主'
         elif 左有動 and _做過(右) and (not (右[0] not in ('has', 'have', 'had') and re.search('\\b(?:is|are|was|were) (?:first )?[a-z]+(?:ed|wn|en) by\\b', ' '.join(左)))):
             新 = '主'
-        elif (動 := _動(右[0])) and len(右) > 1 and (動[1] in ('三', '過', '助', '原')) and (_是數(右[1]) or 右[1] in 數詞.倍數詞 or 右[1] in _限 or (右[1] in _後補 and (not (右[1] in ('in', 'on') and 動[1] == '三'))) or _東西多少錢(右) or (re.match('[A-Z]', 右[1]) and len(右) > 2 and _是數(右[2])) or (右[1] == 'for' and len(右) > 3 and _是數(右[2]) and ((u := __import__('單位換算').單位(右[3])) is not None) and u.dim.endswith('時間'))):
+        elif (動 := _動(右[0])) and len(右) > 1 and (動[1] in ('三', '過', '助', '原')) and (_是數(右[1]) or (右[1] == 'again' and len(右) > 3 and (右[2] == 'for') and _是數(右[3])) or 右[1] in 數詞.倍數詞 or (右[1] in _限) or (右[1] in _後補 and (not (右[1] in ('in', 'on') and 動[1] == '三'))) or _東西多少錢(右) or (re.match('[A-Z]', 右[1]) and len(右) > 2 and _是數(右[2])) or (右[1] == 'for' and len(右) > 3 and _是數(右[2]) and ((u := __import__('單位換算').單位(右[3])) is not None) and u.dim.endswith('時間'))):
             左動 = next((_動(w) for w in 左[_主長(左) if 缺 == '' else 0:] if _動(w) and w not in _介), None)
             if 缺 == '主動' or (左動 and (左動[1] == 動[1] or 動[1] == '助' or (左動[1] == '助' and (動[1] != '原' or 左動[0] in ('will', 'can', 'did', 'does', 'do'))) or (動[0] in ('put', 'cut', 'let', 'set', 'read', 'hit', 'shut', 'bet', 'spread')) or (動[1] == '原' and 左動[1] == '原'))):
                 新 = '主'
@@ -317,16 +324,17 @@ def _切(s: str):
             新 = '主動'
         elif m['接'].strip(' ,') in ('and', 'then', 'and then', '') and (右尾 := _量到哪(右, 0)) and _時長(右[右尾:]) and any(((左尾 := _量到哪(左, i)) and _時長(左[左尾:]) == len(左) - 左尾 and (_一份到哪(左, i) or _一份到哪(右, 0)) for i in range(0 if 缺 == '主動' else 1, len(左)))):
             新 = '主動'
-        elif _是數(右[0]) and m['接'].strip(' ,') in ('and', 'but', '', 'then', 'and then', 'and later'):
+        elif _是數((又 := _又一份(右, 左))[0]) and m['接'].strip(' ,') in ('and', 'but', '', 'then', 'and then', 'and later'):
+            右, 跳 = (又, len('for ') * (右[0] == 'for'))
             _, j = _數後(右, 0)
             號 = [i for i, w in enumerate(左) if _是數(w) and (not (w.lower() == 'one' and i and (左[i - 1] in _介))) and (not (i + 1 < len(左) and 左[i + 1].lower().replace('.', '') in ('am', 'pm', "o'clock")))]
-            if len(號) >= 1 and j < len(右) and (右[j] in _介) and (左[0] != 'There'):
+            if len(號) >= 1 and j < len(右) and (右[j] in _介 or (j == len(右) - 1 and '往後' in 字的用處(右[j]))) and (左[0] != 'There'):
                 _, k = _數後(左, 號[-1])
-                if k < len(左) and 左[k] in _介 and (左[k] == 右[j] or {左[k], 右[j]} <= {'yesterday', 'today', 'last', 'after', 'before', *在的字()['在的介詞']} or (_說哪一次(左[k:]) and _說哪一次(右[j:]))):
+                if k < len(左) and 左[k] in _介 and (左[k] == 右[j] or {左[k], 右[j]} <= {'yesterday', 'today', 'last', 'after', 'before', *用處的字('往後'), *在的字()['在的介詞']} or (_說哪一次(左[k:]) and _說哪一次(右[j:]))):
                     新 = '主動'
         if 新 is not None:
             出.append((起, m.start(), 缺))
-            起, 缺 = (m.end(), 新)
+            起, 缺 = (m.end() + (跳 if 新 == '主動' else 0), 新)
     return 出 + [(起, len(s), 缺)]
 
 def _每天也是(出: list) -> list:
@@ -583,7 +591,7 @@ def _補(句: str) -> list:
             前是動 = bool(_動(前字)) and 前字 not in _介 or (i > 1 and (re.match('[A-Z]', 前字) or 前字 in ('him', 'her', 'them', 'us', 'another')) and _動(詞[i - 2]) and (詞[i - 2] not in _介)) or (i == 1 and 前字 in ('another',))
             if not (前是動 or (i == 0 and 缺 == '主動')) or re.match(', \\$?\\d', 片[字[i][1] + len(詞[i]):]):
                 continue
-            if not 更 and i + 1 < len(詞) and (詞[i + 1] in _不是物) or (i and 詞[i - 1] in _介 | {'of', 'is', 'are', 'was', 'were', 'be', 'than', 'and', 'or', 'by'}):
+            if not 更 and i + 1 < len(詞) and (詞[i + 1] in _不是物 or re.match('^\\d+(?:\\.\\d+)?-[a-z]+', 詞[i + 1])) or (i and 詞[i - 1] in _介 | {'of', 'is', 'are', 'was', 'were', 'be', 'than', 'and', 'or', 'by'}):
                 continue
             if 物 and _是錢(物[0].split()[-1]) and _拿錢換(前字):
                 continue

@@ -150,7 +150,7 @@ def 合入(表, 新, 誰):
 def 問那件事就看原話(表, 問行們):
     問的 = {f[0] for f in 事實們(問行們) if f[0] != '源'}
     做流們 = {f[1] for f in 事實們(表) if f[0] == '做流'}
-    新 = {k for d in 語.取欄(表, '展開') if d['原號'] in 做流們 for k in d['新號們'].split()}
+    新 = {k for d in 語.取欄(表, '展開') if d['原號'] in 做流們 and d['規則'] == '每次乘幾次' for k in d['新號們'].split()}
     if not 新 or not 問的 or (not 問的 <= {'做率', '做量', '做流', '移轉'}) or any((新 & set(d['從'].split()) for d in 語.取欄(表, '衍生'))):
         return 表
     return [x for x in 表 if not (語.種類(x) == '事實' and 拆(x)[1] in 新 or (語.種類(x) == '衍生' and 語.拆(x)[1]['號'] in 新) or (語.種類(x) == '展開' and set(語.拆(x)[1]['新號們'].split()) <= 新))]

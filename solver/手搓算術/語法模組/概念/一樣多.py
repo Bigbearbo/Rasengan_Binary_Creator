@@ -71,6 +71,7 @@ def _比在前面(句: str) -> str:
     return f"{總}The ratio of {甲} to {乙} is {m['值'].replace(' to ', ':')}."
 
 def 照題(題: str) -> str:
+    題 = __import__('概念.假設', fromlist=['給了就一樣多']).給了就一樣多(題)
     if not _表()['看'].search(題):
         return 題
     import 接基本行

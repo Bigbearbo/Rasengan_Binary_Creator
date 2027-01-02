@@ -23,7 +23,7 @@ def 寫(句: str, *每句) -> list:
         空 = len(字) - len(字.lstrip())
         字, 位 = (字[空:], 位 if 位 is None else 位 + 空)
         片 = [(字, 位)] + [(t[0].lower() + t[1:] if p == 0 and t[:1].strip() and (t.split()[0].lower() in 數字) else t, p) for t, p in 片[1:]]
-        片[0:1] = [(字[0].upper(), 位), (字[1:], 位 if 位 is None else 位 + 1)]
+        片[0:1] = [(字[0] if 字.split()[:1] == ['x'] else 字[0].upper(), 位), (字[1:], 位 if 位 is None else 位 + 1)]
         尾 = 片[-1][0].rstrip(' ,;.')
         片[-1:] = [(尾, 片[-1][1]), ('.', None)]
         出.append((段([x for x in 片 if x[0]]), []))

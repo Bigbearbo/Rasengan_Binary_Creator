@@ -33,7 +33,7 @@ def 讀(寫, 誰或什麼) -> bool:
     動 = 料.動[號]
     if 動['情形'] in ('沒做', '不能'):
         return False
-    if not any((f(寫, 號, 動, *有, 誰或什麼) for f in (_過了, _做掉了, _到一半, _已經在, _還剩, _再多久, _排定了))):
+    if not any((f(寫, 號, 動, *有, 誰或什麼) for f in (_過了, _做掉了, _到一半, _已經在, _還剩, _再多久, _排定了, _倒數))):
         return False
     寫.筆.用到('過和剩', 0, len(料.句))
     return True
@@ -107,7 +107,19 @@ def _排定了(寫, 號, 動, n, 單, 誰或什麼) -> bool:
     料 = 寫.料
     受 = [r for r in 料.角 if r['號'] == 號 and r['角色'] == '受']
     本身 = [k for k in 料.動 if k != 號 and _尾巴(料, k, 單) == '本身']
-    if 動['原形'] not in 字們('排定的動作') or len(受) != 1 or '被動' not in 受[0]['依據'] or (not (本身 or [r['依據'] for r in 料.角 if r['號'] == 號 and r['誰'] == 單['號']] == ['for'])):
+    角依 = [r['依據'] for r in 料.角 if r['號'] == 號 and r['誰'] == 單['號']]
+    是to = not 角依 and 動['位'] and n['位'] and (料.句[int(動['位']) + len(動['原字']):int(n['位'])].strip().lower() == 'to')
+    if 動['原形'] not in 字們('排定的動作') or len(受) != 1 or '被動' not in 受[0]['依據'] or (not (本身 or 角依 == ['for'] or 是to)):
         return False
     寫.筆.寫('做量', 誰或什麼(寫, 受[0]['誰']), _名(寫, 動), _名(寫, 單), 寫.數(n), 角色='持續', 依=(_名(寫, 單),))
+    return True
+
+def _倒數(寫, 號, 動, n, 單, 誰或什麼) -> bool:
+    料 = 寫.料
+    主 = 料.誰(號, '主')
+    if 動['原形'] != 'count' or len(主) != 1 or (not (動['位'] and n['位'])):
+        return False
+    if 料.句[int(動['位']) + len(動['原字']):int(n['位'])].strip().lower() != 'down from':
+        return False
+    寫.筆.寫('做量', 誰或什麼(寫, 主[0]), _名(寫, 動), _名(寫, 單), 寫.數(n), 角色='持續', 依=(_名(寫, 單),))
     return True

@@ -133,6 +133,8 @@ def 少了什麼(題: str) -> str:
     return ''
 
 def 照題(題: str) -> str:
+    if re.search('\\b(?:seconds|minutes|hours|days|weeks|months) of (?:the )?(?:work|practice|study)\\b[^.?]*[.?]$', 題):
+        return 題
     try:
         return _換(題)
     except _別的事:
@@ -187,6 +189,9 @@ def _換(題: str) -> str:
         return 題
     i, 率 = 率們[0]
     同動 = lambda w: (詞形.動詞原形(w) or w) == (詞形.動詞原形(率['動']) or 率['動'])
+    from 基本.查 import 用處的字
+    if any(((詞形.動詞原形(w) or w) in {*用處的字('做完')} - {'do'} and (not 同動(w)) for w in re.findall('[a-z]+', 問))):
+        return 題
     物, 次, 隔 = (率['物'], 率['次'], 率['隔'])
     if (m := re.search('(?i)\\b(?:each|every|per)\\b(?P<後>[^?]*)', 問)):
         問動 = re.search('\\b(?:does|do|did) (?:the |his |her )?[A-Za-z]+ (?P<動>[a-z]+)', 問)

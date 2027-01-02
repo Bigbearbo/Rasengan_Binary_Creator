@@ -7,6 +7,7 @@ import 單位換算
 import 尺寸句
 import 詞形
 import 螺旋語 as 語
+from 概念 import 形狀的說法, 拼起來
 from 移轉讀者 import 切詞
 from 讀者寫行 import 一句, 數們
 字表 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
@@ -449,6 +450,8 @@ def 是大小的字(w: str) -> bool:
     return w.lower() in _格
 
 def 要看(句: str) -> bool:
+    if 拼起來.拆(句) or 形狀的說法.拆(句):
+        return False
     字們 = 切詞(一句(句, '行成事實'))
     低 = [w.低 for w in 字們]
     字 = {*低}

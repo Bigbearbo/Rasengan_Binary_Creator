@@ -136,5 +136,33 @@
  "滿": [
   "full",
   "filled"
+ ],
+ "人數的名字說明": "說的就是那一群有幾個人：The enrollment is 18 boys and 15 girls.＝ The class has 18 boys and 15 girls.（視窗opus9號 2027-01-02，作者寫，通常：學校裡說的；出處 使用者公開題 The original enrollment is 29 boys and 13 girls）",
+ "人數的名字": {
+  "enrollment": "class",
+  "class size": "class"
+ },
+ "一開始的字": [
+  "original",
+  "initial",
+  "starting",
+  "beginning",
+  "first"
+ ],
+ "一群人本來有": [
+  "with",
+  "of",
+  "that has",
+  "that had",
+  "which has",
+  "which had",
+  "containing",
+  "having",
+  "that started with",
+  "that starts with",
+  "that began with",
+  "starting with",
+  "that contains",
+  "that contained"
  ]
 }

@@ -4,6 +4,7 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
+import 詞形
 from 基本.查 import 字式, 用處的字
 
 @lru_cache(None)
@@ -36,6 +37,8 @@ def _往哪(片: str) -> int:
     if bool(多) != bool(少):
         return 1 if 多 else -1
     向 = {_動詞向(w) for w in re.findall('[a-z]+', 片)} - {0} if not 多 else set()
+    if 向 == {-1} and {詞形.單(w) or w for w in re.findall('[a-z]+', 片.lower())} & {*用處的字('水從這裡來')}:
+        return 1
     return 向.pop() if len(向) == 1 else 0
 
 def _送(片: str, 整: str) -> int:
@@ -303,7 +306,6 @@ def 過那麼久(題: str) -> str:
         if (每 := (re.search(f"(?i)\\b(?:per|{字式('每一個')}|an?) {_時()}\\b", 片) or re.match(f"(?i)(?:{字式('每一個')}) {_時()}\\b", 整[:頭].split('. ')[-1]))):
             if not (向 := _本來就有的(片, u[1], 問, _往哪(片) or (1 if re.search('(?i)\\bin(?:to)?\\b', 片.replace(每[0], '')) else 0))):
                 return 題
-            import 詞形
             if {詞形.動詞原形(w) for w in re.findall('[a-z]+', 片) if _動詞向(w)} & {詞形.動詞原形(w) for w in re.findall('[a-z]+', 問)} - {None, ''}:
                 return 題
             變.append((向, 寫))
@@ -324,7 +326,6 @@ def 過那麼久(題: str) -> str:
     if not 裝._單位(單):
         if re.search('\\b(?:in|on|inside) (?:the|his|her|its|their) [a-z]+', 問):
             return 題
-        import 詞形
         import 單位換算
         單 = 單 if (詞形.幹(單) or 單) != 單 and (not (單位換算.單位(單) and 單 != 'dollars')) else 'points'
         return f'Tom has {起} {單}. ' + ' '.join((f"Tom {('gains' if 向 > 0 else 'loses')} {n} {單} every {時}." for 向, n in 變)) + f' How many {單} does Tom have after {久} {時}s?'

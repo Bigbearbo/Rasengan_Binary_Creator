@@ -224,8 +224,21 @@ def 是人(t) -> bool:
         return '人' in 表()['代名詞'].get(t.text.lower(), '多') or t.text.lower() == 'them'
     return t.pos_ == 'PROPN' or bool({'人', '一群人'} & set(文法部件.型別(t.text.lower() if t.i == 0 and t.pos_ == 'NOUN' else t.text)))
 
+def 是一段的頭尾(t) -> bool:
+    from . import 多義的
+    收 = 表()['一段的頭尾'].get(t.text.lower())
+    if not 收 or t.dep_ != 'pobj' or t.head.text.lower() not in ('at', 'by', 'near', 'before', 'after', 'until', 'since', 'toward', 'towards'):
+        return False
+    後 = next((k for c in t.children if c.text.lower() == 'of' for k in c.children if k.dep_ == 'pobj'), None)
+    if 後 is None:
+        return False
+    種們 = 多義的.候選(後.lemma_.lower()) or ('',)
+    return bool({*種們} & {*收}) or (種們 == ('',) and __import__('一開始有的說法')._是一段(後.lemma_.lower()))
+
 def 是時間(t) -> bool:
     import 骨架
+    if 是一段的頭尾(t) or (t.dep_ == 'pobj' and t.head.text.lower() == 'of' and 是一段的頭尾(t.head.head)):
+        return True
     if t.lemma_.lower() in ('game', 'round', 'session', 'trip', 'lap') and (t.dep_ in ('dobj', 'nsubj', 'nsubjpass', 'attr', 'conj', 'compound') or (t.dep_ == 'pobj' and (t.head.text.lower() in ('from', 'to', 'than') or (t.head.text.lower() == 'for' and (not any((c.dep_ == 'nummod' for c in t.children))))))):
         return False
     import re

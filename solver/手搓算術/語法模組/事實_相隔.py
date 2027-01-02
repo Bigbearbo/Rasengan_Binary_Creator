@@ -292,7 +292,7 @@ class 相隔(一種):
         有 = lambda 類: re.search(f"(?i)\\b(?:{'|'.join(概.字(類))})\\b", 問)
         單 = re.search('(?i)\\bhow many ([a-z]+)', 問) or re.search('(?i)\\b(?:in|number of) ([a-z]+)(?: after (?:departure|starting|leaving))?$', 問)
         單 = 單[1] if 單 else ''
-        if 有('問碰面') and (not 數們) and re.search('(?i)\\bhow (?:far|many)\\b.*\\b(?:from|(?:when|before|until|by the time)\\b.*\\b(?:catch|overtake|reach|meet)[a-z]*)\\b', 問) and (not 概.是時間(單)):
+        if 有('問碰面') and (not 數們) and re.search('(?i)\\bhow (?:far|many)\\b.*\\b(?:from|(?:when|before|until|by the time|to)\\b.*\\b(?:catch|overtake|reach|meet)[a-z]*)\\b', 問) and (not 概.是時間(單)):
             單 = 單 if 概.是長度(單) else next(iter(self.長單)) if len(self.長單) == 1 else ''
             return [f'They meet x {單} from the start.'] if 單 else []
         if 有('問碰面') and (not 數們) and re.search('(?i)\\bhow (?:long|many|soon|much time)\\b|\\bwhat time\\b|\\bwhen\\b|\\btime\\b', 問):

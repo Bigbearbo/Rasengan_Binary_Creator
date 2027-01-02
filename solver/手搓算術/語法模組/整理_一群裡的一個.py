@@ -23,6 +23,10 @@ def _明說的(個: str, 群們: list, 在: dict) -> list:
     同 = [h for h in 群們 if 像(h, lambda a, b: a == b)]
     return 同 or [h for h in 群們 if not 像(h, lambda a, b: not (a <= b or b <= a))]
 
+def _照成員(個: str, 群們: list, 員們: dict) -> list:
+    是 = [h for h in 群們 if 個 in 員們.get(h, ((), ''))[0]]
+    return 是 or [h for h in 群們 if h not in 員們 or str(len(員們[h][0])) != 員們[h][1]]
+
 def 收(行們: list) -> list:
     帳 = 指揮帳(行們)
     說過 = 帳.說過好幾個()
@@ -32,15 +36,16 @@ def 收(行們: list) -> list:
     for d in 歸們:
         if d['哪種'] == '在哪':
             在哪.setdefault(d['代號'], []).append(d['值'])
-    說好的 = {d['代號'] for d in 歸們 if d['哪種'] == '裡的一個'}
+    說好的 = {d['代號'] for d in 歸們 if d['哪種'] in ('裡的一個', '哪一群沒說')}
+    員們 = {d['代號']: ({*d['成員'].split()}, d['個數']) for d in 語.取欄(行們, '集')}
     在 = {h: _在誰那裡(h, 表, 在哪, 說過) for h in 說過}
     for 個, x in 說過.items():
-        群們 = [] if 個 in 說好的 else _明說的(個, [h for h, y in 說過.items() if h != 個 and _是其中一個(x, y)], 在)
+        群們 = [] if 個 in 說好的 else _明說的(個, _照成員(個, [h for h, y in 說過.items() if h != 個 and _是其中一個(x, y)], 員們), 在)
         中們 = [率們[h] for h in 群們 if h in 率們]
         if not 中們 or len(中們) != len(群們) or len({g[5] for g in 中們}) != 1:
             continue
         群 = '+'.join(群們)
         搬 = [g for g in 表 if g[0] == '移轉' and g[5] == 中們[0][5] and ((g[3] == 個) != (g[4] == 個)) and (not {*群們} & {*g[3:5]})]
         if 搬:
-            出.append(語.行('歸', 個, '裡的一個', 群, ' '.join([*(g[1] for g in 中們), *(g[1] for g in 搬)]), 我))
+            出.append(語.行('歸', 個, '裡的一個' if len(群們) == 1 else '哪一群沒說', 群, ' '.join([*(g[1] for g in 中們), *(g[1] for g in 搬)]), 我))
     return [*行們, *出]

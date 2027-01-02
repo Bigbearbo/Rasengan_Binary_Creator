@@ -66,6 +66,17 @@ def _倍(從: tuple, 到: tuple) -> F | None:
     r = None if 從[0] == '件' else 單位換算.倍(從[1], 到[1])
     return None if r is None else F(r) ** 從[2]
 
+def 幾倍(從: str, 到: str) -> F | None:
+    import 單位換算
+    try:
+        甲, 乙 = (_單位(從), _單位(到))
+        if (甲[0], 甲[2], 乙[0]) != ('長', 3, '容'):
+            return _倍(甲, 乙)
+        邊, 升 = (單位換算.倍(甲[1], 'centimeter'), 單位換算.倍('milliliter', 乙[1]))
+        return None if None in (邊, 升) else F(邊) ** 3 * F(升)
+    except 不懂:
+        return None
+
 def _量(文: str) -> tuple:
     m = re.fullmatch('(?i)(\\d+/\\d+|\\d+(?:\\.\\d+)?)[ -](.+)', 文.strip())
     if not m:

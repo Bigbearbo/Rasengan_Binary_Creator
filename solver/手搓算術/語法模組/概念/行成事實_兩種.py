@@ -3,6 +3,7 @@ from __future__ import annotations
 import 螺旋語 as 語
 from 基本 import 查
 from 常識.集合 import 說樣子
+from .行成事實_共用 import 不懂
 
 def _數們(料) -> list:
     return [n for n in 料.數 if not 查.數是(n, '一個')]
@@ -201,7 +202,11 @@ def 記(開) -> object:
         寫 = 開()
         if not 寫.料.動 or (支 is not _一個多重 and len(寫.料.動) != 1):
             continue
-        if 支(寫):
+        try:
+            是 = 支(寫)
+        except 不懂:
+            continue
+        if 是:
             寫.用過.update((int(n['位']) for n in 寫.料.數))
             return 寫
     return None

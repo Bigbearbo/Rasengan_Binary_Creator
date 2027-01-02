@@ -42,8 +42,12 @@ def _換一句(句: str) -> list:
     頭 = 有.replace('an edge of', 'edges of').replace(' measuring ', ' of ') if 有 else ''
     物 = re.sub('\\b(?:cube-shaped|rectangular|wooden|metal|separate) ', '', m['物'])
     幾, 一 = (m['幾'].lower(), _一個(物))
+    if 圍一圈.是長度(一):
+        return [句]
     出 = [f"{('An' if 一[0] in 'aeiou' else 'A')} {一} has {頭}." if 有 else f'Each {一} is {大}.']
     後 = (格.get('後') or '').strip()
+    if re.match(',? on (?:each|every|all) sides?\\b', ' ' + 後.lstrip(', ')):
+        return [句]
     if 後 and (接 := _接起來.fullmatch(後.lstrip(', '))) and (not _有縫.search(re.sub('(?i)\\b(?:no|zero|without(?: any)?) (?:gaps?|spaces?)(?: or overlaps?)?\\b[^.]*', '', 接[0]))):
         if 大 and len(re.findall(_一量, 大, re.I)) == 1:
             return [re.sub('\\b(?:wide|tall|high|deep|thick)\\.$', 'long.', 出[0]), f'A row has {幾} {物}.']

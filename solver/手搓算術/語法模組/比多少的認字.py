@@ -97,6 +97,8 @@ def 照題(題: str) -> str:
     只甲, 只乙 = (a - b, b - a)
     be = [bool(re.search('\\b(?:is|are|was|were)\\b', x)) for x in 段們]
     主乙 = 乙[5] if be[1] else 乙[5][:-1]
+    if (比 := re.search(' than (?:he|she|it|they|the [a-z]+|[A-Z][a-z]+) (?P<做>[a-z]+)\\b', 段們[1])) and (原 := 詞形.動詞原形(比['做'])) and (原 not in ('do', 'be')) and (原 not in _幹(' '.join(段們)[:len(段們[0]) + 1 + 比.start()])):
+        return 原題
     比了 = ' than ' in 段們[1]
     if be[0] != be[1] or (not be[0] and (not 甲[5] or 甲[5][-1:] != 乙[5][-1:]) and (not (比了 and (not 乙[5])))):
         return 原題

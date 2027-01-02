@@ -231,7 +231,11 @@ def _新路(題: str, 帶: dict) -> dict:
         if 角 is not None:
             _記過程(帶, {'行們': str(怎麼認).splitlines()}, '認角色：只看每個數當什麼')
             return 答題顯示.加顯示(題, {'判': '答', '答': str(角), '因': '', '類': '答', '來源': '描述入口', '表': 怎麼認, '少算': set(), '答者': '認角色', '餘': 餘})
-    if r['判'] == '答' and (not r.get('每個數都用到了')) and (改 := _有數沒用到(題, r)):
+    改 = _有數沒用到(題, r) if r['判'] == '答' and (not r.get('每個數都用到了')) else ()
+    if 改 and (not 語.取欄([*r['行們'], *r['問行們']], '不懂')) and (not _漏的就是問的那種(題, r)):
+        r = {**r, '行們': [*r['行們'], 語.行('選', '沒用到的數', '、'.join(map(str, _沒用到哪些(題, r))) or '說不出是哪個', f'認角色猜 {改[0]}，每句都讀懂了，照讀者的', '指揮')]}
+        改 = ()
+    if 改:
         _記過程(帶, {'行們': str(改[1]).splitlines()}, '有數沒用到，改聽認角色')
         return 答題顯示.加顯示(題, {'判': '答', '答': 改[0], '因': '', '類': '答', '來源': '描述入口', '表': 改[1], '少算': set(), '答者': '認角色'})
     行們 = [*r['行們'], *r['問行們']]
@@ -254,6 +258,26 @@ def _新路(題: str, 帶: dict) -> dict:
         果.update(看了時候=r['看了時候'], 不看時候=r['不看時候'], 補了0=any((d['代號'].endswith('@t0') for d in 語.取欄(r['選'], '填'))))
     果['答者'] = 答案整理.哪條路答的(果)
     return 答題顯示.加顯示(題, 果)
+
+def _沒用到哪些(題: str, r: dict) -> list:
+    import 描述入口
+    return 讀得多.漏了(題, str(r['答']), lambda q: str(x['答']) if (x := 描述入口.解(q))['判'] == '答' else None)
+
+def _漏的就是問的那種(題: str, r: dict) -> bool:
+    import 描述入口
+    import 看表
+    import 螺旋語 as 語
+    from 事實種類 import 拿
+    事, 問 = (看表.事實們(r['行們']), 看表.事實們(r['問行們']))
+    填 = {d['代號']: d['填了'] for d in 語.取欄([*r['行們'], *r['問行們']], '填')}
+    東西 = lambda f: {o for _, o in 拿(f[0]).帳格(f[3:])}
+    問的 = {o for f in 問 if 'x' in f for o in 東西(f)}
+    漏 = 讀得多.漏了(題, str(r['答']), lambda q: str(x['答']) if (x := 描述入口.解(q))['判'] == '答' else None, str(r.get('表') or '')) if 問的 else []
+    要全部 = any(({'合計', '剩下'} & {*str(d).split('｜')} for d in r['問行們'] if d.startswith('問法｜')))
+    在別處 = {d['代號'] for d in 語.取欄(r['行們'], '歸') if d['哪種'] == '在哪'}
+    問誰 = {h for f in 問 if 'x' in f for h, _ in 拿(f[0]).帳格(f[3:])}
+    事 = [f for f in 事 if not (f[1] in 在別處 and 問誰 and (not 問誰 & {填.get(h, h) for h, _ in 拿(f[0]).帳格(f[3:])}))]
+    return any((str(n) in map(str, f) and (要全部 or 東西(f) & 問的) for n in 漏 for f in 事))
 
 def _讀者自己算完的(r: dict) -> bool:
     末 = (str(r['表']).strip().splitlines() or [''])[-1]

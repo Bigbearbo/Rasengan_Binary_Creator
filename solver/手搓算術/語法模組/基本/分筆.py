@@ -61,16 +61,18 @@ def _各一個(段) -> list:
         出.append(補省略.段([(f'The {問值.第幾的字(k)} ', None), (_單(m['誰']), 名[0][1]), (' ', None), (_三單(m['動']), 段.原位(m.start('動'))), (' ', None), *_切片(段, m.start('前'), m.end('前')), *_切片(段, 起, 起 + len(值)), ('.', None)]))
     return 出
 
-def _冒號清單(段) -> list:
+def 冒號清單(段) -> list:
     from 詞網帳 import wn
     段 = 段 if hasattr(段, '塊') else 補省略段([(段, 0)])
     s = str(段)
-    m = re.search('\\d+ (?:[a-z]+ )?(?P<物>[a-z]+): (?P<列>(?:\\d+|the rest) [a-z]+(?:,? and |, )(?:(?:\\d+|the rest) [a-z]+(?:,? and |, ))*(?:\\d+|the rest) [a-z]+)[.!]$', s)
+    m = re.search('(?P<全>\\d+) (?:[a-z]+ )?(?P<物>[a-z]+): (?P<列>(?:\\d+|the rest) [a-z]+(?:,? and |, ))(?P<列二>(?:(?:\\d+|the rest) [a-z]+(?:,? and |, ))*(?:\\d+|the rest) [a-z]+)[.!]$', s)
     if m is None:
         return []
     起, 件 = (m.start('列'), [補省略段(_切片(段, 0, m.end('物')) + [('.', None)])])
-    for k in re.finditer('(?P<幾>\\d+|the rest) (?P<樣>[a-z]+)', m['列']):
-        if not wn.synsets(k['樣'], 'a'):
+    們 = list(re.finditer('(?P<幾>\\d+|the rest) (?P<樣>[a-z]+)', m['列'] + m['列二']))
+    整 = any((k['幾'] == 'the rest' for k in 們)) or sum((int(k['幾']) for k in 們)) == int(m['全'])
+    for k in 們:
+        if not wn.synsets(k['樣'], 'a') and (not (整 and k['樣'] != m['物'] and (_單(k['樣']) != k['樣']))) and (not (整 and k['樣'] != m['物'] and wn.synsets(k['樣'], 'n') and (not wn.synsets(k['樣'], 'v')))):
             return []
         件.append(補省略段(_切片(段, 起 + k.start('幾'), 起 + k.end('幾')) + [(' of the ', None), *_切片(段, m.start('物'), m.end('物')), (' are ', None)] + _切片(段, 起 + k.start('樣'), 起 + k.end('樣')) + [('.', None)]))
     return 件
@@ -157,6 +159,8 @@ def _東西多長(段) -> list:
         return []
     m = 們[0]
     起, 迄 = (m.start(), m.end())
+    原來 = re.search(' (?P<字>originally|initially) $', s[:起])
+    起 = 原來.start('字') if 原來 else 起
     前空, 後空 = (s[:起].endswith(' '), s[迄:].startswith(' '))
     外 = s[:起 - 1] + s[迄:] if 前空 else s[迄 + 1:]
     文 = 骨架._剖(外)
@@ -172,7 +176,7 @@ def _東西多長(段) -> list:
     if 物 is None:
         return []
     位 = 物.idx if 物.idx < 斷 else 物.idx + len(s) - len(外)
-    return [補省略段(_切片(段, 0, 起 - 1 if 前空 else 0) + _切片(段, 迄 if 前空 else 迄 + 1, len(s))), 補省略段([('The ', None), *_切片(段, 位, 位 + len(物.text)), (' ', None), ('are' if 物.tag_ == 'NNS' else 'is', m.start('形')), (' ', None), *_切片(段, 起, 起 + len(m['量']) - len(m['位']) - len(m['形']) - 2), (' ', None), *_切片(段, m.start('位'), m.end('位')), (' ', None), *_切片(段, m.start('形'), m.end('形')), ('.', None)])]
+    return [補省略段(_切片(段, 0, 起 - 1 if 前空 else 0) + _切片(段, 迄 if 前空 else 迄 + 1, len(s))), 補省略段([('The ', None), *_切片(段, 位, 位 + len(物.text)), (' ', None), ('are' if 物.tag_ == 'NNS' else 'is', m.start('形')), (' ', None), *(_切片(段, 起, m.start()) if 原來 else []), *_切片(段, m.start(), m.start() + len(m['量']) - len(m['位']) - len(m['形']) - 2), (' ', None), *_切片(段, m.start('位'), m.end('位')), (' ', None), *_切片(段, m.start('形'), m.end('形')), ('.', None)])]
 兩句同動詞 = re.compile('\\b(?P<動>[a-z]+) (?P<一>(?:[^,;.!?]|\\.(?=\\d))*?)(?P<接>,? and |,? but |,? while |; )(?P<主>[^,;.!?]+?) (?P=動) (?=\\$?\\d|(?:a|an|one|half) )')
 
 def _同一個動詞(段) -> list:

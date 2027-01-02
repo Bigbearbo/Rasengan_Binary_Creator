@@ -169,6 +169,66 @@
  ],
  "問": [
   [
+   "How many (?P<塊>[a-z]+) (?:(?:will |can |could |would )?(?:fit|go|be laid|be placed)|are(?: there)?) (?:in a row )?along (?:the|its) (?P<沿>(?!length|width|(?:long|short)(?:er)? |path|road|street|route|edge|way|river|line)[a-z]+)\\?",
+   "How many \\g<塊> are needed along the length of the \\g<沿>?",
+   "How many boxes fit along the shelf?"
+  ],
+  [
+   "How many (?P<塊>[a-z]+) (?:are(?: there)?|(?:will |can |could |would )?(?:fit|go|be laid|be placed|lie)) along (?:the|its|one) (?P<哪>longer|shorter|long|short) (?:side|edge|wall)(?: of the ＜名＞)?\\?",
+   "How many \\g<塊> are needed along the \\g<哪> side?",
+   "How many tiles fit along the longer wall?"
+  ],
+  [
+   "How many (?P<塊>[a-z]+) (?:are(?: there)?|(?:will |can |could |would )?(?:fit|go|be laid|be placed|lie)) along (?:the|its) (?P<向>length|width)(?: of the ＜名＞)?\\?",
+   "How many \\g<塊> are needed along the \\g<向>?",
+   "How many tiles will fit along the width of the floor?"
+  ],
+  [
+   "[Bb]y how many (?P<單>(?:square |cubic )?[a-z]+) (?:does|did|will|do) (?:the [a-z]+(?: [a-z]+)?'s|its|the|[A-Z][a-z]+'s) (?P<哪>volume|area|perimeter)(?: of the ＜名＞)? (?:increase|grow|go up)(?: by)?\\?",
+   "What is the increase in its \\g<哪> in \\g<單>?",
+   "By how many square meters did the courtyard's area increase?"
+  ],
+  [
+   "[Bb]y how many (?P<單>(?:square |cubic )?[a-z]+) is (?:the (?P<哪>volume|area|perimeter) of the (?:new|larger|bigger) ＜名＞|the (?:new|larger|bigger) [a-z]+'s (?P<哪二>volume|area|perimeter)) (?:greater|larger|longer|more|bigger) than (?:the (?:volume|area|perimeter) of the (?:old|original|smaller|first) ＜名＞|the (?:old|original|smaller|first) [a-z]+'s (?:volume|area|perimeter))\\?",
+   "What is the increase in its \\g<哪>\\g<哪二> in \\g<單>?",
+   "By how many cubic centimeters is the new cube's volume greater than the old cube's volume?"
+  ],
+  [
+   "How many (?P<單>[a-z]+) longer is the perimeter of the (?:new|larger|bigger) ＜名＞\\?",
+   "What is the increase in its perimeter in \\g<單>?",
+   "How many centimeters longer is the perimeter of the new square tile?"
+  ],
+  [
+   "How many more (?P<單>square [a-z]+) (?:is the area of the ＜名＞ now|does the new ＜名＞ have)\\?",
+   "What is the increase in its area in \\g<單>?",
+   "How many more square meters does the new garden have?"
+  ],
+  [
+   "What is the new (?P<哪>area|volume|perimeter) of the (?P<乙>[a-z]+(?: [a-z]+)?)(?:,? in (?P<單>(?:square |cubic )?[a-z]+))?\\?",
+   "What is the \\g<哪> of the new \\g<乙>?",
+   "What is the new area of the courtyard, in square meters?"
+  ],
+  [
+   "(?P<甲>.+ (?:fence|fencing|fence wire|material|wire)(?: [a-z]+){1,3}) (?:excluding|not counting|not including) the (?:gate|opening)\\?",
+   "\\g<甲>?",
+   "How many meters of fencing are needed excluding the gate?"
+  ],
+  [
+   "(?:What is|Find) the area,? in (?P<單>square [a-z]+), of the ＜名＞ (?:that is )?(?:left|remaining|left over)[?.]",
+   "What is the remaining area in \\g<單>?",
+   "What is the area, in square feet, of the plastic sheet that is left?"
+  ],
+  [
+   "How many (?P<單>square [a-z]+) of (?:the )?[a-z]+(?: [a-z]+)??(?: (?:are|is))? (?:left|remain|remaining|left over)(?: (?:on|in) the [a-z]+)?\\?",
+   "What is the remaining area in \\g<單>?",
+   "How many square inches of metal remain?"
+  ],
+  [
+   "(?:What is|Find) the area of the [a-z]+ (?:that is )?(?:left|remaining|left over)(?: on the [a-z]+)?(?:,? in (?P<單>square [a-z]+))?[?.]",
+   "What is the remaining area in \\g<單>?",
+   "What is the area of the wood left on the wall, in square feet?"
+  ],
+  [
    "(?:By how many|How many) (?P<單>(?:square |cubic )?＜名＞) (?:does|did|will|do) (?P<甲>its|their|the) (?P<哪>volume|area|perimeter)(?P<乙> of the ＜名＞)? (?:increase|grow|go up)(?: by)?\\?",
    "What is the increase in \\g<甲> \\g<哪>\\g<乙> in \\g<單>?",
    "By how many cubic feet does its volume increase?"

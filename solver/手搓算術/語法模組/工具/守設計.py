@@ -10,6 +10,8 @@ import re
 import subprocess
 import sys
 import time
+import io
+import tokenize
 from fractions import Fraction
 from pathlib import Path
 此 = Path(__file__).resolve().parent
@@ -56,6 +58,10 @@ class 檔:
         我.樹 = ast.parse(我.文) if 相.endswith('.py') else None
         if 我.樹 is None:
             json.loads(我.文)
+        我.放行 = {}
+        for t in tokenize.generate_tokens(io.StringIO(我.文).readline) if 我.樹 and '守設計放行' in 我.文 else ():
+            if t.type == tokenize.COMMENT and '守設計放行' in t.string:
+                我.放行[t.start[0]] = t.string.partition('守設計放行')[2].strip(' ：:，。')
         我.說明, 我.自測 = (set(), [])
         if 我.樹:
             for n in ast.walk(我.樹):
@@ -283,7 +289,9 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
     共用件 = {名: 共 for 共, d in json.loads(Path(__file__).with_name('共用零件.json').read_text(encoding='utf-8'))['零件'].items() for 名 in d['別名']}
 
     def 記(名, f, 行, 鍵, 話):
-        if 名 not in 表['例外'].get(Path(f.相).name, []) and '守設計放行' not in (f.行[行 - 1] if isinstance(行, int) and 0 < 行 <= len(f.行) else ''):
+        因 = f.放行.get(行) if f.樹 else None
+        放 = bool(因) and (not 因.startswith('同上')) and (名 != '又開一張動詞表' or '寫出去' in 因) or (not f.樹 and isinstance(行, int) and (0 < 行 <= len(f.行)) and ('守設計放行' in f.行[行 - 1]))
+        if 名 not in 表['例外'].get(Path(f.相).name, []) and (not 放):
             出.append({'規則': 名, '檔': f.相, '行': 行, '鍵': 鍵, '話': 話, '文': f.行[行 - 1].strip() if isinstance(行, int) and 0 < 行 <= len(f.行) else str(行)})
     if 限 is None or '螺旋語版本表.json' in 限:
         頭, 重 = 行頭表(根)

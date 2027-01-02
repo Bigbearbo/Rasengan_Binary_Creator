@@ -106,7 +106,7 @@ def _一件(料: 查行, 動: dict) -> list:
             continue
         if 動['情形'] == '能' and 界 <= {'最多'} or (動['情形'] == '不能' and 界 == {'不只'}) or (動['情形'] == '發生' and (空間 and 界 <= {'最多'} or (本來 and 裝 and (字 != 'fit') and (界 <= {'最多'})) or (裝 and 界 == {'最多'}))):
             出.append(語.行('容量', 箱, '上限', 物, 數['值'], 單位, 數['位'], 依))
-        elif 字 in _字()['裝著'] and 動['情形'] == '發生' and (動['時態'] == '現在') and (not 界) and (not 處) and (not 料.誰(號, '到')) and (not 料.是代(箱)) and (not _說了現在(料, 動)):
+        elif 字 in _字()['裝著'] and 動['情形'] == '發生' and (動['時態'] == '現在') and (not 界) and (not 處) and (not 料.誰(號, '到')) and (not 料.是代(箱) or (bool(單位) and '問數' in 數.values())) and (not _說了現在(料, 動)):
             出.append(語.行('容量', 箱, '也許滿', 物, 數['值'], 單位, 數['位'], 依))
     return 出
 

@@ -178,7 +178,10 @@ def _歲數比(寫, 行, 動, x, 甲, 人, 數) -> None:
     乙現 = {'is': '現在', 'are': '現在', 'was': '過去', 'were': '過去', 'will': '還沒'}.get(後[0], '?') if 後 else 現
     if not 後 and x.乙 is not None and any((r['角色'] == '時' and (d := {**料.詞, **料.字}.get(r['誰'])) and d['位'] and (int(d['位']) > x.乙.位) and (d['原字'].lower() in 查.用處的字('今天', '現在')) for r in 料.角)):
         乙現 = '現在'
-    向, 幾 = _哪一刻(寫, 動, 現)
+    不變 = 現 == 乙現 == '過去' and x.型 == '差' and (not any((r['角色'] == '時' and r['號'] == 動 for r in 料.角)))
+    向, 幾 = _哪一刻(寫, 動, '現在' if 不變 else 現)
+    if 不變:
+        寫.筆.行們.append(語.行('用', '差幾歲不會變', f"{本['原字']}@{本['位']}", 我))
     if 乙現 not in (現, '現在'):
         raise _不懂('後面那個人說的是哪一刻，沒讀到')
     倍, 差 = x.值 if x.型 == '倍差' else (x.值, None) if x.型 == '倍' else (None, x.值)
@@ -304,6 +307,8 @@ def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
     那天 = x.乙 if x.乙 is not None and (not x.乙.代) and (not 兩件) and any(((c['型'] == '時間' or 比.哪一場(行, k)) and x.乙.位 in (c['位'], 行.名(k).位) for k, c in 行.卡.items())) else 後天 if x.乙 is None else None
     趟 = _比一趟(行, 動, x) if 那天 is None and (not (x.用 == '長' and 動卡['原'] in 表['超過'])) and (天 is None or x.乙 is not None) else None
     if 趟:
+        if x.型 == '倍' and x.物 is not None and (x.物.位 != 趟.位):
+            筆.用到('做的是什麼', x.物.位, x.物.位 + len(x.物.字))
         x = x._replace(物=趟, 用=動卡['原'])
     elif 天 is not None and x.乙 is None and (x.用 in 表['一趟的屬性']) and (物趟 := _比一趟(行, 動, x)):
         x = x._replace(物=物趟, 用=動卡['原'])
@@ -429,7 +434,7 @@ def _比一趟(行, 動, x):
         return x.物
     if x.物 is not None and 行.角們(動, '久'):
         return x.物
-    if x.型 == '倍' and x.物 is None and (x.用 in 表['一趟的屬性']):
+    if x.型 == '倍' and (x.物 is None or (x.用 == '快' and any((行.名(k).位 == x.物.位 for k, _ in 行.角們(動, '受') if k in 行.卡)))) and (x.用 in 表['一趟的屬性']):
         return next((比.名(w, 行.字位[k]) for k, w in 行.字.items() if 表['屬性多'].get(w.lower()) == x.用), None)
     return None
 

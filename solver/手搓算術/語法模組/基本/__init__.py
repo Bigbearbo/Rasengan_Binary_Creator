@@ -37,8 +37,8 @@ def 讀(句: str) -> list:
 
 @lru_cache(maxsize=2048)
 def _讀過(句: str) -> tuple:
-    from 基本 import 挑
-    行們 = 數的.加乘號(_一字一份(挑.讀(句)))
+    from 基本 import 挑, 片語
+    行們 = 片語.認(數的.加乘號(_一字一份(挑.讀(句))), 句)
     return (*行們, *省的.是什麼(行們))
 
 def _一字一份(行們: list) -> list:
@@ -144,7 +144,7 @@ def _接位(內, 外):
 
 def _補省略(句) -> list:
     import 補省略
-    from 基本.分筆 import _冒號清單 as 分筆_清單, 代替的字 as 分筆_代替, 分筆, 兩句同動詞 as 分筆_同, 多長的字 as 分筆_長
+    from 基本.分筆 import 冒號清單 as 分筆_清單, 代替的字 as 分筆_代替, 分筆, 兩句同動詞 as 分筆_同, 多長的字 as 分筆_長
     import 數
     import 骨架
     if (們 := 分筆_清單(句)):

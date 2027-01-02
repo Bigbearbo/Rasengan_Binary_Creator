@@ -106,6 +106,30 @@
    "\\1 "
   ],
   [
+   "(?:^|(?<=[.?] ))Each ([a-z]+(?: [a-z]+)?) (originally|initially) (costs?)\\b",
+   "The \\1 \\2 \\3"
+  ],
+  [
+   "\\b([Tt]he (?:[a-z]+ )?(?:price|cost)) of each ([a-z]+)(?= (?:is |was |has )?[a-z]+ (?:by|to|from) )",
+   "\\1 of the \\2"
+  ],
+  [
+   "(?s)\\b([Tt]-shirts? .*?\\bthe (?:first|second|third|other|next)) shirt\\b",
+   "\\1 T-shirt"
+  ],
+  [
+   "(?<=for the first )([a-z]+)( .{0,60}?)\\b([Ee]ach|[Ee]very) (?:subsequent|succeeding|following|further) \\1\\b",
+   "\\1\\2\\3 additional \\1"
+  ],
+  [
+   "\\b(for \\d+) paid (hours|days|weeks)\\b(?=.*\\bunpaid\\b)",
+   "\\1 \\2"
+  ],
+  [
+   "\\b(is|are) (?:at |for |sold at )?half[- ]price\\b",
+   "\\1 half off"
+  ],
+  [
    "(?s)\\b(?:T|t|Tee|tee)-shirt(s?)\\b(?!.*(?<!-)\\bshirts?\\b)",
    "shirt\\1"
   ],
@@ -892,64 +916,45 @@
  ],
  "敘述": [
   [
-   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) deposited twice",
-   "Someone deposits {錢} in each of 2 rounds"
+   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) (?P<動>[a-z]+) (?P<尾>(?:on|in) each of <數> [a-z]+|(?:each|every|per) (?P<單>[a-z]+) for <數> (?P=單)s|<數> times|twice)",
+   "Someone {動|三} {錢} {尾}",
+   "(?i)\\b(?:account|bank)\\b"
   ],
   [
-   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) withdrawn twice",
-   "Someone withdraws {錢} in each of 2 rounds"
+   "(?:(?:Then|Finally),? )?(?:An?|The) (?P<錢>\\d+(?:\\.\\d+)?)-dollar (?:service |monthly |bank |maintenance |processing |account |transaction |late )?(?:fee|charge) is (?:then )?(?:deducted|charged|taken|subtracted)(?: from (?:it|(?:the|his|her) (?:account|balance)))?",
+   "{錢} dollars are withdrawn",
+   "(?i)\\b(?:account|bank)\\b"
   ],
   [
-   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) (?P<動>deposits?|deposited|withdraws?) (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) twice",
-   "{誰} {動} {錢} in each of 2 rounds"
+   "(?:(?:Then|Finally),? )?(?:An?|The) (?:service |monthly |bank |maintenance |processing |account |transaction |late )?(?:fee|charge) of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) is (?:then )?(?:deducted|charged|taken|subtracted)(?: from (?:it|(?:the|his|her) (?:account|balance)))?",
+   "{錢} are withdrawn",
+   "(?i)\\b(?:account|bank)\\b"
   ],
   [
-   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) withdrew (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) twice",
-   "{誰} withdraws {錢} in each of 2 rounds"
+   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|are|was|were) deducted(?: from (?:it|(?:the|his|her) (?:account|balance)))?(?: (?:for|as) an? [a-z]+ (?:fee|charge))?",
+   "{錢} are withdrawn",
+   "(?i)\\b(?:account|bank)\\b"
+  ],
+  [
+   "(?P<冠>An?|The) (?P<人>[a-z]+) (?P<做>[a-z]+ .+ for \\d+)(?: paid)? hours, (?:and )?then takes an unpaid (?P<休>break|rest|lunch|leave) of (?P<久>\\d+ [a-z]+)",
+   "{冠} {人} {做} hours. Then the {人} takes a {休} of {久}"
+  ],
+  [
+   "(?P<人><名>|He|She) (?P<做>[a-z]+ .+ for \\d+)(?: paid)? hours, (?:and )?then takes an unpaid (?P<休>break|rest|lunch|leave) of (?P<久>\\d+ [a-z]+)",
+   "{人} {做} hours. Then {人|那} takes a {休} of {久}"
+  ],
+  [
+   "After (?:earning|receiving|getting|making) (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: (?!and\\b)[a-z]+){0,3}, (?P<誰>he|she|they|<名>) (?P<動>adds?|added|puts?|deposits?|deposited) (?:the|her|his|their|all the|all of the) (?:earnings|money|amount|pay) (?P<到>(?:to|in|into) [a-z ]+)",
+   "{誰|大} {動} {錢} {到}"
+  ],
+  [
+   "Each of the (?:two|2) [a-z]+ (?P<做>(?:bought|buys|got|gets|has|had|ate|eats|paid|pays|read|reads|made|makes) .+)",
+   "{甲} each {做}",
+   "(?P<甲>[A-Z][a-z]+ and [A-Z][a-z]+) "
   ],
   [
    "(?P<誰><名>|He|She) (?P<有>has|had) (?P<甲>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: in)? cash and (?P<乙>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?P<哪>in (?:the|a|his|her) (?:[a-z]+ )?(?:bank|account)(?: account)?)",
    "{誰} {有} {甲} in cash. {誰} {有} {乙} {哪}"
-  ],
-  [
-   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) deposited (?P<尾>(?:on|in) each of <數> [a-z]+|(?:each|every|per) (?P<單>[a-z]+) for <數> (?P=單)s)",
-   "Someone deposits {錢} {尾}"
-  ],
-  [
-   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) deposited (?P<幾><數>) (?:different |separate )?times",
-   "Someone deposits {錢} in each of {幾} rounds"
-  ],
-  [
-   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) withdrawn (?P<尾>(?:on|in) each of <數> [a-z]+|(?:each|every|per) (?P<單>[a-z]+) for <數> (?P=單)s)",
-   "Someone withdraws {錢} {尾}"
-  ],
-  [
-   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) withdrawn (?P<幾><數>) (?:different |separate )?times",
-   "Someone withdraws {錢} in each of {幾} rounds"
-  ],
-  [
-   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) (?P<動>deposits?|deposited|withdraws?) (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?P<幾><數>) (?:different |separate )?times",
-   "{誰} {動} {錢} in each of {幾} rounds"
-  ],
-  [
-   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) withdrew (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?P<幾><數>) (?:different |separate )?times",
-   "{誰} withdraws {錢} in each of {幾} rounds"
-  ],
-  [
-   "(?P<幾><數>) deposits of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: each)? (?:is|was|are|were) made",
-   "Someone deposits {錢} in each of {幾|頭小} rounds"
-  ],
-  [
-   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) (?:makes?|made) (?P<幾><數>) (?:equal )?deposits of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: each)?",
-   "{誰} deposits {錢} in each of {幾} rounds"
-  ],
-  [
-   "(?P<幾><數>) withdrawals of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: each)? (?:is|was|are|were) made",
-   "Someone withdraws {錢} in each of {幾|頭小} rounds"
-  ],
-  [
-   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) (?:makes?|made) (?P<幾><數>) (?:equal )?withdrawals of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: each)?",
-   "{誰} withdraws {錢} in each of {幾} rounds"
   ],
   [
    "(?:He|She|They|<名>|The [a-z]+) (?:gets?|got|receives?|received) (?P<幾>one|1) of (?P<物>them|the [a-z]+|(?:his|her|their) [a-z]+) (?:for )?free",
@@ -1921,6 +1926,10 @@
    "{甲} has {一}"
   ],
   [
+   "[Tt]he rest(?P<一>(?: of the [a-z]+)?) (?:belong|belongs|belonged) to (?P<甲><名>)",
+   "{甲} has the rest{一}"
+  ],
+  [
    "(?P<一><數>) of (?:them|those|these) (?:are|is|were|was) (?P<甲><名>)'s",
    "{甲} has {一}"
   ],
@@ -2087,6 +2096,44 @@
   ]
  ],
  "問句": [
+  [
+   "How much (?P<助>does|did|will) each (?P<物>[a-z]+(?: [a-z]+)?) cost(?P<後> now| after [^?]+)\\?",
+   "How much {助} the {物} cost{後}?"
+  ],
+  [
+   "How much(?: money)? (?:will|would) (?:be|there be) in (?P<哪>(?:the|his|her|their) (?:[a-z]+ )?(?:account|bank))(?P<後> (?:after|in) <數> [a-z]+)?\\?",
+   "How much money is left in {哪}{後}?"
+  ],
+  [
+   "How many (?P<物>[a-z]+(?: [a-z]+){0,2}) (?:will|would) (?:be left(?: over)?|remain|be remaining)(?P<後>(?: (?:in|on) (?:the|his|her|their|its) [a-z]+(?: [a-z]+)?)?(?: (?:after|in) <數> [a-z]+)?)\\?",
+   "How many {物} are left{後}?"
+  ],
+  [
+   "How much(?P<物>(?: [a-z]+){1,2}) (?:will|would) (?:be left(?: over)?|remain|be remaining)(?P<後>(?: (?:in|on) (?:the|his|her|their|its) [a-z]+(?: [a-z]+)?)?(?: (?:after|in) <數> [a-z]+)?)\\?",
+   "How much{物} is left{後}?"
+  ],
+  [
+   "How much (?:will|would) (?:be left(?: over)?|remain|be remaining)(?P<後>(?: (?:in|on) (?:the|his|her|their|its) [a-z]+(?: [a-z]+)?)?(?: (?:after|in) <數> [a-z]+)?)\\?",
+   "How many dollars are left{後}?",
+   "\\$ ?\\d|\\bdollars\\b"
+  ],
+  [
+   "How many dollars (?P<助>do|does|did|will|would) (?P<什>(?:\\d+|the|both|all)\\b[^?]*?) cost(?P<尾> (?:together|altogether|in all|in total))?\\?",
+   "How much {助} {什} cost{尾}?"
+  ],
+  [
+   "What is (?:the|his|her) (?:total )?(?:pay|wage)(?: in dollars)?\\?",
+   "How much does the {代} earn?",
+   "(?:An?|The) (?P<代>[a-z]+) (?:earns|makes|is paid) [^.]*(?:per|an|each|every) hour"
+  ],
+  [
+   "What does a (?P<做>stay|visit|rental|ride|trip|call) of (?:exactly )?(?P<幾><數>) (?P<單>[a-z]+) cost\\?",
+   "How much does it cost for {幾} {單}?"
+  ],
+  [
+   "How much does an? (?P<幾>\\d+)-(?P<單>hour|day|minute|mile|week|month) (?:stay|visit|rental|ride|trip|call) cost\\?",
+   "How much does it cost for {幾} {單}s?"
+  ],
   [
    "What is (?P<誰>the|his|her|their|<名>'s) (?:new |final |account |bank )?balance (?:after (?:that|this|all of (?:that|this)|these (?:deposits|withdrawals|transactions))|afterwards?|then)\\?",
    "What is {誰} new balance?"
@@ -2271,11 +2318,11 @@
    "How {多} do they need to {做} together?"
   ],
   [
-   "How (?P<多>many <詞>) (?P<助>can|will|do|must|would) (?:both of (?:them|the [a-z]+)|(?:both|the two|two|the 2|2) (?:(?!and\\b)[a-z]+ )?(?!and\\b)[a-z]+s|both) (?P<做>[^?]+?) together(?P<後>(?: in <數> [a-z]+)?)\\?",
+   "How (?P<多>many (?!dollars\\b|cents\\b)<詞>) (?P<助>can|will|do|must|would) (?:both of (?:them|the [a-z]+)|(?:both|the two|two|the 2|2) (?:(?!and\\b)[a-z]+ )?(?!and\\b)[a-z]+s|both) (?P<做>[^?]+?) together(?P<後>(?: in <數> [a-z]+)?)\\?",
    "How {多} {助} they {做} together{後}?"
   ],
   [
-   "How (?P<多>many <詞>) (?P<助>can|will|do|must|would) (?:both of (?:them|the [a-z]+)|(?:both|the two|two|the 2|2) (?:(?!and\\b)[a-z]+ )?(?!and\\b)[a-z]+s|both) together (?P<做>[^?]+?)\\?",
+   "How (?P<多>many (?!dollars\\b|cents\\b)<詞>) (?P<助>can|will|do|must|would) (?:both of (?:them|the [a-z]+)|(?:both|the two|two|the 2|2) (?:(?!and\\b)[a-z]+ )?(?!and\\b)[a-z]+s|both) together (?P<做>[^?]+?)\\?",
    "How {多} {助} they {做} together?"
   ],
   [

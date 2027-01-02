@@ -110,6 +110,8 @@ def 拿掉(句: str) -> str:
     for m in re.finditer(',? (?P<接>so that|so|to|in order to|while|keeping|leaving|and (?:left|kept)) ', 句[頭:]):
         起, 尾 = (頭 + m.start(), 句[頭 + m.start():])
         後 = [d for d in 動們 if int(d['位']) > 起]
+        if m['接'] == 'to' and 句[:起].split()[-1].lower() == 尾.split()[1].strip('.,').lower():
+            continue
         if not _沒有別的數(行, 起) or (not 後 and m['接'] != 'leaving' and (not m['接'].startswith('and'))):
             continue
         if any((int(d['位']) > 起 and d['原形'] in 形狀們 for d in 語.取欄(行, '詞'))) or any((int(d['位']) > 起 and d['修'].lower() in 用處的字('說形狀') for d in 語.取欄(行, '修') if d['位'])):

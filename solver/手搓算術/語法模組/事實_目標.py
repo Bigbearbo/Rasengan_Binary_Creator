@@ -65,6 +65,7 @@ def _一定要付(f, 看) -> bool:
 @登記
 class 目標(一種):
     有人在做 = True
+    也問 = ('做量',)
     名, 重播欄, 看同問 = ('目標', ('誰', '物', '值', '做什麼'), True)
 
     def 可寫(self, 文們):
@@ -106,20 +107,24 @@ class 目標(一種):
         return 要[0] == '份' and any((isinstance(x, list) and x[:2] == ['性質', '非'] for x in 要)) and any((g[0] == self.名 and 看.原形(str(g[6])) == 看.原形(str(要[5]).strip('"')) for g in 看.帳.事實))
 
     def _問做完要多久(self, 要, 事們, 看):
-        from 事實_做量 import _單位
+        from 事實_做量 import _單位, 是整件工作
         們 = [f for f in 事們 if f[0] == self.名 and f[5] != 'x']
-        if 要[0] != '做量' or 要[6] != 'x' or 看.同問 or (_單位(要[5])[0] != '時') or (len(們) != 1) or (要[3] != 們[0][3]) or (看.原形(str(要[4])) not in {'take', 'need', 'spend', 看.原形(str(們[0][6]))}):
+        整件 = 要[3] in 看.提過 and 是整件工作(看.叫(要[3]))
+        if 要[0] != '做量' or 要[6] != 'x' or 看.同問 or (_單位(要[5])[0] != '時') or (len(們) != 1) or (要[3] != 們[0][3] and (not 整件)) or (看.原形(str(要[4])) not in {'take', 'need', 'spend', 看.原形(str(們[0][6]))}):
             return None
-        率 = self._照快慢(要[3], 們[0][6], 事們, 看)
-        別 = [f for f in 事們 if f[0] in ('做量', '做率', '取分', '移轉') and f is not 率 and ('x' not in f) and (not f[1].endswith('.流'))]
+        率 = self._照快慢(們[0][3], 們[0][6], 事們, 看)
+        別 = [f for f in 事們 if f[0] in ('做量', '做率', '取分', '移轉') and f is not 率 and ('x' not in f) and (not f[1].endswith('.流')) and (not (整件 and f[0] == '做量' and (f[3] == 們[0][3]) and (看.角色(f).split('·')[0] == '停')))]
         if not 率 or 別 or _單數(str(率[5])) != _單數(看.叫(們[0][4]).split()[-1]):
             return None
-        全 = ['做量', f'{們[0][1]}全', 們[0][2], 要[3], 率[4], 率[5], 們[0][5]]
+        全 = ['做量', f'{們[0][1]}全', 們[0][2], 們[0][3], 率[4], 率[5], 們[0][5]]
         看.抄來源(們[0], 全, '做')
         return 全
 
     def _問剩下(self, 要, 事們, 看):
-        if 要[0] != '量' or 看.角色(要) != '剩下':
+        if 要[0] == '量值' and '剩下' in 看.問法:
+            們 = [f for f in 事們 if f[0] == self.名 and f[5] != 'x' and (f[6] != _有) and (f[4] in 看.提過) and (_單數(看.叫(f[4])) == _單數(str(要[6]).strip('"')))]
+            return 們[0] if len(們) == 1 and (not any((f[0] == '量值' and f[1] != 要[1] for f in 事們))) else None
+        if 要[0] != '量' or (看.角色(要) != '剩下' and (not ('剩下' in 看.問法 and 看.提過.get(要[4]) and (看.提過[要[4]].類 == '單位')))):
             return None
         們 = [f for f in 事們 if f[0] == self.名 and f[5] != 'x' and (f[6] != _有) and 看.同類(要[4], [f[4]])]
         有 = [f for f in 事們 if f[0] in ('量', '裝載') and f[1] != 要[1] and 看.同類(f[4], [要[4]])]
@@ -141,7 +146,7 @@ class 目標(一種):
         if (全 := self._問做完要多久(要, 事們, 看)):
             return ([*(f for f in 事們 if f[0] != self.名), 全], 要)
         if (剩 := self._問剩下(要, 事們, 看)):
-            return (事們, [self.名, 要[1], 要[2], 剩[3], 剩[4], 要[5], 剩[6]])
+            return (事們, [self.名, 要[1], 要[2], 剩[3], 剩[4], 'x', 剩[6]])
         if 要[0] == '尺寸' and 要[4] == '長' and (要[6] == 'x') and (not any((f[0] == '尺寸' and f[3] == 要[3] and (f[1] != 要[1]) for f in 事們))):
             from 事實_做量 import 單位長時, 是一趟
             from 基本.查 import 字的用處
@@ -209,6 +214,9 @@ class 目標(一種):
 
     def 找(self, 要, 事們, 看):
         _, _, _, 誰, 物, _, 做 = 要[:7]
+        if 看.角色(要) == '問':
+            們 = [f for f in 事們 if f[0] == self.名 and f[1] != 要[1] and (f[3:5] == 要[3:5]) and (f[5] != 'x')]
+            return (str(們[0][5]), '') if len(們) == 1 else (None, '要幾個說了不只一次')
         if 看.角色(要) == '買得起':
             差 = next((f[5] for f in 事們 if f[0] == self.名 and f[5] != 'x' and (看.角色(f) == '還差')))
             式, 因 = self._有幾個(誰, 物, 看)
@@ -302,7 +310,9 @@ class 目標(一種):
     def _是那件事(f, 做, 看) -> bool:
         from 事實_做量 import _怎麼做都算, _單位
         原, 做 = (看.原形(str(f[4])), 看.原形(str(做)))
-        return 原 == 做 or (f[0] in ('做量', '做率') and _單位(f[5])[0] in ('長', '時') and _怎麼做都算(做) and 看.角色(f).startswith('走'))
+        if f[0] == '做率' and _怎麼做都算(原) and (看.角色(f).split('·')[0] == '做'):
+            return True
+        return 原 == 做 or (f[0] in ('做量', '做率') and _單位(f[5])[0] in ('長', '時') and _怎麼做都算(做) and (看.角色(f).startswith('走') or __import__('文法部件').走動(原)))
 
     @staticmethod
     def _照快慢(誰, 做, 事們, 看):
@@ -340,13 +350,33 @@ class 目標(一種):
         return (' + '.join([*map(看.那筆的數, 同), *(str(f[6]) for f in 做的)]), '')
 
     def 有得問(self, 行們):
+        import 看表
+        import 詞形
+        帳 = 看表.指揮帳(行們)
+        self.要做的 = {(_單數(帳.提過[f[4]].字.lower().split()[-1]), 詞形.動詞原形(str(f[6])) or str(f[6])) for f in 帳.事實 if f[0] == self.名 and f[4] in 帳.提過}
         return any((x.startswith('(目標 ') or ('(尺寸 ' in x and ' 長 ' in x) for x in 行們))
 
     def 換問句(self, 問句):
         import re
         if re.fullmatch('How far (?:remains|is left)\\?', 問句):
             return ['It must travel x farther.']
-        return []
+        return self._到做完(問句)
+
+    def _到做完(self, 問句) -> list:
+        import 基本
+        import 螺旋語 as 語
+        from 基本.查 import 字的用處
+        行 = 基本.讀(問句) if 問句.isascii() and ' until ' in 問句 else []
+        詞, 角, 問 = ({d['號']: d for d in 語.取欄(行, '詞')}, 語.取欄(行, '角'), 語.取欄(行, '問'))
+        from 時間速度讀者 import 做出通稱
+        字 = {d['號']: d for d in 語.取欄(行, '字')} | 詞
+        整件 = len(self.要做的) == 1 and any((r['依據'] == '被動的主詞' and r['誰'] in 字 and ('整件工作' in 字的用處(字[r['誰']]['原形'])) and (d['號'] == r['號']) and (做出通稱(d['原形']) or d['原形'] == 'do') for d in 語.取欄(行, '動') for r in 角))
+        做完 = [(d, 詞[r['誰']]) for d in 語.取欄(行, '動') for r in 角 if r['號'] == d['號'] and r['角色'] == '受' and (r['依據'] == '被動的主詞') and (r['誰'] in 詞)]
+        if len(問) != 1 or (not 整件 and (len(做完) != 1 or (做完[0][1]['原形'], 做完[0][0]['原形']) not in self.要做的 or (not any(('全部' in 字的用處(n['原字'].lower()) and n['跟'] == 做完[0][1]['號'] for n in 語.取欄(行, '數')))))) or any((n['值'] not in ('x', 'all') for n in 語.取欄(行, '數'))):
+            return []
+        from 事實_做量 import 是哪種單位
+        單 = 詞.get(問[0]['什麼'], {}).get('原字') or ('long' if 問[0]['原字'].lower() == 'how long' else '')
+        return [f'The job takes x {單}.'] if 單 == 'long' or 是哪種單位(單) == '時' else []
 
     def 入簿(self, 號, t, 參, 簿):
         return

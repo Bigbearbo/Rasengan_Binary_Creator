@@ -63,9 +63,11 @@ def _現在幾個(原: list, 低: list, 身: str) -> str:
                 return f'How many {人} are in the {哪} now?' if 哪 else f'How many {人} are there now?'
     if 低[-4:] == ['now', 'in', 'the', 'class'] and 'classroom' in 身字 and ('class' not in 身字):
         return ' '.join([*原[:-1], 'classroom']) + '?'
-    if 低[-5:-3] == ['how', 'many'] and 低[-2:] == ['are', 'enrolled'] and ('enrolled' not in 身字):
-        前 = ' '.join(原[:-5])
-        return f'{前} {原[-5]} many {低[-3]} are there now?'.strip()
+    低, 原 = ([w for w in 低 if w != 'now'], [w for w in 原 if w.lower() != 'now']) if {'enrolled', 'present'} & {*低[-3:]} else (低, 原)
+    k = next((i for i in range(len(低) - 1) if 低[i:i + 2] == ['how', 'many']), -1)
+    if k >= 0 and 低[-2] in ('are', 'were') and (低[-1] in ('enrolled', 'present')) and (低[-1] not in 身字) and (not {'absent', 'missing'} & 身字):
+        現 = ' now' if 低[-1] == 'enrolled' else ''
+        return f"{' '.join(原[:k])} {' '.join(原[k:-2])} are there{現}?".strip()
     return ''
 
 def _換名目(問: str, 身: str) -> str:
@@ -131,10 +133,38 @@ def _最少的說法(問: str, 身: str) -> str:
             先 = '' if 說過 else f'Each {箱} holds {幾} {物}. '
             return f"{先}{' '.join([m['前'], *m['後'].split()])}?"
     return ''
+_兩色 = re.compile('^(?P<頭>How many) (?P<甲>[a-z]+) or (?P<乙>[a-z]+) (?P<物>[a-z]+)(?P<後> .+\\?)$')
+_是兩色 = re.compile('^How many (?P<物>[a-z]+) (?P<是>are|were) (?:either )?(?P<甲>[a-z]+) or (?P<乙>[a-z]+)\\?$')
+_兩人 = re.compile('(?:(?<= to )|(?<= from )|(?<= for ))[A-Z][a-z]+ or [A-Z][a-z]+(?=\\?$)')
+_兩件事 = re.compile('^How (?:many|much) [^?]*?\\b(?:did|does|do|will|would) (?:the )?[A-Za-z]+(?: [a-z]+)?? (?P<一>[a-z]+)\\b[^?]*? or (?P<二>[a-z]+)\\b[^?]*\\?$')
+
+def _這樣或那樣(問: str, 身: str='') -> str:
+    if ' or ' not in 問:
+        return ''
+    from 明示二分 import 是顏色 as _是顏色
+    if (m := _兩色.match(問)) and _是顏色(m['甲']) and _是顏色(m['乙']):
+        return f"{m['頭']} {m['甲']} and {m['乙']} {m['物']}{m['後']}"
+    if (m := _是兩色.match(問)) and _是顏色(m['甲']) and _是顏色(m['乙']):
+        return f"How many {m['甲']} and {m['乙']} {m['物']} {m['是']} there?"
+    if re.match('How many ', 問) and (m := _兩人.search(問)):
+        return 問[:m.start()] + m[0].replace(' or ', ' and ') + '?'
+    import 詞形
+    if (m := _兩件事.match(問)) and all((詞形.動詞原形(m[k]) == m[k] and (詞形.查動詞(m[k]) or {}).get('原形') == m[k] for k in ('一', '二'))):
+        from 事實_做量 import 同動作
+        from 基本.查 import 動作類
+        說過 = [k for k in ('一', '二') if any((詞形.動詞原形(w) == m[k] for w in re.findall('[a-z]+', 身)))]
+        if len(說過) == 1 and 同動作({m['一']}, {m['二']}) and (動作類(m['一']) == 動作類(m['二'])):
+            另 = m['二' if 說過 == ['一'] else '一']
+            return re.sub(f' or {另}\\b|\\b{另} or ', '', 問, count=1)
+        from 事實種類 import 分不清
+        raise 分不清(f"問的是 {m['一']} 的和 {m['二']} 的合起來，還不會加")
+    return ''
 
 def 照題(題: str) -> str:
     import 題文正規
     if not 題.isascii():
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
+    問 = (或 := _這樣或那樣(問, ' '.join(身))) or 問
+    題 = ' '.join([*身, 問]) if 或 else 題
     return ' '.join([*身, 新]) if 身 and (新 := (_最少的說法(問, ' '.join(身)) or _一共有(問) or _換(問, 身[-1]) or _換名目(問, ' '.join(身)))) else 題

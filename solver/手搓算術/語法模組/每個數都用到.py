@@ -216,7 +216,10 @@ def _剪的是另一條(事: list, v) -> bool:
     剪 = {(種, 頭(內)) for 種, _, 內, 數 in 事 if v in 數}
     問 = {頭(內) for 種, _, 內, _ in 事 if 種 == '尺寸' and 內.split()[-1] == 'x'}
     說過 = {頭(內) for 種, _, 內, _ in 事 if 種 == '尺寸' and 內.split()[-1] != 'x'}
-    return len(剪) == 1 and len(問) == 1 and ((那 := next(iter(剪)))[0] == '升降') and (那[1] not in 問) and ({那[1], *問} <= 說過)
+    if len(剪) != 1 or len(問) != 1 or (那 := next(iter(剪)))[1] in 問 or (not {那[1], *問} <= 說過):
+        return False
+    變過 = {頭(內) for 種, _, 內, _ in 事 if 種 == '升降'}
+    return 那[0] == '升降' or (那[0] == '尺寸' and 變過 and (變過 <= 說過) and ({種 for 種, *_ in 事} == {'尺寸', '升降'}))
 
 def _問的那格直接說了(事: list, 答) -> bool:
     格們 = [(*內.split()[:2], 數) for 種, _, 內, 數 in 事 if len(內.split()) > 3]
@@ -351,7 +354,7 @@ def 沒用到(題: str, r: dict, 再答, 新答=None) -> str:
                 圍的 = {內.split()[-1] for 種, _, 內, _ in 事 if 種 == '圍'}
                 if all((種 == '尺寸' and 內[0] in 圍的 for 種, 內 in 種們)) and any((種 == '量' and 內.split()[-1] == 'x' for 種, _, 內, _ in 事)):
                     return ''
-            if v == 6 and ' 幾面 ' in 表 and re.match(' (?:[a-z]+ )?(?:faces|sides)\\b', 題[格[0][1]:]):
+            if (v == 6 and ' 幾面 ' in 表 or (1 <= v <= 6 and f' 幾面 沒寫 {int(v)})' in 表)) and re.match(' (?:[a-z]+ )?(?:faces|sides)\\b', 題[格[0][1]:]):
                 return ''
             if v < 1 and __import__('一次拿幾成').整題沒少過(題):
                 return ''

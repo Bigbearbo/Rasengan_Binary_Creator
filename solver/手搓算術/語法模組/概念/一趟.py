@@ -271,6 +271,8 @@ def _一件(料, 動) -> list:
             continue
         每次 = x not in 次們 and x not in 掛 and 次們 and 是每次(料, d, x, 次們[0], 掛.get(次們[0], ''))
         種 = '快' if x in 掛 or 每次 else '次' if x in 次們 else '久' if 料.是(x, '時間') or (d['角色'] == '久' and 料.型別(x) == '時間') else '遠' if 料.是(x, '長度') or _幾個路口(料, 動, x) else ''
+        if 種 == '久' and (料.類.get(號) == '有' or (d['依據'] == '那裡有' and (not 料.誰(號, '剩')))) and 料.誰(x, '內'):
+            continue
         if not 種 or (d['角色'] == '處' and x == d['誰'] and (種 != '快')) or (每一個做 and 種 != '久'):
             continue
         if 種 != '快' and 料.誰(號, '樣') and (not (種 == '久' and 停著(料, 動))):
@@ -322,13 +324,20 @@ def _一件(料, 動) -> list:
     return 件
 
 def 是每次(料, d, x, 次, 每) -> bool:
+    if d['角色'] == '受' and 每 and _一次幾個(料, x) and (位(料, x) < 位(料, 次)):
+        return True
     if not (料.是(x, '時間') or 料.是(x, '長度')) or d['角色'] in ('處', '時'):
         return False
     if 料.是(x, '時間') and 每 and (not 比較短(料.原形(x), 料.原形(每))):
         return False
+    if 位(料, x) > 位(料, 次) and (not 每) and (d['角色'] == '久') and (d['依據'].lower() == 'in'):
+        return False
     if 位(料, x) > 位(料, 次):
         raise _不懂(f'{料.字(x)} 是一次的，還是一共的')
     return True
+
+def _一次幾個(料, x) -> bool:
+    return any((_是數(n['值']) for n in 料.數.get(x, []))) and 料.型別(x) not in ('人', '一群人', '動物', '植物', '時間', '錢') and (not 料.誰(x, '屬')) and (not 料.全部('提到', 號=x, 怎麼='前面的'))
 
 def 比較短(甲: str, 乙: str) -> bool:
     倍 = 單位換算.倍(甲, 乙)

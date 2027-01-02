@@ -100,7 +100,7 @@ def 重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們: 
             return (新, 問, set(), None)
     果 = _重排(_花錢買(表上, 問), 問, 帳, 行們, 問行們, 源們, 題)
     沒定 = [f for f in 表上 if f[0] == '移轉' and 角色(f) in ('存', '提') and ('外' in f[3:5])]
-    return 果 or ('存到哪裡、從哪裡提的，這樣問還排不出來' if 沒定 else None)
+    return 果 or ('存到哪裡、從哪裡提的，這樣問還排不出來' if 沒定 and 問[0] != '移轉' else None)
 
 def _花錢買(表上: list, 問: list) -> list:
     買 = {f[5]: f for f in 表上 if f[0] == '移轉' and len(f) > 6 and (f[3] == '外')}
@@ -173,6 +173,7 @@ def _別人存的(f: list, 行們: list, 提過: dict) -> bool:
     return f[4] in 的 and f[3] in 提過 and (提過[f[3]].類 == '人') and (提過[f[3]].字.lower() != 的[f[4]])
 
 def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 提過, 物, 行們, 題):
+    說過身上 = False
     身, 裡, 新 = (None, {}, [])
     本來在 = [bool(f[1] in 在 and (是地方(在[f[1]]) or 是地方(f[3]))) for f in 那些 if f[0] == '量' and f[3] == 主]
     兩邊都說 = True in 本來在 and False in 本來在 and any((_服務(提過, k, 物).get('可以負') for k in 在.values()))
@@ -206,7 +207,7 @@ def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 
             else:
                 if 身 is not None:
                     raise LookupError('說了兩次有幾個，不知道重不重複')
-                身 = n
+                身, 說過身上 = (n, True)
                 新.append(f)
             continue
         來, 去, 怎 = (認(f[3]) if 是地方(f[3]) else f[3], 認(f[4]) if 是地方(f[4]) else f[4], 角色(f))
@@ -214,7 +215,9 @@ def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 
             來 = '外'
         if 怎 == '存' and 去 == '外' and (來 not in ('外', 主)) and (範圍 in ('那裡', '餘額')) and (len(裡) == 1) and (not any((g[0] == '量' and g[3] == f[3] and (g[1] in 在) for g in 那些))):
             來, 去 = ('外', 只剩哪裡())
-        if 怎 == '存' and 去 == '外' and (來 in 裡):
+        if 怎 in ('存', '提') and 範圍 in ('那裡', '餘額') and (len(裡) == 1) and {來, 去} - {'外'} - {*提過}:
+            來, 去 = ('外', 只剩哪裡()) if 怎 == '存' else (只剩哪裡(), '外')
+        elif 怎 == '存' and 去 == '外' and (來 in 裡):
             來, 去 = ('外', 來)
         elif 怎 == '提' and 來 == '外' and (去 in 裡):
             來, 去 = (去, '外')
@@ -241,12 +244,14 @@ def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 
             來 = 只剩哪裡()
         elif 去 == 主 and 來 == '外' and (身 is None) and (範圍 == '餘額'):
             去 = 只剩哪裡()
-        elif 來 == 主 and 身 is None and 是地方(去):
+        elif 來 == 主 and (身 is None or (not 說過身上 and 身 < n)) and 是地方(去):
             if 範圍 != '那裡' and 範圍 != '餘額':
                 raise LookupError('存進去的是不是本來就有的，沒說')
             來 = '外'
         if 來 == 主 and 去 == '外' and (not 怎) and (範圍 != '一共') and 兩邊都說 and (not _寫了從哪(行們, f[1])):
             raise LookupError('花的是身上的還是那裡的，沒說')
+        if 範圍 == '身上' and 去 == 主 and (來 not in 裡) and 是地方(來):
+            來 = '外'
         for 誰, 數 in ((來, -n), (去, n)):
             if 誰 == 主:
                 身 = (身 or F(0)) + 數 if 身 is not None or 範圍 != '身上' else None

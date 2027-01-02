@@ -356,16 +356,16 @@ def _score_line(kinds):
 
 
 def _odd_even(kinds):
-    """單數題、雙數題各對幾成（使用者 01-02 14:05「方便追蹤封存」）：照檔案裡第幾題算；沒標答、當掉的題不算在內。"""
+    """單數題、雙數題各對幾成（使用者 01-02 14:05「方便追蹤封存」）：照檔案裡第幾題算；沒標答的題不算在內，逾時、當掉的算不會。"""
     lines = []
     for name, part in (("Odd-numbered / 單數題", kinds[0::2]), ("Even-numbered / 雙數題", kinds[1::2])):
         part = [k for k in part if k]
-        if not part:
-            return ""
+        if not part:          # 這一半都沒標答：只寫另一半
+            continue
         right = sum(k in ("答對", "該拒而拒") for k in part)
         wrong = sum(k in ("答錯", "該拒卻答", "誤拒") for k in part)
         lines.append(f"{name}: right / 對 **{right}/{len(part)}（{right / len(part):.1%}）** · wrong / 錯 {wrong} · could not answer / 不會 {len(part) - right - wrong}")
-    return "\n\n" + "  \n".join(lines)
+    return "\n\n" + "  \n".join(lines) if lines else ""
 
 
 def _verdict(ans, gold, state=""):
@@ -697,6 +697,8 @@ def test_file(f, version=FACT):
                 kind = _kind(ans, t["標"], _state(d.get("raw"))) if col != "通報" else None
         except Exception as ex:     # noqa: BLE001
             v, col, ans, kind = "例外", "例外", "時間到" if isinstance(d, dict) and str(d.get("refusal") or "").startswith("Time limit") else f"{type(ex).__name__}", None
+        if v == "例外" and t["標"] is not None:          # 逾時、當掉：跟貼題那邊一樣算「不會」，兩邊的分母才一樣（Dot 01-02 抓到：貼題 3/8、上傳 3/6）
+            kind = _kind(None, t["標"])
         count[v] += 1
         by_type[str(t.get("類") or "")][v] += 1
         if v == "錯":

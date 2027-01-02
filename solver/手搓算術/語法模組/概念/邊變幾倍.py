@@ -53,6 +53,7 @@ def 問差(行們: list) -> tuple | None:
         return None
     格 = [r['誰'] for r in 角 if r['號'] == 頭[0] and r['角色'] == '處' and (r['依據'] == 'in') and (r['誰'] in 詞)]
     種 = [(法.說尺寸的字('屬').get(詞[x]['原形']), x) for x in 格]
+    種 = [x for x in 種 if x[0]] or 種
     if len(種) != 1 or 種[0][0] not in ('面積', '體積', '周長'):
         return None
     塊 = [詞[r['誰']] for r in 角 if r['號'] == 種[0][1] and r['角色'] in ('內', '屬') and (r['誰'] in 詞)]

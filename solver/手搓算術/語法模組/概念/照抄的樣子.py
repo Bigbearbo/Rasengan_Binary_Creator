@@ -17,7 +17,7 @@ def 照題(題: str) -> str:
         return 題
     詞 = f"{m['做']}{m['餘']}".split()
     for 物, 做, 餘 in ((m['物'], 詞[0], 詞[1:]), (f"{m['物']} {詞[0]}", *(詞[1:2] or ['']), 詞[2:])):
-        if not 做 or _原(做) == 'be' or (_原(做) in ('do', 'have') and (not 餘)):
+        if not 做 or not 詞形.查動詞(做) or _原(做) == 'be' or (_原(做) in ('do', 'have') and (not 餘)):
             continue
         末 = 物.split()[-1]
         式 = re.compile(f"\\b(?P<幾>\\d+|[a-z]+) (?P<群>of (?:them|(?:the|these|those|his|her|their) (?:[a-z-]+ )?{末})|(?:[a-z-]+ )?{末}) (?P<做>[a-z]+){re.escape(''.join((' ' + w for w in 餘)))}(?=[.,]|$| and \\d)", re.I)

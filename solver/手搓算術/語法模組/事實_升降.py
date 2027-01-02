@@ -126,6 +126,17 @@ def _債帳進帳(f, 看):
         return None
     return ['升降', f[1], f[2], f[4], _無, '升', '差', f[5], f[6]]
 
+def _變過才切(要, 事們, 看) -> tuple:
+    事們 = 事們 or [看.換(f, 看.帳.填) for f in _都(看) if f[1] != 要[1] and f[0] not in ('早於', '做')]
+    刀們 = [f for f in 事們 if f[0] == '切' and f[5] == '等分']
+    if len(刀們) != 1 or not 拿('切').接手(要, 事們, 看) or (要[0] == '尺寸' and 要[3] == 刀們[0][3]):
+        return ()
+    刀 = 刀們[0]
+    長的 = [f for f in 事們 if f[0] == '尺寸' and f[3] == 刀[3] and (f[4] == '長')]
+    變 = [f for f in 事們 if f[0] == '升降' and f[3] == 刀[3] or _剪接(f, 看)]
+    時 = lambda f: int(f[2][1:])
+    return (長的[0], 刀) if len(長的) == 1 and 變 and all((時(長的[0]) <= 時(f) <= 時(刀) for f in 變)) and (len(事們) == 2 + len(變)) else ()
+
 def _剪接(f, 看):
     單, _, 哪樣 = 看.叫(f[5]).lower().partition(' of ') if f[0] == '移轉' else ('', '', '')
     if f[0] != '移轉' or (f[3] == '外') == (f[4] == '外') or _哪類(單) != '長度':
@@ -534,7 +545,7 @@ class _升降類(一種):
         return (中[0][0], '講過多少的只有這一個量')
 
     def 接手(self, 要, 事們, 看):
-        return 要[0] in ('量值', '升降') or self._問它(要, 看) is not None
+        return 要[0] in ('量值', '升降') or (要[0] == '尺寸差' and any((f[0] == '升降' for f in 看.事們))) or bool(_變過才切(要, 事們, 看)) or (self._問它(要, 看) is not None)
 
     @staticmethod
     def _問它(問, 看):
@@ -672,8 +683,43 @@ class _升降類(一種):
             return None
         return '一個量變了多少讀懂了，這樣問還不會算'
 
-    def 找(self, 要, 事們, 看):
-        if 要[0] == '尺寸' and ('合計' in 看.帳.問法 or (要[3] in 看.提過 and 看.提過[要[3]].多 and (看.提過[要[3]].類 != '單位'))):
+    def _各條現在(self, 要, 事們, 看) -> dict:
+        們 = list(dict.fromkeys((f[3] for f in 事們 if f[0] == '尺寸' and 'x' not in f)))
+        自己的 = [f for f in 事們 if f[1] != 要[1]]
+        if len(們) < 2 or any((f[0] not in ('尺寸', '升降') or f[3] not in 們 for f in 自己的)) or any((f[0] == '尺寸' and f[4] != '長' for f in 自己的)):
+            return {}
+        if len((單位 := ({f[5] for f in 自己的 if f[0] == '尺寸'} - {'沒寫'}))) != 1:
+            return {}
+        出 = {}
+        for h in 們:
+            這條 = [f for f in 自己的 if f[3] == h]
+            值 = next((f[6] for f in 這條 if f[0] == '尺寸')) if len(這條) == 1 else self.找(['尺寸', *要[1:3], h, '長', *單位, 'x'], 這條, 看, True)[0]
+            if 值 in (None, 'x'):
+                return {}
+            出[h] = F(str(值))
+        return 出
+
+    def _好幾條(self, 要, 事們, 看):
+        from 概念.對每個都做 import 哪一類
+        叫 = lambda h: 哪一類(看.叫(h)) if h in 看.提過 else ''
+        if 要[0] == '尺寸' and '合計' in 看.帳.問法 and (要[4] == '長') and (各 := self._各條現在(要, 事們, 看)) and all((叫(h) == 叫(要[3]) for h in 各)):
+            return (str(sum(各.values())), '')
+        if 要[0] == '尺寸差' and 要[5] == '長' and ({要[3], 要[4]} <= {*(各 := self._各條現在(要, 事們, 看))}) and (各[要[3]] >= 各[要[4]]):
+            return (str(各[要[3]] - 各[要[4]]), '')
+        return None
+
+    def 找(self, 要, 事們, 看, 單條=False):
+        if not 單條 and 要[0] in ('尺寸', '尺寸差') and (得 := self._好幾條(要, 事們, 看)):
+            return 得
+        if (變過 := _變過才切(要, 事們, 看)):
+            長, 刀 = 變過
+            值, 因 = self.找([*長[:6], 'x', *長[7:]], [f for f in 事們 if f is not 刀], 看)
+            if 值 is None:
+                return (None, 因)
+            return 拿('切').找(要, [[*長[:6], 值, *長[7:]], 刀], 看)
+        if 要[0] == '尺寸差':
+            raise 分不清('兩條比多長，有一條變過，還不會算')
+        if 要[0] == '尺寸' and (not 單條) and ('合計' in 看.帳.問法 or (要[3] in 看.提過 and 看.提過[要[3]].多 and (看.提過[要[3]].類 != '單位'))):
             raise 分不清('好幾條一共多長，裡面有一條變過，還不會算')
         if 要[0] == '尺寸' and 要[4] in ('面積', '周長', '體積') and (邊們 := [f for f in 事們 if f[0] == '尺寸' and f[3] == 要[3] and (f[4] in _長寬高)]) and any((f[0] == '升降' or (f[0] == '量值' and f[3] == 要[3] and (f[5] in {g[4] for g in 邊們})) for f in 事們)):
             新 = []

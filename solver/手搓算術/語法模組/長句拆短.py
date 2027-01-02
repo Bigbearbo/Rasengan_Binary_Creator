@@ -146,6 +146,8 @@ def _各多大(句: str) -> list:
     們 = [m for m in _幾個.finditer(_塗(句, 維[1:]) if 維 else 句)] or [*re.finditer('(?i)^each of (?:the|his|her|their) (?P<幾>\\d+) (?P<物>(?:[a-z-]+ )*?[a-z]+s)\\b', 句)]
     if not 維 or len(們) != 1 or _還有數(_塗(句, 維[1:], 們[0].span())) or (not all((圍一圈.是長度(單(w)) for w in re.findall(f'{_數}[- ]([a-z]+)', 維[0])))):
         return []
+    if 圍一圈.是長度(單(們[0]['物'].split()[-1])):
+        return []
     物 = ' '.join([w for w in 們[0]['物'].split() if not _一樣大.fullmatch(w) and w.lower() not in ('rectangular', 'separate', 'small', 'large', 'wooden', 'cardboard', 'plastic')][-2:])
     return [f"Each {' '.join([*物.split()[:-1], 單(物.split()[-1])])} is {維[0]}.", f"There are {們[0]['幾']} {物}."]
 
@@ -165,7 +167,7 @@ def _換一句(句: str, 全: str) -> list:
 def _縫多大沒說(身: list) -> None:
     for 句 in 身:
         淨 = _無縫.sub('', 句)
-        if re.search('(?i)\\b(?:row|line|end[- ]to[- ]end)\\b', 淨) and re.search('(?i)\\b(?:lay|laid|lays|plac\\w+|put|puts|lin\\w+ up|arrang\\w+|set|sets)\\b', 淨) and re.search('(?i)\\b(?:gaps?|spaces?)\\b', 淨) and (not re.search(f'{_數}[- ][a-z]+ (?:gap|space)|(?:gaps?|spaces?) of {_數}', ' '.join(身))):
+        if re.search('(?i)\\b(?:row|line|end[- ]to[- ]end)\\b', 淨) and re.search('(?i)\\b(?:lay|laid|lays|plac\\w+|put|puts|lin\\w+ up|arrang\\w+|set|sets)\\b', 淨) and re.search('(?i)\\b(?:gaps?|spaces?)\\b', 淨) and (not re.search(f'{_數}[- ][a-z]+ (?:[a-z]+ )?(?:gap|space)|(?:gaps?|spaces?) of {_數}', ' '.join(身))):
             from 事實種類 import 分不清, 題目沒說
             raise 分不清(題目沒說('中間的空隙多大，沒說'))
 

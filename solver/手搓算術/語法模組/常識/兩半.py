@@ -30,6 +30,16 @@ def 好的字() -> tuple:
 def 壞的字() -> tuple:
     return _好和壞()[1]
 
+@lru_cache(1)
+def _說法表() -> dict:
+    表 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['好壞說法']
+    return {話: 字 for 字, 們 in 表.items() for 話 in 們}
+
+def 好壞說法(條: str) -> str:
+    import 詞形
+    字們 = [w for w in 條.lower().split() if w not in ('the', 'a', 'an')]
+    return _說法表().get(' '.join([詞形.動詞原形(字們[0]) or 字們[0], *字們[1:]]), '') if 字們 else ''
+
 def 另一半(字: str) -> frozenset:
     from . import 結果
     return frozenset(_表().get(字.lower(), ())) | 結果.對錯的另一邊(字) | _好壞().get(字.lower(), frozenset())
@@ -40,6 +50,10 @@ def 換得過去的對() -> tuple:
 
 def 換得過去(甲: str, 乙: str) -> bool:
     return 乙.lower() in 另一半(甲) or any(({甲.lower(), 乙.lower()} == {*對} for 對 in 換得過去的對()))
+
+@lru_cache(1)
+def 表態() -> tuple:
+    return tuple((frozenset(對) for 對 in json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['表態']))
 
 def 兩個裡另一個(字: str) -> set:
     表 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['兩個裡']

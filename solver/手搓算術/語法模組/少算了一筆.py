@@ -30,7 +30,7 @@ def _問頭(問: str) -> list:
         return ['dollar']
     if (m := re.search('(?i)\\bnumber of ([a-z]+)', 問)) and (not re.search('(?i)\\bhow\\b', 問)):
         return [m[1].lower()]
-    m = re.search('(?i)\\bhow (?:many|much) (?:(?:more|fewer|less|other|total) )?((?:[a-z-]+ ){0,4}?[a-z-]+?)(?= (?:are|is|was|were|do|does|did|has|have|had|will|would|can|could|should|in|on|at|after|before|remain|remained|left|get|got|stay|still)\\b|\\?)', 問)
+    m = re.search('(?i)\\bhow (?:many|much) (?:(?:more|fewer|less|other|total) )?((?:[a-z-]+ ){0,4}?[a-z-]+?)(?= (?:are|is|was|were|do|does|did|has|have|had|will|would|can|could|should|in|on|at|after|before|remain|remained|left|get|got|stay|still)\\b| [a-z]+ed (?:out|in|into|from|to|away|off|up|down)\\b|\\?)', 問)
     return [x.split()[-1].lower() for x in re.sub('(?i)^of (?:the |his |her |their )?', '', m[1]).split(' of ') if x.split()] if m else []
 
 def _數列(s: str) -> list:

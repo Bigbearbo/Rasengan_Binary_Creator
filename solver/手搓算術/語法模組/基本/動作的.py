@@ -474,6 +474,10 @@ def _帶每(t):
         return next((x for x in reversed(t.doc[:t.head.i]) if x.pos_ == 'NOUN' and x.dep_ not in ('compound', 'nummod')), None)
     return None
 
+def _做那麼久(k) -> bool:
+    頭 = k.left_edge.i
+    return 頭 > 0 and k.doc[頭 - 1].text.lower() == 'for'
+
 def _早多久(t) -> bool:
     return t.i + 1 < len(t.doc) and t.doc[t.i + 1].text.lower() in ('before', 'after', 'ago', 'later', 'earlier')
 
@@ -521,7 +525,8 @@ def _有多久(x) -> bool:
 def 多久(句, 文, 行們):
     出 = []
     for v in 動們(文, 行們):
-        出 += [_角(v, '量', 實(k), 介.text.lower(), '多久') for 介 in _子(v, 'prep') if 介.text.lower() in ('before', 'after') for k in 介.children if k.dep_ == 'npadvmod' and 是時間(k)]
+        出 += [_角(v, *(('久', 實(k), 'for') if _做那麼久(k) else ('量', 實(k), 介.text.lower())), '多久') for 介 in _子(v, 'prep') if 介.text.lower() in ('before', 'after') for k in 介.children if k.dep_ == 'npadvmod' and 是時間(k)]
+        出 += [_角(v, '時', 實(x), 介.text.lower(), '什麼時候') for c, 久 in _介(v, ('for',)) if 是時間(久) for 介 in _子(久, 'prep') if 介.text.lower() in ('before', 'after') for x in _子(介, 'pobj') if not 是時間(x)]
         出 += [_角(v, '久' if c.text.lower() == 'long' else '量', c, 'how', '多久') for c in _子(v, 'advmod') if _怎麼樣(c) and v.lemma_ != 'be']
         出 += [_角(v, '量', 實(k), k.doc[k.i + 1].text.lower(), '多久') for c in _子(v, 'advcl') for k in _子(c, 'npadvmod') if 是時間(k) and _早多久(k) and any((m.dep_ == 'mark' and m.i == k.i + 1 for m in c.children))]
         出 += [_角(v, '量', 實(k), 'ago', '多久') for c in _子(v, 'advmod') if v.lemma_ == 'be' and c.text.lower() == 'ago' for k in _子(c, 'npadvmod')]
@@ -611,6 +616,7 @@ def _是量(t) -> bool:
     return 主型(t) in ('度量', '時間', '錢') and any((k.dep_ == 'nummod' for k in t.children))
 
 def 東西在哪(句, 文, 行們):
+    from 基本.查 import 字的用處
     出 = []
     for c in 文:
         字 = c.text.lower()
@@ -622,7 +628,7 @@ def 東西在哪(句, 文, 行們):
         elif 反的(c):
             出 += [語.行('角', 號(實(c.head)), '不在', 號(x), 字 if 字 in 表()['在外面的介詞'] else f'not {字}', '東西在哪') for x in 裡]
         elif 字 in {*表()['在的介詞']} - {'between'} and c.pos_ == 'ADP' and (c.head.pos_ != 'PRON') and (not _是量(c.head)) and (not any((是空主(k) for k in c.head.head.children))):
-            出 += [語.行('角', 號(c.head), '處', 號(x), 字, '東西在哪') for x in 裡 if not 是時間(x) and 號(x) != 問的單位(文)]
+            出 += [語.行('角', 號(c.head), '處', 號(x), 字, '東西在哪') for x in 裡 if not 是時間(x) and 號(x) != 問的單位(文) and (not (字 == 'at' and x.i + 1 < len(文) and ('每一個' in 字的用處(文[x.i + 1].text))))]
     return 出
 _連 = {'after': '晚於', 'upon': '晚於', 'before': '早於', 'if': '若', 'unless': '若不', 'because': '因為', 'since': '因為或晚於', 'while': '同時', 'when': '當時', 'until': '直到'}
 

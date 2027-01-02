@@ -87,6 +87,8 @@ def 讀(句: str) -> list:
         return []
     if re.fullmatch('x (?:[a-z]+ ){1,3}(?:is|are|was|were) not [a-z]+ing\\.', 句):
         return []
+    if __import__('基本.片語', fromlist=['有']).有(句):
+        return []
     筆 = 一句(句, '移轉讀者')
     全 = 切詞(筆)
     們, 沒成 = 攤平(全)

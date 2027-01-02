@@ -6,10 +6,10 @@ from 基本 import 查
 def _名(寫, d):
     return 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
 
-def _往哪(料, 號: str) -> tuple:
+def _往哪(料, 號: str, 量的: str) -> tuple:
     from . import 動作
     到, 從 = (料.誰(號, '到'), 料.誰(號, '從'))
-    桶們 = [x for x in (*到, *從, *料.誰(號, '受'), *料.誰(號, '處')) if x in 料.詞 and 料.詞[x]['型別'] not in ('時間', '度量', '人') or x in 料.代]
+    桶們 = [x for x in (*到, *從, *料.誰(號, '受'), *料.誰(號, '處')) if x in 料.詞 and 料.詞[x]['型別'] not in ('時間', '度量', '人') and (x != 量的) or x in 料.代]
     動 = 料.動[號]
     緊接 = [(int(d['位']), d['原字']) for d in 料.字.values()] + [(int(m['位']), m['修']) for m in 料.修 if m['號'] == 號 and m['位']]
     小 = list(dict.fromkeys(((位, 字) for 位, 字 in 緊接 if 位 == int(動['位']) + len(動['原字']) + 1 and {'流進去', '流出來'} & 查.字的用處(字.lower()))))
@@ -78,16 +78,18 @@ def _被灌(寫, 號, 量, 每) -> bool:
 
 def 記流(寫, 誰或什麼) -> bool:
     from 事實_進出 import 是容量
+    from .多久到幾公升 import 量水的
     料 = 寫.料
     if len(料.動) != 1:
         return False
     號, 動 = next(iter(料.動.items()))
     數們 = [n for n in 料.數 if n['跟'] in 料.詞 and (not 查.數是(n, '一個')) and (not 查.數是(n, '每一個'))]
-    量 = [n for n in 數們 if 是容量(料.詞[n['跟']]['原形'])]
+    水 = lambda d: 是容量(d['原形']) or (量水的(d['原形']) and 料.誰(d['號'], '內') and (料.類.get(號) in ('放', '移動')))
+    量 = [n for n in 數們 if 水(料.詞[n['跟']])]
     時 = [n for n in 數們 if 料.詞[n['跟']]['型別'] == '時間']
     每 = [料.詞[n['跟']] for n in 料.數 if n['跟'] in 料.詞 and 查.數是(n, '每一個') and (料.詞[n['跟']]['原形'] in 查.用處的字('一段時間'))] or [料.詞[r['誰']] for r in 料.角 if r['角色'] == '每' and r['誰'] in 料.詞]
     每 = list({d['號']: d for d in 每}.values())
-    if len(量) != 1 or len(時) > 1 or len(每) > 1 or (len(數們) != 1 + len(時)) or (每 and 時) or (動['情形'] not in ('發生', '還沒')):
+    if len(量) != 1 or 量[0]['怎麼跟'] == '其中' or len(時) > 1 or (len(每) > 1) or (len(數們) != 1 + len(時)) or (每 and 時) or (動['情形'] not in ('發生', '還沒')):
         return False
     if not 每 and str(量[0]['值']) == 'x' and (int(動['位']) < int(量[0]['位'])):
         return _機器做(寫, 號, 量[0], 時, 誰或什麼)
@@ -97,20 +99,24 @@ def 記流(寫, 誰或什麼) -> bool:
         return False
     if not 每 and str(量[0]['值']) == 'x' and (動['原形'] == 'be'):
         return _在桶裡(寫, 號, 量[0], 時)
-    if not 每 and str(量[0]['值']) != 'x':
+    方, 桶, 小 = _往哪(料, 號, 量[0]['跟'])
+    一次 = not 每 and (not 時) and (桶 or 小 or str(量[0]['值']) != 'x' or ('白白沒了' not in 查.字的用處(動['原形'])))
+    if not 每 and (not 一次) and (str(量[0]['值']) != 'x'):
         return False
     單 = 料.詞[量[0]['跟']]
     if any((x not in (單['號'], *(d['號'] for d in 每)) and x != '空' for x in 料.誰(號, '主'))):
         return False
-    方, 桶, 小 = _往哪(料, 號)
     if not 方:
         return False
-    if not 每 and (動['情形'] != '發生' or (not 時 and (not 桶) and (not 小) and (料.誰(號, '主') == ['空']) and ('白白沒了' not in 查.字的用處(動['原形'])))):
+    if not 每 and 動['情形'] != '發生' or (一次 and 桶 and (料.誰(號, '主') == ['空'])):
         return False
     if 方 == '兩頭' and (not 每):
         return False
     做, 東 = (_名(寫, 動), 寫.一包(單['號']) if 料.誰(單['號'], '內') else _名(寫, 單))
-    if 每:
+    if 一次:
+        端 = 寫.人(桶) if 桶 else 寫.筆.空('人')
+        寫.筆.寫('移轉', *(('外', 端) if 方 == '進' else (端, '外')), 東, 寫.數(量[0]), 角色=動['原形'], 依=(做,))
+    elif 每:
         端 = lambda x: 寫.人(x) if x else 寫.筆.空('東西')
         兩端 = tuple(map(端, 桶)) if 方 == '兩頭' else ('外', 端(桶)) if 方 == '進' else (端(桶), '外')
         每字 = tuple((x for x in 寫.筆.數 if any((x.位 == int(n['位']) for n in 料.數 if 查.數是(n, '每一個')))))

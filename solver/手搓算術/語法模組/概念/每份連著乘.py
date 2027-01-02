@@ -601,7 +601,8 @@ def _算(題: str) -> tuple:
     elif 剩 and (not 少):
         return (None, '')
     elif 每 is None and any((_同(r.物, 問的) for r in 份們)):
-        if not _一種底配一種(份們, 個們):
+        from .認角色 import 問的樣沒說過
+        if 問的樣沒說過(句們[:-1], 句們[-1]) or not _一種底配一種(份們, 個們):
             return (None, '')
         這個 = frozenset(re.findall('(?i)\\b(?:the|this|that|his|her|their|my|our|your|a|an)(?: whole| entire| full)? ([a-z]+)\\b', 句們[-1].lower()))
         得, 怎麼 = (_一共(問的, 份們, 個們, 用, (), 這個), '每份幾個 × 幾份')

@@ -51,17 +51,22 @@ def 另寫(行們: list) -> list:
 
 def _叫法(名: str, 名們: list, 字: set, 頭們: set) -> bool:
     from 常識.兩半 import 兩個裡另一個, 另一種
-    from 數詞 import 第幾字
+    from 數詞 import 第幾, 第幾字
+    幾人 = len(名們)
     *樣, 頭 = 名.split()
     if not 樣:
         return 頭 in 字 | 頭們
+    叫 = lambda k: {第幾字[k]} | ({'last'} if k == 幾人 else set())
     if 樣 != ['other']:
-        return 頭 in 頭們 and 樣[0] in 字
+        return 頭 in 頭們 and bool({樣[0], *(叫(第幾[樣[0]]) if 樣[0] in 第幾 and 第幾[樣[0]] <= 幾人 else ())} & 字)
     別 = [n for n in 名們 if n != 名]
+    說過的 = {第幾[n.split()[0]] for n in 別 if ' ' in n and n.split()[0] in 第幾}
+    剩 = {*range(1, 幾人 + 1)} - 說過的
+    可以叫 = {'other'} | (叫(next(iter(剩))) if len(剩) == 1 and len(說過的) == len(別) else set())
     if len(別) > 1:
-        return 頭 in 頭們 and bool({'other', 'last', 第幾字[len(名們)]} & 字)
+        return 頭 in 頭們 and bool(可以叫 & 字)
     *別樣, 別頭 = 別[0].split()
-    return 頭 in 頭們 and bool((兩個裡另一個(別樣[0]) if 別樣 else {'other'}) & 字) or (not 別樣 and 另一種(別頭, 頭) in 頭們)
+    return 頭 in 頭們 and bool((可以叫 | (兩個裡另一個(別樣[0]) if 別樣 else set())) & 字) or (not 別樣 and 另一種(別頭, 頭) in 頭們)
 
 def 讀(問的: list, 行們: list) -> list:
     from 概念 import 群和份

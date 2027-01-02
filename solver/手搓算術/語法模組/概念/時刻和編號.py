@@ -562,6 +562,8 @@ def 到那時就是現在(題: str) -> str:
         return 題
     if m['刻'] and (m['刻'][0].isupper() or '人' in __import__('文法部件').型別(m['刻'].lower()) or m['刻'].lower() in __import__('基本.查', fromlist=['用處的字']).用處的字('做事的代名詞') | {'him', 'her', 'them'}):
         return 題
+    if m['刻'] and '車' in __import__('文法部件').型別(m['刻'].lower()):
+        return 題
     文, 刻 = (' '.join(身), (m['刻'] or '').lower())
     if re.search(f"(?i)\\b(?:after|afternoon|evening|later|tonight|until|between|from \\d|a\\.m\\.|p\\.m\\.|{字式('每一個')} {字式('一段時間')})\\b", 文):
         return 題

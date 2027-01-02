@@ -191,6 +191,13 @@ def 問的樣沒說過(身: list, 問: str, 受詞也看=False) -> str:
     問的 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
     看 = 問的 | ({r['誰'] for r in 語.取欄(行, '角') if r['角色'] == '受'} if 受詞也看 else set())
     說過 = {w for s in 身 for w in re.findall('[a-z]+', s.lower())} - _只說有一些(身)
+    import 移轉字
+    import 詞形
+    失 = lambda w: (移轉字.動詞表().get(詞形.動詞原形(w) or w) or ('', ''))[1]
+    被 = {r['號'] for r in 語.取欄(行, '角') if r['角色'] == '受' and r['寫的'] == '被動' and (r['誰'] in 問的)}
+    沒發生 = next((d['原字'].lower() for d in 語.取欄(行, '動') if d['號'] in 被 and 失(d['原形']) == '失'), '')
+    if 沒發生 and (not any((失(w) for w in 說過))):
+        return 沒發生
     return next((d['修'].lower() for d in 語.取欄(行, '修') if d['號'] in 看 and d['修'].isalpha() and (d['修'].lower() not in 說過) and (not _有('剩', d['修'])) and (not 字的用處(d['修'].lower())) and (d['修'].lower() not in 字表()['不是種類的字'])), '')
 
 def _沒說過(句們, 問的: str, 們的一起說了: bool=False) -> bool:

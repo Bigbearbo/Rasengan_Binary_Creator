@@ -298,8 +298,18 @@ def 除了的說法(句) -> list:
     from 基本.共用 import 表
     幾個 = _除了幾個(句)
     誰 = [(m.start(1), m.end(1), [('except', m.start(1))]) for m in re.finditer(f"(?<=[a-z\\d] )({_或(表()['除外的說法'])})(?= [\\w$])", 句)]
+    誰 += [x for x in _停的不算(句) if not any((x[0] < b and a < x[1] for a, b, _ in 誰))]
     誰 += [(a, b, [('except', a)]) for a, b in _整群後面的(句) if not any((x < b and a < y for x, y, _ in 誰))]
     return 幾個 + [x for x in 誰 if not any((a < x[1] and x[0] < b for a, b, _ in 幾個))]
+
+def _說停(字: str) -> bool:
+    import 詞形
+    from 概念.一趟 import 是停
+    return 是停(詞形.幹(字) or 字, 'n')
+
+def _停的不算(句) -> list:
+    from 基本.共用 import 表
+    return [(m.start('說'), m.end('說'), [(' except', m.start('字'))]) for m in re.finditer(f"(?<=[a-z\\d])(?P<說> ?,? (?P<字>without|leaving out|ignoring|{_或(表()['除外的說法'])}))(?= (?:the|any|all|his|her|its|their) (?:[a-z]+ )?(?P<停>[a-z]+)(?: time)?[.?])", 句) if _說停(m['停'])]
 
 def _除了幾個(句) -> list:
     import 數詞

@@ -286,6 +286,10 @@ def 照題(題: str) -> str:
     全 = ' '.join((f'The worker {_寫成[x[0]]} for {x[2]}.' for x in 件 for _ in range(x[3])))
     return f'{全} How many {單} does it take in all?'
 
+def _停的前後(後: str) -> bool:
+    m = re.match('(?i) (?:before|after|until) (?:an? |the |its |his |her |their )?((?:[a-z]+ )?[a-z]+)', 後)
+    return bool(m) and _停在(m[1])
+
 def 做幾個(題: str) -> str:
     import 長方水箱
     import 題文正規
@@ -304,7 +308,7 @@ def 做幾個(題: str) -> str:
         return 題
     界 = [0, *[m.start() for m in re.finditer('(?i)[.;] |,? (?:but|and|then|with|including|includes|except|of which|which|while) |, ', 身)], len(身)]
     片們 = [身[max((x for x in 界 if x <= m.start())):min((x for x in 界 if x >= m.end()))] for m in 時們]
-    停嗎 = [bool(re.search('(?i)\\bunpaid\\b', x) or (not re.search('(?i)\\bpaid\\b', x) and (_停在(x) or re.search('(?i)\\b(?:off|absent|sick|closed|except|vacation|holidays?)\\b', x)))) for x in 片們]
+    停嗎 = [bool(re.search('(?i)\\bunpaid\\b', x) or (not re.search('(?i)\\bpaid\\b', x) and (not _停的前後(身[m.end():])) and (_停在(x) or re.search('(?i)\\b(?:off|absent|sick|closed|except|vacation|holidays?)\\b', x)))) for x, m in zip(片們, 時們)]
     if sum(停嗎) != 1:
         return 題
     停片, 全片 = (片們[停嗎.index(True)], 片們[停嗎.index(False)])

@@ -114,3 +114,11 @@ def 走近了(描述: list, 問句: str):
     if 遠:
         return (全 + 近了, [*讀(頭), *走], f'{全} + {近了}')
     return (全 - 近了, [*讀(頭), *走], f'{全} - {近了}') if 近了 <= 全 else None
+
+def 就是那兩個(句: str) -> bool:
+    import 接基本行
+    行們 = 接基本行.基本行(句)
+    兩個 = {d['跟'] for d in 語.取欄(行們, '數') if d['值'] == '2' and d['怎麼跟'] == '幾個'}
+    隔 = {*json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))['隔著']}
+    有隔 = any((隔 & {d.get('原字', '').lower(), d.get('修', '').lower()} for 種 in ('字', '動', '修') for d in 語.取欄(行們, 種)))
+    return bool(兩個) and (有隔 or any((d['誰'] in 兩個 and d['依據'] == 'between' for d in 語.取欄(行們, '角'))))

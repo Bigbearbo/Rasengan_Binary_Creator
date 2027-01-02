@@ -16,6 +16,13 @@ def 只問幾段(問句: str) -> bool:
     快 = [int(d['位']) for d in 詞.values() if d['原形'] in 用處的字('快慢的名字')]
     return bool(快) and any((m['號'] in 詞 and int(詞[m['號']]['位']) > min(快) and (數詞.第幾.get(m['修'].lower()) or '最後那幾段' in 字的用處(m['修'].lower())) for m in 語.取欄(行們, '修')))
 
+def _在動(字: str) -> bool:
+    import 文法部件
+    import 詞形
+    from 事實_做量 import 是運動
+    原 = 詞形.動詞原形(字.lower()) if 字.lower().endswith('ing') else ''
+    return bool(原) and (文法部件.走動(原) or 原 == 'move' or 是運動(原))
+
 @lru_cache(256)
 def 問的(問句: str):
     import 基本
@@ -25,10 +32,13 @@ def 問的(問句: str):
     行們 = 基本.讀(問句)
     取 = lambda 種: 語.取欄(行們, 種)
     問, 詞, 代, 角 = (取('問'), {d['號']: d for d in 取('詞')}, {d['號']: d for d in 取('代')}, 取('角'))
-    if len(問) != 1 or 問[0]['算什麼'] != '平均' or 語.取欄(行們, '沒讀'):
+    沒讀 = {d['號'] for d in 語.取欄(行們, '沒讀')}
+    騎著 = [d for d in 詞.values() if d['號'] in 沒讀 and _在動(d['原字']) and 問句[:int(d['位'])].endswith('while ')]
+    if len(問) != 1 or 問[0]['算什麼'] != '平均' or 沒讀 - {d['號'] for d in 騎著}:
         return None
     同時 = [r for r in 取('連') if r['怎麼連'] == '同時']
-    不含停 = False
+    import 概念.一趟
+    不含停 = bool(騎著) or any((r['角色'] == '除外' and r['誰'] in 詞 and 概念.一趟.是停(詞[r['誰']]['原形'], 'n') for r in 角)) or any((m['號'] == 問[0]['什麼'] and _在動(m['修']) for m in 取('修'))) or any((r['怎麼連'] == '形容' and 詞.get(r['對誰'], {}).get('原形') in 用處的字('沒寫多久的一段') and any((d['號'] == r['號'] and _在動(d['原字']) for d in 取('動'))) for r in 取('連')))
     動表 = {d['號']: d for d in 取('動')}
     if 同時:
         import 文法部件
@@ -44,7 +54,7 @@ def 問的(問句: str):
     if 詞.get(快, {}).get('原形') == 'speed':
         誰 = [r['誰'] for r in 角 if r['號'] == 快 and r['角色'] == '屬']
         if not 誰 and 不含停:
-            誰 = [r['誰'] for r in 角 if r['號'] == 同時[0]['號'] and r['角色'] == '主' and (r['誰'] in {**詞, **代})]
+            誰 = [r['誰'] for r in 角 if r['號'] == 同時[0]['號'] and r['角色'] == '主' and (r['誰'] in {**詞, **代}) and (r['誰'] != 快)]
         掛 = {快, *動}
     elif 問['原字'].lower().endswith(' fast'):
         誰, 掛 = ([r['誰'] for r in 角 if r['角色'] == '主'], {*動})
@@ -64,7 +74,7 @@ def 問的(問句: str):
         if 數 and any((數詞.第幾.get(w) or '最後那幾段' in 字的用處(w) for w in 修)):
             return None
         if len(數) == 1 and len(修) == 1:
-            說 = (數[0]['值'], next(iter(修)))
+            說 = (數[0]['值'], 詞[趟]['原形'] if {*字的用處(next(iter(修)))} & {'全部', '合起來'} else next(iter(修)))
         elif not 數 and (not 修) and (詞[趟]['單複'] == '單') and (詞[趟]['原形'] in 用處的字('一段時間')):
             pass
         elif len(數) == 1 and (not 修) and (詞[趟]['型別'] == '時間') and re.fullmatch('\\d+', 數[0]['值']) and any((r['誰'] == 趟 and r['依據'] in ('over', 'for', 'during') for r in 角)):

@@ -163,6 +163,7 @@ class 份(一種):
         事們 = _同一堆(事們, 看)
         事們, 要 = 幾種加起來.樣子就是那種(事們, 要, 看)
         事們 = _待著就在那裡(事們, 要, 看)
+        事們, 要 = _好壞的說法(事們, 要, 看)
         import 弄完的樣子
         事們, 要 = 弄完的樣子.走掉的樣子(事們, 要, 看)
         import 事實_結果
@@ -215,9 +216,16 @@ class 份(一種):
         事們 = _其餘幾個定全部(事們, 群們, 看)
         事們 = _兩半湊全部(事們, 群們, 要, 看)
         份們 = [f for f in 事們 if f[0] == '份']
-        if 要[0] == '量' and 要[3] == '那裡' and (len(群們) == 1) and ((群 := next(iter(群們)))[0] != '那裡') and (要[4] in {_認(f[5], 群[1], 看.提過) for f in 份們 if f[5] not in ('都', '都不')}) and (not any((格 == ('那裡', 要[4]) for f in 事們 for 格 in _帳格(f)))):
+        if 要[0] == '量' and 要[3] == '那裡' and (len(群們) == 1) and ((群 := next(iter(群們)))[0] != '那裡') and ({f[3] for f in 事們 if f[0] == '量' and f[4] == 群[1]} <= {群[0]}) and (要[4] in {_認(f[5], 群[1], 看.提過) for f in 份們 if f[5] not in ('都', '都不')}) and (not any((格 == ('那裡', 要[4]) for f in 事們 for 格 in _帳格(f)))):
             看.記下(群[0], 'how many are there：只講過這一群')
             要 = [*要[:3], 群[0], *要[4:]]
+        if (主們 := _每一處都說了(事們, 份們, 群們, 要, 看)):
+            看.記下('、'.join((看.叫(h) for h in 主們)), 'how many are there：講過的每一處都說了這種有幾個，加起來')
+            部 = []
+            for 主 in 主們:
+                事們, 找 = _一群([*事們], [*要[:3], 主, *要[4:]], 看, 主, next(iter(群們))[1], [f for f in 份們 if f[3] == 主])
+                部.append(f'{主}.{找[4]}@{找[2]}')
+            return (事們, ['加總', *要[1:3], 'x', ['部', *部]])
         if (合 := _好幾群合起來(事們, 份們, 群們, 要, 看)):
             return 合
         for 主, 物 in 群們:
@@ -476,6 +484,17 @@ def _問幾個做這件事(要, 看, 份們=()):
 
 def _說在那裡(條: str, 處: str, 看) -> bool:
     return re.fullmatch(f'(?i)(?:in|on|at|from|inside|outside) (?:the |a |an |his |her |their )?(?:[a-z-]+ )?{re.escape(看.叫(處))}s?', str(條)) is not None
+
+def _每一處都說了(事們, 份們, 群們, 要, 看) -> list:
+    物們 = {物 for _, 物 in 群們}
+    if 要[0] != '量' or 要[3] != '那裡' or len(群們) < 2 or (len(物們) != 1) or any((主 == '那裡' or 主 not in 看.提過 for 主, _ in 群們)):
+        return []
+    物, = 物們
+    處們 = {f[3] for f in 事們 if f[0] == '量' and f[4] == 物}
+    說了 = {f[3] for f in 份們 if f[5] not in ('都', '都不') and _認(f[5], 物, 看.提過) == 要[4]}
+    if 要[4] == 物 or 處們 != 說了 or 說了 != {主 for 主, _ in 群們} or any((f[0] == '移轉' and 物 in f[5:6] for f in 事們)):
+        return []
+    return list(dict.fromkeys((主 for 主, _ in 群們)))
 
 def _好幾群合起來(事們, 份們, 群們, 要, 看):
     import 是誰的
@@ -775,6 +794,17 @@ def _換成同一句話(要, 份們, 看):
     同 = next((f[5] for f in 份們 if _原(f[5]) == _原(要[5])), 要[5])
     return [*要[:5], 同, *要[6:]]
 
+def _好壞的說法(事們, 要, 看):
+    from 常識 import 兩半
+    東西 = lambda o: o in 看.提過 and 看.提過[o].類 not in ('人', '動物', '一群人')
+    說過 = {_原(f[5]) for f in 事們 if f[0] == '份'}
+    if 要[0] == '份' and 東西(要[4]) and (not _非(要)) and (_原(要[5]) not in 說過) and ((字 := 兩半.好壞說法(str(要[5]))) in 兩半.好的字()):
+        要 = [*要[:5], 字, *要[6:]]
+    問 = str(要[5]).lower() if 要[0] == '份' else 看.叫(要[4]).lower().split()[0] if 要[0] == '量' and 要[4] in 看.提過 else ''
+    if 問 in 兩半.好的字():
+        事們 = [[*f[:5], 字, *f[6:]] if f[0] == '份' and 東西(f[4]) and (not _非(f)) and ((字 := 兩半.好壞說法(str(f[5]))) in 兩半.壞的字()) else f for f in 事們]
+    return (事們, 要)
+
 def _總數在後面(f, 事們, 提過):
     if f[0] != '份' or f[3] != '那裡':
         return f
@@ -979,6 +1009,9 @@ def _不會重疊(甲: str, 乙: str) -> bool:
     a, b = ({份整.根(w) for w in re.findall('[a-z]+', x.lower())} for x in (甲, 乙))
     if any((份整._組.get(p, set()) & 份整._組.get(q, set()) for p in a - b for q in b - a)):
         return True
+    from 常識 import 兩半
+    if any(({p, q} == 對 for p in a - b for q in b - a for 對 in 兩半.表態())):
+        return True
     頭 = (re.match('(in|on|at|from) ', 甲.lower()), re.match('(in|on|at|from) ', 乙.lower()))
     if any(頭):
         return all(頭) and 頭[0][1] == 頭[1][1]
@@ -1172,7 +1205,10 @@ def _一群(事們, 找, 看, 主, 物, 份):
     for 條, x in 號.items():
         開(x, f'{條} {名}')
     都 = [f for f in 份 if f[5] in ('都', '都不')]
+    import 詞形
     餘 = [f for f in 份 if f[6] == '其餘']
+    if 餘 == 份 and any((f[0] == '做量' and str(f[6]).isdigit() and ((詞形.單(str(f[5]).lower()) or str(f[5]).lower()) == (詞形.單(名.lower()) or 名.lower())) for f in 別)):
+        raise 分不清(f'其餘的 {名} 是扣掉哪些以外的，表上沒有')
     除 = [f for f in 份 if _非(f)]
     if 都:
         兩 = [f for f in 份 if f not in 都]

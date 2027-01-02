@@ -59,20 +59,151 @@ def _寫差(寫, 甲, 端, 乙, n, 單, 向, 依=()) -> None:
         值 = 反過來(值)
     寫.筆.寫('鐘差', 甲, 端, 乙, 寫.筆.名(int(單['位']), int(單['位']) + len(單['原字'])), 值, 角色='鐘差', 依=依)
 
+def _出發快慢(寫, 誰或什麼) -> bool:
+    料 = 寫.料
+    if len(料.動) != 1:
+        return False
+    號, 動 = next(iter(料.動.items()))
+    if 動['情形'] != '發生':
+        return False
+    主 = 料.誰(號, '主')
+    if len(主) != 1:
+        return False
+    鐘們 = [n for n in 料.數 if _是鐘點(料, n)]
+    if len(鐘們) != 1:
+        return False
+    鐘 = 鐘們[0]
+    每角 = [r for r in 料.角 if r['角色'] == '每' and 料.詞.get(r['號'], {}).get('型別') == '度量' and (料.詞.get(r['誰'], {}).get('型別') == '時間')]
+    if len(每角) != 1:
+        return False
+    量詞 = 料.詞[每角[0]['號']]
+    時單位 = 料.詞[每角[0]['誰']]
+    速數 = 料.跟的數(量詞['號'])
+    if 速數 is None or 速數['值'] == 'x':
+        return False
+    主數們 = [n for n in 料.數 if n['跟'] == 主[0]]
+    別的 = [n for n in 料.數 if n is not 鐘 and n is not 速數 and (n not in 主數們) and (n['原字'].lower() not in ('a', 'an'))]
+    if 別的:
+        return False
+    序字 = [w for w in 料.字.values() if w['原字'].lower() in ('first', 'second') and w['位'] and 動['位'] and 鐘['位'] and (int(動['位']) < int(w['位']) < int(鐘['位']))]
+    if 序字 and 主數們:
+        序起 = int(序字[0]['位'])
+        前起 = 序起 - 4 if 料.句[max(0, 序起 - 4):序起].lower() == 'the ' else 序起
+        主名 = 寫.筆.名(前起, 序起 + len(序字[0]['原字']))
+        主依 = tuple((寫.筆.名(int(n['位']), int(n['位']) + len(n['原字'])) for n in 主數們))
+    elif 主[0] in 料.字:
+        w = 料.字[主[0]]
+        主名 = 寫.筆.名(int(w['位']), int(w['位']) + len(w['原字']))
+        主依 = ()
+    else:
+        return False
+    動名 = 寫.筆.名(int(動['位']), int(動['位']) + len(動['原字']))
+    量名 = 寫.筆.名(int(量詞['位']), int(量詞['位']) + len(量詞['原字']))
+    時名 = 寫.筆.名(int(時單位['位']), int(時單位['位']) + len(時單位['原字']))
+    寫.筆.寫('事刻', 主名, 動['原字'], '起', 寫.數(鐘), _午(寫, 鐘), 角色='時刻', 依=(動名, *主依, *((主名,) if 序字 else ())))
+    寫.筆.寫('做率', 主名, 動名, 量名, 時名, 寫.數(速數), 角色='率')
+    for n in 主數們:
+        寫.用過.add(int(n['位']))
+    寫.用字(('first', 'second', 'per'), '出發快慢')
+    for w in 序字:
+        寫.用過.add(int(w['位']))
+        寫.筆.用到('出發快慢', int(w['位']), int(w['位']) + len(w['原字']))
+    return True
+
+def _週期同刻(寫, 誰或什麼) -> bool:
+    料 = 寫.料
+    if not 1 <= len(料.動) <= 2:
+        return False
+    每字 = [n for n in 料.數 if n['值'] == 'every' and n['跟'] in 料.詞 and (料.詞[n['跟']]['型別'] == '時間')]
+    if len(每字) != 1:
+        return False
+    單 = 料.詞[每字[0]['跟']]
+    if 單['原形'].lower() not in 字們('一段時間的單位'):
+        return False
+    有共 = any((r['角色'] == '共' for r in 料.角))
+    if not 有共:
+        return False
+    時角 = [r for r in 料.角 if r['角色'] == '時' and 料.詞.get(r['誰'], {}).get('型別') == '時間']
+    if len(時角) != 1:
+        return False
+    時詞 = 料.詞[時角[0]['誰']]
+    起號 = 時角[0]['號']
+    起動 = 料.動[起號]
+    主動號 = next(iter(料.動))
+    主動 = 料.動[主動號]
+    主 = 料.誰(主動號, '主')
+    if len(主) != 1 or 主動['情形'] != '發生' or 起動['情形'] != '發生':
+        return False
+    if 時詞['原形'] in ('noon', 'midnight'):
+        幾點, 午 = ('無', 寫.筆.名(int(時詞['位']), int(時詞['位']) + len(時詞['原字'])))
+        鐘數 = None
+    else:
+        鐘們 = [n for n in 料.數 if n['跟'] == 時詞['號'] and _是鐘點(料, n)]
+        if len(鐘們) != 1:
+            return False
+        鐘數 = 鐘們[0]
+        幾點, 午 = (寫.數(鐘數), _午(寫, 鐘數))
+    主數們 = [n for n in 料.數 if n['跟'] == 主[0] or (not n['跟'] and n['位'] and (int(n['位']) < int(主動['位'])))]
+    主數 = {n['位'] for n in 主數們}
+    隔們 = [n for n in 料.數 if n is not 每字[0] and n is not 鐘數 and (n['位'] not in 主數) and (n['原字'].lower() not in ('a', 'an')) and (n['值'] != 'x')]
+    if not 隔們 or len(隔們) > 3:
+        return False
+    尾位 = max((int(w['位']) for w in 料.詞.values() if w['原形'] == 單['原形'] and w['位']), default=int(單['位']))
+    if any((not (n['位'] and 每字[0]['位'] and (int(每字[0]['位']) < int(n['位']) < 尾位)) for n in 隔們)):
+        return False
+    主名 = 誰或什麼(寫, 主[0])
+    主數名 = tuple((寫.筆.名(int(n['位']), int(n['位']) + len(n['原字'])) for n in 主數們))
+    寫.筆.寫('事刻', 主名, 起動['原字'], '起', 幾點, 午, 角色='時刻', 依=(寫.筆.名(int(起動['位']), int(起動['位']) + len(起動['原字'])), *主數名))
+    單位名 = 寫.筆.名(int(單['位']), int(單['位']) + len(單['原字']))
+    for n in 隔們:
+        寫.筆.寫('做量', 主名, 寫.筆.名(int(主動['位']), int(主動['位']) + len(主動['原字'])), 單位名, 寫.數(n), 角色='週期', 依=(寫.筆.名(int(每字[0]['位']), int(每字[0]['位']) + len(每字[0]['原字'])), 單位名))
+    寫.用過.add(int(每字[0]['位']))
+    for p in 主數:
+        寫.用過.add(int(p))
+    return True
+
 def 讀(寫, 誰或什麼) -> bool:
     料 = 寫.料
+    if _週期同刻(寫, 誰或什麼) or _出發快慢(寫, 誰或什麼):
+        寫.筆.用到('鐘面', 0, len(料.句))
+        return True
     if len(料.動) != 1:
         return False
     號, 動 = next(iter(料.動.items()))
     主 = 料.誰(號, '主')
     if len(主) != 1 or 動['情形'] in ('沒做', '不能'):
         return False
-    做 = (_離那一點, _幾點了, _差多少, _兩個差, _多久以後)
+    做 = (_離那一點, _晚早到, _幾點了, _差多少, _兩個差, _多久以後)
     if not any((f(寫, 號, 動, 主[0], 誰或什麼) for f in 做)):
         return False
     寫.筆.用到('鐘面', 0, len(料.句))
     寫.用字(('than',), '跟誰比')
     寫.用字(('another',), '隨便一個')
+    return True
+
+def _晚早到(寫, 號, 動, 主, 誰或什麼) -> bool:
+    料 = 寫.料
+    量 = [r for r in 料.角 if r['號'] == 號 and r['角色'] == '量' and (料.詞.get(r['誰'], {}).get('型別') == '時間')]
+    時 = [r for r in 料.角 if r['號'] == 號 and r['角色'] == '時' and (料.詞.get(r['誰'], {}).get('型別') == '時間')]
+    if 動['情形'] != '發生' or len(量) != 1 or len(時) != 1:
+        return False
+    偏字 = 料.字.get(量[0]['依據'], {})
+    偏 = 偏字.get('原字', '').lower()
+    if 偏 not in ('late', 'early'):
+        return False
+    單 = 料.詞[量[0]['誰']]
+    幾 = 料.跟的數(單['號'])
+    鐘 = [n for n in 料.數 if n['跟'] == 時[0]['誰'] and _是鐘點(料, n)]
+    if 幾 is None or 幾['值'] == 'x' or len(鐘) != 1:
+        return False
+    if len([n for n in 料.數 if n['原字'].lower() not in ('a', 'an')]) != 2:
+        return False
+    端 = 哪端(動['原形'])
+    if 端 == '無':
+        端 = '刻'
+    主名 = 誰或什麼(寫, 主)
+    寫.筆.寫('事刻', 主名, 動['原字'], 端, 寫.數(鐘[0]), _午(寫, 鐘[0]), 角色='時刻', 依=(寫.筆.名(int(動['位']), int(動['位']) + len(動['原字'])),))
+    _寫差(寫, 主名, 端, '外', 幾, 單, 1 if 偏 == 'late' else -1, 依=(寫.筆.名(int(偏字['位']), int(偏字['位']) + len(偏字['原字'])),))
     return True
 
 def _離那一點(寫, 號, 動, 主, 誰或什麼) -> bool:

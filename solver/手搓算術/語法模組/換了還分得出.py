@@ -296,44 +296,39 @@ def _同組數(題: str, 句位: list, 處們: list) -> list:
             組們.append([項])
     return [[x[0] for x in g] for g in 組們]
 
-def _漏了連字號的數(換, 題: str, 新: str) -> str:
+def _字的值(題: str) -> list:
     import 數詞
     數們 = 數詞.整數詞(百=False, 打=False)
-    for m in re.finditer(f"(?i)\\b(?P<字>{'|'.join((w for w, v in 數們.items() if v > 1))})-(?P<後>[a-z]+)", 題):
-        字 = m['字'].lower()
-        if m['後'].lower() in 數們 or re.search(f'(?i)(?<![\\w.])(?:{字}|{數們[字]})(?![\\w.]*\\d)', 新):
-            continue
-        try:
-            if 換(題[:m.start('字')] + ('nine' if 字 != 'nine' else 'seven') + 題[m.end('字'):]) == 新:
-                return m['字']
-        except Exception:
-            continue
-    return ''
+    字 = '|'.join((w for w, v in 數們.items() if v > 1))
+    出 = re.finditer(f'(?i)(?<![\\w-])(?:{字})(?=(?:-|\\s+)([a-z]+))', 題)
+    return [(m, str(數們[m[0].lower()])) for m in 出 if m[1].lower() not in 數們 and m[1].lower() not in 數詞.整數詞(千=True) and (not _回指前.search(題[:m.start()]))]
+
+def _出現幾次(值: str, 文: str) -> int:
+    return len(re.findall(f'(?<![\\w.]){re.escape(值)}(?![\\w]|\\.\\d)', 文)) + sum((v == 值 for _, v in _字的值(文)))
+
+def _幾個兩半(文: str) -> int:
+    from 基本.查 import 用處的字
+    return sum((w in 用處的字('分成兩半') for w in re.findall('[a-z]+', 文.lower())))
 
 def 漏了數(換, 題: str, 新: str) -> str:
     說得出 = getattr(換, '說得出', None)
-    if (漏 := _漏了連字號的數(換, 題, 新)):
-        return 漏
     句位 = _切句位(題)
-    已查 = set()
-    全處 = list(_數字.finditer(題))
-    for m in 全處:
-        數 = m[0]
-        if 數 in 已查:
-            continue
-        已查.add(數)
-        if len(re.findall(f'(?<![\\w.]){re.escape(數)}(?![\\w]|\\.\\d)', 新)) >= len(re.findall(f'(?<![\\w.]){re.escape(數)}(?![\\w]|\\.\\d)', 題)):
+    全處 = sorted([(m, m[0]) for m in _數字.finditer(題)] + _字的值(題), key=lambda x: x[0].start())
+    for 數 in dict.fromkeys((v for _, v in 全處)):
+        if _出現幾次(數, 新) + (_幾個兩半(新) - _幾個兩半(題) if 數 == '2' else 0) >= _出現幾次(數, 題):
             continue
         值 = 數.replace(',', '')
         另 = str(int(值) * 2 if '.' not in 值 and int(值) else float(值) * 2 or 3)
-        處們 = [x for x in 全處 if x[0] == 數]
+        處們 = [m for m, v in 全處 if v == 數]
         組們 = [處們] if len(處們) == 1 else _同組數(題, 句位, 處們)
         for 組 in 組們:
+            if 數 == '2' and all((x[0].isalpha() and (在 := next((句 for 句, 起, 迄 in 句位 if 起 <= x.start() < 迄), '')) and __import__('概念.相距', fromlist=['就是那兩個']).就是那兩個(在) for x in 組)):
+                continue
             if 說得出 and all(((在 := next((句 for 句, 起, 迄 in 句位 if 起 <= x.start() < 迄), '')) and 說得出(題, 在) for x in 組)):
                 continue
             改 = 題
             for x in reversed(組):
-                改 = 改[:x.start()] + 另 + 改[x.end():]
+                改 = 改[:x.start()] + (另 if x[0][0].isdigit() else 'nine' if 數 != '9' else 'seven') + 改[x.end():]
             try:
                 if 換(改) == 新:
                     return 數

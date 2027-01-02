@@ -108,6 +108,7 @@ def _問哪一塊(問: str, 甲: set, 乙: set, 同=()) -> str:
     if not 有甲 and {*同} & 字 and _合起來叫(問, 甲, 乙):
         return '至少一樣'
     return '全' if not 有甲 and _總.search(低) else ''
+_後來變了 = re.compile('(?i)^(?:then,? |later,? |afterwards?,? )?(?:\\d+|[a-z]+)(?: of (?:those|the|these|them))?\\b.*(?:\\b(?:only|neither|both|bilingual)\\b.*\\b(?:stops?|stopped|quits?|leaves?|left|drops?|dropped|joins?|joined|starts?|started|begins?|began|switch(?:es|ed)?)\\b|\\b(?:neither|both) (?:then |later |now )?(?!of\\b|and\\b|in\\b|on\\b|at\\b)[a-z]+ an? )')
 
 def 照題(題: str) -> str:
     if not re.search('(?i)\\b(?:intersection|overlap|but no|without|both|neither|nor|either|at least one|only|just|exactly one|or|but not)\\b', 題) or _不是這種.search(re.sub('(?i)\\bone or more\\b|\\ba total of (?=\\d)', '', 題)) or len(re.findall('\\d+', 題)) > 5:
@@ -128,6 +129,8 @@ def 照題(題: str) -> str:
     if (m := re.match('(.+?) if (.*\\d.*)$', 問.rstrip('?'))):
         句們, 問 = ([*句們, f'{m[2][:1].upper()}{m[2][1:]}.'], m[1] + '?')
     句們, 問 = ([re.sub('\\b([A-Z]?[a-z]+) ([A-H])\\b', lambda m: f'{m[1]} {m[2].lower() * 3}', x) for x in 句們], re.sub('\\b([A-Z]?[a-z]+) ([A-H])\\b', lambda m: f'{m[1]} {m[2].lower() * 3}', 問))
+    if any((_後來變了.search(x) for x in 句們)):
+        return 題
     句們 = [_寫成在哪(_數字(x)) for x in 句們]
     if not 句們 or re.search('\\d', 問):
         return 題

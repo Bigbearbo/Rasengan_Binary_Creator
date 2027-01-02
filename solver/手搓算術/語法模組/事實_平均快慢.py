@@ -36,6 +36,10 @@ def 補路(事們: list, 看) -> list:
             出.append(f)
     return 出
 
+def 停在中間(趟們: list, 走: list) -> bool:
+    序 = [t for t in 趟們 if t.類 not in ('起', '止')]
+    return len(走) > 1 and {*(t.類 for t in 序)} == {'走', '停'} and (序[0].類 == 序[-1].類 == '走')
+
 def 這趟的事(誰, 事們, 看):
     是別人 = lambda f: f[3] != 誰 and 誰 not in str(f[3]).split('+') and (f[3] in 看.提過) and (看.提過[f[3]].類 == '人') and (誰 not in map(str, f[4:]))
     for f in 事們:

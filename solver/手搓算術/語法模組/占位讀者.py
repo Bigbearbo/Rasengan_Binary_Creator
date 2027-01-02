@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 import 數詞
 import 詞形
-from 基本.查 import 字式
+from 基本.查 import 一開始的話, 字式
 from 讀者寫行 import 一句, 數字
 _表 = json.loads(Path(__file__).with_name('占位讀者.json').read_text(encoding='utf-8'))
 
@@ -130,7 +130,7 @@ def 讀(句: str) -> list:
                 if len([x for x in 筆.數 if x.值 is not None]) != 1:
                     return []
                 筆.寫('率', 處, '外', 筆.名(*m.span('單')), 數[m.start('限')], 角色='裝得下', 性質='上限')
-            筆.寫('裝載', 處, '外', 數字(m.start('空'), m['空'], '0'), 角色='幾成滿')
+            筆.寫('裝載', 處, '外', 數字(m.start('空'), m['空'], '0'), 角色='幾成滿', 時='起初' if re.search(f'(?i)\\b(?:{一開始的話()})\\b', 句) else '沒說')
             return _交代(筆, m, 0)
     if (m := _載著.match(句)) and len([x for x in 筆.數 if x.值 is not None]) == 1 + bool(m['座']):
         if m['座']:

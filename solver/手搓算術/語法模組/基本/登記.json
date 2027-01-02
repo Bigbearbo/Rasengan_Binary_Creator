@@ -582,6 +582,12 @@
   "弄丟",
   "掉"
  ],
+ "時段是上午還是下午": {
+  "morning": "a.m.",
+  "afternoon": "p.m.",
+  "evening": "p.m.",
+  "night": "p.m."
+ },
  "時刻的字": [
   "o'clock",
   "am",
@@ -970,6 +976,18 @@
    "fixed",
    "base"
   ],
+  "放前放後都一樣": [
+   "from",
+   "without",
+   "as"
+  ],
+  "整件工作": [
+   "job",
+   "task",
+   "project",
+   "work",
+   "everything"
+  ],
   "剩下來": [
    "left",
    "remain",
@@ -1106,6 +1124,10 @@
    "altitude",
    "balance"
   ],
+  "分成兩半": [
+   "half",
+   "halves"
+  ],
   "又一份": [
    "another",
    "additional",
@@ -1223,6 +1245,8 @@
    "rest",
    "remaining",
    "remainder",
+   "leftover",
+   "leftovers",
    "else",
    "其餘",
    "剩下"
@@ -1317,6 +1341,8 @@
   "往後": [
    "later",
    "after",
+   "afterward",
+   "afterwards",
    "後",
    "以後",
    "之後",
@@ -1848,6 +1874,11 @@
    "spill",
    "drip",
    "evaporate"
+  ],
+  "開車的人": [
+   "driver",
+   "pilot",
+   "captain"
   ],
   "手邊有的": [
    "available",
@@ -2427,6 +2458,29 @@
   "choir",
   "party"
  ],
+ "一段的頭尾": {
+  "start": [
+   "時間",
+   "活動",
+   "一群人",
+   ""
+  ],
+  "beginning": [
+   "時間",
+   "活動",
+   "一群人",
+   ""
+  ],
+  "end": [
+   "時間",
+   "活動",
+   "一群人"
+  ],
+  "close": [
+   "時間",
+   "活動"
+  ]
+ },
  "一個字的地方": [
   "upstairs",
   "downstairs",
@@ -3033,6 +3087,11 @@
    "先後": 50,
    "名": "除了",
    "會": "all but 3"
+  },
+  {
+   "先後": 61,
+   "名": "動作後面的錢",
+   "會": "He withdrew $60：$60 是他提的錢"
   },
   {
    "先後": 60,

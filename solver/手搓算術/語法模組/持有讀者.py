@@ -16,7 +16,7 @@ _今 = 'now|left|remaining|still|in the end|at the end|today|currently'
 _時字 = 'noon|midnight|night|morning|afternoon|evening|end|day|week|month|year|lunch|dinner|breakfast|monday|tuesday|wednesday|thursday|friday|saturday|sunday'
 _不改 = 'in total|in all|altogether|together(?! with)|total|only|just|also|too|as well|so far|so far today|already|available|saved up|in it|with (?:him|her|them)|that day|right now|in attendance|in savings|in cash|in coins'
 _曆 = '(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|January|February|March|April|May|June|July|August|September|October|November|December|Christmas|Halloween|Easter'
-_旁詞 = '|'.join(sorted({*表()['在的介詞']} - {*表()['裝得下的介詞'], 'between', 'through', 'past', 'across', 'among'}, key=lambda w: (-len(w), w)))
+_旁詞 = '|'.join(sorted({*表()['在的介詞'], *表()['在外面的介詞']} - {*表()['裝得下的介詞'], 'between', 'through', 'past', 'across', 'among'}, key=lambda w: (-len(w), w)))
 _處詞 = f'in|on|at|inside|{_旁詞}'
 _地名 = f'(?:{_處詞}) (?:the |her |his |their )?(?:(?!(?:{_曆})s?\\b)[A-Z][a-z]+ )*(?!(?:{_曆})s?\\b)[A-Z][a-z]+'
 _用途 = " (?:to (?!the\\b|his\\b|her\\b|their\\b|a\\b|an\\b)[a-z]+|for (?!(?:the|a|an) (?:day|week|month|year)\\b)(?:sale|the|a|an|his|her|their|its|my|our|[a-z]+s?\\b))(?: [A-Za-z'’]+)*$"

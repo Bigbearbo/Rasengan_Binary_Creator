@@ -492,7 +492,7 @@ class _句:
             環 = [w for w in _詞['環物'] if w in 集]
             if v[1] is not None and 維 == 1 and (len(環) == 1) and (not 缺) and 集 & {'around', 'surrounds', 'surrounded'} and (not 集 & {'inside', 'long', 'half'}) and 認得('環', 環) and (self.是(k + 1, 'wide', 'thick') or self.字(k + 1) == 環[0]):
                 yield ('環', 環[0], v)
-            if v[1] is not None and 維 == 1 and ('water' in 集) and 認得('水深') and (self.是(k + 1, 'deep') or (self.是(k + 1, 'high') and 集 & {'water'} and ('until' in 集)) or (self.是(k - 1, 'of') and self.是(k - 2, 'depth', 'height')) or (self.是(k - 1, 'to', 'is') and 'level' in 集)):
+            if v[1] is not None and 維 == 1 and ('water' in 集) and 認得('水深') and (self.是(k + 1, 'deep') or (self.是(k + 1, 'high') and 集 & {'water'} and ('until' in 集)) or (self.是(k - 1, 'of') and self.是(k - 2, 'depth', 'height')) or (self.是(k - 1, 'to', 'is') and 'level' in 集) or (self.是(k - 1, 'to') and 集 & {'fill', 'fills', 'filled'})):
                 yield ('述', None, (('屬', '水深', v),))
         塊 = [w for w in _詞['小塊'] if w in 集]
         if 塊 and v0(量們) and 認得('切', 塊) and (集 & {'cut', 'cuts', 'divided', 'divides'} or (集 & {'cover', 'covers'} and 集 & {'tiles', 'tile'})):

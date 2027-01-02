@@ -77,6 +77,7 @@ _跨幾天 = re.compile(f'(?<=[a-z]) (?P<介>over|within)(?= {_數} {_時}s\\b)'
 _一個多少 = re.compile(f'\\b{_數} (?P<單>[a-z]+?)(?:es|s)(?: of [a-z]+)?(?: [a-z]+)? (?:for|at) {一筆錢} (?P<換>(?:an?|{_每}) (?P=單))\\b')
 _同價尾 = re.compile(', all (?:at|for) (?:one|the same) price(?=[.!]?$)')
 _一段裡 = re.compile(f'(?<=[a-z]) (?P<換>in one)(?= {_時}\\b)')
+_別段花多久 = re.compile(f'(?i)\\bin (?!one\\b|an?\\b|1\\b){_數} {_時}s\\b')
 _半句裝 = re.compile(f'(?i)\\b{_數} (?P<物>[a-z]+(?: [a-z]+)?) (?P<動>[a-z]+) (?P<介>in|into|on|onto) (?P<換>an?|one)(?= (?P<份>[a-z]+)(?:[.,!]|$| and ))')
 _半句份 = re.compile(f'(?i), (?:with )?{_數} [a-z]+(?: [a-z]+)? (?P<換>to (?:a|an|the|one))(?= (?P<份>[a-z]+)(?:[.,!]|$| and ))')
 _半句放 = re.compile(f'(?i)\\b(?P<動>[a-z]+) {_數} [a-z]+(?: [a-z]+)? (?P<換>to (?:a|an|the|one))(?= (?P<份>[a-z]+)(?:[.,!]| and ))')
@@ -476,7 +477,7 @@ def _換幾個字(句: str) -> list:
     換們 += [(m.start('副') - 1, m.end('副'), '') for m in _小字.finditer(句) if not _流出來的(句[m.end():])]
     換們 += [(m.start('介'), m.end('介'), 'in') for m in _跨幾天.finditer(句) if re.search(f'(?i)\\b{_數}\\b', 句[:m.start()])]
     換們 += [(m.start('換'), m.end('換'), _寫每) for m in _一個多少.finditer(句)]
-    換們 += [(m.start('換'), m.end('換'), _寫率) for m in _一段裡.finditer(句) if (前 := re.search(f'(?i)\\b(?P<動>[a-z]+) {_數} [a-z]+$', 句[:m.start()])) and (not 句[:前.start('動')].rstrip().lower().endswith((' a', ' an'))) and 詞形.動詞原形(前['動'].lower()) and (前['動'].lower() not in 用處的字('又一份')) and ((詞形.動詞變化(詞形.動詞原形(前['動'].lower())) or {}).get('過') != 前['動'].lower())]
+    換們 += [(m.start('換'), m.end('換'), _寫率) for m in _一段裡.finditer(句) if not _別段花多久.search(句) and (前 := re.search(f'(?i)\\b(?P<動>[a-z]+) {_數} [a-z]+$', 句[:m.start()])) and (not 句[:前.start('動')].rstrip().lower().endswith((' a', ' an'))) and 詞形.動詞原形(前['動'].lower()) and (前['動'].lower() not in 用處的字('又一份')) and ((詞形.動詞變化(詞形.動詞原形(前['動'].lower())) or {}).get('過') != 前['動'].lower())]
     換們 += [(m.start(), m.end(), '') for m in _同價尾.finditer(句)]
     換們 += [(m.start('換'), m.end('換'), f'in {_寫每}') for m in _半句份.finditer(句) if _裝得下(m['份'])]
     換們 += [(m.start('換'), m.end('換'), f'in {_寫每}') for m in _半句放.finditer(句) if _裝得下(m['份']) and _放(m['動'])]

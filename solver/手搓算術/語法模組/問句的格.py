@@ -166,7 +166,7 @@ def 平常問(題: str) -> str:
         return ' '.join([*身, 新])
     格 = _格(問, 前)
     新 = _寫(格, 前) if 格 else ''
-    if 新 and _掉了(格, 前, 新):
+    if 新 and (_掉了(格, 前, 新) or __import__('接基本行').指那裡(問)):
         新 = ''
     return ' '.join([*身, 新 or 問]) if (新 or 問) != 題文正規.切句(題)[-1] else 題
 

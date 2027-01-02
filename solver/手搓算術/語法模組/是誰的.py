@@ -671,7 +671,9 @@ def 箱子們就是那裡(表: list, 要: list, 帳) -> tuple:
     from 事實種類 import 分不清
     if 要[0] != '量' or len(要) != 6:
         return (表, 要)
-    是群 = {d['代號']: d['值'] for d in 語.取欄(帳.行們, '歸') if d['哪種'] == '裡的一個'}
+    if {x.號 for x in 帳.提到們[0][1] if x.類 in ('物品', '未定') and 補空格.是地方(詞頭(x.字))} - {*要}:
+        return (表, 要)
+    是群 = {d['代號']: d['值'] for d in 語.取欄(帳.行們, '歸') if d['哪種'] in ('裡的一個', '哪一群沒說')}
     if 要[3] in 是群 and (not any((x.號 == 要[3] for x in 帳.提到們[0][1]))):
         要 = [*要[:3], *好幾個箱子放在(帳, 箱=是群[要[3]].split('+')[0])[:1], *要[4:]]
         if len(要) != 6:
@@ -764,7 +766,7 @@ def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: st
     import 螺旋語 as 語
     from 基本.查 import 動作類
     (人, 物), 提過 = (問的, 看.提過)
-    if any((d['代號'] in f[3:5] and d['哪種'] == '裡的一個' and (人 == '那裡' or 人 in d['值'].split('+')) for d in 語.取欄(看.帳.行們, '歸'))):
+    if any((d['代號'] in f[3:5] and d['哪種'] in ('裡的一個', '哪一群沒說') and (人 == '那裡' or 人 in d['值'].split('+')) for d in 語.取欄(看.帳.行們, '歸'))):
         return None
     if 人 in 提過 and 人 not in f[3:5] and (提過[人].類 != '人') and (f[3] == '外' and _在外面(f, 人, 看) or (f[3] in 提過 and f[4] != '外' and 補空格.是地方(詞頭(提過[f[3]].字)) and (詞頭(提過[f[3]].字) != 詞頭(提過[人].字)))):
         return None

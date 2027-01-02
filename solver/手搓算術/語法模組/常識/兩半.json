@@ -277,6 +277,26 @@
   ]
  ],
  "只在分好壞時說明": "whole、fresh、flat 平常不一定在說好壞（whole pizza、flat box），所以不進「好壞」；題目說了有幾個壞了、問好的有幾個，才算。跟「好壞」合起來就是全部好的字、壞的字：兩半.好的字()、壞的字()（視窗opus6號 12-30）。",
+ "好壞說法說明": "不是一個字、可是意思就是好的或壞掉的：escaped damage ＝ undamaged、did not pass inspection ＝ defective。只說東西，人不算（3 students failed the test 不是壞了）；拿原形比，冠詞不管。懂一個就加在這裡，全部零件共用：兩半.好壞說法(條)（視窗opus11號 2027-01-02）。",
+ "好壞說法": {
+  "undamaged": [
+   "escape damage",
+   "avoid damage",
+   "survive",
+   "stay whole",
+   "stay intact",
+   "remain whole",
+   "remain intact",
+   "whole"
+  ],
+  "defective": [
+   "fail inspection",
+   "fail test",
+   "fail check",
+   "fail quality check",
+   "fail"
+  ]
+ },
  "只在分好壞時": [
   [
    "perfect",
@@ -288,7 +308,8 @@
    "healthy",
    "sound",
    "unharmed",
-   "safe"
+   "safe",
+   "acceptable"
   ],
   [
    "torn",
@@ -610,6 +631,21 @@
     "人"
    ]
   }
+ ],
+ "表態說明": "表決、問意見：同一個人只會選一邊，選了這個就不是那個。還可以棄權，所以不能推「不是這個就是那個」，不放「對」（視窗opus9號 2027-01-02，作者寫，一定；出處：使用者公開題 In a vote by 75 members, 41 voted yes and 19 voted no. The remaining members abstained）。",
+ "表態": [
+  [
+   "yes",
+   "no"
+  ],
+  [
+   "agree",
+   "disagree"
+  ],
+  [
+   "approve",
+   "disapprove"
+  ]
  ],
  "兩個裡說明": "剛好兩個的時候，講了這一個，剩下那個怎麼叫：兩兄弟，the older brother 以外就是 the younger brother。只在題目說了一共兩個才能用，三個以上不算；平常 tall／short 有中間，還是不放「對」（視窗opus9號 2027-01-02，作者寫，一定）。",
  "兩個裡": [

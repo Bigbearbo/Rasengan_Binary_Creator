@@ -179,7 +179,10 @@ def _空加裡面(r, 說的, 問的) -> bool:
 def _兩個裡剩下那個(說的: str, 問的: str, 後: str, 身: list) -> bool:
     import 詞形
     from 常識.兩半 import 兩個裡另一個, 另一種
-    兩個 = {詞形.單(w.lower()) or w.lower() for s in 身 for w in re.findall('(?i)\\b(?:two|2) ([a-z]+)\\b', s)}
+    幾個 = {詞形.單(w.lower()) or w.lower(): int(數詞.整數詞().get(n.lower(), n)) for s in 身 for n, w in re.findall(f'(?i)\\b(\\d+|{數詞.串(數詞.整數詞())}) ([a-z]+)\\b', s)}
+    兩個 = {w for w, n in 幾個.items() if n == 2}
+    if 後.lower() in 幾個 and 問的.lower() in {*數詞.第幾, 'last'}:
+        return 數詞.第幾.get(問的.lower(), 1) <= 幾個[後.lower()]
     return 後.lower() in 兩個 and 問的.lower() in 兩個裡另一個(說的) or any((另一種(說的.lower(), 群) == 問的.lower() for 群 in 兩個))
 
 def _誰不同(身, 問, 表, r) -> str:
@@ -196,8 +199,9 @@ def _誰不同(身, 問, 表, r) -> str:
     if 問人 and 名 and ((甲 := 問人[1].lower()) != (乙 := 名[1].strip().lower())) and (甲 in ('he', 'she') and 乙 in ('he', 'she') or (甲 not in ('he', 'she') and re.search(f"\\b{re.escape(乙.capitalize())}\\b(?!'s)", ' '.join(身)) and (' ' not in 乙))):
         if not (re.search('(?i)\\bget\\?$', 問) and any((re.search(f'\\b{問人[1]}\\b', s) and re.search(f"(?<![\\d.]){re.escape(str(r.get('答')))}(?![\\d.])", s) for s in 身))):
             return f'問的是 {問人[1]}，算的是 {名[1].strip()} 的'
+    from 概念.行成事實 import 說哪時候
     m = re.search('(?i)\\b(?:does|did|can|will|would) (?:an?|the|each|every|one|1) ([a-z]+) ([a-z]+)\\b', 問)
-    if m and m[1].lower() not in {**數詞.第幾, **數詞.個} and ('其餘' not in 查.字的用處(m[1])) and (not any((_同種(w, m[1]) or _同種(m[1], w) for s in 身 for w in re.findall('[a-z]+', s.lower())))):
+    if m and m[1].lower() not in {**數詞.第幾, **數詞.個} and (not 說哪時候([m[1]])) and ('其餘' not in 查.字的用處(m[1])) and (not any((_同種(w, m[1]) or _同種(m[1], w) for s in 身 for w in re.findall('[a-z]+', s.lower())))):
         for s in 身:
             x = re.match('(?i)^(?:an?|the|each|every|one|1) ([a-z]+) ([a-z]+)\\b.*\\d', s)
             if x and _根(x[2]) == _根(m[2]) and (_根(x[1]) != _根(m[1])) and (not (re.search(f'(?i)\\b{re.escape(x[2])} off\\b', s) and _是一趟(m[1]))) and (not _空加裡面(r, [x[1]], m[1])) and (not _兩個裡剩下那個(x[1], m[1], m[2], 身)):

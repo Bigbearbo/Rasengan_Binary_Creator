@@ -149,6 +149,8 @@ def 單位就是量(句: str) -> list:
     if 主['型別'] in ('人', '一群人', '車', '時間', '錢', '度量') or 尾 <= 0 or 助 in ('was', 'were'):
         return []
     怎 = {r['角色'] for r in 看.角 if r['號'] == 動號 and r['誰'] == 量['號']}
+    if any((r['號'] == 動號 and r['誰'] == 量['號'] and (r['依據'] == 'by') for r in 看.角)):
+        return []
     受 = [看.詞[x] for x in 看.誰(動號, '受') if x in 看.詞 and x not in 主們]
     類 = next((d['類'] for d in 語.取欄(看.行, '類') if d['號'] == 動號), '')
     屬, 多, 起, 末 = (量['屬於'].split(), 主['單複'] == '多', int(數['位']), 看.迄(量))
@@ -446,3 +448,29 @@ def 只說都滿(料) -> bool:
     號, 動 = next(iter(料.動.items()))
     樣 = [料.字[w] for w in 料.誰(號, '樣') if w in 料.字]
     return 料.類.get(號) == '是' and 動['情形'] == '發生' and (len(樣) == 1) and (樣[0]['原形'] in _字('滿')) and bool(料.數) and all((n['跟'] in 料.誰(號, '主') and (not n['值'][:1].isdigit()) and any((d['位'] == n['位'] and d['哪種'] in ('每一個', '全部') for d in 語.取欄(料.行, '用處'))) for n in 料.數))
+
+def _人數們() -> str:
+    return '|'.join(_字('人數的名字'))
+
+def 人數就是有(句: str) -> list:
+    m = re.fullmatch(f"(?i)(?:the )?(?:(?:{'|'.join(_字('一開始的字'))}) )?(?P<名>{_人數們()}) (?P<動>[a-z]+)(?: at| with)? (?P<列>\\d[^.]*)\\.", 句)
+    if not m or (詞形.動詞原形(m['動']) or m['動']) not in ('be', 'begin', 'start', 'stand') or (not re.fullmatch('\\d+ [a-z]+(?:(?:, and |, | and )\\d+ [a-z]+)*', m['列'])):
+        return []
+    return _寫(句, ['the ', _字('人數的名字')[m['名'].lower()], ' has ', m.span('列')])
+
+def 只說會變(句: str) -> list:
+    m = re.fullmatch(f'(?i)(?:(?:the )?(?:{_人數們()})|it|this) (?:then )?(?:changes|changed) (?:when|after|as) (?P<後>\\d[^.]*)\\.', 句)
+    return _寫(句, [m.span('後')]) if m else []
+
+def 先說本來有(句: str) -> list:
+    import 文法部件
+    import 數詞
+    from 字義 import 進出方向
+    數 = f'(?:\\d+|(?i:{數詞.串(數詞.整數詞())}))'
+    m = re.fullmatch(f"(?P<前>{數} [^.]*?)(?P<一> an? )(?P<場>[a-z]+(?: [a-z]+)??) (?:(?:originally|initially) )?(?:{'|'.join(_字('一群人本來有'))}) (?P<列>{數} [a-z]+(?:(?:, and |, | and ){數} [a-z]+)*)\\.", 句)
+    if not m or not {'一群人', '地方', '組織'} & {*文法部件.型別(m['場'].split()[-1])}:
+        return []
+    動們 = re.findall(f'(?:^|and ){數} [a-z]+ ([a-z]+)', m['前'])
+    if not 動們 or len(動們) != len(re.findall(f'\\b{數}\\b', m['前'])) or (not all((進出方向(w) or 進出方向(詞形.動詞原形(w) or w) for w in 動們))):
+        return []
+    return _寫(句, ['a ', m.span('場'), ' has ', m.span('列')], [m.span('前'), ' the ', m.span('場')])

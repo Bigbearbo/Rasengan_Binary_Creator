@@ -61,6 +61,10 @@ def 收(基本們: list, 行們: list, 都懂: bool=False) -> list:
     份句 = {int(d['句']) - 1 for d in 份}
     正 = {d['樣'] for d in 份 if '不' not in d['樣'].split()}
     份 = [d for d in 份 if not (d['值'] == '其餘' and '不' in d['樣'].split() and (' '.join((w for w in d['樣'].split() if w != '不')) in 正))]
+    if 都懂 and len(份) > 1 and all((d['從'] == '群1' and d['值'] != '其餘' and ('不' not in d['樣'].split()) for d in 份)) and 群和份.不重疊(份行):
+        同動 = set.intersection(*({群和份.根(v['原形']) for v in 群和份.看(基本們[int(d['句']) - 1], 0).動們 if v['情形'] == '發生'} & {*d['樣'].split()} for d in 份))
+        if len(同動) == 1:
+            份 = [*份, {**份[-1], '號': '份餘', '樣': f'{_沒做}{next(iter(同動))}', '值': '其餘', '原值': '其餘'}]
     塊 = _一句一塊(行們)
     賣掉 = [(_走掉的(d, 基本們[int(d['句']) - 1]), _走掉的({**d, '原值': '1'}, 基本們[int(d['句']) - 1])) for d in 份]
     if any((走 for 走, _ in 賣掉)) and any((也走 and (not 走) for 走, 也走 in 賣掉)):
@@ -86,6 +90,8 @@ def 收(基本們: list, 行們: list, 都懂: bool=False) -> list:
             return 行們
         那 = ('那裡', 號們[0])
     if any((not _樣子(d, 基本們[int(d['句']) - 1], 1, 幾個) for d in 份)):
+        return 行們
+    if any((a is not b and a['從'] == b['從'] and ('其餘' not in (a['值'], b['值'])) and ({*a['樣'].split()} <= {*b['樣'].split()}) for a in 份 for b in 份)):
         return 行們
     裡們, 加提到 = _份裡的份(份, 整[0]['名'], 那[1], 提到, 幾個)
     同堆 = lambda d: [e for e in 份 if 裡們[e['號']] == 裡們[d['號']]]
@@ -143,6 +149,7 @@ def _加上展開(行們: list, 出: list, 舊塊: dict, 號: dict, 加提到: l
         return [*交接.合入(表, 新, 我), *(x for x in 出 if 語.種類(x) == '丟' and x not in 行們)]
     except ValueError:
         return 行們
+_沒做 = '沒做·'
 _走了又來 = {'away', 'back', 'gone'}
 
 def _順便說的(樣: str, 值: str, 基本行: list) -> str:
@@ -172,7 +179,7 @@ def _前一個字(基本行: list) -> list:
 
 def _後來加的(份: dict, 基本行: list) -> bool:
     from 概念 import 群和份
-    if any((n['值'].rstrip('*') == 份['值'] and n['怎麼跟'] == '其中' for n in 語.取欄(基本行, '數'))):
+    if any((n['值'].rstrip('*') == 份['值'] and n['怎麼跟'] in ('其中', '除了') for n in 語.取欄(基本行, '數'))):
         return False
     料, 得 = (群和份.看(基本行, 0), __import__('載入').表('前後帳.json')['得'])
     我的 = [v for v in 料.動們 if 群和份.根(v['原形']) in 份['樣'].split()]
@@ -250,7 +257,11 @@ def _做過(基本行: list) -> str:
 
 def _樣子(份: dict, 基本行: list, 同句: int, 幾個: str) -> str:
     from 概念 import 群和份
-    做 = {群和份.根(d['原形']) for d in 語.取欄(基本行, '動') if d['原形'] not in ('be', 'have', 'do')}
+    if 份['樣'].startswith(_沒做):
+        return 份['樣']
+    料 = 群和份.看(基本行, 0)
+    是 = [料.類.get(a) == '是' for h in _那幾個(份, 基本行) for a in 料.事們(h)]
+    做 = set() if 是 and all(是) or (份['值'] == '其餘' and any((料.類.get(a) == '是' for h in 料.剩們 for a in 料.事們(h)))) else {群和份.根(d['原形']) for d in 語.取欄(基本行, '動') if d['原形'] not in ('be', 'have', 'do')}
     樣 = [w for w in 份['樣'].split() if w != '不' and w != 幾個]
     return ' '.join(樣 if 同句 < 2 or len(做) != 1 or 做 & {*樣} else [*做, *樣])
 
@@ -292,7 +303,14 @@ def 讀(問的: list, 行們: list) -> list:
     樣字 = {群和份.根(w) for x in 份們 for w in x.split('"')[1].split()}
     原 = 原 | {w for d in 語.取欄(問的, '修') if d['號'].startswith('動') and ({(w := 群和份.根(d['修']))} | 兩半.另一半(d['修'].lower())) & 樣字}
     問字 = {w for x in 原 for w in _寫(x).replace('-', ' ').split()} - 群 - _就是那群(問的, 群)
+    沒做 = {x.split('"')[1].removeprefix(_沒做): x for x in 份們 if x.split('"')[1].startswith(_沒做)}
+    份們 = [x for x in 份們 if x not in 沒做.values()]
+    if 反 and len((中 := [w for w in 沒做 if w in 問字])) == 1 and (not 問字 - {中[0]} & set().union(*({群和份.根(w) for w in x.split('"')[1].split()} for x in 份們))) and (not 問字 - {中[0]} - 說過 - {'left', 'remain'}):
+        return [_問行(沒做[中[0]], False, 行們)]
     for 堆 in [*(h for h in 堆們 if h != 母們[0] and 卡.get(h, set()) - 群 <= 問字), 母們[0]]:
+        這堆 = [x for x in 份們 if x.split()[4] == 堆]
+        if len(這堆) == 1 and any((x.startswith('填｜') and x.split('｜')[1] == 這堆[0].split()[-1].rstrip(')') and ('｜其餘｜' in x) for x in 行們)):
+            continue
         if (選 := _挑哪一份([(x, _註(行們, x.split()[1])) for x in 份們 if x.split()[4] == 堆], 問字 - (卡[堆] if 堆 != 母們[0] else set()), 反, 群, 說過)):
             return [_問行(選[0], 選[1], 行們)]
         if 堆 != 母們[0] and 卡[堆] - 群:

@@ -73,14 +73,24 @@ def 歸到桶(事們: list, 看) -> list:
     桶 = next(iter(別的))
     return [[*g[:6], *(桶 if (x == g[3] or 沒寫(x)) and x not in 別的 else x for x in g[6:8]), *g[8:]] if g in 流們 else g for g in 事們]
 
-def 問淨多(要: list, 事們: list, 看) -> list:
-    if 要[0] != '移轉' or 要[3] != '外' or 要[-1] != 'x' or (not 是容量(看.叫(要[5]))):
+def 問流了多少(要: list, 事們: list, 看) -> list:
+    if 要[0] != '移轉' or '外' not in 要[3:5] or 要[-1] != 'x' or (not 是容量(看.叫(要[5]).split(' of ')[0])):
         return 要
     有率 = lambda g: any((f[0] == '做率' and f[3:5] == g[3:5] and (f[1].split('.')[0] == g[1].split('.')[0]) for f in 事們))
     流們 = [g for g in 事們 if g[0] == '做流' and 有率(g)]
-    if not any((g[6] == '外' for g in 流們)) or not any((g[7] == '外' for g in 流們)):
+    進, 出 = (any((g[6] == '外' for g in 流們)), any((g[7] == '外' for g in 流們)))
+    單 = 看.叫(要[5]).split(' of ')[0]
+    if 進 and 出 and (要[3] == '外') and (_哪邊([*要[:4], 看.動詞(要)], 看) == '淨'):
+        return ['做量', *要[1:3], '無', 'added', 單, 'x']
+    邊 = ['流出'] * (出 and 要[4] == '外') or ['流進'] * (進 and 要[3] == '外')
+    去處 = {x for g in 流們 for x in g[6:8] if x != '外'}
+    if not 邊 and 流們 and (len({(g[3], g[6] == '外') for g in 流們}) == 1) and all((x == 流們[0][3] or x not in 看.提過 or 看.提過[x].類 in ('單位', '時間') for x in 去處)):
+        邊 = ['流進' if 流們[0][6] == '外' else '流出']
+    if not 邊:
         return 要
-    return ['做量', *要[1:3], '無', 'added', 看.叫(要[5]), 'x']
+    新 = ['做量', *要[1:3], '無', 看.動詞(要), 單, 'x']
+    看.抄來源(要, 新, '做' if len(流們) > 1 and (not 進 * (要[3] == '外') + 出 * (要[4] == '外')) else f'做·{邊[0]}')
+    return 新
 
 def 滿出來(事們: list, 桶: str, 看) -> bool:
     from 事實_做量 import 單位 as _單位, 每幾 as _每幾

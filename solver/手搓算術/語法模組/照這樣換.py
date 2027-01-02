@@ -118,6 +118,7 @@ def 換(題: str, 問一題) -> str:
     import 題文正規
     import 換成問的單位
     import 句子成分
+    from 概念.閒話 import 每個不一樣
     from 和差的認字 import 問成平句
     句們 = [_整(x.strip()) for x in 題文正規.切句(題) if x.strip()]
     if 句們 and (m := re.match('^((?:(?!\\?).)+?)(?:;|,) ((?:how|what) .+\\?)$', 句們[-1])) and (';' in 句們[-1] or re.match('If |When ', m[1])):
@@ -140,6 +141,8 @@ def 換(題: str, 問一題) -> str:
     剩 = _剩.search(問) is not None
     文 = ' '.join([*身, _剩.sub('', 問)])
     if _不碰.search(文) or len({x for x in re.findall('(?<!^)(?<![.?] )\\b[A-Z][a-z]+', 文) if 句子成分.是人名(x)}) > 1:
+        return ''
+    if any((每個不一樣(s) for s in 身)):
         return ''
     對們 = [(i, p) for i, s in enumerate(身) if (p := _一對(s))]
     if 剩 and len(對們) > 1:

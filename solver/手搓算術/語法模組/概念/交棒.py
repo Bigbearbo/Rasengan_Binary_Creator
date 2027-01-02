@@ -39,7 +39,7 @@ def _讀(句: str, 夾) -> list | None:
     if 接基本行.是中文(句):
         return _讀中文(句, 夾)
     if not 查.用處的字('每一個') & {w.strip(',.;?!').lower() for w in 句.split()}:
-        return None
+        return _讀次數(句, 夾)
     行們 = list(接基本行.基本行(句))
     每們 = [d for d in 語.取欄(行們, '用處') if d['哪種'] == '每一個']
     if not 每們:
@@ -174,6 +174,43 @@ def _讀依每(句: str, 行們: list, 每: dict, 夾, 介: str='for') -> list |
 def _有多長(時: str) -> bool:
     import 單位換算
     return bool(單位換算.單位(時)) or 時 in ('morning', 'afternoon', 'evening', 'night')
+_做幾次 = re.compile('(?P<前>(?:\\$ ?)?\\b\\d+(?:\\.\\d+)?(?: [a-z]+){0,3}?) (?:(?P<幾>\\d+|[a-z]+) (?P<單>times)|(?P<兩>twice|thrice))(?=[.,]| and )', re.I)
+_借用 = 'days'
+
+def _讀次數(句: str, 夾) -> list | None:
+    import 數詞
+    們 = list(_做幾次.finditer(句))
+    if len(們) != 1 or re.search('(?i)\\btimes\\b', 句[:們[0].start()] + 句[們[0].end():]):
+        return None
+    m = 們[0]
+    幾字 = m['幾'] or str(數詞.次數詞[m['兩'].lower()])
+    if not m['兩'] and (not (幾字.isdigit() or 幾字.lower() in 數詞.整數詞())):
+        return None
+    頭, 尾 = (m.end('前'), m.end())
+    新 = f'{句[:頭]} on each of {幾字} {_借用}{句[尾:]}'
+    行們 = _讀(新, 夾)
+    if not 行們 or 語.取欄(行們, '不懂'):
+        return None
+    數起, 單起 = (頭 + len(' on each of '), 頭 + len(f' on each of {幾字} '))
+    原數, 原單 = (m.start('幾'), m.start('單')) if m['幾'] else (m.start('兩'),) * 2
+
+    def 位(p: int) -> int:
+        return p if p < 頭 else 原數 if p < 單起 else 原單 if p < 單起 + len(_借用) else p - (len(新) - len(句))
+
+    def 換文(x):
+        if (p := int(x[2])) < 頭 or p >= 單起 + len(_借用):
+            return f'(文 {x[1]}@{位(p)} {x[3]})'
+        return f'''(文 {x[1]}@{位(p)} "{m['兩'] or (m['幾'] if p < 單起 else m['單'])}")'''
+    出 = []
+    for 行 in 行們:
+        if 行.startswith('(源 '):
+            行 = re.sub('\\(文 (\\S+)@(\\d+) ("[^"]*")\\)', 換文, 行)
+        elif 行.startswith('('):
+            行 = re.sub(f'(?<=[ "]){_借用}(?=[ ")])', m['兩'] or m['單'], 行)
+        else:
+            行 = re.sub('(each|[^｜@]+)@(\\d+)', lambda x: x[0] if int(x[2]) < 頭 else f'{x[1]}@{位(int(x[2]))}' if int(x[2]) >= 單起 + len(_借用) else f"{m['兩'] or m['幾']}@{原數}", 行)
+        出.append(行)
+    return 出
 
 def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
     import 接基本行
@@ -534,7 +571,7 @@ def 問法同一種(題: str) -> str:
     新問 = re.sub(' at the end of (?=(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\\?$)', ' after ', 問)
     新問 = re.sub(' (were|are) in stock (?:at the (?:beginning|start)|at first|originally|initially)\\?$', ' \\1 there at first?', 新問)
     全 = ' '.join(身)
-    if (m := re.search('^(?P<頭>How many [a-z]+) from (?:his|her|their|the) [a-z]+ (?=did |does |do )', 新問)) and (not re.search('\\bfrom\\b', 全)):
+    if (m := re.search('^(?P<頭>How many [a-z]+) from (?:his|her|their|the) [a-z]+ (?=did |does |do )', 新問)) and (not re.search('\\bfrom\\b', 全)) and (__import__('單位換算').單位(m['頭'].split()[-1]) is None):
         新問 = m['頭'] + ' ' + 新問[m.end():]
     if (多的 := re.search('(?i)\\bhow many extras (?:did|does|do|are|were) [^?]*\\?$', 新問)) and len((物 := {x.lower() for x in re.findall('(?<=\\d )([a-z]+s)\\b', 全)})) == 1:
         新問 = 新問[:多的.start()] + 多的[0][:8] + f' {next(iter(物))} are left?'
@@ -760,6 +797,17 @@ def _一人做的一筆(f: list, 底: str, 做的們: list, 表: list, 還有: l
         出 += [率, 新]
     return 出
 
+def 原來哪句(f: list, 看) -> str:
+    號 = f[1][1:].split('.')[0]
+    return next((d['原句'] for d in 語.取欄(看.帳.行們, '拆') if d['號'] == 號), 號)
+
+def 同一句說的(f: list, 有們: list, 看) -> list:
+    同 = [g for g in 有們 if 原來哪句(g, 看) == 原來哪句(f, 看)]
+    幾 = [str(g[5]) for g in 有們 if g[0] == '量']
+    if len(同) != 1 or len(幾) != len(有們) or (not all((x.isdigit() for x in 幾))) or (int(同[0][5]) != min(map(int, 幾))):
+        return []
+    return 同
+
 def 展開(f: list, 看) -> list | None:
     from 事實種類 import 性質, 分不清, 是性質
     if '每個' not in 性質(f):
@@ -777,6 +825,7 @@ def 展開(f: list, 看) -> list | None:
     表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[1] != f[1] and (not {'x', '-x'} & {str(x) for x in g})]
     有們 = [g for g in 表 if g[0] == '量' and g[4] == 底]
     動們 = [g for g in 表 if g[0] in ('移轉', '取分') and g[5] == 底]
+    有們 = not 動們 and len(有們) > 1 and 同一句說的(f, 有們, 看) or 有們
     if '共幾個' in 質:
         d = next(iter(數們(質['共幾個'])), None)
         幾, 從 = (d and d.值, '')

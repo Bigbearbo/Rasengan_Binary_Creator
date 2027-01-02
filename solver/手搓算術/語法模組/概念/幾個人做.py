@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from fractions import Fraction as F
+import 螺旋語 as 語
 from 事實種類 import 分不清
 from 整理_做多少工作 import 是每人
 _數 = re.compile('\\d+(?:\\.\\d+)?(?:/\\d+)?')
@@ -21,6 +22,9 @@ def _原來的(f, 看) -> set:
 def _問幾個(誰, 要, 看):
     們 = [g for g in 看.同問 if g[0] == '量' and g[4] == 誰 and _數.fullmatch(str(g[5]))]
     if len(們) == 1:
+        原問 = ' '.join((d['原問句'] for d in 語.取欄([x for x in 看.帳.行們 if isinstance(x, str)], '問法')))
+        if 原問 and str(們[0][5]) not in 原問 and any((f[0] == '移轉' and f[3] == '外' and (f[5] == 誰) for f in (看.換(g, 看.帳.填) for g in 看.帳.事實))):
+            raise 分不清(f'後來的 {看.叫(誰)} 做多快，沒說')
         看.同問 = [g for g in 看.同問 if g is not 們[0]]
         return (F(str(們[0][5])), True)
     return (F(1), True) if _多(要, 誰, 看) is False else (None, False)

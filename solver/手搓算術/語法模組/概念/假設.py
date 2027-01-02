@@ -101,11 +101,11 @@ def 多餘的(描述: list, 算) -> dict:
         if 得 is not None and str(得) == 問[1]:
             出[i] = f'假設的，照前面說的算也是 {問[1]}，沒有多說什麼'
     return 出
-_現在字 = '(?: (?:now|currently|right now|actually|at the moment|already))*'
+_現在字 = '(?: (?:now|currently|right now|actually|at the moment|at present|already))*'
 _問現有 = re.compile(f'^(?P<頭>How (?:many|much)(?: [a-z]+)*?) (?P<助>do|does|are|is) (?P<誰>[^?]+?){_現在字}(?P<有> have| own)?(?: saved(?: up)?| left)?{_現在字}\\?$')
 _問做了 = re.compile(f'^(?P<頭>How (?:many|much)(?: [a-z]+)*?) (?:has|have) (?P<誰>[^?]+?) (?P<做>[a-z]+)(?: so far| already)?{_現在字}\\?$')
 _加進拿走 = re.compile('^(?P<怎麼>Adding|Putting|Bringing|Removing|Taking) (?P<n>\\S+?)(?: more)? (?P<x>[a-z ]+?) (?P<往>to|in|into|on|from|out of|off) (?P<處>the [a-z]+) (?:would|will) (?:give|make|bring|leave)(?: (?:it to|a total of|us))? (?P<後>\\S+ [a-z]+)\\b.*$')
-_還差寫法 = (re.compile('^With (?P<差>\\S+ (?:more|fewer|less)(?: [a-z]+)*), (?P<誰>[^,]+?) (?:would|will) (?:have|reach|get to) (?P<後>.+)$'), re.compile('^(?P<誰>[^,]+?) needs? (?P<差>\\S+ more(?: [a-z]+)*) to (?:buy|get|afford|pay for) .+? (?:that|which) (?:costs?|is) (?P<後>\\S+(?: dollars)?)$'), re.compile('^(?P<誰>[^,]+?) needs? (?P<差>\\S+ more(?: [a-z]+)*) to (?:buy|get|afford|pay for) an? (?P<後>\\S+[ -]dollar)\\b.*$'), re.compile('^(?P<差>\\S+ more(?: [a-z]+)*) (?:would|will) give (?P<誰>[A-Z][a-z]+|the [a-z]+|him|her|them) (?P<後>(?:a total of )?\\S+ [a-z]+)$'), re.compile('^(?P<誰>[^,]+?) needs? (?P<差>\\S+ more(?: [a-z]+)*) to (?:have|get to|get|reach|make|own) (?P<後>(?:a total of )?\\S*\\d\\S*(?: [a-z]+)*|as many .+)$'), re.compile('^(?P<誰>[^,]+?) (?:is|are) (?P<差>\\S+(?: [a-z]+)?) short of (?:having )?(?P<後>\\S+(?: [a-z]+)?)$'))
+_還差寫法 = (re.compile('^With (?P<差>(?:\\S+ (?:more|fewer|less|extra|additional)|(?:another|an additional|an extra) \\S+)(?: [a-z]+)*), (?P<誰>[^,]+?) (?:would|will) (?:have|reach|get to|contain|hold|own) (?P<後>.+)$'), re.compile('^(?P<誰>[^,]+?) needs? (?P<差>\\S+ more(?: [a-z]+)*) to (?:buy|get|afford|pay for) .+? (?:that|which) (?:costs?|is) (?P<後>\\S+(?: dollars)?)$'), re.compile('^(?P<誰>[^,]+?) needs? (?P<差>\\S+ more(?: [a-z]+)*) to (?:buy|get|afford|pay for) an? (?P<後>\\S+[ -]dollar)\\b.*$'), re.compile('^(?P<差>\\S+ more(?: [a-z]+)*) (?:would|will) give (?P<誰>[A-Z][a-z]+|the [a-z]+|him|her|them) (?P<後>(?:a total of )?\\S+ [a-z]+)$'), re.compile('^(?P<誰>[^,]+?) needs? (?P<差>\\S+ more(?: [a-z]+)*) to (?:have|get to|get|reach|make|own) (?P<後>(?:a total of )?\\S*\\d\\S*(?: [a-z]+)*|as many .+)$'), re.compile('^(?P<誰>[^,]+?) (?:is|are) (?P<差>\\S+(?: [a-z]+)?) short of (?:having )?(?P<後>\\S+(?: [a-z]+)?)$'))
 
 def _名詞(段: str) -> str:
     料 = _料(段[:1].upper() + 段[1:] + '.')
@@ -117,7 +117,8 @@ def _名詞(段: str) -> str:
 def _拆假如(句: str):
     for 式 in _還差寫法:
         if (m := 式.match(句.rstrip('.'))):
-            差 = m['差'] if re.search(' (?:more|fewer|less)\\b', m['差']) else re.sub('^(\\S+)', '\\1 more', m['差'])
+            差 = re.sub('^(\\S+) (?:extra|additional)\\b', '\\1 more', re.sub('^(?:another|an additional|an extra) (?=\\S)', '', m['差']))
+            差 = 差 if re.search(' (?:more|fewer|less)\\b', 差) else re.sub('^(\\S+)', '\\1 more', 差)
             差 = 差[:1].lower() + 差[1:]
             誰 = {'him': 'he', 'her': 'she', 'them': 'they'}.get(m['誰'], m['誰'])
             後 = re.sub('[ -]dollar$', ' dollars', re.sub('^\\$(\\d[\\d,.]*)$', '\\1 dollars', m['後']))
@@ -211,6 +212,30 @@ def _兩半(若: str, 後: str) -> tuple:
 
 def _句(x: str) -> str:
     return f'{x[:1].upper()}{x[1:]}.'
+_一樣多 = '(?:equal (?:amounts|numbers|shares)|the same (?:number|amount)|an equal (?:number|amount))(?: of [a-z ]+?)?'
+_給了一樣 = (re.compile(f'^If (?P<甲>[A-Z][a-z]+|he|she) (?P<動>[a-z]+) (?P<n>\\S+) (?P<x>[a-z]+(?: [a-z]+)?) to (?P<乙>[A-Z][a-z]+), (?:they|both|both of them|the two of them) (?:would|will) (?:both |each )?(?:then )?have {_一樣多}$'), re.compile(f'^If (?P<甲>[A-Z][a-z]+|he|she) (?P<動>[a-z]+) (?P<乙>[A-Z][a-z]+) (?P<n>\\S+) (?P<x>[a-z]+(?: [a-z]+)?), (?:they|both|both of them|the two of them) (?:would|will) (?:both |each )?(?:then )?have {_一樣多}$'), re.compile(f'^(?P<甲>)(?P<動>[A-Z][a-z]+ing) (?P<n>\\S+) (?P<x>[a-z]+(?: [a-z]+)?) to (?P<乙>[A-Z][a-z]+) (?:would|will) (?:leave|give) (?:them|both|them both|both of them|each of them|the two of them)(?: with)? {_一樣多}$'))
+
+def 給了就一樣多(題: str) -> str:
+    import 題文正規
+    import 詞形
+    from 基本.查 import 動作類
+    if not _像假如.search(題):
+        return 題
+    *身, 問 = 題文正規.切句(題) or ['']
+    中 = [(i, k) for i, x in enumerate(身) for k in [式.match(x.rstrip('.')) for 式 in _給了一樣] if k]
+    q = _問現有.match(問)
+    if len(中) != 1 or not q or (not q['有']):
+        return 題
+    i, m = 中[0]
+    原 = 詞形.動詞原形(m['動'].lower()) or ''
+    有的 = {k[1]: k[2] for x in 身[:i] for k in re.finditer('\\b([A-Z][a-z]+) (?:has|had) \\S+ ([a-z]+(?: [a-z]+)?)\\.', x)}
+    甲 = m['甲'] or next(iter(有的), '') if m['甲'] or (len(有的) == 1 and m['乙'] not in 有的) else ''
+    物 = m['x'] if not re.match('(?:of|more)\\b', m['x']) else q['頭'].split()[-1]
+    if not 甲 or (動作類(原) != '交出去' and 原 not in ('transfer', 'move', 'pass')) or 物 in ('many', 'much') or (q['誰'] not in (甲, m['乙'], 'he', 'she')):
+        return 題
+    助 = {'do': 'did', 'does': 'did'}.get(q['助'])
+    身[i] = f"After {甲} gives {m['n']} {物} to {m['乙']}, they have the same number of {物}."
+    return ' '.join([*身, f"{q['頭']} {助} {q['誰']}{q['有']} at first?"]) if 助 else 題
 
 def 假如成真(題: str) -> str:
     import 題文正規

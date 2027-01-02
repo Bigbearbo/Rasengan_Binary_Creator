@@ -756,7 +756,9 @@ def _相減(甲, 乙, 隔天=None) -> tuple:
     else:
         a, b = (_從零點(甲), _從零點(乙))
         if _說了午(甲) != _說了午(乙):
-            raise 分不清('幾點，沒說是上午還是下午')
+            if 隔天 or '整天的分' in (甲[7], 乙[7]) or (not 0 < (b - a) % 720 <= 480):
+                raise 分不清('幾點，沒說是上午還是下午')
+            return ('minutes', str((b - a) % 720))
         if 隔天 and (not _說了午(甲)):
             raise 分不清('隔了天，沒說是上午還是下午')
         差 = b - a + 1440 * 隔天 if 隔天 is not None else b - a if not _說了午(甲) or 乙[7] == '整天的分' else (b - a) % 1440

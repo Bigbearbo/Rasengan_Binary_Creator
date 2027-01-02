@@ -1,0 +1,9 @@
+{"概念": "去某地", "類": "移動", "動": "make", "受": "way", "介": ["to", "into"], "後": ["地方"], "例": "3 children made their way to the park.", "不是": "They made a path to the park.", "來源": "WordNet make_one's_way", "誰": "", "確定": "一定"}
+{"概念": "去某地", "類": "移動", "動": "find", "受": "way", "介": ["to", "into"], "後": ["地方"], "例": "2 cats found their way into the barn.", "不是": "2 cats found a mouse in the barn.", "來源": "詞典 find one's way", "誰": "", "確定": "一定"}
+{"概念": "去某地", "類": "移動", "動": "pay", "受": "visit", "介": ["to"], "後": ["地方"], "例": "3 children paid a visit to the museum.", "不是": "3 children paid a fee to the museum.", "來源": "WordNet pay 第 11 個意思", "誰": "", "確定": "一定"}
+{"概念": "去某地", "類": "移動", "動": "get", "受": "", "介": ["to"], "後": ["地方"], "例": "3 children got to the park.", "不是": "3 children got to play.", "來源": "WordNet get_to", "誰": "", "確定": "一定"}
+{"概念": "去某地", "類": "移動", "動": "stop", "受": "", "介": ["by", "at"], "後": ["地方"], "例": "3 children stopped by the park.", "不是": "3 children were stopped by the police.", "來源": "WordNet stop_by", "誰": "", "確定": "通常"}
+{"概念": "去某地", "類": "移動", "動": "drop", "受": "", "介": ["by"], "後": ["地方"], "例": "3 children dropped by the park.", "不是": "The price dropped by 3 dollars.", "來源": "WordNet drop_by", "誰": "", "確定": "一定"}
+{"概念": "去某地", "類": "移動", "動": "swing", "受": "", "介": ["by"], "後": ["地方"], "例": "3 children swung by the park.", "不是": "3 children swung on the swings.", "來源": "詞典 swing by", "誰": "", "確定": "一定"}
+{"概念": "去某地", "類": "移動", "動": "come", "受": "", "介": ["by"], "後": ["地方"], "例": "3 children came by the park.", "不是": "3 children came by bus.", "來源": "WordNet come_by", "誰": "", "確定": "一定"}
+{"概念": "往某地", "類": "移動", "動": "head", "受": "", "介": ["to", "for", "toward", "towards"], "後": ["地方"], "例": "3 children headed to the park.", "不是": "Ann headed the team.", "來源": "WordNet head.v.01；Codex 01-02 11:02：出發跟到了要分開", "誰": "", "確定": "一定"}

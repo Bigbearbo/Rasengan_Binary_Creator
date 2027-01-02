@@ -196,6 +196,21 @@ def _幾樣合起來(看, 人: str, 物: str, 格們: list) -> str:
     if all((f[0] == '移轉' and f[4] == 處們[0] and str(f[6]).replace('/', '').isdigit() for f in 裡面的)):
         return ' + '.join((str(f[6]) for f in 裡面的))
     return ' + '.join((f'{處們[0]}.{o}@t{看.現}' for o in sorted(合)))
+_兩個裡的 = __import__('re').compile('^(?P<前>(?:The|the) (?P<哪>[a-z]+er)) of (?:the )?(?P<二>two) (?P<物>[a-z]+)(?P<後> .+)$')
+
+def 兩個裡比較的(句: str) -> list:
+    import 拆兩句
+    if not (m := _兩個裡的.match(句)) or 詞形.單(m['物']) == m['物']:
+        return []
+    (段, _), = 拆兩句.寫(句, [m.span('前'), f" {詞形.單(m['物'])}", m.span('後')])
+    return [(段, [('塊數', '2', m.start('二'))])]
+_又一份 = __import__('re').compile('^Another (?P<後>[a-z]+ of (?:the|it|its|his|her|their)\\b.*)$')
+
+def 又用掉一份(句: str) -> list:
+    import 拆兩句
+    import 數詞
+    m = _又一份.match(句)
+    return 拆兩句.寫(句, ['One ', m.span('後')]) if m and m['後'].split()[0] in 數詞.分母值 else []
 
 def _那種箱子裡的(看, 箱: str, 物: str) -> str:
     率們 = [f for f in 看.事們 if f[0] == '率' and len(f) > 8 and (f[5] == 物) and f[8]]

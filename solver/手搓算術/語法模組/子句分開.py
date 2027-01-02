@@ -743,14 +743,18 @@ def 兩家戶頭(文: str) -> bool:
 def 問餘額(題: str) -> str:
     import 題文正規
     *前, 問 = 題文正規.切句(題) or ['']
+    前 = [re.sub('^(A|The) bank balance (starts?|started|begins?|began) (?:at|with|out at) ', lambda m: f"{('An' if m[1] == 'A' else 'The')} account {m[2]} with ", s) for s in 前]
     if 問.startswith('How much cash '):
-        return ' '.join([*前, 問.replace('cash', 'money', 1)])
-    if not (m := re.match("(?:(?P<頭>(?:After|Once|When) [^,?]+, )w|W)hat(?: is|'s| was| will be) (?:his|her|the|their|its|[A-Z][a-z]+'s) (?:new |current |final |remaining |resulting |ending )?(?:(?:bank |savings |checking )?account |bank )?balance(?: in dollars)?(?: now)?(?: in dollars)?\\?$", 問)):
+        換 = 問.replace('cash', 'money', 1)
+        if re.search('\\b(?:account|bank)\\b', ' '.join(前)) and (not re.search('\\b(?:with|in|from|across|between|both|accounts?|banks?|total|altogether|all|deposit(?:ed)?|withdraw)\\b', 問)):
+            換 = re.sub('\\b(?P<誰>he|she|they) have\\b', lambda m: f"{m['誰']} have with {dict(he='him', she='her', they='them')[m['誰']]}", 換, count=1)
+        return ' '.join([*前, 換])
+    if not (m := re.match("(?:(?P<頭>(?:After|Once|When) [^,?]+, )w|W)hat(?: is|'s| was| will be) (?:his|her|the|their|its|[A-Z][a-z]+'s) (?:new |current |final |remaining |resulting |ending )?(?:(?:bank |savings |checking )?account |bank )?balance(?: in dollars)?(?: now| after (?:that|this|(?:all )?(?:of )?(?:these|those|the) (?:deposits|withdrawals|transactions))| afterwards?|(?P<過> after (?:\\d+|[a-z]+) (?:days?|weeks?|months?|years?)))?(?: in dollars)?\\?$", 問)):
         return 題
     叫 = re.search('\\b(?:savings account|checking account|bank account|account|bank)\\b', ' '.join(前)) or re.search('\\bbalance\\b', ' '.join(前))
     if 兩家戶頭(' '.join(前)):
         return 題
-    return ' '.join([*前, f"{(m['頭'] + 'h' if m['頭'] else 'H')}ow much money is left in the {叫[0]}?"]) if 叫 else 題
+    return ' '.join([*前, f"{(m['頭'] + 'h' if m['頭'] else 'H')}ow much money is left in the {叫[0]}{m['過'] or ''}?"]) if 叫 else 題
 
 def _船上的人(題: str) -> str:
     m = re.match('(?:The|An?) ((?:[a-z]+ )?[a-z]+) (?:has|had) (\\S+ [a-z]+) (?:aboard|on board)( (?:at|from) the first [a-z]+)?(?=[ .,])', 題)
@@ -764,6 +768,14 @@ def _船上的人(題: str) -> str:
     return 題[:m.end(2)] + re.sub('\\b(\\d+ [a-z]+|were|are|was|is) (?:aboard|on board)\\b', f'\\1 on the {m[1]}', 後)
 
 def 說了等於沒說(題: str) -> str:
+
+    def 是(字: str, 哪類: str) -> bool:
+        return (詞形.動詞原形(字.lower()) or 字.lower()) in 動作是(哪類)
+    import 詞形
+    from 基本.查 import 動作是
+    又 = re.search('(?i)\\bafter (?:he |she |they )?(?P<做>[a-z]+) the (?P<物>[a-z]+(?: [a-z]+)?)(?= for \\$?\\d|[?.,])', 題)
+    if 又 and 是(又['做'], '買'):
+        題 = re.sub(f"(?P<付>\\b[a-z]+) (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) for (?P<件>an? {又['物']})(?=\\.)", lambda m: f"bought {m['件']} for {m['錢']}" if 是(m['付'], '付錢') else m[0], 題, count=1)
 
     def 只提一次(字: str) -> bool:
         return len(re.findall(f'(?i)\\b{re.escape(字)}', 題)) == 1
@@ -780,6 +792,7 @@ def 說了等於沒說(題: str) -> str:
 
 def 不相干的拿掉(題: str) -> str:
     import 詞形
+    import 時間速度讀者
     import 題文正規
     句們 = 題文正規.切句(題)
     for 式 in (前面沒有數, 掛著的動作):
@@ -793,6 +806,7 @@ def 不相干的拿掉(題: str) -> str:
     題 = re.sub(f"\\b(bought|buys?|purchased) (\\d+ [a-z ]+?), ([a-z]+ing) (?:a total of )?(\\$[\\d.,]*\\d|\\d[\\d.,]* {字式('錢的單位')})(?: in all| in total| altogether)?(?=[.,])", lambda m: m[0] if re.search('\\band\\b', m[2]) or 詞形.動詞原形(m[3]) not in 動作是('付錢') else f'{m[1]} {m[2]} for {m[4]}', 題)
     if not re.search('(?i)\\b(?:probability|chance|random|likely)\\b', 題):
         題 = re.sub('(?<!\\bis)(?<!\\bare)(?<!\\bwas)(?<!\\bwere),? without (?:any |an? |(?:his|her|their|the) )?([a-z]+)(?: or [a-z]+)?(?: any| it| them)?(?: out)?(?=[.,])', lambda m: '' if 只提一次(m[1]) else m[0], 題)
+        題 = re.sub('\\b([a-z]+),? with no (?:[a-z]+ )?([a-z]+)(?: or (?:[a-z]+ )?[a-z]+)?(?: lost| left over)?(?=[.,])', lambda m: m[1] if 只提一次(m[2]) and 時間速度讀者.端(詞形.動詞原形(m[1]) or m[1]) != '起' else m[0], 題)
     題 = re.sub('\\b(?:a|another) ([a-z]+) of (\\d+ more)\\b', lambda m: m[2] if 只提一次(m[1]) else m[0], 題)
     入 = '|'.join((x for v in _表['加入離開'] for x in (v, *詞形.動詞變化(v).values())))
     題 = re.sub(f'\\b({入}) (?:the|his|her|their) ([a-z]+)( early)?(?=[.,])', lambda m: m[1] if 只提一次(m[2]) and len(re.findall(f'\\b(?:{入})\\b', 題)) == 1 else m[0], 題)

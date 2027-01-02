@@ -155,6 +155,7 @@ class 句料(查行):
 
     def __init__(self, 行們):
         super().__init__(行們)
+        self.場合過: set = set()
         self.同一趟: set = set()
         self.編 = {號: d for 號, 組 in self.數.items() for d in 組 if d['怎麼跟'] == '編號'}
         self.有面額 = {號 for 號, 組 in self.數.items() if self.卡.get(號, {}).get('原形') in 鈔票() and any((d['怎麼跟'] == '修' for d in 組))} | {*一張多少(行們)}
@@ -235,7 +236,7 @@ class 句料(查行):
         片, 走 = 文法部件.自己走(v['原字'], 小, self.類.get(v['號'], ''), self.卡.get(主[0], {}).get('原形', '') if 主 else '')
         if 走 and (後 := next((d['號'] for d in self.動們 if d['原字'].lower() in 小 and int(d['位']) == int(v['位']) + len(v['原字']) + 1), '')):
             self.同一趟.add(後)
-        if not 走 and v['原形'] in 字['走去'] and any((self.型別(x) in 裝得下 and self.型別(x) != '車' for x in self.誰(v['號'], '到'))) and 主 and self.數.get(主[0]) and (self.型別(主[0]) in ('人', '動物')):
+        if not 走 and (v['原形'] in 字['走去'] or __import__('基本.片語', fromlist=['說的是']).說的是(self.行們, v['號']) == '去某地') and any((self.型別(x) in 裝得下 and self.型別(x) != '車' for x in self.誰(v['號'], '到'))) and 主 and self.數.get(主[0]) and (self.型別(主[0]) in ('人', '動物')):
             走 = '去那裡'
         if not 走 and self.類.get(v['號']) == '移動' and 主 and (self.型別(主[0]) in ('人', '動物', '車') or any((r['角色'] == '到' and r['依據'].lower() in ('into', 'onto') and (self.型別(r['誰']) == '容器') for r in self.角.get(v['號'], [])))) and self.數.get(主[0]) and (not 受):
             依 = {r['依據'].lower() for r in self.角.get(v['號'], []) if r['角色'] in ('到', '從') and self.型別(r['誰']) not in ('人', '時間', '度量')}
@@ -281,9 +282,23 @@ class 句料(查行):
         d = self.卡.get(號, {})
         return self.型別(號) in ('人', '動物') and d.get('單複') == '單' and (not self.數.get(號)) and (d['原字'][:1].isupper() or any((m['修'].lower() == 'another' for m in self.修.get(號, []))))
 
+    def 場合(self, v) -> dict:
+        from 概念 import 場合動詞
+        號 = v['號']
+        條 = 場合動詞.看(self.行們, v)
+        if 條 and 號 not in self.場合過:
+            self.場合過.add(號)
+            換 = {條.get('付的') or 條.get('收的'): '主', 條.get('角'): '受'}
+            if '主' in 換.values() and None not in 換:
+                self.角[號] = [r for r in self.角[號] if not (r['角色'] == '主' and r['誰'] == '空')]
+            self.角[號] = [{**r, '角色': 換[r['角色']], '依據': '場合'} if r['角色'] in 換 else r for r in self.角[號]]
+        return 條
+
     def 得失(self, v):
         if self.搬(v):
             return (v['原形'], '搬')
+        if (條 := self.場合(v)):
+            return None if 條['向'] == '不是' else (v['原形'], 條['向'])
         if (走 := self.自己走(v)):
             return 走
         if v['原形'] == 'get' and self.類.get(v['號']) == '移動' and any((r['角色'] == '處' and r['依據'] == 'on' and (self.型別(r['誰']) == '車') for r in self.角.get(v['號'], []))):

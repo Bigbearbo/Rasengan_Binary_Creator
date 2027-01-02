@@ -55,7 +55,7 @@ def 照題(題: str) -> str:
     import 題文正規
     *句, 問 = 題文正規.切句(re.sub('\\s+', ' ', 題.strip()))
     身 = 長方水箱.寫成數(re.sub('\\bOne(?= (?:train |car |bus |boy |girl |boat |bird |person |of them )?[a-z]+ )', 'The first', ' '.join((x if x.endswith('.') else x + '.' for x in 句))))
-    if not 句 or not 問.endswith('?') or re.search('\\d', 問) or _有('看不懂', 身) or _有('看不懂', 問):
+    if not 句 or not 問.endswith('?') or re.search('\\d|\\b(?:before|after|until)\\b', 問) or _有('看不懂', 身) or _有('看不懂', 問):
         return 題
     段 = _幾段(身)
     if 段 and len(段) > 1 and (len({(x[0], x[2]) for x in 段}) == 1) and re.search('(?i)\\bhow (?:far|many [a-z]+) (?:did|does|do) (?:he|she|it|they|the [a-z]+|[A-Z][a-z]+) [a-z]+ (?:to the )?[a-z]+(?: in all| in total| altogether)?\\?$', 問) and (邊 := _哪邊(問)) and (邊[0] not in ('前後',)):

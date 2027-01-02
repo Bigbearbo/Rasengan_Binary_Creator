@@ -538,8 +538,9 @@ _非動作分詞 = frozenset({'left', 'remaining', 'needed', 'required', 'empty'
 def _被動問轉主動(問: str, 身: list) -> str:
     import 換成問的單位
     import 詞形
-    m = re.fullmatch('(?i)how many (?P<物>[a-z]+(?: of [a-z]+)?) (?P<是>are|were) (?P<樣>[a-z]+)(?P<尾> in total| altogether| in all)?\\?', 問.strip())
-    if not m:
+    m = re.fullmatch('(?i)how many (?P<物>[a-z]+(?: of [a-z]+)?) (?P<是>are|were) (?P<樣>[a-z]+)(?P<尾> in total| altogether| in all)?(?: (?P<向>[a-z]+))?\\?', 問.strip())
+    from 基本.查 import 字的用處
+    if not m or (m['向'] and '東南西北' not in 字的用處(m['向'].lower())):
         return 問
     樣 = m['樣'].lower()
     if 樣.startswith('un') or 樣 in _非動作分詞:
@@ -565,7 +566,8 @@ def _被動問轉主動(問: str, 身: list) -> str:
         return 問
     誰 = 誰們.pop()
     助 = 'did' if m['是'].lower() == 'were' or all(('過' in _形(w) for w in 動們)) else 'do' if _複(誰) else 'does'
-    return f"How many {m['物']} {助} {誰} {原}?"
+    向 = f" {m['向'].lower().removesuffix('ward')}" if m['向'] else ''
+    return f"How many {m['物']} {助} {誰} {原}{向}?"
 _不併followed = frozenset({'percent', 'discount', 'tax', 'fee', 'fees', 'increase', 'decrease', 'markup', 'drop', 'rise'})
 
 def _接著又做(題: str) -> str:

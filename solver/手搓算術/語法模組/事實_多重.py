@@ -50,11 +50,18 @@ def 算(要, 事們, 看) -> tuple | None:
         return _合起來(要, 全, 看)
     if 要[0] == '率' and str(要[3]) == 'x' and (not any((g[0] == '量' and g[4] == 要[4] for g in 看.同問))):
         堆 = [g for g in 全 if g[0] == '量' and g[3:5] == 要[4:6] and (看.角色(g) == '算的')]
+        for g in 全 if len(堆) == 1 else []:
+            if g[0] == '量' and g[4] == 要[4] and str(g[5]).isdigit():
+                看.記下(f'{看.叫(g[4])} 有 {g[5]} 個', f'算進去 {g[1]}：一個多重乘上去')
         return (str(堆[0][5]), '') if len(堆) == 1 else None
     if _只說裡面的(要, 全, 看):
         return (None, 題目沒說(f'{看.叫(要[3])} 自己多重，沒說'))
     if 要[0] == '率' and str(要[3]) == 'x' and (len((幾 := [g for g in 看.同問 if g[0] == '量' and g[4] == 要[4] and str(g[5]).isdigit()])) == 1):
         一 = [g for g in 全 if g[0] == '量' and g[3:5] == 要[4:6] and _數.fullmatch(str(g[5])) and any((格 == '主' and 詞形.單(文.lower()) == 文.lower() for 格, _, 文 in 看.文們(g)))]
+        頭 = lambda o: 詞形.單(看.叫(o).lower().split()[-1]) if o in 看.提過 else ''
+        各 = [g for g in 全 if g[0] == '量' and g[4] == 要[5] and (頭(g[3]) == 頭(要[4])) and ({*看.叫(要[4]).lower().split()[:-1]} <= {*看.叫(g[3]).lower().split()})]
+        if len({g[3] for g in 各}) > 1:
+            return (' + '.join((str(g[5]) for g in 各)), '') if len(各) == len({g[3] for g in 各}) == int(幾[0][5]) and all((_數.fullmatch(str(g[5])) for g in 各)) else (None, 題目沒說(f'每個 {頭(要[4])} 不一樣，{幾[0][5]} 個是哪幾個沒說'))
         別塊 = [g for g in 全 if g[0] == '量' and g[4] == 要[5] and (g[3] in 看.提過) and (g[3] != 要[4]) and 同名.都叫(看.叫(要[4]), 看.叫(g[3]))]
         if len(一) == 1 and (not 別塊) and (not any((g[0] == '率' and g[4] == 要[4] for g in 全))):
             return (f'{一[0][5]} * {幾[0][5]}', '')
@@ -62,6 +69,9 @@ def 算(要, 事們, 看) -> tuple | None:
         return None
     if (堆 := [g for g in 全 if 看.角色(g) == '算的' and g[0] == '量' and (g[3] == 要[3]) and (_單位(g, 看) == 單)]):
         return (str(堆[0][5]), '')
+    比 = {g[5] for g in 全 if g[0] == '比較' and 要[3] in g[3:5] and (g[5] in 看.提過) and (詞形.單(看.叫(g[5]).lower()) == 單)} if 要[0] == '量值' else set()
+    if len(比) == 1 and {看.提過[要[3]].類} & {'容器', '物品', '人', '動物'}:
+        return (f'{要[3]}.{min(比)}@{要[2]}', '')
     尾 = lambda o: 詞形.單(看.叫(o).lower().split()[-1]) if o in 看.提過 else ''
     放進 = [g for g in 全 if g[0] == '移轉' and 尾(g[4]) == 尾(要[3]) and (g[3] not in 看.提過) or (g[0] == '移轉' and 尾(g[4]) == 尾(要[3]) and (看.提過[g[3]].類 == '人'))]
     動過 = any((g[0] in ('移轉', '取分', '份') and g not in 放進 for g in 全)) or len({g[5] for g in 放進}) != len(放進)

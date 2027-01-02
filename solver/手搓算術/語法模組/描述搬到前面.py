@@ -213,7 +213,7 @@ def 照題(題):
     身們, 述們, 問 = 分開(題)
     return ' '.join([*身們, *述們, 問]) if 問 else 題
 _剩幾個 = re.compile(f",? (?:leaving|which leaves) (?:[A-Za-z]+(?: [a-z]+)? with )?how many (?P<物>[a-z-]+(?: [a-z-]+){{0,3}}?)(?: (?:{字式('剩下來')}))?(?: for [a-z ]+)?(?P<做> (?:in|on|inside) [^,?]+)?\\?$")
-_逗號接問 = re.compile('^(?P<說>[A-Z\\d][^?]*?)[,;] (?P<接>so |and |then )?(?P<問>(?:after [^,?]+, )?(?:how (?:many|much)|(?<=so )what)\\b[^?]*\\?)$')
+_逗號接問 = re.compile('^(?P<說>[A-Z\\d][^?]*?)[,;] (?P<接>so |and |then )?(?P<問>(?:after [^,?]+, )?(?:(?:by )?how (?:many|much)|(?<=so )what)\\b[^?]*\\?)$')
 _插著說 = re.compile('^(?P<誰>(?P<冠>An?|The) (?P<名>[a-z]+(?: [a-z]+)?)), (?:which|that|who) (?P<甲>[^,?]+?)(?: and whose (?P<乙>[^,?]+))?, (?P<問>[a-z]+ (?:what|how (?:many|much)) [^,?]+\\?)$')
 
 def _逗號問(問: str) -> list:
@@ -251,6 +251,7 @@ def 分開(題, 全搬=False):
     from 概念 import 買賣句
     句們[-1] = 買賣句.想賣就當賣了(句們[-1])
     句們[-1:] = __import__('問句還原').問裡說一個多重(句們[-1])
+    句們[-1:] = __import__('問句還原').問裡說多大(句們[-1])
     句們[-1:] = _逗號問(句們[-1])
     句們[-1] = 一起放後面(照舊一樣快(句們[-1]))
     if re.search('(?i)\\bhow old\\b[^?]*\\bwhen\\b', 句們[-1]):

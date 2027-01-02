@@ -47,8 +47,8 @@ def 說了兩次(看) -> tuple:
     原句 = [句.get(g[1][1:].split('.')[0]) for g in (f, 幾個[0])]
     前, 後 = sorted((int(g[2][1:]) for g in (f, 幾個[0])))
     隔著 = any((前 < int(g[2][1:]) < 後 for g in 們 if g[0] in ('移轉', '取分', '升降')))
-    又一次 = bool(原句[0]) and ' and ' in 原句[0] and (not re.search('\\d+/\\d+[^,]*,|, [^,]*\\d+/\\d+', 原句[0]))
-    if 原句[0] and 原句[0] == 原句[1] and (not 隔著) and (not 又一次) and (not 寫明另一次(*原句)) and any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] == '量' and 'x' not in map(str, g))):
+    又一次 = 隔著 or (bool(原句[0]) and re.search(' and |\\bthen ', 原句[0]) is not None and (not re.search('\\d+/\\d+[^,]*,|, [^,]*\\d+/\\d+', 原句[0])))
+    if 原句[0] and 原句[0] == 原句[1] and (not 又一次) and (not 寫明另一次(*原句)) and any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] == '量' and 'x' not in map(str, g))):
         return (f, 幾個[0], '')
     if any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] not in ('份', '做', '早於') and g is not f and (g is not 幾個[0]) and ('x' not in map(str, g)))):
         return ()

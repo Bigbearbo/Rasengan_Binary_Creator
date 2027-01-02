@@ -226,6 +226,9 @@ def _換名字(原):
         if w == 'empty' and t.i > 1 and (t.pos_ == 'NOUN') and ('/' in 原[t.i - 1].text or 原[t.i - 2].text == '-'):
             換[t.i] = 'full'
             continue
+        if w == 'ends' and t.pos_ == 'VERB' and t.i and (原[t.i - 1].text.lower() in ('both', 'its', 'two')):
+            換[t.i] = 'sides'
+            continue
         if w == 'home' and t.i and (原[t.i - 1].tag_ == 'NNS') and (原[t.i - 1].head.i == t.i) and any((k.pos_ == 'VERB' for k in 原[:t.i])) and any((k.pos_ == 'NUM' for k in 原[:t.i])):
             換[t.i] = 'there'
             continue
@@ -552,6 +555,8 @@ def _兩個受詞(文):
             改[t.i] = (物.head.i, 'npadvmod')
         if t.dep_ == 'npadvmod' and 物.pos_ == 'VERB' and _有幾個(t) and (t.i == 物.i + 2) and 是時間(t) and (文法部件.主型(t.text.lower()) != '時間') and (not any((c.dep_ == 'dobj' for c in 物.children))):
             改[t.i] = (物.i, 'dobj')
+        if t.text.lower() == 'times' and t.dep_ == 'quantmod' and (物.pos_ == 'NUM') and (物.i == t.i - 1) and (物.dep_ == 'dobj') and (後 is not None) and (後.text.lower() in ('a', 'an', 'each', 'every', 'per')):
+            改 |= {t.i: (物.head.i, 'npadvmod'), 物.i: (t.i, 'nummod')}
         if t.text.lower() == 'times' and 物.pos_ == 'NUM' and (物.i == t.i - 1) and (物.dep_ == 'dobj') and ((多 := next((c for c in 物.head.children if c.dep_ == 'dobj' and c.i > t.i and (c.text.lower() in ('many', 'much'))), None)) is not None):
             改[物.i] = (多.i, 'nummod')
         if t.text.lower() == 'times' and 物.pos_ == 'NUM' and (物.i == t.i - 1) and (物.dep_ == 'dobj') and ((多 := next((c for c in 物.children if c.dep_ == 'amod' and c.i == t.i + 2 and (c.text.lower() in ('many', 'much'))), None)) is not None):

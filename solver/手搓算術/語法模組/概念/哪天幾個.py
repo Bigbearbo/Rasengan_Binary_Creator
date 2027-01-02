@@ -261,7 +261,9 @@ def _求(底: list, 天們: list, 文: str, 卡: _這句的卡) -> list:
         return []
     物 = 卡.物(int(幾[問們[0]]['位']))
     import 休息日
-    期 = [d for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() not in ('day', 'weekday', 'weekend') and (休息日.第幾天(d['原形']) is None) and (d['號'] != 問們[0])]
+    from 基本.共用 import 表 as 共用表
+    頭尾 = 共用表()['一段的頭尾']
+    期 = [d for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() not in ('day', 'weekday', 'weekend') and (休息日.第幾天(d['原形']) is None) and (d['號'] != 問們[0]) and (not (d['原形'].lower() in 頭尾 and any((r['號'] == d['號'] and r['角色'] == '屬' for r in 語.取欄(底, '角')))))]
     週 = [d for d in 期 if d['原形'].lower() == 'week' or any((x['號'] == d['號'] and x['修'].lower() == 'week' for x in 語.取欄(底, '修')))]
     if len(週) != len(期) or len(週) > 1 or any((x[2] for x in 天們)):
         return []

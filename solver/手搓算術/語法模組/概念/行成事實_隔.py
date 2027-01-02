@@ -156,7 +156,7 @@ def 一起的字(行們: list) -> list:
     return sorted({int(d['位']) for 種, 格 in (('字', '原字'), ('詞', '原字'), ('修', '修'), ('動', '原形')) for d in 語.取欄(行們, 種) if d['位'] and '一起做' in 字的用處(d[格].lower())})
 
 def 一起(行們: list) -> bool:
-    return bool(一起的字(行們)) or any((r['角色'] == '共' for r in 語.取欄(行們, '角'))) or any((n['值'] == 'both' for n in 語.取欄(行們, '數')))
+    return bool(一起的字(行們)) or any((r['角色'] == '共' for r in 語.取欄(行們, '角'))) or any((n['值'] == 'both' for n in 語.取欄(行們, '數'))) or any((m['修'].lower() == 'same' and d['原形'] == 'time' for d in 語.取欄(行們, '詞') for m in 語.取欄(行們, '修') if m['號'] == d['號']))
 
 def 記整題(句們: list) -> None:
     from 基本 import 讀 as 剖

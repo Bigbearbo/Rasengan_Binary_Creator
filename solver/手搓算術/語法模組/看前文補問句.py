@@ -172,7 +172,7 @@ def 換說法(句: str, 哪: str) -> str:
             乙 = (m.groupdict().get('乙') or '').strip().removeprefix('of ')
             for 記, 字 in (('＜代或乙＞', m.groupdict().get('代') or 乙), ('＜它或乙＞', 乙 or 'it'), ('＜乙名＞', 乙.removeprefix('the ')), ('＜乙首＞', 乙)):
                 成 = 成.replace(記, 字)
-            新 = m.expand(成)
+            新 = re.sub(' in (?=[?.])', '', m.expand(成))
             新 = re.sub('(?:^|(?<=\\. ))[a-z]', lambda x: x[0].upper(), 新)
             新 = re.sub('(?<=[a-z] )(?:A|The|An)(?= )', lambda x: x[0].lower(), 新).replace('twice times', '2 times').replace(' a area ', ' an area ')
             if 哪 == '說':
@@ -193,11 +193,13 @@ def 照題(題: str) -> str:
     句們 = 題文正規.切句(題)
     if (令 := re.match(f"{拔問._或('命令')} (?=the [a-z])", 句們[-1], re.I)):
         句們[-1] = 'Find ' + 句們[-1][令.end():]
-    if (如 := re.fullmatch('If (the .+?), (by how (?:many|much) .+)', 句們[-1])):
+    if (分 := re.fullmatch('([A-Z][^;?]*\\d[^;?]*); ((?:by )?how (?:much|many) .+\\?)', 句們[-1])):
+        句們[-1:] = [分[1] + '.', 分[2][0].upper() + 分[2][1:]]
+    if (如 := re.fullmatch('If ((?:the|both|its|each|all) .+?), (by how (?:many|much) .+)', 句們[-1])):
         句們[-1:] = [如[1][0].upper() + 如[1][1:] + '.', 如[2][0].upper() + 如[2][1:]]
     句們[-1:] = _夾的多重(句們[-1])
     句們 = 一樣的幾塊.照題(一塊地的兩格.照題(一塊地的幾格.照題(改過的地.照題(一塊裡的一塊.照題(句們)))))
-    現在 = 句們[-1].endswith(' now?') and (not __import__('概念.圖形帳', fromlist=['x']).說拿掉或剩下(re.findall('[a-z]+', ' '.join(句們[:-1]).lower())))
+    現在 = 句們[-1].endswith(' now?') and ' more ' not in 句們[-1] and (not __import__('概念.圖形帳', fromlist=['x']).說拿掉或剩下(re.findall('[a-z]+', ' '.join(句們[:-1]).lower())))
     兩邊 = re.search('(?i)\\b(?:trapezoid\\w*|trapezium|parallelogram|bases|parallel (?:sides|edges))\\b', ' '.join(句們[:-1]))
     相隔 = lambda s: not 兩邊 and re.search('\\bdistance between (?:them|these)\\b|\\bapart\\b|\\bfrom each other\\b', s)
     離 = lambda s: re.sub('^The distance between them is (\\d[\\d.]* [a-z]+)\\.$', 'They are \\1 apart.', s)

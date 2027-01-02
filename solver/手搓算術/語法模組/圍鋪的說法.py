@@ -303,6 +303,7 @@ def 另外說多大(題: str) -> str:
     import 接基本行
     from 概念 import 架子_大小
     *身, 問 = 題文正規.切句(re.sub('(?i)(?:\\bsq\\.? ?|(?<=\\d )square )(m|cm|ft|in|yd|km)\\b', lambda m: f'square {_寫全[m[1].lower()]}', 題)) or ['']
+    問 = re.sub(' (?:excluding|not counting|not including) the (?:gate|opening)(?=\\?)| other than (?:the )?(?:gate|opening)(?= of )', '', 問)
     身, 問 = _尺寸換句話(身, __import__('看前文補問句').收短(問))
     出, 牆, 洞 = ([], '', False)
     for 句 in 身:

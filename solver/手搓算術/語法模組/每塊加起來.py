@@ -14,7 +14,7 @@ def _幾排(全: list, 塊: str, 頭):
             return [*排[0][:4], f[5], str(int(排[0][5]) * int(f[6]))]
     return None
 
-def _說長度的率(f: list, 看) -> list:
+def 說長度的率(f: list, 看) -> list:
     import 換成問的單位
     底 = f[7] if len(f) > 7 else f[4]
     字 = 看.叫(f[5]).lower() if f[5] in 看.提過 else ''
@@ -60,13 +60,13 @@ def _問句說到(看) -> set:
 def 寫成整塊(要: list, 全: list, 看) -> tuple:
     哪種 = '長' if 要[4] == '實長' and (not any((f[4] == '圖長' for f in 全 if f[0] == '尺寸'))) else 要[4]
     用 = 哪種 == '用量'
-    別的 = [f for f in 全 if f[0] == '率' and 看.提過 and (len(f) > 6) and 用 and (not _說長度的率(f, 看))]
+    別的 = [f for f in 全 if f[0] == '率' and 看.提過 and (len(f) > 6) and 用 and (not 說長度的率(f, 看))]
     全 = [f for f in 全 if not any((f is g for g in 別的))]
     if 要[0] != '尺寸' or 哪種 not in ('長', '高', '面積', '周長', '用量') or any((f[0] not in ('尺寸', '量', '做', '率') for f in 全)):
         return (要, 全 + 別的)
     原 = (要, 全 + 別的)
     合, 頭 = ('合計' in 看.帳.問法, lambda 號: 同名.底名(看.叫(號)).split()[-1].lower() if 號 in 看.提過 else '')
-    寸 = [f for f in 全 if f[0] == '尺寸'] or [x for f in 全 if f[0] == '率' for x in _說長度的率(f, 看)]
+    寸 = [f for f in 全 if f[0] == '尺寸'] or [x for f in 全 if f[0] == '率' for x in 說長度的率(f, 看)]
     if not 寸 or any((f[3] not in 看.提過 or not re.fullmatch('[\\d./]+', str(f[6])) for f in 寸)) or len({頭(f[3]) for f in 寸}) != 1 or (len({_單數的(f[5]) for f in 寸}) != 1) or (not 用 and _單數的(要[5]) not in ('沒寫', _單數的(寸[0][5]))):
         return 原
     塊 = 頭(寸[0][3])
@@ -95,6 +95,7 @@ def 寫成整塊(要: list, 全: list, 看) -> tuple:
         if not (塊 == 'side' and 問整 or (塊 != 'side' and (合 and 問的頭 == 塊 or (問整 and 塊 in _一段段) or (問整 and 成 == '面積' and (塊 in _鋪的))))):
             return 原
         整塊 = [主, 成, str(int(幾[0][5]) * F(str(寸[0][6])))]
+        看.記下(f'{塊} 有 {幾[0][5]} 個', f'算進去 {幾[0][1]}：每一個都一樣大')
     新 = ['尺寸', *寸[0][1:3], *整塊[:2], max((f[5] for f in 寸), key=lambda u: u != _單數的(u)), 整塊[2]]
     看.抄來源(幾[0] if 問整 and 幾[0][1] in 看.源們 else 要, 新, 看.角色(寸[0]))
     return ([*要[:3], 主, *([哪種] if not 用 else [要[4]]), *要[5:]], [新, *別的])

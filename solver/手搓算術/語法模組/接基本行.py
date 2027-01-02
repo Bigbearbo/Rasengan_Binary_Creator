@@ -388,6 +388,18 @@ def _代號名(詞: dict) -> str:
 def 開頭(類: str) -> str:
     return 類 if 類 in 登記()['型別對大類'] else 語.版本表()['運算大類'][類]
 
+def 指那裡(句: str) -> bool:
+    行 = 基本行(句)
+    那 = [int(d['位']) for d in 語.取欄(行, '字') if d['原形'] == 'there' and d['位']]
+    return bool(那) and (not any((d['依據'] == '那裡有' for d in 語.取欄(行, '角'))) or any((m['修'].lower() in ('in', 'inside') and int(m['位']) + len(m['修']) + 1 in 那 for m in 語.取欄(行, '修') if m['位'])))
+
+def 那裡不知道是哪(題: str) -> bool:
+    import 題文正規
+    *前, 問 = 題文正規.切句(題) or ['']
+    if 'there' not in 問.lower() or not 指那裡(問):
+        return False
+    return len({(d['原形'], d['號']) for 句 in 前 for d in 語.取欄(基本行(句), '詞') if d['型別'] in ('容器', '地方', '家具')}) != 1
+
 def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
     import 換成問的單位
     from 基本 import 查

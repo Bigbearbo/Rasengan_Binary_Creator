@@ -155,8 +155,11 @@ class 看(查行):
                 字 |= self.意(r['誰'])
         字 |= self.給誰用(動, h)
         字 |= {_樣根(m['修']) for m in self.修.get(動, [])} - _剩 - _不算樣 - {''}
+        字 |= set().union(*(self.意(d['誰']) for d in self.全部('附') if d['號'] == 動 and d['介'] == 'by' and (d['誰'] in self.卡) and (not self.是人(d['誰']))))
         位 = int(v['位'] or 0)
         下 = min([int(x['位']) for x in self.動們 if int(x['位'] or 0) > 位], default=10 ** 6)
+        from 常識 import 兩半
+        字 |= {d['原形'] for d in self.全部('字') if 位 < int(d['位'] or 0) < 下 and any((d['原形'] in 對 for 對 in 兩半.表態()))}
         for x in self.全部('沒讀'):
             if x['號'] in self.卡 and x['號'] != h and (位 < int(self.卡[x['號']].get('位') or 0) < 下) and (not self.是代(x['號'])):
                 字 |= self.意(x['號']) - _剩
@@ -655,7 +658,8 @@ def _讀(料們: list) -> list:
         if len((沒說 := [名 for 名 in 種[1] if 名 not in 說了])) == 1 and 說了:
             出.append(語.行('份', f'份{len(們)}', '群1', 沒說[0], '其餘', 種[0], ''))
     份句 = [(int(d['句']), d['值']) for d in 語.取欄(出, '份') if d['從'] == '群1']
-    弄 = lambda k: {v['原形'] for v in 料們[k - 1].動們 if 料們[k - 1].類.get(v['號']) in ('做', '放')}
+    自己做 = lambda 料, v: any((x in 料.剩們 or 料.名(x) == 群['名'] or (x.startswith('字') and 料.數.get(x)) for x in 料.誰(v['號'], '主')))
+    弄 = lambda k: {v['原形'] for v in 料們[k - 1].動們 if 料們[k - 1].類.get(v['號']) in ('做', '放') and (not 自己做(料們[k - 1], v))}
     if (餘句 := [k for k, 值 in 份句 if 值 == '其餘']):
         if len({frozenset(弄(k)) for k, _ in 份句}) > 1 and all((弄(k) for k, _ in 份句)):
             raise 不懂('前面幾份做的事不一樣，剩下的是哪些看不出來')

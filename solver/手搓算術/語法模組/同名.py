@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+import 尺寸句 as 法
 import 數
 import 螺旋語 as 語
 import 詞形
@@ -30,7 +31,7 @@ def _說法(句: str, 基: list, 位: int, 字: str) -> dict:
     號, 角 = (中[0]['號'], 語.取欄(基, '角'))
     名 = {**{d['號']: d['原形'].lower() for d in 語.取欄(基, '詞')}, **{d['號']: f"代詞 {d['原字'].lower()}" for d in 語.取欄(基, '代')}}
     怎, 憑 = next(((d['怎麼'], d['憑'].lower()) for d in 語.取欄(基, '提到') if d['號'] == 號), ('', ''))
-    出 = {'怎': 怎, '憑': 憑, '那個': 怎 == '另外' and 憑 in 查.用處的字('其餘'), '是主': any((d['誰'] == 號 and d['角色'] == '主' for d in 角)), '是受': any((d['誰'] == 號 and d['角色'] == '受' for d in 角)), '少掉': any((d['誰'] == 號 and d['角色'] == '受' and ({x['號']: x['類'] for x in 語.取欄(基, '類')}.get(d['號']) in ('交出去', '用錢換出去', '用掉', '拿到', '用錢換進來', '移動')) for d in 角)), '走了': any((d['誰'] == 號 and d['角色'] == '主' and _只是走了(d['號'], 角, 基) for d in 角)), '跟它比': any((d['誰'] == 號 and d['角色'] in ('比', '倍') for d in 角)), '東西': 怎 == '另外' and 中[0]['型別'] == '一群人' or bool(中[0]['型別'] not in ('不明', '度量') and 'abstraction' not in 中[0]['屬於']), '問句': any((d['值'] == 'x' for d in 語.取欄(基, '數')))}
+    出 = {'怎': 怎, '憑': 憑, '那個': 怎 == '另外' and 憑 in 查.用處的字('其餘'), '是主': any((d['誰'] == 號 and d['角色'] == '主' for d in 角)), '是受': any((d['誰'] == 號 and d['角色'] == '受' for d in 角)), '少掉': any((d['誰'] == 號 and d['角色'] == '受' and ({x['號']: x['類'] for x in 語.取欄(基, '類')}.get(d['號']) in ('交出去', '用錢換出去', '用掉', '拿到', '用錢換進來', '移動')) for d in 角)), '走了': any((d['誰'] == 號 and d['角色'] == '主' and _只是走了(d['號'], 角, 基) for d in 角)), '跟它比': any((d['誰'] == 號 and d['角色'] in ('比', '倍') for d in 角)), '東西': 怎 == '另外' and (中[0]['型別'] == '一群人' or 中[0]['原形'] in 法.說尺寸的字('說是什麼形')) or bool(中[0]['型別'] not in ('不明', '度量') and 'abstraction' not in 中[0]['屬於']), '問句': any((d['值'] == 'x' for d in 語.取欄(基, '數')))}
     修 = {}
     for d in 語.取欄(基, '修'):
         修.setdefault(d['號'], []).append(d['修'].lower())
@@ -73,7 +74,7 @@ def _是誰的(說: dict, 句行人: list, 帳, 底: str='') -> dict:
     人們 = {w for w in 人們 if not any((w != o and w in o.split() for o in 人們))}
     候 = [w for w in 人們 if 補空格._性別(w.capitalize()) in (None, 要)]
     別人 = [x.字 for x in 帳.提過.values() if not x.多 and 底名(x.字) != 底 and (x.類 == '人' and x.字[:1].islower() and (補空格._性別(x.字) in (None, 要)) or (x.類 == '未定' and x.字[:1].isupper()))]
-    return {**說, '誰的': 候[0]} if len(候) == 1 and (not 別人) else 說
+    return {**說, '誰的': 候[0], '代詞': 主.split()[1]} if len(候) == 1 and (not 別人) else 說
 
 def _不同(甲: str, 乙: str) -> bool | None:
     if not 甲 or not 乙:
@@ -91,7 +92,7 @@ def 歸行(句: str, 句行: str, 基: list, 帳, 誰寫: str, 說哪一個=(), 
         if 多 or 類 in _不分 or 字[:1].isupper():
             continue
         說 = _是誰的(_說法(句, 基, int(位), 字), _名字們(基), 帳, 底名(字))
-        出 += [語.行('歸', 代, k, 說[k], f'{字}@{位}', 誰寫) for k in ('誰的', *_分得開的) if k in 說]
+        出 += [語.行('歸', 代, k, 說[k], f'{字}@{位}', 誰寫) for k in ('誰的', '代詞', *_分得開的) if k in 說]
         if 說.get('怎') in ('另外', '前面的') and 代 not in 帳.提過:
             出.append(語.行('歸', 代, '叫', 說['怎'], f'{字}@{位}', 誰寫))
         if int(位) in 通稱們 and 說.get('怎') != '另外' and (not {'誰的', *_分得開的} & {*說}):

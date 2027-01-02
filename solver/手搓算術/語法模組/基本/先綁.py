@@ -246,6 +246,13 @@ def 不肯做(原):
     k = next((t.i for t in 原[1:-2] if t.text.lower() in 表()['就是沒做的動作'] and t.tag_ in ('VBP', 'VBZ', 'VBD', 'VB') and (原[t.i + 1].text.lower() == 'to') and (原[t.i + 2].tag_ == 'VB') and (t.i + 3 == len(原) or 原[t.i + 3].is_punct) and (not any((c.dep_ in ('aux', 'neg') for c in t.children)))), None)
     return None if k is None else ({}, {k: ({'VBZ': 'does', 'VBD': 'did'}.get(原[k].tag_, 'do'), 'AUX', 原[k].tag_), k + 1: ('not', 'PART', 'RB')})
 
+def 動作後面的錢(原):
+    for t in 原[1:-2]:
+        錢 = 原[t.i + 2]
+        if t.tag_ == 'VBD' and t.text.lower() != 'spent' and (原[t.i + 1].text == '$') and (錢.pos_ == 'NUM') and (錢.dep_ == 'npadvmod') and (錢.head.i == t.i) and (not any((c.dep_ in ('dobj', 'dative', 'prt') for c in t.children))) and any((c.dep_ == 'nsubj' and (c.text.lower() in ('he', 'she', 'they', 'i', 'we', 'you') or c.pos_ == 'PROPN') for c in t.children)):
+            return ({}, {t.i: ('spent', 'VERB', 'VBD')})
+    return None
+
 def 以前(原):
     k = next((t.i for t in 原[1:-2] if t.text.lower() == 'used' and 原[t.i + 1].text.lower() == 'to' and (原[t.i + 2].tag_ == 'VB') and (原[t.i - 1].lemma_ not in ('be', 'get'))), None)
     return None if k is None else ({j: (j + 1, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})

@@ -31,8 +31,11 @@ def _數字式():
     return re.compile('\\b(?:' + '|'.join(sorted((w for w in 數詞.整數詞() if w not in ('a', 'an')), key=len, reverse=True)) + ')\\b', re.I)
 
 def _寫成數字(s: str) -> str:
+    from 常識.集合 import 說樣子
     from 英文拆接 import 大數字
-    return _數字式().sub(lambda m: str(數詞.整數詞()[m[0].lower()]), 大數字(s))
+    s = 大數字(s)
+    那一個 = lambda m: m[0].lower() == 'one' and (前 := s[:m.start()].split()[-1:]) and 說樣子(前[0])
+    return _數字式().sub(lambda m: m[0] if 那一個(m) else str(數詞.整數詞()[m[0].lower()]), s)
 
 def 幾成的寫法() -> str:
     分 = '|'.join(sorted(map(re.escape, 數詞.分母字), key=len, reverse=True))

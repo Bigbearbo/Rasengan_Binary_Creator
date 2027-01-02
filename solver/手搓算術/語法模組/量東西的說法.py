@@ -83,7 +83,7 @@ def 照題(題: str) -> str:
             前 = [re.sub(f"^(?:One|A|An) {單[0]['名']} is ", f"Each {單[0]['名']} is ", s) for s in 前]
         if len(單) == 1 or any((re.match(f'Each {物[:-1]} is {_數} ', s) for s in 前)):
             問 = f'There are {n} {物}. How long are the {物} in total?'
-    elif re.fullmatch(f'What is (?:their (?:total|combined) length|the (?:total|combined) length of (?:his|her|their|the) (?:(?:{_多字}|\\d+) )?[a-z]+s)\\?|How long are (?:they|both(?: [a-z]+)?|(?:the )?(?:(?:{_多字}|\\d+) )?[a-z]+) (?:together|altogether|combined|{_接})\\?', 問):
+    elif re.fullmatch(f'What is (?:their (?:total|combined) length|the (?:total|combined) length of (?:his|her|their|the) (?:(?:{_多字}|\\d+) )?[a-z]+s)\\?|How long are (?:they|both(?: [a-z]+)?|(?:the )?(?:(?:{_多字}|\\d+) )?[a-z]+) (?:together|altogether|combined|{_接})\\?', re.sub('(?: right)? now\\?$', '?', 問)):
         長們 = [x for x in 們 if 哪種(x) == '長']
         頭 = {x['名'].split()[-1] for x in 長們}
         說 = re.search(f'\\b({_多字}|both|\\d+)\\b', 問)

@@ -105,6 +105,8 @@ def 問本來(寫) -> bool:
         return False
     if any((料.詞[h]['單複'] == '多' and 料.詞[h]['型別'] != '人' for h in 料.誰(主[0], '內') if h in 料.詞)) and any((m['號'] == 主[0] and m['修'].lower() == 'total' for m in 料.修)):
         return False
+    if any((料.詞[h]['原形'] in ('boundary', 'outline') for h in 料.誰(主[0], '內') if h in 料.詞)):
+        return False
     單 = x[0]['跟'] if x[0]['跟'] in 料.詞 and 料.詞[x[0]['跟']]['型別'] in ('度量', '單位') else ''
     from .行成事實 import 說哪時候
     哪時 = [m for m in 料.修 if m['號'] == 主[0] and m['位'] and (說哪時候([m['修']]) == '原' or m['修'].lower() in 查.用處的字('全部'))]

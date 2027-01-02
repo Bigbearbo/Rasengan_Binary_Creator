@@ -88,8 +88,29 @@ _從幾個裡 = re.compile('(?P<頭>(?:^|(?<=[.!?] )))(?P<主>[A-Z][a-z]+|The [a
 _她丟的 = re.compile('(?P<頭>(?:^|(?<=[.!?] )))(?P<主>[A-Z][a-z]+) (?P<動>[a-z]+) (?P<n>\\d+) of the (?P<m>\\d+) (?P<物>[a-z]+) (?:that |which )?(?:he|she) (?:had )?(?P<前>lost|borrowed|bought|found|dropped|misplaced|picked|made|baked)\\.')
 _欠 = re.compile('(?P<主>[A-Z][a-z]+) (?:owe[sd]|still owes) (?P<誰>[A-Z][a-z]+) (?P<n>\\d+) (?P<物>(?!dollars|cents)[a-z]+)\\.')
 _還幾個 = re.compile('\\b(?P<動>took|takes|brought|brings|gave|gives|sent|sends|put|puts|dropped|tossed|carried) (?P<n>\\d+) back\\b|\\b(?P<動二>took|takes|brought|brings|gave|gives|sent|sends|put|puts) back (?P<n二>\\d+)(?=[.,])')
+_做好的 = re.compile('\\b(?:completed|finished) (?P<物>[a-z]+s)\\b(?! (?:are|is|were|was) (?:completed|finished))')
+
+def 做好的那些(題: str) -> str:
+    import 詞形
+    from 基本.查 import 動作類
+    if not (m := _做好的.search(題)) or re.search('(?i)\\b(?:unfinished|incomplete|uncompleted|not|half|partly|almost)\\b', 題):
+        return 題
+    單 = 詞形.幹(m['物']) or m['物']
+    做 = [k for k in re.finditer('\\b([a-z]+) (?:an?|one|\\d+|[a-z]+) (?:[a-z]+ )?([a-z]+)\\b', 題[:m.start()]) if (詞形.幹(k[2]) or k[2]) == 單 and 動作類(詞形.動詞原形(k[1]) or k[1]) == '做出']
+    return _做好的.sub(lambda k: k['物'] if k['物'] == m['物'] else k[0], 題) if 做 else 題
+_群裡的幾個 = re.compile('(?:^|(?<=[.!?] ))(?P<n>\\d+|[A-Z][a-z]+) (?P<物>[a-z]+) (?:from|in|out of) (?P<器>an? [a-z]+) of (?P<m>\\d+|[a-z]+)(?: (?:(?P=物)|people))? (?=(?P<動>[a-z]+)\\b)')
+
+def 群裡的幾個(題: str) -> str:
+    import 數詞
+    import 詞形
+    是數 = lambda w: w.isdigit() or w.lower() in 數詞.個
+
+    def 換(m):
+        return f"{m['n']} of the {m['m']} {m['物']} in {m['器']} " if 是數(m['n']) and 是數(m['m']) and 詞形.查動詞(m['動']) and ((詞形.幹(m['物']) or m['物']) != m['物']) else m[0]
+    return _群裡的幾個.sub(換, 題)
 
 def 一句話說兩件(題: str) -> str:
+    題 = 下一個什麼(做好的那些(群裡的幾個(題)))
     題 = _一把.sub(lambda m: m[0] if len(re.findall(f"\\b{m['把']}", 題)) > 1 else '', 題)
     題 = _所以.sub(lambda m: f". {m['誰'][:1].upper()}{m['誰'][1:]} ", 題)
     題 = _從幾個裡.sub(lambda m: f"There were {m['m']} {m['物']} in the {m['器']}. {m['主']} {m['動']} {m['n']} {m['物']} {m['從']} the {m['器']}", 題)
@@ -292,8 +313,8 @@ def 裝好的(題: str) -> str:
 
 def 裡面是哪裡(題: str) -> str:
     import 文法部件
-    m = re.search('(?i)\\bthere (?:was|were|is|are) [^.,?]*?\\d[^.,?]*? (inside)(?=[.,])', 題)
-    裝 = {w for w in re.findall("\\b(?:the|a|an|his|her|their|its|[A-Z][a-z]+'s) (?:[a-z]+ )?([a-z]+)\\b", 題[:m.start()]) if 文法部件.主型(w) == '容器'} if m else ()
+    m = re.search('(?i)\\bthere (?:was|were|is|are) [^.,?]*?\\d[^.,?]*? (inside)(?=[.,])', 題) or re.search('(?i)\\bhow (?:much|many)\\b[^.,?]*? (?:is|are|was|were) (inside)(?=(?: now)?\\?$)', 題)
+    裝 = {w for w in re.findall("\\b(?:[Tt]he|[Aa]n?|his|her|their|its|[A-Z][a-z]+'s) (?:[a-z]+ )?([a-z]+)\\b", 題[:m.start()]) if 文法部件.主型(w) == '容器'} if m else ()
     return f'{題[:m.start(1)]}in the {[*裝][0]}{題[m.end(1):]}' if len(裝) == 1 else 題
 
 def 這些一共用(題: str) -> str:
@@ -387,10 +408,44 @@ def 地方說在前面(題: str) -> str:
     return ' '.join(出) if 出 != 句們 else 題
 
 def 那時就是最後(題: str) -> str:
+    題 = 問的那時就是現在(題)
     m = re.search("([Hh]ow many [a-z]+(?: [a-z]+)?) (?:were (?P<處>(?:in|on|at|inside) [a-z' ]+?)|did (?P<誰>[A-Za-z ]+?) have) then\\?$", 題)
     if not m:
         return 題
     return f'{題[:m.start()]}{m[1]} ' + (f"are {m['處']} now?" if m['處'] else f"{('do' if m['誰'] == 'they' else 'does')} {m['誰']} have now?")
+_頭一個 = re.compile('\\b(?P<介>on|in|at|during) the first (?P<物>[a-z]+)\\b(?P<中>[^.?!]*? and (?:then )?[^.?!]*?)\\b(?P=介) the (?P<第>next|second|last|other)(?=[.,])')
+_幾倍給 = re.compile('(?P<前>\\d+ [a-z]+(?: [a-z]+)? (?P<介>to|for|from) [^.,?!]*?,? and )(?P<倍>twice|half|\\d+ times|[a-z]+ times) as many(?= (?P=介) )(?![^.?!]* as )')
+
+def 下一個什麼(題: str) -> str:
+    return _幾倍給.sub(lambda m: f"{m['前']}{m['倍']} that many", _頭一個.sub(lambda m: f"{m[0]} {m['物']}", 題))
+_幾點 = '(?:\\d{1,2}(?::\\d\\d)? ?[AaPp]\\.?[Mm]\\.?|midnight|noon)'
+_問那時 = re.compile(f'^(?P<前>What (?:was|is) the [a-z]+|How (?:many|much|tall|deep|high|cold|warm)[^?]*?) at (?P<點>{_幾點})\\?$')
+
+def _第幾點(字: str) -> float:
+    if 字 in ('midnight', 'noon'):
+        return 0 if 字 == 'midnight' else 12
+    m = re.match('(\\d+)(?::(\\d\\d))? ?([AaPp])', 字)
+    return int(m[1]) % 12 + int(m[2] or 0) / 60 + (12 if m[3].lower() == 'p' else 0)
+
+def 問的那時就是現在(題: str) -> str:
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not 身 or not (q := _問那時.match(問)) or (not (頭 := re.match(f'At (?P<點>{_幾點}),? ', 身[0]))):
+        return 題
+    末 = 身[-1]
+    點們 = re.findall(_幾點, ' '.join(身))
+    到 = re.match(f'(?:By|At) (?P<點>{_幾點}),? (?P<後>.+)$', 末)
+    過 = re.search('\\b(?:every|each|per|an) hour for (?P<幾>\\d+|[a-z]+) hours?\\.$', 末)
+    import 數詞
+    if 到 and len(身) == 2 and (len(點們) == 2) and (_第幾點(到['點']) == _第幾點(q['點'])):
+        身[-1] = re.sub('(?<=\\d) (degrees?|[a-z]+) more(?=\\.)', ' \\1', f"{到['後'][0].upper()}{到['後'][1:]}")
+    elif 過 and len(身) == 2 and (len(點們) == 1) and (幾 := (int(過['幾']) if 過['幾'].isdigit() else 數詞.個.get(過['幾'], 0))) and ((_第幾點(頭['點']) + 幾) % 24 == _第幾點(q['點'])):
+        pass
+    else:
+        return 題
+    if re.search('\\btemperature\\b', 問):
+        身[0] = re.sub(f'^(At {_幾點},? )it was ', '\\1the temperature was ', re.sub('(?<=\\d) ?°? ?[CF](?=\\.$)', ' degrees', 身[0]))
+    前 = re.sub('^What was ', 'What is ', re.sub('\\bwas\\b', 'is', q['前']))
+    return ' '.join([*身, f'{前} now?'])
 
 def 各有幾個(題: str) -> str:
     import 文法部件

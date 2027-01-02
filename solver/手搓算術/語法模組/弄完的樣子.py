@@ -114,6 +114,9 @@ def 沒做的就是剩的(事們: list, 要: list, 看) -> tuple:
     率們 = [f for f in 做 if f[0] == '做率']
     if not 數的 or len(率們) > 1 or (率們 and len(數的) > 1) or (sum((f[0] == '做量' and (not 同物(f[5])) for f in 做)) != len(率們)):
         return (事們, 要)
+    有名字 = lambda w: w in 看.提過 and 看.提過[w].類 == '人' and str(看.叫(w))[:1].isupper()
+    if 有名字(要[3]) and any((f[0] in ('做量', '做率') and f[3] != 要[3] and 有名字(f[3]) for f in 做)):
+        return (事們, 要)
     主 = next(iter(家), 要[3])
     for f in 事們:
         if f in 整 and str(f[1]).endswith('滿'):

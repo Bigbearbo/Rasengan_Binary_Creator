@@ -62,6 +62,9 @@ def 做出來的(原形: str, 物: str) -> bool:
         if 原形 == 'record':
             類 += 聲
         return 有上位(wn.synsets(物, 'n')[:3], 類)
+    from 概念 import 場合動詞
+    if 場合動詞.照字(原形, 物) == '失':
+        return False
     做 = ('make.v.03', 'create_from_raw_material.v.01', 'create_by_mental_act.v.01')
     return 會做出東西(原形) and (是作品(物) or (有上位(wn.synsets(原形, 'v')[:1], 做) and 有上位(wn.synsets(物, 'n')[:1], ('artifact.n.01',))))
 

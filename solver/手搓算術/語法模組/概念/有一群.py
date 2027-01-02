@@ -83,7 +83,7 @@ def 一句(料: 查行, k: int) -> list:
         h, 單位 = (n['跟'], '')
         if h in 次:
             continue
-        if 料.型別(h) == '度量' and n['怎麼跟'] == '幾個' and (len((物 := [x for x in 料.誰(h, '內') if x in 料.卡 and (not 料.是代(x)) and (not x.startswith('字'))])) == 1):
+        if (料.型別(h) == '度量' or (料.型別(h) == '時間' and any((d['角色'] == '受' and d['依據'] == '那裡有' and (d['誰'] == h) and (not 料.誰(d['號'], '剩')) for d in 料.全部('角'))))) and n['怎麼跟'] == '幾個' and (len((物 := [x for x in 料.誰(h, '內') if x in 料.卡 and (not 料.是代(x)) and (not x.startswith('字'))])) == 1):
             單位, h = (' '.join([*(m['修'].lower() for m in 料.修.get(h, [])), 料.卡[h]['原形'].lower()]), 物[0])
             if any((m['值'].isdigit() for m in 料.數.get(h, []))):
                 continue

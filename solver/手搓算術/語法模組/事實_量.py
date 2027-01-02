@@ -188,6 +188,8 @@ class 量(一種):
                 出 = [*f[:4], 另記(f[4], 看, 那天), *f[5:]]
                 看.抄來源(f, 出, 看.角色(f))
                 return [出]
+            if 裡面的幾個(f, 看):
+                return []
             if 散的(f, 看):
                 出 = [*f[:4], 另記(f[4], 看, '散'), *f[5:]]
                 看.抄來源(f, 出, 看.角色(f))
@@ -423,12 +425,24 @@ def 另記(物, 看, 註: str) -> str:
     們.setdefault(號, 們[物]._replace(號=號, 字=f'{註} {們[物].字}'))
     return 號
 
+def 裡面的幾個(f, 看) -> bool:
+    from 事實種類 import 性質
+    from 概念 import 交棒
+    if f[0] != '量' or '裡' in f[1] or (not str(f[5]).isdigit()):
+        return False
+    填 = 看.帳.填
+    多的 = [g for g in 看.帳.事實 if g[0] == '量' and g[1] != f[1] and (填.get(g[3], g[3]) == f[3]) and (g[4] == f[4]) and str(g[5]).isdigit() and (int(g[5]) > int(f[5]))]
+    每們 = [g for g in 看.帳.事實 if g[1] != f[1] and '每個' in 性質(g) and (交棒.原來哪句(g, 看) == 交棒.原來哪句(f, 看))]
+    return bool(多的 and 每們) and any((f[4] in [填.get(x, x) for x in g[3:6]] for g in 每們))
+
 def 散的(f, 看) -> bool:
     import 事實_率
     if f[0] != '量' or '裡' in f[1] or f[4] not in 看.提過 or (看.提過[f[4]].類 not in 事實_率._裡面) or (看.角色(f) != '持有') or (not re.fullmatch('\\d+', str(f[5]))):
         return False
     表 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
-    盒們 = [g for g in 表 if g[0] == '量' and g[3] == f[3] and (g[4] != f[4]) and (g[1].split('.')[0] == f[1].split('.')[0])]
+    句號 = lambda g: int(re.sub('\\D', '', g[1].split('.')[0]) or 0)
+    別處 = {x.split()[-1].lower().rstrip('s') for x in 看.在哪(f)}
+    盒們 = [g for g in 表 if g[0] == '量' and g[3] == f[3] and (g[4] != f[4]) and (句號(g) == 句號(f) or (別處 and 句號(g) < 句號(f) and (g[4] in 看.提過) and (看.提過[g[4]].字.split()[-1].lower().rstrip('s') not in 別處)))]
     return any((_同一種盒(b, g[4], 看) and o == f[4] for g in 盒們 for b, o in 裝什麼(表, 看)))
 
 def 又一種盒(f, 看) -> bool:

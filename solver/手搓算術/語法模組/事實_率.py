@@ -36,9 +36,8 @@ def _句號(號: str) -> int:
     return int(re.match('S(\\d+)', 號)[1])
 
 def _原來哪句(f, 看) -> str:
-    import 螺旋語 as 語
-    號 = str(_句號(f[1]))
-    return next((d['原句'] for d in 語.取欄(看.帳.行們, '拆') if d['號'] == 號), 號)
+    from 概念.交棒 import 原來哪句
+    return 原來哪句(f, 看)
 
 def _倒空字() -> set:
     import 占位讀者
@@ -121,7 +120,7 @@ def _問每個做了幾個(要, 看) -> tuple | None:
         return (None, 題目沒說(f'每個 {看.叫(要[4])} {動(們[0])} 幾個說了，問的是另一件事'))
     return None
 
-def _每人的乘開(g, 表, 看) -> list:
+def 每人的乘開(g, 表, 看) -> list:
     每 = next((x for x in g if 是性質(x) and x[1] == '每個'), None)
     幾位 = {str(x[2]).strip('"') for x in g if 是性質(x) and x[1] == '共幾個'} | {*__import__('整理_每人做的').幾位([h for h in 表 if h is not g], 看.提過, str(每[2]).strip('"')).values()} if 每 else set()
     if len(幾位) != 1 or not next(iter(幾位)).isdigit() or (not re.fullmatch('[\\d./]+', str(g[6]))):
@@ -543,7 +542,7 @@ class 率(一種):
             return [行]
         import 是誰的
         表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if not {'x', '-x'} & {str(x) for x in g}]
-        表 = [_每人的乘開(是誰的.從哪拿(g, 表, 看), 表, 看) if g[0] == '移轉' else g for g in 表]
+        表 = [每人的乘開(是誰的.從哪拿(g, 表, 看), 表, 看) if g[0] == '移轉' else g for g in 表]
         if str(總)[:1] not in '0123456789' and any((g[0] == '量' and g[4] == 底 and (str(g[5]) == '1') and (_句號(g[1]) <= _句號(f[1])) for g in 表)) and (not any((g[0] == '量' and g[4] == 底 and str(g[5]).isdigit() and (int(g[5]) > 1) and (_句號(g[1]) <= _句號(f[1])) for g in 表))) and any((x.號 == 底 and x.多 for n, 們 in 看.帳.提到們 if n == int(f[1][1:].split('.')[0]) for x in 們)):
             raise 分不清(f'前面只說一個 {看.叫(底)}，這裡說好幾個，一共幾個沒說')
         有們 = [g for g in 表 if g[0] in ('量', '移轉') and _數得(名(說(g)[0]), 名(底))]
@@ -625,6 +624,13 @@ class 率(一種):
             做 = ['put']
         if not 做 and self.是現金的面額(f, 有們, 看):
             做 = ['裝']
+        if 做 and len(有們) == 1 and (有們[0][0] == '量') and (__import__('事實_做量').是哪種單位(名(物)) == '時') and re.fullmatch('\\d+(?:/\\d+)?', str(說(有們[0])[1])) and re.fullmatch('\\d+(?:[./]\\d+)?', str(每)) and (人 := self.做的人(f, 看)):
+            _記(看)['開'].add(f[1])
+            出 = ['做量', 號 + '裡做', t, 人, 做[0], 名(物), str(F(str(說(有們[0])[1])) * F(str(每)))]
+            看.抄來源(f, 出, '做', '')
+            看.弄完了 = {*getattr(看, '弄完了', ()), 有們[0][1], 號}
+            看.記下(f'{有們[0][1]} × {號} 是 {出[6]} {名(物)}', f'算進去 {有們[0][1]} {號}：每一個都做了這麼久')
+            return [出]
         if 做 and 看.提過[物].類 != '錢' and (動作類(做[0]) in ('用掉', '交出去', '用錢換出去')):
             raise 分不清(f'每個 {名(底)} {做[0]} 掉 {每} 個，還不會減')
         if (全裝 := next((g for g in 表 if g[0] == '裝載' and 看.源們[g[1]][4] == '全裝' and (_句號(g[1]) == _句號(號)) and (g[4] == 物)), None)):
@@ -744,6 +750,9 @@ class 率(一種):
             return []
         if not 本 and len(有們) > 1 and all((g[0] == '量' and g[3:6] == 有們[0][3:6] for g in 有們)) and (_原來哪句(有們[-1], 看) == _原來哪句(f, 看)):
             有們 = 有們[:1]
+        if not 本 and len(有們) > 1:
+            from 概念.交棒 import 同一句說的
+            有們 = 同一句說的(f, 有們, 看) or 有們
         if not 本 and len(有們) > 1:
             raise 分不清(f'{名(底)} 講了 {len(有們)} 次，不知道是哪幾個')
         件 = (本 or 有們 or [None])[0]

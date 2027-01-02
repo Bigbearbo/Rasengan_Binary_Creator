@@ -243,7 +243,7 @@ def 前面的他是(行們: list, 帳) -> dict:
 
 def 本人是(行們: list, 帳) -> dict:
     import 螺旋語 as 語
-    本來有 = {帳.填.get(g[3], g[3]) for g in 帳.事實 if g[0] == '量' and 'x' not in g}
+    本來有 = {帳.填.get(g[3], g[3]) for g in 帳.事實 if g[0] == '量' and 'x' not in g} or {帳.填.get(g[4], g[4]) for g in 帳.事實 if g[0] == '移轉' and g[3] == '外' and ('x' not in g) and (len({帳.填.get(h[3], h[3]) for h in 帳.事實 if h[0] == '移轉' and h[3] != '外'}) == 1)}
     誰的 = {d['代號']: d['值'].lower() for d in 語.取欄(行們, '歸') if d['哪種'] == '誰的'}
     名 = lambda x: 帳.提過[x].字.lower()
     是他的誰 = lambda y, x: 誰的.get(y, '').startswith('代詞 ') or 誰的.get(y) == 名(x) or 誰的.get(x) == 名(y)

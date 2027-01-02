@@ -458,7 +458,7 @@ def _稜架(句: str) -> list[str]:
         數格 = next((d for d in 筆.數 if d.位 == int(數['位'])))
         if 單:
             單 = 筆.名(int(單['位']), int(單['位']) + len(單['原字']))
-            筆.寫('尺寸', 名, '一條邊' if 物['原形'] != 'cube' else '邊', 單.字, 數格, 角色='尺寸', 依=(單,))
+            筆.寫('尺寸', 名, '一條邊' if 物['原形'] not in ('cube', 'square') else '邊', 單.字, 數格, 角色='尺寸', 依=(單, *(d for d in 筆.數 if d.字.lower() in 查.用處的字('每一個'))))
         else:
             筆.寫('量', 名, 筆.名(int(稜['位']), int(稜['位']) + len(稜['原字'])), 數格, 角色='有')
         return _交代(筆)
@@ -572,10 +572,56 @@ def _折成形狀(句: str) -> list[str]:
         筆.寫('圍', 料, 形, 角色={'每': '一個一個圍', '盡量': '圍到不夠'}.get(幾個 if isinstance(幾個, str) else '', '圍起來'), 依=tuple((d for d in 筆.數 if d is not 數)))
     return _交代(筆)
 
+def _挖幾個(句: str) -> list[str]:
+    from 概念 import 形狀的說法
+    if not (得 := 形狀的說法.挖幾個(句)):
+        return []
+    筆 = 一句(句, '幾何量')
+    筆.寫('佔', 筆.名(*得[2]) if 得[2] else 筆.空('東西', 得[3], 'it'), 筆.名(*得[1]), '整塊', next((d for d in 筆.數 if d.位 == 得[0])), 角色='挖掉')
+    return _交代(筆)
+
+def _拼成(句: str) -> list[str]:
+    from 概念 import 拼起來
+    if not (得 := 拼起來.組成(句)):
+        return []
+    整, 塊, 幾 = 得
+    筆 = 一句(句, '幾何量')
+    筆.寫('佔', 筆.名(*整), 筆.名(*塊), '一部分', '1' if 幾 is None else next((d for d in 筆.數 if d.位 == 幾)), 角色='組成')
+    return _交代(筆)
+
+def _全部多大(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 拼起來
+    if (定 := 拼起來.固定問法(句)):
+        筆 = 一句(句, '幾何量')
+        單 = 筆.名(*定[1]) if 定[1] else None
+        筆.寫('尺寸', 筆.空('東西'), 定[0], 單.字.replace(' ', '_') if 單 else '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='尺寸', 依=(*((單,) if 單 else ()), *(d for d in 筆.數 if d.位 == 定[2])))
+        return _交代(筆)
+    if not (得 := 拼起來.全部(接基本行.基本行(句))):
+        return []
+    種, 單 = 得
+    筆 = 一句(句, '幾何量')
+    m = re.search('\\bx ((?:square|cubic) [a-z]+)|\\bin ((?:square|cubic) [a-z]+)', 句) if 單 else None
+    單 = 筆.名(*m.span(1 if m[1] else 2)) if m else None
+    if 種 == '長' and (m := re.search('\\bx ([a-z]+)\\.$|\\bin ([a-z]+) is x\\.$', 句)):
+        單 = 筆.名(*m.span(1 if m[1] else 2))
+    筆.寫('尺寸', '外', 種, 單.字.replace(' ', '_') if 單 else '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='全部', 依=(單,) if 單 else ())
+    return _交代(筆)
+_沿著排 = re.compile('^x (?P<塊>[a-z]+s) are needed along the (?:(?:longer|long|shorter|short) side|(?:length|width)(?: of the [a-z]+(?: [a-z]+)?)?)\\.$')
+
+def _沿邊排幾個(句: str) -> list[str]:
+    if not (m := _沿著排.match(句)):
+        return []
+    筆 = 一句(句, '幾何量')
+    筆.寫('尺寸', 筆.名(*m.span('塊')), '個數', '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='切小塊')
+    return _交代(筆)
+
 def 讀(句: str) -> list[str]:
+    if (行們 := _沿邊排幾個(句)):
+        return 行們
     if re.search('\\bsides? .*\\b(?:longer|shorter)\\b', 句) and (比 := 尺寸相比.讀(句)):
         return 比
-    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句) or _稜架(句) or _折成形狀(句) or _挖掉(句) or _鋪滿(句) or _幾塊合問(句) or _邊變幾倍(句))):
+    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句) or _稜架(句) or _折成形狀(句) or _挖掉(句) or _鋪滿(句) or _全部多大(句) or _幾塊合問(句) or _邊變幾倍(句) or _拼成(句) or _挖幾個(句))):
         return 行們
     if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句) or _少圍的(句))):
         return 說

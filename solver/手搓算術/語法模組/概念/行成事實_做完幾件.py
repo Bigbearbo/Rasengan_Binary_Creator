@@ -6,7 +6,20 @@ def 可能是(句: str) -> bool:
     import 接基本行
     import 螺旋語 as 語
     動 = 語.取欄(接基本行.基本行(句), '動')
+    if len(動) == 1 and _幾個被怎樣了(接基本行.基本行(句)):
+        return True
     return len(動) == 1 and 動[0]['原形'] in {'finish', 'complete', 'answer', 'solve', *查.用處的字('做完'), *_變成別的().values()}
+
+def _幾個被怎樣了(行們: list) -> bool:
+    import 螺旋語 as 語
+    動們, 角 = (語.取欄(行們, '動'), 語.取欄(行們, '角'))
+    if len(動們) != 1 or 動們[0]['情形'] != '發生' or 語.取欄(行們, '疑') or ('說要幾個' in 查.字的用處(動們[0]['原字'].lower())):
+        return False
+    號, 詞 = (動們[0]['號'], {d['號']: d for d in 語.取欄(行們, '詞')})
+    受 = [r['誰'] for r in 角 if r['號'] == 號 and r['角色'] == '受' and (r['寫的'] == '被動')]
+    數, 色 = (語.取欄(行們, '數'), {r['角色'] for r in 角 if r['號'] == 號})
+    類 = [d['類'] for d in 語.取欄(行們, '類') if d['號'] == 號]
+    return bool(受) and all((x in 詞 and 詞[x]['型別'] not in ('錢', '度量', '時間') for x in 受)) and (類 == ['做'] or ('變成' in 色 and 類 == ['移動'])) and ([d['跟'] for d in 數] == 受) and all((d['怎麼跟'] == '幾個' and (not 查.數是(d, '一個')) for d in 數)) and ({'主', '受'} <= 色 <= {'主', '受', '變成'}) and ([r['誰'] for r in 角 if r['號'] == 號 and r['角色'] == '主'] == ['空'])
 
 def _變成別的() -> dict:
     import 字義
@@ -24,9 +37,23 @@ def _自己變了(寫) -> bool:
     寫.說過的動.add(號)
     return True
 
+def _寫幾個被怎樣了(寫) -> bool:
+    料 = 寫.料
+    號, v = next(iter(料.動.items()))
+    起 = int(v['位'])
+    尾 = next((int(m['位']) + len(m['修']) for m in 料.修 if m['號'] == 號 and m['位'] and (int(m['位']) == 起 + len(v['原字']) + 1)), 起 + len(v['原字']))
+    for n in 料.數:
+        寫.筆.寫('份', 寫.筆.空('人'), 寫.物(n['跟']), 寫.筆.名(起, 尾), 寫.數(n), 角色='佔一份')
+        寫.用過.add(int(n['位']))
+    寫.筆.用到('幾個被怎樣了', 0, len(料.句))
+    寫.說過的動.add(號)
+    return True
+
 def 讀(寫) -> bool:
     from .還有多少工作 import 是工作
     料 = 寫.料
+    if len(料.動) == 1 and _幾個被怎樣了(料.行):
+        return _寫幾個被怎樣了(寫)
     if len(料.動) != 1 or len(料.數) != 1:
         return False
     if _自己變了(寫):

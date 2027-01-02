@@ -236,6 +236,14 @@ def _一群(題: _一題, 問句: str) -> F:
 def _說了合計(題: _一題):
     from 事實種類 import 性質
     合們 = [f for f in 題.表 if f[0] == '量' and 題.看.角色(f) == '合計']
+    import 每塊加起來
+    重們 = [f for f in 題.表 if f[0] == '率' and f[3][:1].isdigit() and (f[5] in 題.帳.提過) and 每塊加起來.是重量(題.帳.提過[f[5]].字)]
+    if len(題.表) == 2 and (not 合們) and (len(重們) == 1) and (題.均['屬性'] == '重') and (not 題.均['誰']):
+        幾 = next((f for f in 題.表 if f is not 重們[0]))
+        指 = {_單(w) for k in ('每', '群') for w in re.findall('[a-z]+', 題.均[k].lower())} - {'their', 'they', 'them', 'these', 'those'}
+        名 = {_單(w) for w in 題.帳.提過[重們[0][4]].字.lower().split()} if 重們[0][4] in 題.帳.提過 else set()
+        if 幾[0] == '量' and 幾[4] == 重們[0][4] and str(幾[5]).isdigit() and (指 <= 名) and (not 題.均['幾個'] or 題.均['幾個'] == str(幾[5])):
+            return (F(str(重們[0][3])), F(str(幾[5])))
     if len(題.表) != 2 or len(合們) != 1:
         return None
     合, 均, 提過 = (合們[0], 題.均, 題.帳.提過)
@@ -282,10 +290,13 @@ def _說了每一個(題: _一題):
         raise _不行('有一個沒說是多少')
     return (sum((F(str(x[4])) for x in 表)), F(len(表)))
 
-def _用完(問句: str, 均: dict) -> None:
+def _用完(問句: str, 均: dict, 描述: list=()) -> None:
     import 數詞
+    import 換成問的單位
+    寫的 = {w for s in 描述 for w in re.findall('(?<=\\d )[A-Za-z]+', s)}
+    同單位 = lambda w: bool(寫的) and all((換成問的單位.倍(x, w) in (1, None) for x in 寫的)) and any((換成問的單位.倍(x, w) == 1 for x in 寫的))
     有 = {w.lower() for v in 均.values() for w in re.findall('[A-Za-z]+', v)} | _不算
-    if (剩 := [w for w in re.findall('[A-Za-z]+', 問句) if w.lower() not in 有 and w.lower() not in 數詞.個 and (_單(w) not in {*map(_單, 有)})]):
+    if (剩 := [w for w in re.findall('[A-Za-z]+', 問句) if w.lower() not in 有 and w.lower() not in 數詞.個 and (_單(w) not in {*map(_單, 有)}) and (not 同單位(w))]):
         raise _不行(f"問句的 {'、'.join(剩)} 沒用到")
 _差 = re.compile('What (?:is|was) the difference (?:between|in) (?:the numbers? of (?P<物>[a-z]+(?: [a-z]+)?) (?P<群>they (?:have|has|had)|(?P<甲>[A-Z][A-Za-z. ]*?) (?P<動>[a-z]+) and the number of (?P=物) (?P<乙>[A-Z][A-Za-z. ]*?) (?P=動))|(?P<屬>their (?P<量>age|height|weight)s?))\\?')
 
@@ -316,7 +327,7 @@ def 答(描述: list, 問句: str, 行們: list, 回條們=()):
     if 點名:
         均['群'], 讀出 = ('、'.join(點名), [語.改(讀出[0], 群='、'.join(點名)), *讀出[1:]])
     try:
-        _用完(問句, 均)
+        _用完(問句, 均, 描述)
         題 = _一題(描述, 行們, 均, 回條們)
         題.現在 = bool(re.search('(?i)\\bnow\\b', 問句))
         if (合 := (_說了合計(題) or _說了每一個(題))):

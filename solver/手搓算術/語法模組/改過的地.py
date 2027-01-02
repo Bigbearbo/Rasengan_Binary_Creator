@@ -119,6 +119,8 @@ def 照題(句們: list) -> list:
             return 句們
     if len({法._單數(改[0][1])} | {法._單數(u.removeprefix('square ')) for d in (舊, 新) for _, u in d.values()}) != 1 or (not 舊 and (not 新)):
         return 句們
+    if 形 == 'square' and 舊 and (not 新) and 整句.lower().startswith(('each', 'every')):
+        return 句們
     出 = [f'The {_說[哪邊]} of the new {形} is {改[0][0]} {改[0][1]} {向} than the {_說[哪邊]} of the old {形}.']
     if 兩邊:
         出.append(f'The width of the new {形} is {改[0][0]} {改[0][1]} {向} than the width of the old {形}.')

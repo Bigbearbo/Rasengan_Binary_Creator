@@ -138,12 +138,22 @@ def _都走向對方(句: str, 速: list, 誰們: list) -> bool:
     們 = [re.search('(?i)\\btowards? (?P<往>the [a-z]+|it|him|her|[A-Z][a-z]+)\\b', 句[速[i - 1][1] if i else 0:速[i][0]]) for i in (0, 1)]
     return all(們) and all((m['往'].lower() in ('it', 'him', 'her', 'the other', 'the first', 'the second', 對.lower()) for m, 對 in zip(們, 誰們[::-1])))
 
+def _同一個地方(句: str) -> list:
+    import 接基本行
+    import 螺旋語 as 語
+    行 = 接基本行.基本行(句) if ' one ' in 句 else []
+    地 = {d['號'] for d in 語.取欄(行, '詞') if d['型別'] == '地方'}
+    return [int(n['位']) for n in 語.取欄(行, '數') if n['原字'] == 'one' and n['跟'] in 地 and n['位'].isdigit()]
+
 def 拆(句: str) -> list:
     if not re.search('[a-z]', 句) or re.search('[\\u4e00-\\u9fff]', 句) or 句.rstrip().endswith('?') or re.search('\\bx (?:hours?|minutes?|seconds?)\\b', 句):
         return []
     if __import__('概念.行成事實_水流', fromlist=['拿開']).拿開(句):
         return []
-    文 = re.sub('\\bback to back\\b', 'side by side', re.sub('\\bone another\\b', 'each other', 句))
+    一處, 文 = (_同一個地方(句), 句)
+    for 位 in 一處[::-1]:
+        文 = f"{文[:位]}the same{文[位 + len('one'):]}"
+    文 = re.sub('\\bback to back\\b', 'side by side', re.sub('\\bone another\\b', 'each other', 文))
     字們 = {*re.findall("[a-z']+", 文.lower())}
     數們 = _數們(句)
     速, 長 = ([x for x in 數們 if x[3] == 種] for 種 in ('速', '長'))
@@ -220,7 +230,7 @@ def 拆(句: str) -> list:
         塊 += [(' start at the same place', None)]
     if 向:
         塊 += [((' and' if len(件) > 1 else '') + f' travel {_走的樣子[向]}', None)]
-    關 = (段([*塊, ('.', None)]), [('值', '2', x[0]) for x in 數們 if x[3] == '個' and 'wo' not in 塊[0][0]])
+    關 = (段([*塊, ('.', None)]), [('值', '2', x[0]) for x in 數們 if x[3] == '個' and 'wo' not in 塊[0][0]] + [('值', '1', 位) for 位 in 一處])
     出 = [*快們, 關] if 他們 else [關, *快們]
     return 出 if len(出) > 1 or str(出[0][0]) != 句 else []
 
