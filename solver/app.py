@@ -352,7 +352,20 @@ def _score_line(kinds):
     """成績一行：先總數，再細分。"""
     n = {k: sum(1 for x in kinds if x == k) for k in _KINDS}
     return (f"right / 對 **{n['答對'] + n['該拒而拒']}** · wrong / 錯 **{n['答錯'] + n['該拒卻答'] + n['誤拒']}** · could not answer / 不會 **{n['不會'] + n['該拒說不會']}**",
-            " · ".join(f"{_KINDS[k]} {v}" for k, v in n.items() if v or k not in ("誤拒", "該拒說不會")))
+            " · ".join(f"{_KINDS[k]} {v}" for k, v in n.items() if v or k not in ("誤拒", "該拒說不會")) + _odd_even(kinds))
+
+
+def _odd_even(kinds):
+    """單數題、雙數題各對幾成（使用者 01-02 14:05「方便追蹤封存」）：照檔案裡第幾題算；沒標答、當掉的題不算在內。"""
+    lines = []
+    for name, part in (("Odd-numbered / 單數題", kinds[0::2]), ("Even-numbered / 雙數題", kinds[1::2])):
+        part = [k for k in part if k]
+        if not part:
+            return ""
+        right = sum(k in ("答對", "該拒而拒") for k in part)
+        wrong = sum(k in ("答錯", "該拒卻答", "誤拒") for k in part)
+        lines.append(f"{name}: right / 對 **{right}/{len(part)}（{right / len(part):.1%}）** · wrong / 錯 {wrong} · could not answer / 不會 {len(part) - right - wrong}")
+    return "\n\n" + "  \n".join(lines)
 
 
 def _verdict(ans, gold, state=""):
