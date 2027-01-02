@@ -51,6 +51,9 @@ def 換(事們: list, 要, 看) -> tuple:
     問的 = (要, *看.同問)
     if not 率 and 要[0] == '做量' and (not any((_向(看, f) for f in 問的))):
         return (事們, 要)
+    問回 = '回程' in 看.角色(要).split('·') or any((s.startswith('問法｜') and 'return' in s.lower() for s in getattr(看.帳, '行們', ())))
+    if 要[0] == '做量' and (not 水率) and 問回 and (not _向(看, 要)) and any(('回程' in 看.角色(f).split('·') and (not _向(看, f)) for f in 走率)):
+        return (事們, 要)
     if len(水率) > 1 or len(走的) > 1:
         raise 分不清('在水裡走的不只一個，還不會看')
     知, 段 = ({'流': _多快(水率[0])} if 水率 else {}, {})

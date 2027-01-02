@@ -105,6 +105,8 @@ def _變(字: str, 怎麼: str) -> str:
         return 詞形通用.生(_單數(字), 'n', '複') or ''
     if 怎麼 == '大':
         return 字[:1].upper() + 字[1:]
+    if 怎麼 == '頭小':
+        return 字[:1].lower() + 字[1:]
     if 怎麼 == '小':
         return 字.lower()
     if 怎麼 == '那':

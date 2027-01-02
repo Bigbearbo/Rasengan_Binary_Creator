@@ -1,5 +1,5 @@
 {
- "說明": "語序換過、被動、倒裝、多了外框：一種語法一行，換回平常的說法（ 照語法分類；視窗opus12號 12-26）。<名>＝人名，<物>＝東西（可帶一個形容），<數>＝數，<錢>＝$5 或 5 dollars，<誰>＝人名、he、the baker。「分先後的字」：放句首的那段有這種字就不能丟。格子叫「丟」的：沒有數、題目別處也沒提到，才丟掉；叫「記物」的留給後面的 {前物}。{動|過}＝換成過去式，|三 makes，|原 原形，|單 一個，|大 開頭大寫，|小 小寫，|那 A box 換 The box，|主 him 換 He，|時 照 are、were 換 makes、made，|其餘 25% 換 75%，|多出 150% 換 50%，|空 有寫才留。{做}＝does 或 did。「背景」：整句沒有數、也沒有「背景不算」的字，又是這幾種（正在做、決定、喜歡、去哪裡、心情）→ 整句拿掉，後面的 he、she 補回名字。第三格（可以不寫）：題目別的句子要有這樣的話才換，那裡抓到的字也能用，式裡的 {群} 是這句的字（視窗opus8號 01-01）。「寫法」整題先換：標點前多的空白、$ 51 dollars、grown-up。然後敘述、問句。",
+ "說明": "語序換過、被動、倒裝、多了外框：一種語法一行，換回平常的說法（ 照語法分類；視窗opus12號 12-26）。<名>＝人名，<物>＝東西（可帶一個形容），<數>＝數，<錢>＝$5 或 5 dollars，<誰>＝人名、he、the baker。「分先後的字」：放句首的那段有這種字就不能丟。格子叫「丟」的：沒有數、題目別處也沒提到，才丟掉；叫「記物」的留給後面的 {前物}。{動|過}＝換成過去式，|三 makes，|原 原形，|單 一個，|大 開頭大寫，|小 小寫，|頭小 只有第一個字母小寫，|那 A box 換 The box，|主 him 換 He，|時 照 are、were 換 makes、made，|其餘 25% 換 75%，|多出 150% 換 50%，|空 有寫才留。{做}＝does 或 did。「背景」：整句沒有數、也沒有「背景不算」的字，又是這幾種（正在做、決定、喜歡、去哪裡、心情）→ 整句拿掉，後面的 he、she 補回名字。第三格（可以不寫）：題目別的句子要有這樣的話才換，那裡抓到的字也能用，式裡的 {群} 是這句的字（視窗opus8號 01-01）。「寫法」整題先換：標點前多的空白、$ 51 dollars、grown-up。然後敘述、問句。",
  "分先後的字": [
   "first",
   "second",
@@ -101,6 +101,10 @@
   "towards"
  ],
  "寫法": [
+  [
+   "\\b(\\d+|[a-z]+) (?:consecutive|successive) (?=(?:cycles|days|hours|minutes|weeks|nights|games|trips|laps|rounds|times)\\b)",
+   "\\1 "
+  ],
   [
    "(?s)\\b(?:T|t|Tee|tee)-shirt(s?)\\b(?!.*(?<!-)\\bshirts?\\b)",
    "shirt\\1"
@@ -534,7 +538,7 @@
    ""
   ],
   [
-   "(?<=[a-z] )side by side(?=\\?| in \\d| for \\d| to [a-z])",
+   "(?<=[a-z] )(?:side by side|in unison)(?=\\?| in \\d| for \\d| to [a-z])",
    "together"
   ],
   [
@@ -698,6 +702,10 @@
    "\\1 \\2 \\3 \\4 \\5. \\1 \\2 \\6 \\7 \\4 \\8 as \\5."
   ],
   [
+   "(?:^|(?<=[.?] ))((?:The |An? )?[A-Za-z]+) ([a-z]+ (?:for )?)(\\d+) (minutes|hours|miles|kilometers|meters) ((?:on [A-Z][a-z]+day|in the (?:morning|afternoon|evening)|yesterday|today|last (?:week|month|year)|this (?:week|month|year))),? and (\\d+) \\4 (?:longer|farther|further) ((?:on [A-Z][a-z]+day|in the (?:morning|afternoon|evening)|yesterday|today|last (?:week|month|year)|this (?:week|month|year)))\\.",
+   "\\1 \\2\\3 \\4 \\5. \\1 \\2\\6 more \\4 \\7 than \\5."
+  ],
+  [
    "((?:^|(?<=[.?] ))An? ([a-z]+(?: [a-z]+)?) [a-z]+ [^.?]*\\. )An? \\2(?= [a-z]+ [^.?]* (?:than|as) (?:on|in|at|yesterday|last) ?)",
    "\\1The \\2"
   ],
@@ -740,6 +748,98 @@
   [
    "(?:^|(?<=[.?] ))([A-Z][a-z]+(?: [a-z]+)?) ((?:buys|bought|purchases|purchased|orders|ordered|sells|sold|pays for|paid for)) ((?:[^.?$\\d]|\\d|\\$|\\.\\d)*? (?:at|for) (?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? (?:dollars?|cents?)) (?:a|per) dozen),? and (?=(?:\\d+|[a-z]+) (?:[^.?$\\d]|\\d|\\$|\\.\\d)*? (?:at|for) (?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? (?:dollars?|cents?)))",
    "\\1 \\2 \\3. \\1 \\2 "
+  ],
+  [
+   "(?:^|(?<=[.?] ))In ([A-Z][a-z]+), ([A-Z][^.?,]*(?:\\.\\d+)?)(?=\\. That (?:was|is) )",
+   "\\2 in \\1"
+  ],
+  [
+   "(?:^|(?<=[.?] ))On ([A-Z][a-z]+), ([A-Z][^.?,]*(?:\\.\\d+)?)(?=\\. That (?:was|is) )",
+   "\\2 on \\1"
+  ],
+  [
+   "(?:^|(?<=[.?] ))((?:[A-Z][a-z']+ ?)+|(?:The|An?) [a-z]+) ([a-z]+) (\\$?\\d[\\d,]*(?:\\.\\d+)?|[A-Za-z]+(?:-[a-z]+)?)((?: [a-z]+){0,4}?) (on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today)(?:\\. That (?:was|is)|, which (?:was|is)|,) (\\$?\\d[\\d,]*(?:\\.\\d+)?) (?:less|fewer)(?: [a-z]+)? than (?:(?:he|she|it|they|the [a-z]+|\\1) (?:\\2|did) )?(on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today)\\.",
+   "\\1 \\2 \\3\\4 \\5. \\1 \\2 \\6 more\\4 \\7 than \\5."
+  ],
+  [
+   "(?:^|(?<=[.?] ))((?:[A-Z][a-z']+ ?)+|(?:The|An?) [a-z]+) ([a-z]+) (\\$?\\d[\\d,]*(?:\\.\\d+)?|[A-Za-z]+(?:-[a-z]+)?)((?: [a-z]+){0,4}?) (on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today)(?:\\. That (?:was|is)|, which (?:was|is)|,) (\\$?\\d[\\d,]*(?:\\.\\d+)?) more(?: [a-z]+)? than (?:(?:he|she|it|they|the [a-z]+|\\1) (?:\\2|did) )?(on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today)\\.",
+   "\\1 \\2 \\3\\4 \\5. \\1 \\2 \\6 less\\4 \\7 than \\5."
+  ],
+  [
+   "(?:^|(?<=[.?] ))((?:[A-Z][a-z']+ ?)+|(?:The|An?) [a-z]+) ([a-z]+) (\\$?\\d[\\d,]*(?:\\.\\d+)?|[A-Za-z]+(?:-[a-z]+)?)((?: [a-z]+){0,4}?) (on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today|last (?:week|month|year)|this (?:week|month|year))(?:\\. That (?:was|is)|, which (?:was|is)|,) twice as many(?: [a-z]+)? as (?:(?:he|she|it|they|the [a-z]+|\\1) (?:\\2|did) )?(on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today|last (?:week|month|year)|this (?:week|month|year))\\.",
+   "\\1 \\2 \\3\\4 \\5. \\1 \\2 half as many\\4 \\6 as \\5."
+  ],
+  [
+   "(?:^|(?<=[.?] ))((?:[A-Z][a-z']+ ?)+|(?:The|An?) [a-z]+) ([a-z]+) (\\$?\\d[\\d,]*(?:\\.\\d+)?|[A-Za-z]+(?:-[a-z]+)?)((?: [a-z]+){0,4}?) (on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today|last (?:week|month|year)|this (?:week|month|year))(?:\\. That (?:was|is)|, which (?:was|is)|,) half as many(?: [a-z]+)? as (?:(?:he|she|it|they|the [a-z]+|\\1) (?:\\2|did) )?(on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today|last (?:week|month|year)|this (?:week|month|year))\\.",
+   "\\1 \\2 \\3\\4 \\5. \\1 \\2 twice as many\\4 \\6 as \\5."
+  ],
+  [
+   "(?:^|(?<=[.?] ))((?:[A-Z][a-z']+ ?)+|(?:The|An?) [a-z]+) ([a-z]+) (\\$?\\d[\\d,]*(?:\\.\\d+)?|[A-Za-z]+(?:-[a-z]+)?)((?: [a-z]+){0,4}?) (on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today|last (?:week|month|year)|this (?:week|month|year))(?:\\. That (?:was|is)|, which (?:was|is)|,) twice as much(?: [a-z]+)? as (?:(?:he|she|it|they|the [a-z]+|\\1) (?:\\2|did) )?(on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today|last (?:week|month|year)|this (?:week|month|year))\\.",
+   "\\1 \\2 \\3\\4 \\5. \\1 \\2 half as much\\4 \\6 as \\5."
+  ],
+  [
+   "(?:^|(?<=[.?] ))((?:[A-Z][a-z']+ ?)+|(?:The|An?) [a-z]+) ([a-z]+) (\\$?\\d[\\d,]*(?:\\.\\d+)?|[A-Za-z]+(?:-[a-z]+)?)((?: [a-z]+){0,4}?) (on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today|last (?:week|month|year)|this (?:week|month|year))(?:\\. That (?:was|is)|, which (?:was|is)|,) half as much(?: [a-z]+)? as (?:(?:he|she|it|they|the [a-z]+|\\1) (?:\\2|did) )?(on [A-Z][a-z]+day|in [A-Z][a-z]+|yesterday|today|last (?:week|month|year)|this (?:week|month|year))\\.",
+   "\\1 \\2 \\3\\4 \\5. \\1 \\2 twice as much\\4 \\6 as \\5."
+  ],
+  [
+   "\\b(contains|contained|has|had|holds|held) a (?:total |small |large )?sum of (?=\\$?\\d)",
+   "\\1 "
+  ],
+  [
+   "\\b((?:marked up|marked down|discounted|increased|decreased|raised|reduced|lowered|cut|grows?|grew|increases?|decreases?|rises?|rose|falls?|fell|drops?|dropped)) by (?:a|one) half\\b(?! of an?\\b)",
+   "\\1 by 50 percent"
+  ],
+  [
+   "\\b((?:marked up|marked down|discounted|increased|decreased|raised|reduced|lowered|cut|grows?|grew|increases?|decreases?|rises?|rose|falls?|fell|drops?|dropped)) by (?:a|one) quarter\\b(?! of an?\\b)",
+   "\\1 by 25 percent"
+  ],
+  [
+   "\\b((?:marked up|marked down|discounted|increased|decreased|raised|reduced|lowered|cut|grows?|grew|increases?|decreases?|rises?|rose|falls?|fell|drops?|dropped)) by (?:a|one) fifth\\b(?! of an?\\b)",
+   "\\1 by 20 percent"
+  ],
+  [
+   "\\b((?:marked up|marked down|discounted|increased|decreased|raised|reduced|lowered|cut|grows?|grew|increases?|decreases?|rises?|rose|falls?|fell|drops?|dropped)) by (?:a|one) tenth\\b(?! of an?\\b)",
+   "\\1 by 10 percent"
+  ],
+  [
+   "\\b((?:discounted|reduced|marked down) by (?:\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)? percent)) of (?:its|the) new price\\b",
+   "\\1"
+  ],
+  [
+   "((?:^|(?<=[.?] ))An?) (\\d+)-dollar ([a-z]+) is ((?:marked up|marked down|discounted|increased|decreased|raised|reduced|lowered|cut|grows?|grew|increases?|decreases?|rises?|rose|falls?|fell|drops?|dropped)) by ((?:\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)? percent)),? and then ((?:marked up|marked down|discounted|increased|decreased|raised|reduced|lowered|cut|grows?|grew|increases?|decreases?|rises?|rose|falls?|fell|drops?|dropped)) by ((?:\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)? percent))\\.",
+   "\\1 \\3 costs \\2 dollars. It is \\4 by \\5. Then it is \\6 by \\7."
+  ],
+  [
+   " before an? ((?:\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)? percent)) (?:discount|sale) (?:is|was) applied\\.",
+   ". It is discounted by \\1."
+  ],
+  [
+   "((?:^|(?<=[.?] ))(?:An?|The) [a-z]+(?: [a-z]+)? costs? (?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars)) before an? ((?:\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)? percent)) discount\\. (?=An? [^.]* (?:is|was) (?:then )?added\\.)",
+   "\\1. It is discounted by \\2. "
+  ],
+  [
+   "\\b(?:A|The|His|Her) coupon (?:reduces|reduced|lowers|lowered|cuts|cut) (?:the|his|her) (total|bill|price) by ((?:\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)? percent))\\.",
+   "A \\2 discount is applied to the \\1."
+  ],
+  [
+   "\\bThe (?:shop|store) (?:offers|gives) the cheapest (?:item|one) free when (?:three|3) (?:identical )?[a-z]+ are (?:purchased|bought)\\.",
+   "The shop has a buy two get one free offer."
+  ],
+  [
+   "\\b(sells? it for )\\$?\\d+(?:\\.\\d+)?(?: dollars)?\\. The (?:buyer|customer) returns it for a full refund, and (?:the [a-z]+|he|she) sells it again for (\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?=\\.[^?]*\\bprofit\\b)",
+   "\\1\\2"
+  ],
+  [
+   "(How much (?:change|money|does|did|do|is|was|will|would|must|should)\\b[^?]*?) in dollars\\?",
+   "\\1?"
+  ],
+  [
+   "\\bHow much (is|was) the discount worth\\?",
+   "How much \\1 the discount?"
+  ],
+  [
+   "\\bWhat is the net change(?: in the price)?(?: in dollars)? (?:relative to|compared (?:to|with)|from) the original price\\?",
+   "How much does the price change in all?"
   ],
   [
    "\\bFind ([A-Z][a-z]+)'s ([a-z]+) (?:total|count)\\.$",
@@ -791,6 +891,82 @@
   ]
  ],
  "敘述": [
+  [
+   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) deposited twice",
+   "Someone deposits {錢} in each of 2 rounds"
+  ],
+  [
+   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) withdrawn twice",
+   "Someone withdraws {錢} in each of 2 rounds"
+  ],
+  [
+   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) (?P<動>deposits?|deposited|withdraws?) (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) twice",
+   "{誰} {動} {錢} in each of 2 rounds"
+  ],
+  [
+   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) withdrew (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) twice",
+   "{誰} withdraws {錢} in each of 2 rounds"
+  ],
+  [
+   "(?P<誰><名>|He|She) (?P<有>has|had) (?P<甲>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: in)? cash and (?P<乙>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?P<哪>in (?:the|a|his|her) (?:[a-z]+ )?(?:bank|account)(?: account)?)",
+   "{誰} {有} {甲} in cash. {誰} {有} {乙} {哪}"
+  ],
+  [
+   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) deposited (?P<尾>(?:on|in) each of <數> [a-z]+|(?:each|every|per) (?P<單>[a-z]+) for <數> (?P=單)s)",
+   "Someone deposits {錢} {尾}"
+  ],
+  [
+   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) deposited (?P<幾><數>) (?:different |separate )?times",
+   "Someone deposits {錢} in each of {幾} rounds"
+  ],
+  [
+   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) withdrawn (?P<尾>(?:on|in) each of <數> [a-z]+|(?:each|every|per) (?P<單>[a-z]+) for <數> (?P=單)s)",
+   "Someone withdraws {錢} {尾}"
+  ],
+  [
+   "(?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?:is|was|are|were) withdrawn (?P<幾><數>) (?:different |separate )?times",
+   "Someone withdraws {錢} in each of {幾} rounds"
+  ],
+  [
+   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) (?P<動>deposits?|deposited|withdraws?) (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?P<幾><數>) (?:different |separate )?times",
+   "{誰} {動} {錢} in each of {幾} rounds"
+  ],
+  [
+   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) withdrew (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) (?P<幾><數>) (?:different |separate )?times",
+   "{誰} withdraws {錢} in each of {幾} rounds"
+  ],
+  [
+   "(?P<幾><數>) deposits of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: each)? (?:is|was|are|were) made",
+   "Someone deposits {錢} in each of {幾|頭小} rounds"
+  ],
+  [
+   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) (?:makes?|made) (?P<幾><數>) (?:equal )?deposits of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: each)?",
+   "{誰} deposits {錢} in each of {幾} rounds"
+  ],
+  [
+   "(?P<幾><數>) withdrawals of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: each)? (?:is|was|are|were) made",
+   "Someone withdraws {錢} in each of {幾|頭小} rounds"
+  ],
+  [
+   "(?P<誰><名>|He|She|They|Someone|The [a-z]+) (?:makes?|made) (?P<幾><數>) (?:equal )?withdrawals of (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?)(?: each)?",
+   "{誰} withdraws {錢} in each of {幾} rounds"
+  ],
+  [
+   "(?:He|She|They|<名>|The [a-z]+) (?:gets?|got|receives?|received) (?P<幾>one|1) of (?P<物>them|the [a-z]+|(?:his|her|their) [a-z]+) (?:for )?free",
+   "One of them is free"
+  ],
+  [
+   "(?:He|She|They|<名>|The [a-z]+) (?:gets?|got|receives?|received) (?P<幾><數>) of (?P<物>them|the [a-z]+|(?:his|her|their) [a-z]+) (?:for )?free",
+   "{幾|大} of them are free"
+  ],
+  [
+   "(?:An?|The) [a-z]+(?:'s [a-z]+)? (?P<動>grows|grew|increases|increased|rises|rose|falls|fell|drops|dropped|decreases|decreased|shrinks|shrank) by (?P<幾>\\d+(?:\\.\\d+)?(?:%| percent)) to (?P<到><數>) (?P<物>members|people|students|visitors|residents|employees|workers|players|children|subscribers|customers|animals|birds)",
+   "The number of {物} {動|過} by {幾} and is now {到}"
+  ],
+  [
+   "(?P<誰>(?:An?|The) [a-z]+|<名>) (?P<付>pays|paid) (?P<錢>\\$?\\d+(?:\\.\\d+)?(?: dollars)?) for (?:two|2) [a-z]+ priced at (?P<甲>\\$?\\d+(?:\\.\\d+)?)(?: dollars)? and (?P<乙>\\$?\\d+(?:\\.\\d+)?)(?: dollars)?",
+   "{誰} buys one item for {甲} dollars. {誰|那} buys one item for {乙} dollars. {誰|那} pays {錢}"
+  ],
   [
    "(?P<前>.+? (?:gives?|gave|hands?|handed|sends?|sent|passes|passed|mails?|mailed|serves?|served)(?: out)?) each of (?P<誰>(?:(?:his|her|their|the|its) )?<數> (?:[a-z]+ )?(?P<做的人>[a-z]+)) (?P<物>(?:<數>|an?) .+)",
    "{前} {物} to each of {誰}"
@@ -895,13 +1071,17 @@
    "(?i)\\b(?:of |\\d+ |has |have |many |much ){料}\\b"
   ],
   [
-   "(?P<杯>(?:An?|The) (?:[a-z-]+ )?[a-z]+)(?: of [a-z]+)? (?P<是>is|was) (?P<份><份>) (?P<料>[a-z]+) and (?P<後>(?:contains|has|holds|uses|includes|contained|had) [^.]+)",
+   "(?P<杯>(?:An?|The) (?:[a-z-]+ )?[a-z]+)(?: of [a-z]+)? (?P<是>is|was) (?P<份><份>) (?P<料>(?!(?:full|empty|filled)\\b)[a-z]+) and (?P<後>(?:contains|has|holds|uses|includes|contained|had) [^.]+)",
    "{杯} {後}. {份} of {杯|那小} {是} {料}"
   ],
   [
    "(?P<料>[A-Z][a-z]+) (?P<是>is|was) (?P<份><份>) of (?P<杯>(?:an?|the) (?:[a-z-]+ )?[a-z]+)",
    "{份} of {杯|那小} {是} {料|小}",
    "(?i)\\bof {料|小}\\b"
+  ],
+  [
+   "(?P<甲時>(?:[Oo]n [A-Z][a-z]+day|[Ii]n (?:January|February|March|April|May|June|July|August|September|October|November|December)|[Yy]esterday|[Tt]oday|[Ll]ast (?:week|month|year)|[Tt]his (?:week|month|year))),? (?P<甲>[^,;.]*?\\d[^,;.]*|[^,;.]+?),? (?:and|while|but) (?P<乙時>(?:[Oo]n [A-Z][a-z]+day|[Ii]n (?:January|February|March|April|May|June|July|August|September|October|November|December)|[Yy]esterday|[Tt]oday|[Ll]ast (?:week|month|year)|[Tt]his (?:week|month|year))),? (?P<乙>[^,;.]+)",
+   "{甲|大} {甲時|頭小}. {乙|大} {乙時|頭小}"
   ],
   [
    "(?P<誰>(?:An?|The) [a-z]+|<名>)'s (?P<遠><數>)[- ](?P<單>mile|kilometer|meter) (?:journey|trip|ride|drive|flight|walk) (?:lasts|takes|took|lasted) (?P<久><數> (?:hours?|minutes?))",
@@ -1907,6 +2087,44 @@
   ]
  ],
  "問句": [
+  [
+   "What is (?P<誰>the|his|her|their|<名>'s) (?:new |final |account |bank )?balance (?:after (?:that|this|all of (?:that|this)|these (?:deposits|withdrawals|transactions))|afterwards?|then)\\?",
+   "What is {誰} new balance?"
+  ],
+  [
+   "How much money (?:remains|is remaining|stays) in (?P<哪>(?:the|his|her|their) (?:[a-z]+ )?(?:account|bank))\\?",
+   "How much money is left in {哪}?"
+  ],
+  [
+   "How many (?P<物>[a-z]+) (?:did|does) (?:it|the [a-z]+) (?:originally|initially) have\\?",
+   "How many {物} were there originally?",
+   "(?i)\\bby \\d+(?:\\.\\d+)?(?:%| percent) (?:to|and is now) "
+  ],
+  [
+   "How many (?P<物>[a-z]+) (?:were|was) (?:added|gained|lost)\\?",
+   "How much did the number of {物} change?",
+   "(?i)\\bby \\d+(?:\\.\\d+)?(?:%| percent) (?:to|and is now) "
+  ],
+  [
+   "(?:What is the change(?: in dollars)?|How many dollars is the change|How much change is there)\\?",
+   "How much change does {代|小} get?",
+   "\\b(?P<代>He|She|[Tt]he [a-z]+) (?:pays|paid) \\$?\\d"
+  ],
+  [
+   "(?:What is the change(?: in dollars)?|How many dollars is the change|How much change is there)\\?",
+   "How much change does the {客} get?",
+   "\\bAn? (?P<客>[a-z]+) (?:pays|paid) \\$?\\d"
+  ],
+  [
+   "(?:What is the change(?: in dollars)?|How many dollars is the change|How much change is there)\\?",
+   "How much change does {人} get?",
+   "\\b(?P<人>(?!He\\b|She\\b|The\\b|They\\b|It\\b)[A-Z][a-z]+) (?:pays|paid) \\$?\\d"
+  ],
+  [
+   "How many visited (?P<後>(?:on|in|last|this|yesterday|today)[^?]*)\\?",
+   "How many visitors were there {後}?",
+   "(?i)\\bvisitors\\b"
+  ],
   [
    "(?P<頭>How (?:many|much) .*?\\b(?:do|did|will|does|would|can) )all (?:of )?(?P<後>(?:the|these|those|his|her|their) (?![^?]*\\b(?:cost|weigh|worth)\\b)[^?]+\\?)",
    "{頭}{後}"

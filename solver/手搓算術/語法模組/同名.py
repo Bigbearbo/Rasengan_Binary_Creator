@@ -161,7 +161,7 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
             return ('同', 同單位[0])
     if 類 in _不分 or 字[:1].isupper():
         return None
-    if re.fullmatch('[a-z]+', 字) and 說樣子(字) and (同樣 := [x for x in 帳.提過.values() if len((詞 := x.字.lower().split())) == 2 and 詞[0] == 字]):
+    if re.fullmatch('[a-z]+', 字) and 說樣子(字) and (同樣 := [x for x in 帳.提過.values() if x.類 != '單位' and len((詞 := x.字.lower().split())) == 2 and (詞[0] == 字)]):
         return ('同', 同樣[0]) if len(同樣) == 1 else ('不清', f"{字} 是哪一種沒說：{'、'.join((x.字 for x in 同樣))}")
     多 = 多 or _不只一個(基, 位, 字)
     底, 前字 = (底名(字), re.findall('[A-Za-z]+', 句[:位])[-2:])
@@ -217,6 +217,8 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
     if not 多 and len(全) > 1 and (序 := next((第幾[w] for w in 說 if w in 第幾), 0)) and (len((那 := [x for x in 全 if _第幾(x) == 序])) == 1):
         return ('同', 那[0])
     群 = [x for x in 全 if x.號 in 表上有的]
+    if not 群 and 類 == '未定' and ('another' in 說) and (not 多) and (not 通稱):
+        return ('新', 叫(底, len(全) + 1))
     if not 群:
         return None
     if 說 & 查.用處的字('每一個'):

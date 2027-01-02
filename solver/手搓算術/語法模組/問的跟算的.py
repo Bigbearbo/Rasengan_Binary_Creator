@@ -176,6 +176,12 @@ def _空加裡面(r, 說的, 問的) -> bool:
     from 概念.重 import _表
     return ('說的是空的時候多重' in str(r.get('表')) or bool(re.search('(?m)^問 [\\d./]+ \\+ [\\d./]+ \\* [\\d./]+', str(r.get('表'))))) and 問的.lower() in _表()['裝滿的'] and ({w.lower() for w in 說的} <= {*_表()['空的']})
 
+def _兩個裡剩下那個(說的: str, 問的: str, 後: str, 身: list) -> bool:
+    import 詞形
+    from 常識.兩半 import 兩個裡另一個, 另一種
+    兩個 = {詞形.單(w.lower()) or w.lower() for s in 身 for w in re.findall('(?i)\\b(?:two|2) ([a-z]+)\\b', s)}
+    return 後.lower() in 兩個 and 問的.lower() in 兩個裡另一個(說的) or any((另一種(說的.lower(), 群) == 問的.lower() for 群 in 兩個))
+
 def _誰不同(身, 問, 表, r) -> str:
     m = re.match('(?i)^how many ([a-z-]+) ([a-z]+) (?:does|do|did) ([A-Z][a-z]+) (?:have|has|own)\\b', 問)
     有 = [s for s in 身 if m and re.search(f'(?i)\\b{re.escape(m[1])}\\b', s)]
@@ -184,6 +190,9 @@ def _誰不同(身, 問, 表, r) -> str:
     問人 = re.search('\\b(?:does|do|did|has|will) (he|she|[A-Z][a-z]+) (?:have|has|own|get|now)\\b', 問)
     帳 = re.search('(?m)^問 ([^.\\s@]+)\\.', 表)
     名 = 帳 and re.search(f'(?m)^名 {re.escape(帳[1])} = ([^;\\n]+?) ;', 表)
+    那格 = re.search('(?m)^問 (?:[^.\\s@]+)\\.([^\\s@]+)@', 表)
+    if 問人 and 那格 and re.search(f'(?mi)^名 {re.escape(那格[1])} = {re.escape(問人[1])} ', 表):
+        return ''
     if 問人 and 名 and ((甲 := 問人[1].lower()) != (乙 := 名[1].strip().lower())) and (甲 in ('he', 'she') and 乙 in ('he', 'she') or (甲 not in ('he', 'she') and re.search(f"\\b{re.escape(乙.capitalize())}\\b(?!'s)", ' '.join(身)) and (' ' not in 乙))):
         if not (re.search('(?i)\\bget\\?$', 問) and any((re.search(f'\\b{問人[1]}\\b', s) and re.search(f"(?<![\\d.]){re.escape(str(r.get('答')))}(?![\\d.])", s) for s in 身))):
             return f'問的是 {問人[1]}，算的是 {名[1].strip()} 的'
@@ -191,7 +200,7 @@ def _誰不同(身, 問, 表, r) -> str:
     if m and m[1].lower() not in {**數詞.第幾, **數詞.個} and ('其餘' not in 查.字的用處(m[1])) and (not any((_同種(w, m[1]) or _同種(m[1], w) for s in 身 for w in re.findall('[a-z]+', s.lower())))):
         for s in 身:
             x = re.match('(?i)^(?:an?|the|each|every|one|1) ([a-z]+) ([a-z]+)\\b.*\\d', s)
-            if x and _根(x[2]) == _根(m[2]) and (_根(x[1]) != _根(m[1])) and (not (re.search(f'(?i)\\b{re.escape(x[2])} off\\b', s) and _是一趟(m[1]))) and (not _空加裡面(r, [x[1]], m[1])):
+            if x and _根(x[2]) == _根(m[2]) and (_根(x[1]) != _根(m[1])) and (not (re.search(f'(?i)\\b{re.escape(x[2])} off\\b', s) and _是一趟(m[1]))) and (not _空加裡面(r, [x[1]], m[1])) and (not _兩個裡剩下那個(x[1], m[1], m[2], 身)):
                 return f'題目說的是 {x[1]}，沒說 {m[1]}'
     return ''
 

@@ -5,6 +5,7 @@ import 數詞
 import 螺旋語 as 語
 from 基本.共用 import 那段多久, 叫幾號, 主型, 是詞, 是次數, 實, 開頭那群, 號, 先行, 是份, 每一組的, 表, 成組物, 說別的, 又的字
 from 常識 import 問值
+from 基本.查 import 字的用處
 _幾倍 = '(?i) (?:times )?as (?:many|much)\\b| times\\b| the (?:number|amount) of\\b'
 
 def _跟(文, 起, 迄, 有) -> tuple:
@@ -191,6 +192,8 @@ def 認數(句, 文, 行們):
             跟, 怎 = (號(碼), '編號')
         if 跟 and 怎 == '幾個' and (前 is not None) and (號(前) == 跟) and (前.tag_ in ('NN', 'NNP')) and (句[前.idx + len(前.text):n.起] == ' ') and (n.種類 == '整數') and (前.text.lower() in 有號的 or 叫幾號(前) or 前.text in 表()['後面接號碼的'] or (not 句子成分.是人名(前.text))) and (not re.match(' ?:', 句[n.迄:])):
             怎 = '編號'
+        if 怎 == '編號' and 前 is not None and (號(前) == 跟) and any(('接著那段' in 字的用處(c.text.lower()) for c in 前.children if c.i == 前.i - 1)) and any((t.idx == n.迄 + 1 and t.pos_ == 'VERB' for t in 文)):
+            跟, 怎 = ('', '省略')
         跟, 怎 = _接錯的(句, 文, n, 跟, 怎)
         if n.種類 == '序數' and re.search('(?i)\\ban? $', 句[:n.起]) and re.match(' of\\b', 句[n.迄:]) and (n.值 > 2):
             出.append(語.行('數', Fraction(1, int(n.值)), 句[n.起:n.迄], n.起, 跟, '其中', '認數'))

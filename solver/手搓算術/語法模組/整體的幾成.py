@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from fractions import Fraction as F
 import 數詞
+from 基本.查 import 字的用處
 _不碰 = re.compile('\\b(?:more|fewer|less|than|twice|double|triple|times|half as|ratio|average|later|another (?!\\d)|increas\\w*|decreas\\w*|gr[eo]ws?|raised?|interest|tax|tip|discount|off|per|each|every|added?|joins?|joined|gained|borrow\\w*|hours?|minutes?|days?|weeks?|years?|months?|score[sd]?|chance|probability|at least|at most|now|left|area|sides?|square|perimeter|they make|prices?|drops?|rises?|rose (?=by|\\d)|dimes?|nickels?|penn(?:y|ies)|by (?=\\d+(?:\\.\\d+)?(?: ?%|/| percent)|half\\b|(?:a|1) (?:third|quarter)))\\b', re.I)
 _母 = 'half|halves|' + '|'.join(sorted((w for w in 數詞.分母字 if w not in ('half', 'halves', 'second', 'seconds')), key=len, reverse=True))
 _成 = re.compile(f'(?P<百>\\d+(?:\\.\\d+)?) ?(?:%|percent\\b)|(?P<分>\\d+/\\d+)(?:ths?|rds?|nds?)?\\b|(?P<小>0?\\.\\d+)(?= (?:of|going|are|is|on)\\b)|(?:(?:(?P<幾>\\d+)[- ]|\\b(?:an?|1)[- ])\\b(?P<母>{_母})|\\b(?P<半>half|halves))\\b(?![- ]grade)', re.I)
@@ -465,6 +466,8 @@ def _算(片們: list, 問: str) -> str:
     餘數句 = []
     在哪句 = {}
     for n, 字, 名, 句, 沒 in 數句:
+        if 句 >= 起 and any(('剩下來' in 字的用處(w) for w in 字)):
+            raise _不懂
         if len(底們) == 1 and 句 >= 起 and any((len(y.名 & 字 - _共底字(行們)) * 2 >= len(y.名) > 0 for y in 行們)):
             餘數句.append((n, 字, 沒))
             continue

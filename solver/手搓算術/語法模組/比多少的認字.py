@@ -76,7 +76,7 @@ def 照題(題: str) -> str:
     import 英文拆接
     import 題文正規
     *句們, 問 = 題文正規.切句(re.sub('\\b([A-Z][a-z]+) ([A-H])\\b', lambda m: f'{m[1]} {m[2].lower() * 3}', re.sub(_一段時間, '', 英文拆接.大數字(題))))
-    if re.search('\\d', 問) or re.search(f"\\b(?:{'|'.join(向)}|difference|than|differ|next|last|ago|will|before|after)\\b", 問, re.I) or (not 句們):
+    if re.search('\\d', 問) or re.search(f"\\b(?:{'|'.join(向)}|difference|than|differ|next|last|ago|will|before|after|perimeter|area|volume)\\b", 問, re.I) or (not 句們):
         return 原題
     段們 = []
     for 句 in 句們:

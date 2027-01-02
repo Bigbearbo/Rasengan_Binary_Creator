@@ -132,7 +132,15 @@ def _配(s: _句, 前們, 別們=()) -> list:
         if 們['比']:
             continue
         有數 = [x for c in ('受', '帶', '量', '內') for x in 們[c] if s.幾(x, 動) and x not in s.每] or [x for x in 們['到'] if s.幾(x, 動) and x not in s.每]
-        有數 = [y for x in 有數 for y in ([z for z in s.角色(x, '帶', '內') if s.幾(z)] if any((s.名(x) == s.名(b) for c in 們 if c != '為' for b in 們[c] if b in s.每 and b != x)) else [x])]
+        自己的 = {}
+        for x in 有數:
+            裝在 = [b for b in s.角色(x, '處', '內') if b in s.每 and b in s.詞 and (s.名(b) != s.名(x))] or [b for b in 們['處'] if b in s.每 and b in s.詞 and (s.名(b) != s.名(x)) and any((y != x and s.位(y) < s.位(x) and (s.名(y) == s.名(b)) for y in 有數))]
+            if len(裝在) == 1 and 裝在[0] not in 們['主'] and any((y != x and s.名(y) == s.名(裝在[0]) for y in 有數)) and (s.位(x) < s.位(裝在[0])):
+                自己的[x] = 裝在[0]
+        for x, 底 in 自己的.items():
+            收(s, 底, x, None)
+        有數 = [x for x in 有數 if x not in 自己的]
+        有數 = [y for x in 有數 for y in ([z for z in s.角色(x, '帶', '內') if s.幾(z)] if any((s.名(x) == s.名(b) for c in 們 if c != '為' for b in 們[c] if b in s.每 and b != x and (b not in 自己的.values()))) else [x])]
         for 時 in [x for x in 們['每'] if x in s.每] or 們['每'][:1]:
             if _是時間(s, 時):
                 for 物 in 有數:
@@ -411,7 +419,7 @@ def 讀全(行們們: list) -> list:
                 continue
             if '/' in 值 and any((n['怎麼跟'] == '其中' and n['乘'] for n in s.料.數.get(物, []))):
                 continue
-            掉 = [d['誰'] for d in s.角 if 動 and d['號'] == 動 and (d['誰'] in s.每) and (d['誰'] != 物) and (not any((b == d['誰'] and (w == 物 or w not in s.詞) or w == d['誰'] for _, b, w, _, _ in 配們)))]
+            掉 = [d['誰'] for d in s.角 if 動 and d['號'] == 動 and (d['誰'] in s.每) and (d['誰'] != 物) and (not (物 in s.詞 and s.名(物) == s.名(d['誰']) and any((b == d['誰'] for _, b, _, _, _ in 配們)))) and (not any((b == d['誰'] and (w == 物 or w not in s.詞) or w == d['誰'] for _, b, w, _, _ in 配們)))]
             if 掉:
                 出.append(語.行('不懂', '每份', f'每 {s.名(掉[0])} 不知道放哪一層', f'第{s.i}句'))
                 continue

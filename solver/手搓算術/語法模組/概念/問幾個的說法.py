@@ -48,10 +48,31 @@ def _最後的箱子(身: str) -> str:
     import 接基本行
     箱們 = {d['原形'] for 句 in 題文正規.切句(身) for d in 語.取欄(接基本行.基本行(句), '詞') if d['型別'] == '容器' and d['單複'] == '單'}
     return 箱們.pop() if len(箱們) == 1 else ''
+_現在的 = {'final', 'new', 'current', 'resulting', 'updated'}
+_人數 = {('enrollment',): 'students', ('class', 'size'): 'students', ('size', 'of', 'the', 'class'): 'students', ('attendance',): 'people', ('headcount',): 'people'}
+
+def _現在幾個(原: list, 低: list, 身: str) -> str:
+    身字 = {*re.findall('[a-z]+', 身.lower())}
+    if 低[:2] in (['what', 'is'], ['what', 'was'], ['find', 'the'], ['determine', 'the']):
+        餘 = [w for w in 低[2 if 低[0] == 'what' else 1:] if w not in ('now', 'the')]
+        if 餘[:1] and 餘[0] in _現在的:
+            if 餘[1:3] == ['number', 'of'] and len(餘) == 4 and (詞形.單(餘[3]) != 餘[3]):
+                return f'How many {餘[3]} are there now?'
+            if (人 := (_人數.get(tuple(餘[1:])) or _人數.get(tuple((w for w in 低[-5:] if w in ('size', 'of', 'the', 'class'))), ''))):
+                哪 = next((w for w in ('classroom', 'class', 'school') if re.search(f'(?i)\\b(?:an?|the|one) {w}\\b[^.]*\\.(?= )', 身)), '')
+                return f'How many {人} are in the {哪} now?' if 哪 else f'How many {人} are there now?'
+    if 低[-4:] == ['now', 'in', 'the', 'class'] and 'classroom' in 身字 and ('class' not in 身字):
+        return ' '.join([*原[:-1], 'classroom']) + '?'
+    if 低[-5:-3] == ['how', 'many'] and 低[-2:] == ['are', 'enrolled'] and ('enrolled' not in 身字):
+        前 = ' '.join(原[:-5])
+        return f'{前} {原[-5]} many {低[-3]} are there now?'.strip()
+    return ''
 
 def _換名目(問: str, 身: str) -> str:
     字 = 問.rstrip('?.').split()
     低 = [w.lower() for w in 字]
+    if (新 := _現在幾個(字, 低, 身)):
+        return 新
     if 低[:2] == ['without', 'counting'] and ',' in 問 and (後 := 問.split(',', 1)[1].strip()).startswith('how many ') and ((物 := 後.split()[2]) not in 身.lower().replace('.', ' ').split()):
         return 後[0].upper() + 後[1:]
     k = next((i for i, w in enumerate(低) if w.startswith('non-') and len(w) > 5), -1)

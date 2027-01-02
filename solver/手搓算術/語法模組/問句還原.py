@@ -27,10 +27,14 @@ def _主詞長(詞們: list) -> int:
         return 0
     if 詞們[0].lower() in d['代名主詞']:
         return 1
+    if len(詞們) > 2 and 詞們[0].isdigit() and 詞們[1].islower() and 詞們[1].endswith('s') and (__import__('詞形').動詞原形(詞們[2].lower()) == 詞們[2].lower()):
+        return 2
+    if 詞們[0].lower() == 'both' and len(詞們) > 1 and (詞們[1].lower() != 'of') and (not 詞們[1].lower().endswith('s')) and (__import__('詞形').動詞原形(詞們[1].lower()) == 詞們[1].lower()):
+        return 1
     的 = next((i for i, w in enumerate(詞們[:4]) if w.endswith(("'s", "s'"))), None)
     if 的 is not None and 的 + 1 < len(詞們) and (的 == 0 or 詞們[0].lower() in d['限定詞']):
         return 的 + (_主詞長(['the', *詞們[的 + 1:]]) or 2)
-    if 詞們[0].lower() in d['限定詞']:
+    if 詞們[0].lower() in d['限定詞'] or (詞們[0].lower() == 'one' and {'in', 'per'} & {*詞們}):
         import 文法部件
         走 = lambda w: 文法部件.走動(w.lower())
         import 詞形
@@ -263,7 +267,7 @@ def _換成描述(問句: str, 前文: str) -> str:
     被 = any((c.dep_ == 'auxpass' for c in 動.children))
     if 被:
         return ''
-    助字, 原 = (助.text.lower(), 骨架._原形(動) if '_' not in 動.lemma_ else 動.text.lower())
+    助字, 原 = (助.text.lower(), 骨架._原形(動) if '_' not in 動.lemma_ and (not (助.text.lower() in ('do', 'does', 'did') and 動.text.lower() == 'lay')) else 動.text.lower())
     if 原 == 'be':
         return ''
     if 助字 == 'would' and _是假如(問句, 前文):
@@ -350,7 +354,7 @@ def _問的就是做事的(問句: str) -> tuple | None:
 
 def _整個的幾成(問句: str) -> str:
     import 詞形
-    m = re.match('(?i)^what (?:fraction|percent|percentage|part|portion) of ((?:the|his|her|its|their|my) (?:whole |entire |total )?(?:(?!remaining|other|rest|same|original)[a-z]+ (?!is\\b|are\\b|was\\b|were\\b|did\\b|does\\b|do\\b|has\\b|have\\b))?([a-z]+)) (.+)\\?$', 問句.strip())
+    m = re.match('(?i)^what (?:fraction|percent|percentage|part|portion) of ((?:the|his|her|its|their|my) (?:whole |entire |total )?(?:(?!remaining|other|rest|same|original)[a-z]+ (?!is\\b|are\\b|was\\b|were\\b|did\\b|does\\b|do\\b|can\\b|could\\b|will\\b|would\\b|has\\b|have\\b))?([a-z]+)) (.+)\\?$', 問句.strip())
     if not m or (詞形.幹(m[2]) or m[2]) != m[2] or m[2] in ('mixture', 'solution', 'people', 'children'):
         return ''
     if (k := re.match('(?:is|was) (left|remaining|unused|[a-z]+)\\b(.*)$', m[3])):
@@ -358,7 +362,7 @@ def _整個的幾成(問句: str) -> str:
         if k[1] in ('left', 'remaining') or (原 and 原 != k[1]):
             return f"How many parts of {m[1]} are {('left' if k[1] == 'remaining' else k[1])}{k[2]}?"
         return ''
-    return f'How many parts of {m[1]} {m[3]}?' if re.match('(?:does|did|do|has|have|remains?)\\b', m[3]) else ''
+    return f'How many parts of {m[1]} {m[3]}?' if re.match('(?:does|did|do|can|could|will|would|has|have|remains?)\\b', m[3]) else ''
 _沒搬走 = re.compile(f'{占} [a-z ]+ (?:can|could|will|would|do|did) \\d')
 _誰多重 = re.compile('(?i)how many (?P<單>[a-z]+) (?P<助>do|does|did|would|will) (?P<主>(?!they\\b|he\\b|she\\b|it\\b)[a-z0-9][^,?]*?) weigh(?P<尾> in (?:total|all)| altogether| together)?\\?')
 _幾個做多少 = re.compile('(?i)how many (?P<物>[a-z]+(?: of [a-z]+)?) (?P<助>can|could|will|would|do|did|does) (?P<主>\\d+ [a-z]+s|(?:1|one) [a-z]+) (?P<動>[a-z]+)(?P<尾> [^,?]+)?\\?')
@@ -724,7 +728,7 @@ def _問誰(誰: str, 單: str, 合, 身: str) -> str:
         誰 = _他們是誰(身)
         if not 誰:
             return ''
-    if (一 := re.fullmatch('(?:one|an?) ([a-z]+)', 誰)) and (堆 := re.search(f"(?i)\\b(?!(?:an?|one|the|each|every) )[\\w-]+ {詞形通用.生(一[1], 'n', '複')} weigh\\b[^.]*\\.", 身)) and (not re.search(f"(?i)\\b(?:{_每}|{字式('一樣的一批')}|same|equal(?:ly)?|apiece)\\b", 身)):
+    if (一 := re.fullmatch('(?:one|an?) ([a-z]+)', 誰)) and (堆 := re.search(f"(?i)\\b{詞形通用.生(一[1], 'n', '複')}\\b[^.]*\\bweigh\\b[^.]*\\.", 身)) and (not re.search(f"(?i)\\b(?:{_每}|{字式('一樣的一批')}|same|equal(?:ly)?|apiece)\\b", 身)):
         return ''
     誰 = re.sub('\\b(?:such|of these|of the same|identical) (?=[a-z]+s\\b)', '', 誰)
     誰 = re.sub('(?i)^all (?:of )?(?=the |\\d)', '', 誰)

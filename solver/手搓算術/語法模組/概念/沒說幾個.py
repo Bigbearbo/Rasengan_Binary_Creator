@@ -140,6 +140,7 @@ def _來幫忙的多快(們: list, 空: list) -> str:
     return f"來幫忙的那個多快沒說：{幫[0][0].strip().rstrip('.')}"
 
 def _一排幾個(們: list, 空: list) -> str:
+    import 詞形
     from .合起來算 import _末
     全, 問 = (' '.join(空), 空[-1])
     物 = _問物(問)[0]
@@ -151,6 +152,8 @@ def _一排幾個(們: list, 空: list) -> str:
         if not 名 or not (set(x.串) & {'equal', 'identical'} or (問錢 and re.match(f"(?i)[^<.;,]*{字()['同價']}", 後))) or (_有('說每份', 全.replace(f'<{k}>', '')) and (not 問錢)):
             continue
         if 問錢 and re.search('(?i)\\b(?:split|shared?|divided?)\\b', 全) and re.search('(?i)\\b(?:each|every)\\b[^.]*\\b(?:paid|pays?)\\b', 全):
+            continue
+        if 問錢 and re.search(f'(?i)\\b(?:one|each|an?) (?:[a-z]+ )?{re.escape(詞形.單(名) or 名)}\\b', 問) and any((_有('買', s) and len(re.findall('<\\d+>', s)) > 2 for s in 全.split('.'))):
             continue
         if 問錢:
             if not _有('買', 全.split(f'<{k}>')[0].split('.')[-1]) or (_有('買', 全) and re.search('\\bper\\b', 全)):

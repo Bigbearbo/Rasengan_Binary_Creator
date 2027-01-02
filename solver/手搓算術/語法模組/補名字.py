@@ -8,6 +8,9 @@ def 照題(題: str) -> str:
     import 題文正規
     句 = 題文正規.切句(題)
     原來 = [*句]
+    if (m := next((m for s in 句 if (m := re.match('(?P<前>An? [^;]+); another (?P<後>[a-z]+ \\$?\\d[^;]*)$', s))), None)):
+        k = 句.index(m[0])
+        句[k:k + 1] = [f"{m['前']}.", f"Another {m['後']}"]
     if len(句) < 2 or re.search('[\\u4e00-\\u9fff]', 題):
         return 題
     for i, s in enumerate(句):

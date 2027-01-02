@@ -310,6 +310,10 @@ def 第幾個補名字(題: str) -> str:
     名 = {m[1] for m in re.finditer(f'\\bThe (?:{序}) ([a-z]+) [a-z]+ \\$?\\d', 題)}
     return re.sub(f'\\b(the (?:{序}))(?=[.,?]|,? and\\b)', f'\\1 {next(iter(名))}', 題) if len(名) == 1 else 題
 
+def _能當名字(字: str) -> bool:
+    from 詞網帳 import wn
+    return bool(wn.synsets(字, 'n'))
+
 def 編號同一個(題: str) -> str:
     編 = re.findall("\\b([A-Za-z][a-z]+) ([A-Z])\\b(?!['.]\\w)", 題)
     有大 = {w for w, _ in 編 if w[0].isupper()}
@@ -317,5 +321,7 @@ def 編號同一個(題: str) -> str:
 
     def 改(m):
         名 = m[1][0].upper() + m[1][1:]
+        if not _能當名字(m[1]):
+            return m[0]
         return f'{名} {m[2]}' if 名 in 有大 or len(幾個.get(m[1], ())) > 1 else m[0]
     return re.sub("\\b([a-z]+) ([A-Z])\\b(?!['.]\\w)", 改, 題)

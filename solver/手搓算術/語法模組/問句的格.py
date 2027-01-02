@@ -303,6 +303,8 @@ def 補去處(題: str) -> str:
     if len(去) != 1:
         return 題
     (介, 地), = 去
+    if 原 in ('come', 'go') and any((re.search(f"\\b(?:{('went|go|goes' if 原 == 'come' else 'came|come|comes')}) to (?!(?:the|a|an) {re.escape(地)}\\b)", 句) for 句 in 身)):
+        return 題
     補 = f"{(' ' + 介 if 介 else '')} the {地}"
     for k, x in 又:
         身[k] = f'{身[k][:x.end()]}{補}.'
@@ -363,6 +365,8 @@ def _那裡有(文: str, 前: _前面) -> str:
     if any((移轉字.得失(v) or v in ('give', 'put') for k, 們 in enumerate(前.動在) if k not in 數句 for v in 們)) or any((w in 物 or _幹(w) in map(_幹, 物) or '幾倍' in 查.字的用處(w) or (w in ('some', 'more', 'them')) or (w in 數詞.倍數詞) or (w in 數詞.整數詞()) for k, 句 in enumerate(前.身) if k not in 數句 for w in re.findall('[a-z]+', 句.lower()))):
         return ''
     (誰, 動), = 事
+    if re.search(f"(?i)\\b(?:{查.字式('另外的')}) {re.escape(誰)}\\b", ' '.join(前.身)):
+        return ''
     if 移轉字.得失(動) == '失' or 動 in ('be', 'have'):
         return ''
     return f"How many {m['物']} did {(誰 if 誰[0].isupper() and 誰.lower() not in ('he', 'she', 'they', 'it') else 誰.lower() if 誰.lower() in ('he', 'she', 'they', 'it') else 'the ' + 誰)} {動}?"

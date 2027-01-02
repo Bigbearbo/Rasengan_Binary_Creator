@@ -142,7 +142,7 @@
 {"組別": "不規則動詞", "原形": "shoot", "變化": ["shot"]}
 {"組別": "不規則動詞", "原形": "show", "變化": ["shown"]}
 {"組別": "靜音e動詞", "原形清單": ["bake", "share", "divide", "use", "save", "move", "close", "dance", "arrive", "change", "charge", "chase", "complete", "create", "decide", "decrease", "deliver", "donate", "double", "exchange", "exercise", "fade", "file", "hire", "hope", "increase", "invite", "like", "live", "love", "measure", "merge", "name", "note", "notice", "organize", "paste", "place", "practice", "prepare", "produce", "promise", "prove", "purchase", "raise", "receive", "reduce", "remove", "replace", "reserve", "reuse", "score", "serve", "shape", "slice", "smile", "solve", "store", "taste", "trade", "type", "update", "value", "waste", "wave"]}
-{"組別": "非變化保護詞", "詞形": ["red", "bed", "sled", "shed", "wed", "king", "ring", "sing", "wing", "thing", "string", "spring", "bring", "morning", "evening", "ceiling", "nothing", "something", "everything", "anything", "during", "hundred", "speed", "seed", "need", "feed", "weed", "bleed"]}
+{"組別": "非變化保護詞", "詞形": ["red", "bed", "sled", "shed", "wed", "king", "ring", "sing", "wing", "thing", "string", "spring", "bring", "morning", "evening", "ceiling", "nothing", "something", "everything", "anything", "during", "hundred", "speed", "seed", "need", "feed", "weed", "bleed", "lay"]}
 {"組別": "音韻設定", "母音": ["a", "e", "i", "o", "u"], "雙寫子音": ["b", "d", "g", "m", "n", "p", "r", "t"], "噝音尾": ["ss", "sh", "ch", "x", "z"]}
 {"組別": "名詞規則", "類型": "子音加ies", "尾": "ies", "替換": "y", "最小長度": 4}
 {"組別": "名詞規則", "類型": "噝音加es", "尾": "es", "替換": "", "最小長度": 4}

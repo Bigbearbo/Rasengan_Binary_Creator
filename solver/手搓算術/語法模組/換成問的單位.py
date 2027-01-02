@@ -59,13 +59,13 @@ def 寫全(文: str) -> str:
     文 = re.sub('(?<![\\w./-])(\\d+(?:\\.\\d+|/\\d+)?) (degrees?) (below|above) zero\\b(?! degrees)', lambda m: ('-' if m[3] == 'below' else '') + m[1] + ' ' + m[2], 文)
     文 = re.sub('(\\d ?)(km|m)/(h|hr|s)\\b', lambda m: f"{m[1].rstrip()} {_單位(m[2]).english[1]} per {_單位({'h': 'hr', 's': 'sec'}.get(m[3], m[3])).english[0]}", 文)
     文 = re.sub(f'(?<![\\d./])(\\d+(?:\\.\\d+)?) ([A-Za-z]+)(?= (?!{_不是東西})([a-z]+))', 連, 文)
-    文 = re.sub('(\\d[ -]?)(mL|ml|L|kg|g|mg|cm|mm|km|m|oz|lb|lbs)\\b(?!\\.\\d)', 全, 文)
+    文 = re.sub('(\\d[ -]?)(mL|ml|L|kg|g|mg|cm|mm|km|m|oz|lb|lbs|mi|ft|yds?)\\b(?!\\.\\d)', 全, 文)
     文 = re.sub('\\b((?:\\d[\\d.,/]*|[Hh]ow many) ([a-z]+) of) the ([a-z]+)\\b(?! (?:in|on|from|that)\\b)', lambda m: f'{m[1]} {m[3]}' if 單和質(f'{m[2]} of {m[3]}')[1] else m[0], 文)
     文 = re.sub('(?i); (how)(?= (?:many|much|long|far|old)\\b[^.;?]*\\?)', '. How', 文)
     文 = _分數單位(文)
     文 = re.sub('(?i)(\\b(?:additional|extra|next|per|each|every) |\\b(?:the first|an?|one) )(hr|min)\\b', lambda m: m[1] + _單位(m[2]).english[0], 文)
     文 = re.sub('(\\d )(hrs?|mins?)\\b', lambda m: m[1] + _單位(m[2]).english[0 if re.search('(?<![\\d.])1 $', 文[:m.end(1)]) else 1], 文)
-    return 併兩段(re.sub('(?i)(\\b(?:how many|per|a|an|each|every|one|of|in|more|fewer|less) )(ml|kg|mg|cm|mm|km|oz|lbs|lb)\\b', 全, 文))
+    return 併兩段(re.sub('(?i)(\\b(?:how many|per|a|an|each|every|one|of|in|more|fewer|less) )(ml|kg|mg|cm|mm|km|oz|lbs|lb|mi|ft|yds?|hrs?|mins?|secs?)\\b', 全, 文))
 
 def 問幾分(題: str) -> str:
     import 題文正規
@@ -141,7 +141,7 @@ def 併兩段(文: str) -> str:
         大, 小 = (F(m[k].replace(',', '')) for k in ('n1', 'n2'))
         句頭 = max((文.rfind(x, 0, m.start()) for x in ('. ', '? ', '! ')), default=-1) + 1
         句 = 文[句頭:next((i for i in (文.find('. ', m.end()), 文.find('? ', m.end())) if i > 0), len(文))]
-        if 小 * F(b.factor) >= F(a.factor) or re.search('(?i)\\b(?:respectively|both|two)\\b', 句) or {m['u1'].lower(), m['u2'].lower()} <= {w.lower() for w in re.findall('[A-Za-z]+', 問)}:
+        if 小 * F(b.factor) >= F(a.factor) or re.search('(?i)\\b(?:respectively|both|two)\\b', 句) or {m['u1'].lower(), m['u2'].lower()} <= {w.lower() for w in re.findall('[A-Za-z]+', 單位換算.去掉兩段(問))}:
             return m[0]
         共 = 大 * F(a.factor) / F(b.factor) + 小
         if 共.denominator != 1 and 共 * 100 % 1:

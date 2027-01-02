@@ -66,6 +66,8 @@ def 算(要, 事們, 看) -> tuple | None:
     問 = _收([要, *看.同問], 看)
     if len(問) != 1 or not any((_分(x) is not None for x in 件們)):
         return None
+    if '+' in str(要[3]) and '合計' in 看.角色(要).split('·') and (len({x.誰 for x in 件們}) > 1):
+        return None
     問, 種倍 = (問[0], _單位(str(要[5]).strip('"')))
     花字 = 用處的字('花時間的動作') | 用處的字('花掉時間的動作')
     角 = 看.角色(要).split('·')

@@ -58,6 +58,8 @@ def _這筆誰的(底, 位: int, 誰: str) -> str:
     return next((名 for p, 名 in reversed(們) if p < 位), 誰) if len({名 for _, 名 in 們}) > 1 else 誰
 
 def _問存進來(文: str) -> bool:
+    if re.search('\\b(?:he|she|they|[A-Z][a-z]+) deposit(?:ed)?\\b', 文):
+        return True
     return bool(re.search('(?i)\\b(?:he|she|they|[A-Z][a-z]+) (?:to )?(?:save|earn|make|get|collect|receive)\\b', 文) or re.search('(?i)\\btake (?:him|her|them|[A-Z][a-z]+) to (?:save|earn|make|collect)\\b', 文)) and (not 字表()['一共'].search(文))
 _自己有主詞 = re.compile('\\W*(?:and |while |but |whereas )?(?:[A-Z][a-z]+(?: [A-Z])? (?:is |was |gets |got )?[a-z]+|(?:[Tt]he|[Aa]n?|[Hh]is|[Hh]er) (?:[a-z]+ )?[a-z]+ (?!costs?\\b|charges?\\b|is\\b|was\\b)[a-z]+|(?:[Tt]he|[Aa]n?|[Hh]is|[Hh]er) (?:[a-z]+ )?[a-z]+ (?:is|was|gets) paid) $')
 

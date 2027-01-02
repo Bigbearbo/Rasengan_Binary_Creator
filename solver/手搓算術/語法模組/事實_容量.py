@@ -919,7 +919,8 @@ class 裝載(一種):
         if 看.源們[f[1]][4] == '也許滿' and (每 := 事實_量.一盒一盒說的(f, 看)):
             return 拿('率').變成(每, 看)
         if 看.源們[f[1]][4] == '也許滿':
-            if _說了現在有(f, 事實) and str(f[5])[:1].isdigit() and (not any((g[0] == '量' and g[3:5] == f[3:5] and ('x' not in 攤(g)) for g in 事實))):
+            一起說 = any((g[0] == '裝載' and g[3] == f[3] and (g[4] != f[4]) and (g[1].split('.')[0] == f[1].split('.')[0]) and ('x' not in 攤(g)) for g in 事實))
+            if (_說了現在有(f, 事實) or 一起說) and str(f[5])[:1].isdigit() and (not any((g[0] == '量' and g[3:5] == f[3:5] and ('x' not in 攤(g)) for g in 事實))):
                 出 = [['量', f'{f[1]}現', *f[2:6]]]
                 看.抄來源(f, 出[0], '持有')
                 return 出

@@ -131,7 +131,7 @@ def 拆(句: str, 帳) -> list:
 def 問做出來的(要: list, 事們: list, 看) -> list:
     from 事實種類 import 分不清, 性質, 題目沒說
     import 螺旋語 as 語
-    if 要[0] not in ('移轉', '裝載', '份') or '剩下' in 看.問法 or any((f[0] == '目標' for f in 看.帳.事實)) or (not any((f[0] == '做率' for f in 事們))) or ('x' not in map(str, 要[3:])) or 性質(要).get('非'):
+    if 要[0] not in ('移轉', '裝載', '份') or '剩下' in 看.問法 or any((f[0] == '目標' for f in 看.帳.事實)) or (not any((f[0] == '做率' for f in 事們))) or ('x' not in map(str, 要[3:])) or ('非' in 性質(要)):
         return 要
     原 = next((f for f in 看.帳.事實 if f[1] == 要[1]), 要)
     沒寫 = {d['代號'] for d in 語.取欄(看.帳.行們, '空') if not d['原字']}

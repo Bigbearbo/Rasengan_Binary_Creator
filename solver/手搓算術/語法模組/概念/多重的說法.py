@@ -17,7 +17,7 @@ _寫滿 = 'filled'
 _寫每 = 'Each '
 _數單 = '(?P<數>\\d[\\d.,/]*) (?P<單>[a-z]+)'
 _滿的重 = re.compile(f'^(?P<前>The|An?) (?:{_滿}) (?P<後>[a-z]+ weighs? \\d.*)$')
-_收在袋裡 = re.compile(f'^(?P<前>.+ in an? )(?P<箱>[a-z]+) weighing {_數單} when (?P<空>{_空})[.;]?$')
+_收在袋裡 = re.compile(f'^(?P<前>.+ in an? )(?P<箱>[a-z]+) weighing {_數單} when (?P<空>{_空})(?:[.;]?|; the (?P<後>contents .+))$')
 _裡面各重 = re.compile(f'^The contents weigh {_數單} (?:{_每}) for (?P<幾>\\d+|[a-z]+) (?P<物>[a-z]+s)\\.$')
 _空的時候 = re.compile(f"^(?:An?|The) (?P<箱>[a-z]+(?: [a-z]+)?) (?P<動>weighs|weighed) {_數單} when (?:it is |it's )?(?P<空>{_空}|{_滿})\\.$")
 _一個重 = re.compile(f'^(?:(?:One|A single) (?=[a-z])|An? (?=[a-z]+ of ))(?P<物>[a-z]+(?: of [a-z]+)?) (?:weighs|has a (?:{_重名}) of) {_數單}\\.$')
@@ -37,7 +37,7 @@ def 拆(句: str) -> list:
     if (m := _滿的重.match(句)) and (not 句.startswith(f"{m['前']} {_寫滿}")):
         return 拆兩句.寫(句, [塊(m, '前'), f' {_寫滿} ', 塊(m, '後')])
     if (m := _收在袋裡.match(句)):
-        return 拆兩句.寫(句, ['an ' if m['空'][0] in 'aeiou' else 'a ', 塊(m, '空'), ' ', 塊(m, '箱'), ' weighs ', 塊(m, '數'), ' ', 塊(m, '單'), '.'])
+        return 拆兩句.寫(句, ['an ' if m['空'][0] in 'aeiou' else 'a ', 塊(m, '空'), ' ', 塊(m, '箱'), ' weighs ', 塊(m, '數'), ' ', 塊(m, '單'), '.'], *([['The ', 塊(m, '後')]] if m['後'] else []))
     if (m := _裡面各重.match(句)):
         return 拆兩句.寫(句, ['It contains ', 塊(m, '幾'), ' ', 塊(m, '物'), '.'], [_寫每, 詞形.單(m['物']), ' weighs ', 塊(m, '數'), ' ', 塊(m, '單'), '.'])
     if (m := _有幾個每個.match(句)):

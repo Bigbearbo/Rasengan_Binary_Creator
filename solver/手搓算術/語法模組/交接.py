@@ -21,10 +21,13 @@ def 線索(種, 欄):
     return f"{b['包']}v{b['起']}:{b['索取'][種]}:{欄}"
 
 def 投影(行們, *, 新版=False):
-    出 = []
+    出, 段 = ([], {})
     for x in 行們:
         種 = 語.種類(x)
-        if 種 == '事實' and x.startswith('(') and x.endswith(')'):
+        if 新版 and 種 == '拆':
+            d = 語.拆(x)[1]
+            出.append(語.改(x, 原句=f"第{段.setdefault(d['原句'], len(段) + 1)}段", 補的='、'.join(re.findall('(?:^|、)([^=、]+)=', d['補的']))))
+        elif 種 == '事實' and x.startswith('(') and x.endswith(')'):
             f = 拆(x)
             if f and (f[0] == '源' or 語.詞版(f[0])):
                 出.append(x)
@@ -143,6 +146,14 @@ def 合入(表, 新, 誰):
         if not 新號們 <= set(新事) or any((原號 not in 依據[號] for 號 in 新號們)):
             raise ValueError('展開的每筆新事實都須直接引用被展開的原號')
     return [*表, *新]
+
+def 問那件事就看原話(表, 問行們):
+    問的 = {f[0] for f in 事實們(問行們) if f[0] != '源'}
+    做流們 = {f[1] for f in 事實們(表) if f[0] == '做流'}
+    新 = {k for d in 語.取欄(表, '展開') if d['原號'] in 做流們 for k in d['新號們'].split()}
+    if not 新 or not 問的 or (not 問的 <= {'做率', '做量', '做流', '移轉'}) or any((新 & set(d['從'].split()) for d in 語.取欄(表, '衍生'))):
+        return 表
+    return [x for x in 表 if not (語.種類(x) == '事實' and 拆(x)[1] in 新 or (語.種類(x) == '衍生' and 語.拆(x)[1]['號'] in 新) or (語.種類(x) == '展開' and set(語.拆(x)[1]['新號們'].split()) <= 新))]
 
 def 運算投影(表):
     展 = 語.取欄(表, '展開')

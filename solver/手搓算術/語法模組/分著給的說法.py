@@ -45,12 +45,12 @@ def _問每(問: str):
     return (m['物'], 份['份'])
 _接 = re.compile(', and then |, then |, and |, |; | and (?=[a-z]+ (?:\\w+ )*?(?:the rest|the remain|the other|what (?:was|is|remain)|them\\b|all\\b))|(?<!\\d) and (?=another \\d|[A-Z][a-z]+ [a-z]+ \\d|\\d)')
 
-def _切段(句們: list) -> list:
+def _切段(句們: list, 數=re.compile('\\d')) -> list:
     出 = []
     for 句 in 句們:
         起 = 0
         for m in _接.finditer(句):
-            if re.search('\\d', 句[起:m.start()]):
+            if 數.search(句[起:m.start()]):
                 出.append(句[起:m.start()])
                 起 = m.end()
         出.append(句[起:])
@@ -169,9 +169,29 @@ def _數字(題: str) -> str:
     from 英文拆接 import 大數字
     題 = re.sub('\\$(\\d+)\\b(?![.,]\\d)', '\\1 dollars', 大數字(題))
     return re.sub('(?<!-)\\b[A-Za-z]+\\b(?!-| (?:hundred|thousand|of\\b))', lambda m: str(n) if 2 <= (n := 數詞.個.get(m[0].lower(), 0)) <= 9 else m[0], 題)
+_一份 = re.compile('\\b(?P<份>(?:an?|one|\\d) (?:third|quarter|fourth|fifth|sixth|seventh|eighth|ninth|tenth)s?|(?:one )?half|\\d+/\\d+|\\d+(?:\\.\\d+)?%)(?: of (?:them|(?:the|his|her|their) (?P<物>[a-z]+(?: [a-z]+)?)))?(?P<後>(?: (?:for|to|on|in|at|away|aside|with) [a-z ]+)?)$', re.I)
+
+def _先拿一份(題: str) -> str:
+    import 接基本行
+    import 文法部件
+    import 螺旋語 as 語
+    *句們, 問 = 題文正規.切句(_數字(題))
+    段們, 要 = (_切段(句們, re.compile(f'\\d|{_一份.pattern}', re.I)), _問每(問))
+    段們[2:] = [re.sub(' with (?=\\d+ )', ' among ', x) for x in 段們[2:]]
+    if len(段們) != 3 or not 要 or re.search('\\d', 問) or (not (分 := _分(段們[2]))) or (not 分[1]) or (not _剩的.search(分[0])) or (not (_同(分[2], 要[1]) or (分[2] == 'people' and '人' in 文法部件.型別(_單(要[1]))))):
+        return ''
+    數們, 一 = ([*re.finditer('\\$?\\d+', 段們[0])], _一份.search(段們[1]))
+    if len(數們) != 1 or not 一 or _不是少.search(段們[0]) or _不是少.search((旁 := (段們[1][:一.start()] + 一['後']))) or re.search('\\brest\\b|\\d', 旁):
+        return ''
+    物 = _數的(段們[0][數們[0].end():], 要[0])
+    if not 物 or ' of ' in 物 or 物 == 'dollars' or (一['物'] and (not _同(一['物'], 物))) or any((d['類'] in ('拿到', '用錢換進來', '做出') for d in 語.取欄(接基本行.基本行(段們[1] + '.'), '類'))):
+        return ''
+    return f"There were {數們[0][0]} {物}. {一['份'][0].upper()}{一['份'][1:]} of the {物} were lost. The remaining {物} were shared equally among {分[1]} {分[2]}. How many {物} does each {_單(要[1] if 分[2] == 'people' else 分[2])} get?"
 
 def 照題(題: str) -> str:
-    if not re.search('\\b(?:equally|evenly)\\b', 題) or re.search('\\d[/.]\\d|%|\\b(?:half|third|quarter|twice|if)\\b', 題, re.I):
+    if re.search('\\b(?:equally|evenly)\\b', 題) and (好 := _先拿一份(題)):
+        return 好
+    if not re.search('\\b(?:equally|evenly)\\b', 題) or re.search('\\d[/.]\\d|%|\\b(?:half|third|quarter|twice|if)\\b|\\b(?:an?|one|two|three|four|five|six|seven|eight|nine) (?:fourth|fifth|sixth|seventh|eighth|ninth|tenth)s?\\b', 題, re.I):
         return 題
     *句們, 問 = 題文正規.切句(_數字(題))
     if (m := _問給出.search(問)):

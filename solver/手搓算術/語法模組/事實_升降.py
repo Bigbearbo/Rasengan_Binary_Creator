@@ -246,7 +246,13 @@ def _說的是一堆(f, 看) -> bool:
         return False
     if f[6] == '倍' and (f[4] == _無 and (f[3] not in 看.提過 or 看.提過[f[3]].類 == '未定') or _就是手上那堆(f, 看)):
         return True
-    return f[8] != 'x' and (f[6] in ('成', '倍') or (f[6] in ('差', '到', '沒說') and f[7] == _無)) and _是幾個(f[3], 看)
+    return f[8] != 'x' and (f[6] in ('成', '倍') or (f[6] in ('差', '到', '沒說') and (f[7] == _無 or _單位就是它(f, 看)))) and _是幾個(f[3], 看)
+
+def _單位就是它(f, 看) -> bool:
+    import 文法部件
+    import 詞形
+    甲, 乙 = (詞形.單(str(x).strip('"').lower().split()[-1]) for x in (f[7], 看.叫(f[3])))
+    return f[3] in 看.提過 and (甲 == 乙 or (看.提過[f[3]].類 == '人' and '人' in 文法部件.型別(甲)))
 
 def _就是手上那堆(f, 看) -> bool:
     import 事實_變倍
@@ -846,7 +852,7 @@ class 升降(_升降類):
         們 = 事實_變倍.誰有(看, 物=f[3] if f[3] in 有 else '', 誰=f[4] if f[4] != _無 else '', 除=f[1])
         if len(們) != 1:
             raise 分不清('變幾倍的是哪一堆，' + ('有好幾堆' if 們 else '前面沒說'))
-        if not any((g[0] == '量' and 們[0] in 看.帳格(g) for g in _都(看))) and any((g[0] == '移轉' and (g[3], g[5]) == 們[0] for g in _都(看))):
+        if not any(((g[0] == '量' or (g[0] == '裝載' and 看.角色(g) == '也許滿')) and 們[0] in (看.帳格(g) or [(g[3], g[4])]) for g in _都(看))) and any((g[0] == '移轉' and (g[3], g[5]) == 們[0] for g in _都(看))):
             raise 分不清('變的是手上有幾個，還是賣掉（給出去）幾個，沒說')
         if f[6] == '沒說':
             raise 分不清('只說變多變少，沒說變了多少')

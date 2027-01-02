@@ -562,6 +562,13 @@
    ]
   },
   {
+   "甲": "brother",
+   "乙": "sister",
+   "在": [
+    "sibling"
+   ]
+  },
+  {
    "甲": "man",
    "乙": "woman",
    "在": [
@@ -603,5 +610,40 @@
     "人"
    ]
   }
+ ],
+ "兩個裡說明": "剛好兩個的時候，講了這一個，剩下那個怎麼叫：兩兄弟，the older brother 以外就是 the younger brother。只在題目說了一共兩個才能用，三個以上不算；平常 tall／short 有中間，還是不放「對」（視窗opus9號 2027-01-02，作者寫，一定）。",
+ "兩個裡": [
+  [
+   "older",
+   "younger"
+  ],
+  [
+   "elder",
+   "younger"
+  ],
+  [
+   "taller",
+   "shorter"
+  ],
+  [
+   "bigger",
+   "smaller"
+  ],
+  [
+   "larger",
+   "smaller"
+  ],
+  [
+   "first",
+   "second"
+  ],
+  [
+   "first",
+   "other"
+  ],
+  [
+   "second",
+   "first"
+  ]
  ]
 }

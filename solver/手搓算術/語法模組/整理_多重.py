@@ -19,14 +19,17 @@ def 補(行們: list) -> list:
     重 = lambda o: o in 帳.提過 and 每塊加起來.是重量(帳.提過[o].字)
     率們 = [g for g in 表 if g[0] == '率' and 重(g[5]) and _數.fullmatch(str(g[6])) and (g[4] in 帳.提過)]
     率們 += [['率', *g[1:3], '', g[3], g[4], g[5]] for g in 表 if g[0] == '量' and 重(g[4]) and _數.fullmatch(str(g[5])) and (g[3] in 帳.提過) and (not 帳.提過[g[3]].多) and any((str(h[5]).isdigit() and int(h[5]) > 1 for h in 表 if h[0] == '量' and h[4] == g[3]))]
+    名 = lambda 物: 帳.提過[物].字.lower()
+    全名 = {}
+    for 物 in {g[4] for g in 率們}:
+        們 = [h for h in 帳.提過 if 名(h).startswith(f'{名(物)} of ')]
+        if len(們) == 1 and (not _幾個(表, 物, 詞形.單(名(物)))) and (not any((g[4] == 們[0] for g in 率們))):
+            全名[物] = 們[0]
+    率們 = [[*g[:4], 全名.get(g[4], g[4]), *g[5:]] for g in 率們]
     出 = []
     for g in 率們:
         物, 單 = (g[4], g[5])
-        有 = _幾個(表, 物, 詞形.單(帳.提過[物].字.lower()))
-        全名 = [h for h, x in 帳.提過.items() if x.字.lower().startswith(f'{帳.提過[物].字.lower()} of ')]
-        if not 有 and len(全名) == 1:
-            物, 有 = (全名[0], _幾個(表, 全名[0], 帳.提過[全名[0]].字.lower()))
-            率們 = [[*x[:4], 物, *x[5:]] if x[4] == g[4] else x for x in 率們]
+        有 = _幾個(表, 物, 名(物) if ' of ' in 名(物) else 詞形.單(名(物)))
         if not 有 or sum((x[4] == 物 and 重(x[5]) for x in 率們)) != 1 or any((x[0] in ('移轉', '取分', '份') and 單 in map(str, x[3:]) for x in 表)):
             continue
         共, 號 = (F(str(g[6])) * int(有[0][5]), f'{g[1]}97')

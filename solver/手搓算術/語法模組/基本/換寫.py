@@ -408,7 +408,7 @@ def _地方動詞(句, 介們):
     from 基本 import 多義的
     from 基本.共用 import 表
     m = _地方在前.match(句)
-    if not m or 句.split()[0].lower() not in 介們 or (not _是數(m['數'])) or (not _是過去分詞(m['末'])) or (移轉字.動詞表().get((原 := 詞形.動詞原形(m['末']))) and 原 not in 移轉字.字['放進去']):
+    if not m or 句.split()[0].lower() not in 介們 or (not _是數(m['數'])) or (not (_是過去分詞(m['末']) or m['末'] == 'lay')) or (移轉字.動詞表().get((原 := 詞形.動詞原形(m['末']))) and 原 not in 移轉字.字['放進去']):
         return None
     if m['處'].split()[-1] in 表()['代名詞'] or {'時間', '活動'} & {t for w in m['處'].split() for t in 多義的.候選(詞形.幹(w) or w)}:
         return None

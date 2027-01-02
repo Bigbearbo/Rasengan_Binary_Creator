@@ -48,6 +48,9 @@ def 來了幾個(題: str) -> str:
     格, 句們 = (_詞['不在'], 題文正規.切句(題))
     *身, 問 = 句們 or ['']
     m = re.fullmatch(f"(?i)how many (?P<x>{_名}) (?:{_be} {_或(格['問來了幾個'])}|came to (?:class|school|work))(?P<時> {_時})?\\?", 問.strip())
+    出席 = re.fullmatch(f"(?i)how many (?P<x>{_名}) (?:did |do |will )?{_或(格['出席'])}\\?", 問.strip())
+    if 出席 and re.search(f"(?i)\\b(?:is|are|was|were) {_或(格['沒來上課'])}\\b", ' '.join(身)) and (not re.search(f"(?i)\\b(?:{_數}|of) (?:[a-z]+ )?{出席['x']} {_或(格['出席'])}\\b", ' '.join(身))):
+        return ' '.join([*身, f"How many {出席['x']} are present?"])
     沒來 = re.compile(f"(?i)^(?P<頭>(?P<n>{_數})(?: {_名}| of (?:them|the {_名}))?) (?:{_be} )?{_或(格['沒來上課'])}$")
     中 = [(i, k) for i, x in enumerate(身) if (k := 沒來.match(_去時間(x)))]
     if not m or len(中) != 1 or re.search(格['以前'], 身[中[0][0]], re.I) or (問.lower().split()[-1].startswith('there') and (not m['時'])):
@@ -444,6 +447,9 @@ def 沒有人(字: str) -> bool:
 
 def 進出方向(片語: str, 誰: str='') -> str:
     return '' if 誰 and 片語 in _變成別的(誰) else _進出詞()[1].get(片語, '')
+
+def 變成別的表() -> dict:
+    return dict(_單['變成別的'])
 
 @lru_cache(None)
 def _變成別的(h: str) -> frozenset:

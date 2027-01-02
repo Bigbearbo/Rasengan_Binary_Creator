@@ -156,6 +156,8 @@ class _價類(一種):
         問 = _問的(看)
         if not 問 or not (問[0] == '價' or any((f[0] in ('變價', '價') for f in _都(看)))):
             return False
+        if 問[0] == '總價' and 問[5] == 'x' and any((f[0] == '變價' for f in _都(看))):
+            return True
         return bool(問[0] == '變價' or ((標 := _標價(問, 看)) and 標[1] == 'x') or self._問付(問, 看) or self._問剩錢(問, 看) or self._問省(問, 看) or self._問幾個的價(問, 看))
 
     @staticmethod
@@ -216,6 +218,11 @@ class _價類(一種):
         們 = _同一人的(問, [f for f in _都(看) if not {'x', '-x'} & {*攤(f)}], 看)
         if 問[0] == '變價':
             return (self._問變多少(問, 們, 看), '')
+        if 問[0] == '總價':
+            from 概念 import 漲跌
+            if 漲跌.問哪次(next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')):
+                raise 分不清('問的是哪一次以後的價錢，好幾樣加起來還不會')
+            return (str(sum((_一共(物, F(幾), *_價表(物, 們, 看), 們, 看) for 幾, 物 in 問[3][1:]))), '')
         if self._問省(問, 看):
             return (self._省多少(問, 們, 看), '')
         if (幾個 := self._問幾個的價(問, 看)):
@@ -244,7 +251,7 @@ class _價類(一種):
                 raise 分不清('問的是漲跌之前還是之後的價錢，沒說')
             if not 變們 and 標[2] and (標[2] != '過') and (標[2] in ('原', '現')) and (not any((f[0] == '價' and f[3] == 標[0] and (性質(f).get('那時') == 標[2]) for f in 們))):
                 raise 分不清('只說過一個價錢，沒說有沒有變')
-            if 標[2] == '原' and any(('打折' in 性質(f) for f in 變們)) and (not any((性質(f).get('那時') if f[0] == '價' else _付掉的(f, 看) and any(('打折' in 性質(g) and _先於(g, f) for g in 變們)) for f in 們 if f[0] == '價' and f[3] == 標[0] or (f[0] == '率' and f[4] == 標[0])))):
+            if 標[2] == '原' and any(('打折' in 性質(f) for f in 變們)) and (not any((性質(f).get('那時') if f[0] == '價' else _付掉的(f, 看) and any(('打折' in 性質(g) and _先於(g, f) for g in 變們)) or any(('過後' in 性質(g) and _先後(g)[0] == _先後(f)[0] for g in 變們)) for f in 們 if f[0] == '價' and f[3] == 標[0] or (f[0] == '率' and f[4] == 標[0])))):
                 raise 分不清('題目給的是打折前還是打折後的價錢，沒說')
             值 = _算到(標[0], _第幾(標[2], 變們, len(變們)), 變們, 知, 看)
             if 問[0] in ('率', '價') and ' of ' in 看.叫(標[0]) and 拿('率').問那一批(問, 看.叫(標[0]), 看):

@@ -12,6 +12,7 @@ _比多 = 字式('比多少')
 _比值 = '(?P<比>\\d+(?:(?::| to )\\d+)+)'
 _照比 = re.compile(f',? (?:in|into|with|by|at|using) (?:the |a |an )?(?:ratio (?:of )?)?{_比值}(?: ratio)?')
 _是比 = re.compile(f'^(?:In [^,]+, )?(?:the|The) ratio (?:of|between) (?P<列>.+?)(?: (?:in|at|on|by|near|inside|outside) (?:a|an|the|his|her|their) [a-z ]+?)? is {_比值}\\.$')
+_也是比 = [re.compile(x) for x in (f'^A ratio of {_比值} is (?:formed|made|had) by (?:the number of )?(?P<甲>[a-z ]+?) to (?:the number of )?(?P<乙>[a-z ]+?)\\.$', f'^The (?P<甲>[a-z]+(?: [a-z]+)?)(?: compared)? forms? a ratio of {_比值} (?:to|and|with) the (?P<乙>[a-z ]+?)\\.$', f'^A (?P<甲>[a-z]+)-to-(?P<乙>[a-z]+) ratio of {_比值} is (?:observed|found|seen|had|kept)\\.$')]
 _名 = "(?:(?:the|The|a|an) )?[A-Za-z][A-Za-z']*(?: [a-z]+)?"
 _列 = f'(?P<列>{_名}(?:, {_名})*,? and {_名})'
 混好的 = json.loads(載入.檔('概念/字表_比例.json').read_text(encoding='utf-8'))['混好的']
@@ -126,6 +127,9 @@ def _讀比(題: _題, s: str) -> bool:
     if (m := _是比.match(s)):
         題.比, 題.名 = ([int(x) for x in re.split(':| to ', m['比'])], _切列(m['列']))
         return len(題.比) == len(題.名)
+    if (m := next((m for 式 in _也是比 if (m := 式.match(s))), None)):
+        題.比, 題.名 = ([int(x) for x in re.split(':| to ', m['比'])], [m['甲'], m['乙']])
+        return len(題.比) == 2
     if 'ratio' in s and (m := _照比.search(s)):
         題.比 = [int(x) for x in re.split(':| to ', m['比'])]
         餘 = s[:m.start()] + s[m.end():]

@@ -43,7 +43,7 @@ def _沒用到料(段: str, 前主: str, 品: str) -> bool:
     詞, 動, 角, _, _ = _看(段)
     if any((d['原形'].lower() == 品 and d['型別'] in ('人', '一群人', '動物') for d in 詞.values())):
         return False
-    return len(動) == 1 and (動[0]['情形'] == '沒做' or (動[0]['情形'] == '發生' and 動[0]['原形'] != 'have' and 不是在做(動[0]['原形']))) and ([詞[a['誰']]['原形'].lower() for a in 角 if a['角色'] == '受' and a['誰'] in 詞] == [品])
+    return len(動) == 1 and (動[0]['情形'] == '沒做' or (動[0]['情形'] == '發生' and 動[0]['原形'] != 'have' and (動[0]['原形'] not in __import__('基本.查', fromlist=['用處的字']).用處的字('做完')) and 不是在做(動[0]['原形']))) and ([詞[a['誰']]['原形'].lower() for a in 角 if a['角色'] == '受' and a['誰'] in 詞] == [品])
 
 def 說了料可是沒做(題: str) -> bool:
     import 題文正規

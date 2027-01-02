@@ -82,6 +82,17 @@ def 補(事們: list, 要: list, 看, 單位) -> tuple:
         return ([*(做 if x is f else x for x in 事們), g], 做 if f is 要 else 要)
     return (事們, 要)
 
+def 說過多大(要: list, 同問: list, 表上: list, 看, 單位) -> list:
+    種們 = {單位(g[5])[0] for g in 表上 if g[0] in ('做量', '做率') and '整件' not in 看.角色(g).split('·')} - {'時'}
+    出 = []
+    for f in 同問:
+        件 = 詞形.幹(str(f[5]).split('·')[-1].lower()) if f[0] == '做量' and '整件' in 看.角色(f).split('·') else ''
+        if 件 and any((_多大(件, 種, 看, 單位) for 種 in 種們)):
+            看.抄來源(要, 要, f'{看.角色(要)}·事{件}')
+        else:
+            出.append(f)
+    return 出
+
 def 用得上(事們: list, 要: list, 看, 單位) -> bool:
     們 = 速度是(事們, 要, 看)
     return 要[0] == '做量' and 補(們, 要, 看, 單位)[0] is not 們

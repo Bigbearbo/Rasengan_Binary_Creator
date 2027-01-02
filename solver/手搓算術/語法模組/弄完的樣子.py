@@ -87,6 +87,62 @@ def 弄過的不算剩(事們: list, 要: list, 看) -> tuple:
     看.弄完了 = {*getattr(看, '弄完了', ()), *弄了}
     return (出, 要)
 
+def 沒做的就是剩的(事們: list, 要: list, 看) -> tuple:
+    from 事實_做量 import 是哪種單位
+    if 要[0] != '份' or ['性質', '非'] not in 要 or str(要[6]) != 'x' or (要[4] not in 看.提過) or 看.同問 or any((f[0] == '份' for f in 事們)):
+        return (事們, 要)
+    原, 名 = (看.原形(str(要[5]).strip('"').lower()), 是哪種單位(看.叫(要[4]).lower().split()[-1]))
+    同物 = lambda w: 是哪種單位(str(w).lower().split('·')[-1]) == 名
+    整 = [f for f in 事們 if f[0] == '量' and f[4] == 要[4] and re.fullmatch('\\d+', str(f[5]))] + [f for f in 事們 if f[0] in ('裝載', '率') and f[4 if f[0] == '裝載' else 5] == 要[4]]
+    整 += [f for f in 事們 if f[0] == '移轉' and f[3] == '外' and (f[5] == 要[4]) and (看.原形(看.動詞(f).split('·')[0]) != 原)]
+    家 = {f[4] if f[0] == '移轉' else f[3] for f in 整 if f[0] in ('量', '裝載', '移轉')}
+    if len(家) > 1 or not 整:
+        return (事們, 要)
+    做, 出, 弄了 = ([], [], set())
+    for f in 事們:
+        if f[0] in ('做量', '做率') and 看.原形(str(f[4]).lower()) == 原 and (同物(f[5]) or (f[0] == '做量' and 是哪種單位(f[5])[0] == '時')):
+            做.append(f)
+        elif f in 整:
+            continue
+        elif f[0] in ('移轉', '取分') and f[5] == 要[4]:
+            if 看.原形(看.動詞(f).split('·')[0]) != 原 or f[4] != '外':
+                return (事們, 要)
+            做.append(f)
+        elif f not in 整 and f[0] not in ('量', '率'):
+            return (事們, 要)
+    數的 = [f for f in 做 if f[0] in ('移轉', '取分', '做率') or 同物(f[5])]
+    率們 = [f for f in 做 if f[0] == '做率']
+    if not 數的 or len(率們) > 1 or (率們 and len(數的) > 1) or (sum((f[0] == '做量' and (not 同物(f[5])) for f in 做)) != len(率們)):
+        return (事們, 要)
+    主 = next(iter(家), 要[3])
+    for f in 事們:
+        if f in 整 and str(f[1]).endswith('滿'):
+            出.append([*f[:2], 't0', *f[3:]])
+        elif f[0] == '做量' and f in 數的:
+            弄了.add(f[1])
+            後 = max(1, int(f[2][1:]))
+            看.後來 = max(getattr(看, '後來', 0), 後)
+            新 = ['移轉', f'{f[1]}弄', f't{後}', 主, '外', 要[4], f[6]]
+            看.抄來源(f, 新, f[4], '')
+            出.append(新)
+        elif f[0] == '做率':
+            出.append(f)
+            後 = max(1, int(f[2][1:]))
+            看.後來 = max(getattr(看, '後來', 0), 後)
+            流 = ['做流', f'{f[1]}弄', f't{後}', f[3], f[4], 要[4], 主, '外']
+            看.抄來源(f, 流, '流出', '')
+            出 += 拿('做流').變成(流, 看)
+        elif f in 做 and f[0] in ('移轉', '取分') and (f[3] != 主):
+            return (事們, 要)
+        else:
+            出.append(f)
+    看.弄完了 = {*getattr(看, '弄完了', ()), *弄了}
+    末 = max([int(f[2][1:]) for f in 出] + [int(要[2][1:])])
+    新問 = ['量', 要[1], f't{末}', 主, 要[4], 'x']
+    看.抄來源(要, 新問, '持有')
+    看.記下(f'沒 {要[5]} 的', '做了的都拿開，剩下的就是')
+    return (出, 新問)
+
 def _過去的(原: str) -> list:
     import 詞形
     表 = 詞形.動詞變化(原) or {}

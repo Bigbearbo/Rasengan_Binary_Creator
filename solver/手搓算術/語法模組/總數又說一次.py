@@ -175,6 +175,9 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
         if f[0] not in ('做量', '移轉') or (做(f), str(f[6])) not in 合的:
             continue
         同 = [g for g in 事們 if g is not f and g[0] == f[0] and 算進去(g, f) and (做(g) == 做(f)) and (g[5] == f[5] or (f[0] == '移轉' and 看.同類(f[5], [g[5]]))) and (not (看.哪天(f) and 看.哪天(g) and (看.哪天(f) != 看.哪天(g))))]
+        知 = [F(str(g[6])) for g in 同 if re.fullmatch('\\d+', str(g[6]))]
+        if 要[0] == f[0] and 看.哪天(要) and (not 看.哪天(f)) and 同 and all((看.哪天(g) for g in 同)) and ([str(g[6]).isdigit() for g in 同 if 看.哪天(g) == 看.哪天(要)] == [True]) and (sum(知) <= F(str(f[6]))):
+            return [g for g in 事們 if g is not f]
         細 = [g for g in 事們 if g is not f and 看.哪天(f) and (看.哪天(f) < 看.哪天(g)) and (g[0] == f[0]) and (做(g) == 做(f)) and 算進去(g, f) and (g[5] == f[5]) and re.fullmatch('\\d+', str(g[6])) and (int(g[6]) <= F(str(f[6])))]
         if 細 and 要[0] == f[0] and (看.哪天(要) == 看.哪天(f)):
             return [g for g in 事們 if not any((g is x for x in 細))]

@@ -7,6 +7,8 @@ from 基本.查 import 動作是, 數是
 from 事實種類 import 性質
 from 看表 import 事實們, 指揮帳, 換空格, 源們, 看來源
 我 = '整理_買賣'
+交接版 = 1
+_規則 = {'買價': '那一次的單價', '賣價': '那一次的單價', '買進': '單價乘幾個', '賣出': '單價乘幾個', '退錢': '單價乘退幾個', '共買': '每一筆加起來', '共賣': '每一筆加起來', '開銷': '說的就是費用', '全部花': '買的加費用', '現金淨': '收的減付的', '共賺': '收的減付的', '已賣賺': '賣掉的收入減本錢', '賺一件': '賣價減買價'}
 _買, _賣 = (動作是('買'), 動作是('賣'))
 _數 = re.compile('\\d+(?:\\.\\d+|/\\d+)?')
 
@@ -99,7 +101,7 @@ def _開銷(題: _一題, 綁的: set) -> list | None:
         出.append(p)
     return 出
 
-def 補(行們: list) -> list:
+def 補(行們: list, 回=None) -> list:
     if any((x.startswith('(收支 ') for x in 行們)):
         return []
     題 = _一題(行們)
@@ -115,15 +117,20 @@ def 補(行們: list) -> list:
     if 花 is None or any((len(綁.get(g[1], ())) != 1 or not 數[g[1]] for g in 題.次們)):
         return []
     (人,), 錢們 = (人們, {p[5] for p in 題.價們})
+    if any((g[0] == '移轉' and g[1] not in 數 and (g[5] in {h[5] for h in 題.次們}) and (not _數.fullmatch(str(g[6]))) for g in 題.表)):
+        return []
     if len(錢們) != 1:
         return []
     if any((g[0] == '找錢' or (g[0] == '移轉' and g[5] in 錢們 and (g[4] == 人)) for g in 題.表)):
         return []
     錢, 末, 出, 共 = (錢們.pop(), 題.次們[-1], [], {'買': [], '賣': []})
+    真的號 = {k: g[1] for k, g in 題.賣的每個.items()}
 
     def 寫(號, t, 哪種, 物, 值, 憑, 時=()):
+        憑 = list(dict.fromkeys((真的號.get(x, x) for x in 憑)))
         出.append(f"(收支 {號} {t} {人} {哪種} {物} {錢} {值}{''.join((f' (性質 時 {chr(34)}{x}{chr(34)})' for x in sorted(時)))})")
         出.append(f'''(源 {號} {我} 句{號[1:].split('.')[0]} {哪種} _ (文 依@0 "{' '.join(憑)}"))''')
+        出.append(語.行('衍生', 號, ' '.join(憑), _規則[哪種], 我))
     for g in 題.次們:
         p, 向, 時 = (綁[g[1]][0], '買' if g[3] == '外' else '賣', 題.看.哪天(g))
         寫(g[1] + '價', g[2], 向 + '價', g[5], p[6], [p[1]], 時)
@@ -164,12 +171,12 @@ def 補(行們: list) -> list:
         if 買的 == 賣的 or (壞的 and 買的 == {物: 賣的.get(物, 0) + 壞的.get(物, 0) for 物 in {**賣的, **壞的}}):
             寫(末[1] + '賺', 末[2], '共賺', '無', 淨, 憑)
         elif not 花 and all((買的.get(物, 0) >= 幾 and len(買價[物]) == 1 for 物, 幾 in 賣的.items())):
-            寫(末[1] + '賺', 末[2], '已賣賺', '無', sum((x for x, *_ in 共['賣'])) - sum((幾 * F(*買價[物]) for 物, 幾 in 賣的.items())), 憑)
+            寫(末[1] + '賺', 末[2], '已賣賺', '無', sum((x for x, *_ in 共['賣'])) - sum(((幾 + 壞的.get(物, 0)) * F(*買價[物]) for 物, 幾 in 賣的.items())), 憑)
         if 買的.keys() == 賣的.keys() and len(共['買']) == len(共['賣']) == 1:
             寫(末[1] + '賺一', 末[2], '賺一件', 末[5], F(str(共['賣'][0][2][6])) - F(str(共['買'][0][2][6])), [共['賣'][0][2][1], 共['買'][0][2][1]])
     return 出
 
-def 讀(問的基本行: list, 行們: list) -> list:
+def 讀(問的基本行: list, 行們: list, 回=None) -> list:
     import 詞形
     收 = [f for f in 事實們(行們) if f[0] == '收支']
     要 = [d for d in 語.取欄(問的基本行, '數') if d['值'] == 'x']

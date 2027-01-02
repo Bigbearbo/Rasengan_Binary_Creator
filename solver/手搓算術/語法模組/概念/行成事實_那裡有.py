@@ -29,6 +29,8 @@ def 讀(寫) -> bool:
     東西 = 受[0] if 被動 else 主[0] if len(主) == 1 else ''
     if v['情形'] not in ('發生', '沒說') or not 東西 or (not (數 := _幾個(料, 東西))):
         return False
+    if '/' in 數['值'] and 數['怎麼跟'] == '其中':
+        return False
     處 = [x for x in 料.誰(動, '處') if x in 料.詞]
     if 原 == 'be' and len((樣 := 料.誰(動, '樣'))) == 1 and (樣[0] in 料.字):
         原 = 詞形.動詞原形(料.字[樣[0]]['原字'].lower()) or 原

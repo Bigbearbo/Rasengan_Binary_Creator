@@ -16,6 +16,7 @@ def _時間(字: str) -> str:
 
 def _是錢(字: str, 帳) -> bool:
     return 字 == '$' or 字.lower() in 用處的字('錢的單位') or (字 in 帳.提過 and 帳.提過[字].類 == '錢')
+是錢 = _是錢
 
 def _數(值):
     try:

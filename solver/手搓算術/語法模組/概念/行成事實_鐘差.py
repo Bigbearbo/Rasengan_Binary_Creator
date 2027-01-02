@@ -106,7 +106,7 @@ def _幾點了(寫, 號, 動, 主, 誰或什麼) -> bool:
     if len(鐘) != 1 or any((料.角 and r['角色'] in ('從', '到') for r in 料.角 if r['號'] == 號)):
         return False
     寫的 = [r['誰'] for r in 料.角 if r['號'] == 號 and r['角色'] in ('樣', '受')]
-    if not (動['原形'] == 'be' or 動['原形'] in 字們('鐘面的動作')) or (鐘[0]['跟'] not in 寫的 and (not (動['原形'] != 'be' and (not 鐘[0]['跟'])))):
+    if not (動['原形'] == 'be' or 動['原形'] in 字們('鐘面的動作')) or (鐘[0]['跟'] not in 寫的 and (not (動['原形'] != 'be' and (not 鐘[0]['跟'] or (not 寫的 and int(鐘[0]['位']) > int(動['位'])))))):
         return False
     誰 = _哪個鐘(寫, 主) if 動['原形'] == 'be' or 主 not in 料.代 else 誰或什麼(寫, 主)
     處 = [x for x in 料.誰(號, '處') if x in 料.詞 and x != 鐘[0]['跟']]

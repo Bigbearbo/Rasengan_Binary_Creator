@@ -257,6 +257,8 @@ def _賣的那邊(文: str) -> list:
     return [*期們, *餘] if 餘 and (not any((語.種類(x) == '不懂' for x in 餘))) else []
 
 def 讀(句: str, 底=None) -> list:
+    if re.search('(?i)\\b(?:deposit|withdr[ae]w)', 句) and __import__('放在別處').有存進去([句]):
+        return []
     import 先算再問
     from . import 賣的那邊
     句 = 賣的那邊.一個的價(句)

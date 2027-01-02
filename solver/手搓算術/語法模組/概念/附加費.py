@@ -23,7 +23,7 @@ def 費的字(格: str, 值=None) -> tuple:
     return tuple((k for k, v in 全.items() if (格 in v if 值 is None else v.get(格) == 值)))
 
 @lru_cache(1)
-def _少付的名目() -> set:
+def 少付的名目() -> set:
     全 = json.loads((Path(__file__).resolve().parents[1] / '名目.json').read_text(encoding='utf-8'))['名目']
     return {k for k, v in 全.items() if v.get('付') == -1}
 
@@ -38,10 +38,10 @@ def _少付(行們: list, 詞, 代, 字, 號, 做) -> list:
     if 誰 not in {**詞, **代} or (誰 in 詞 and 詞[誰]['型別'] not in ('人', '一群人')):
         return []
     別的 = [(d['原形'] if '原形' in d else d['原字'], d['原字'], d['位']) for h, d in {**詞, **字}.items() if h != 誰 and (not d['原字'][:1].isdigit()) and (d['原字'] != '$')] + [(m['修'], m['修'], m['位']) for m in 修們 if m['位']]
-    名目 = [w for w in 別的 if w[0].lower() in _少付的名目()]
+    名目 = [w for w in 別的 if w[0].lower() in 少付的名目()]
     折 = [r for r in 語.取欄(行們, '角') if r['依據'] == 'off'] or [w for w in 別的 if w[1].lower() == 'off']
     是錢 = '$' in 數們[0]['原字'] or any((w[1].lower() in ('dollar', 'dollars', 'cent', 'cents') for w in 別的))
-    if not 是錢 or (not 名目 and (not 折)) or any((w[0].lower() not in _少付的名目() and w[1].lower() not in 表['少付旁邊的字'] for w in 別的)) or any((k != 誰 and '代' == k[:1] and (d['原字'].lower() not in ('his', 'her', 'their', 'its')) for k, d in 代.items())):
+    if not 是錢 or (not 名目 and (not 折)) or any((w[0].lower() not in 少付的名目() and w[1].lower() not in 表['少付旁邊的字'] for w in 別的)) or any((k != 誰 and '代' == k[:1] and (d['原字'].lower() not in ('his', 'her', 'their', 'its')) for k, d in 代.items())):
         return []
     看過 = {f'{w}@{p}' for _, w, p in 別的} | {f"{做['原字']}@{做['位']}"} | {f"{d['原字']}@{d['位']}" for k, d in {**詞, **代}.items() if k == 誰 or k in 代}
     return [語.行('附加', 名目[0][0].lower() if 名目 else 'off', '少付', 數們[0]['值'], 誰, 號, 數們[0]['位'], ' '.join(sorted(看過)))]
@@ -71,9 +71,9 @@ def _每個都(行們: list, 詞, 代, 字, 號, 做) -> list:
     if 詞[物]['型別'] in ('人', '一群人', '時間', '錢') or 詞[物]['原形'].lower() in 表['帳單']:
         return []
     別的 = [(d.get('原形', d['原字']).lower(), d['原字'], d['位']) for h, d in {**詞, **字}.items() if h != 物 and h not in 主 and (not d['原字'][:1].isdigit()) and (d['原字'] not in ('$', '%'))] + [(m['修'].lower(), m['修'], m['位']) for m in 修們 if m['位'] and m['號'] != 物]
-    加, 減 = ([w for w in 別的 if w[0] in 名目們() and w[0] not in 表['前面的字']], [w for w in 別的 if w[0] in _少付的名目()])
+    加, 減 = ([w for w in 別的 if w[0] in 名目們() and w[0] not in 表['前面的字']], [w for w in 別的 if w[0] in 少付的名目()])
     折 = any((r['依據'] == 'off' and r['誰'] == 物 for r in 角))
-    認得 = {*表['前面的字'], *表['少付旁邊的字'], *名目們(), *_少付的名目(), *查.用處的字('每一個'), 'there'}
+    認得 = {*表['前面的字'], *表['少付旁邊的字'], *名目們(), *少付的名目(), *查.用處的字('每一個'), 'there'}
     if bool(加) == bool(減 or 折) or ('$' not in 數們[0]['原字'] and (not any((w[0] in ('dollar', 'cent') for w in 別的)))) or any((w[0] not in 認得 for w in 別的)):
         return []
     看過 = {f'{w}@{p}' for _, w, p in 別的} | {f"{做['原字']}@{做['位']}"} | {f"{d['原字']}@{d['位']}" for h, d in {**詞, **代}.items() if h in 主 | {物}} | {f"{d['原字']}@{d['位']}" for d in 數全 if d['值'] in ('each', 'every')}
@@ -152,7 +152,7 @@ def 讀(行們: list) -> list:
 @lru_cache(1)
 def _加上():
     import re
-    名 = '|'.join(sorted(map(re.escape, 名目們() | _少付的名目()), key=len, reverse=True))
+    名 = '|'.join(sorted(map(re.escape, 名目們() | 少付的名目()), key=len, reverse=True))
     錢 = '(?:\\$ ?[\\d.]+|[\\d.]+[- ](?:dollars?|cents?)|[\\d.]+ ?(?:%|percent))'
     頭 = ',?(?: and)? (?:plus|with)(?: also)? '
     return (re.compile(f'{頭}(?P<整>(?:an? )(?:{錢} )?(?:[a-z]+ )?(?:{名})(?: [a-z]+)?(?: (?:of|for) {錢})?(?: (?:per|(?:on|for) each) [a-z]+)?)(?P<尾>\\.)$'), re.compile(f'{頭}(?P<錢>{錢}) (?:for|in) (?P<名>{名})(?P<尾>\\.)$'), re.compile(錢), re.compile('(?P<買>^Buy (?:1|one)(?: [a-z]+)?|.*?),? (?:(?:and )?(?:get|with) )(?P<二>the second (?P<樣>[a-z]+)) (?:(?:for|at) )?(?P<少>half off|\\d+% off|half price)\\.$'))

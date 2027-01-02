@@ -5,7 +5,7 @@ from fractions import Fraction as F
 import 尺寸句 as 法
 import 文法部件
 from 讀者寫行 import 一句, 字表
-_單字 = '(?:(?:square|sq\\.?|cubic|cu\\.?)[ -])?[A-Za-z]+'
+單字 = _單字 = '(?:(?:square|sq\\.?|cubic|cu\\.?)[ -])?[A-Za-z]+'
 _是 = '(?:each (?:is|are|measures?|measured)|(?:is|are|measures?) each|is|are|was|were|will be|measures?|measured|has (?:(?:internal|inside|inner|interior) )?dimensions of|have dimensions of|has sides of|has edges of|has|had|has an area of|has an area equal to)'
 _冠 = '(?:an?|the|his|her|their|its|my|our|one|this|that|each|every)'
 _名字 = "(?:[A-Z][a-z]+ [A-Z](?![A-Za-z])|[A-Za-z][A-Za-z'’-]*)(?: (?:of )?[a-z][a-z'’-]*){0,3}?"

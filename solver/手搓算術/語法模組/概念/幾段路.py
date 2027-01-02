@@ -198,7 +198,7 @@ def 問多久(趟們: list, 要: list, 角: list, 倍, 事們: list, 看, 名):
     停 = [t for t in 趟們 if t.類 == '停']
     if len(走) < 2 or len({t.主 for t in 走} - {'無'}) > 1 or len(走) + len(停) != len(趟們) or (not (趟名 or 叫第幾段(字) or '無' in (要[3], 走[0].主) or (要[3] == 走[0].主))):
         return None
-    if not all(('時' in t.量 or (t.速 and '長' in t.量) for t in 走)) or any((t.加 for t in 趟們)):
+    if any((t.加 for t in 趟們)):
         return None
     加 = lambda 們: ('(' + ' + '.join((名(t, '時') for t in 們)) + f') / ({倍})', '')
     if (段 := 叫第幾段(字)):
@@ -208,12 +208,12 @@ def 問多久(趟們: list, 要: list, 角: list, 倍, 事們: list, 看, 名):
     elif 趟名 and 有('去的那趟'):
         們 = [走[0]] if len(走) == 2 and (走[1].回程 or 走[1].段 == 2) else []
     elif '整趟' in 角:
-        return 加(走 if '在動' in 角 else [*走, *停])
+        return 加(走 if '在動' in 角 else [*走, *停]) if all(('時' in t.量 or (t.速 and '長' in t.量) for t in 走)) else None
     elif 趟名 and 有('來回', '全部') or (not 停 and all((t.接 for t in 走[1:])) and (趟名 and len(字) == 1 or (角 == ['走'] and all((not t.動 or 要[4].lower() in t.動 for t in 走))))):
-        return 加([*走, *停])
+        return 加([*走, *停]) if all(('時' in t.量 or (t.速 and '長' in t.量) for t in 走)) else None
     else:
         return None
-    if len(們) != 1:
+    if len(們) != 1 or not all(('時' in t.量 or (t.速 and '長' in t.量) for t in 們)):
         return None
     用 = {f[1] for f in 事們 if f[1] in 們[0].哪幾筆}
     for f in 事們:

@@ -1130,7 +1130,8 @@ def _一群(事們, 找, 看, 主, 物, 份):
     有都 = any((f[5] in _兩樣的 for f in [*份, 找] if f[0] == '份'))
     if not 兩圈 and (找[0] == '份' and 找[3:5] == [主, 物] and (找[5].lower() not in 號) and (not (有都 and 找[5] in _兩樣的)) or (只問 and (not 有都))):
         raise 分不清(題目沒說(f'只 {找[5]} 的有幾個不知道：兩樣都做的有幾個，沒說') if 只問 and len(號) == 2 else f'前面沒說過 {找[5]} 的有幾個')
-    別 = [f for f in 事們 if f[0] not in ('份', '早於') and f not in 整]
+    乘好 = {f[5] for f in 事們 if f[0] == '率' and f[1] + '共' in 看.源們}
+    別 = [f for f in 事們 if f[0] not in ('份', '早於') and f not in 整 and (not {*map(str, f[4:6])} & 乘好)]
     動整 = [f for f in 別 if (主, 物) in _帳格(f)]
     動份 = [f for f in 別 if any(((主, x) in _帳格(f) for x in 號.values()))]
     問份 = 找[0] == '份' and 找[3:5] == [主, 物] or any(((主, x) in _帳格(找) for x in 號.values()))
@@ -1152,7 +1153,7 @@ def _一群(事們, 找, 看, 主, 物, 份):
     if len(整) != 1:
         raise 分不清(f'{名} 一共有幾個，沒說或說了不只一次')
     V, t = (整[0][6 - 1], 整[0][2])
-    if any((int(f[2][1:]) != int(t[1:]) for f in 份)):
+    if 動份 and any((int(f[2][1:]) != int(t[1:]) for f in 份)):
         raise 分不清(f'分成幾種是後來才說的，不知道從哪時候的 {名} 算')
     if not re.fullmatch('\\d+(?:/\\d+)?', str(V)):
         raise 分不清(f'{名} 一共有幾個沒說')
@@ -1209,7 +1210,7 @@ def _一群(事們, 找, 看, 主, 物, 份):
             raise 分不清('The rest 說了兩次')
         講 = list(dict.fromkeys((f[5].lower() for f in 份 if f not in 餘 and (not _非(f)))))
         從剩的 = {f[5].lower() for f in 份 if _說是剩下的(f, 看)}
-        if 餘 and (撞 := next(((a, b) for i, a in enumerate(講) for b in 講[i + 1:] if b not in 從剩的 and (not _不會重疊(a, b))), None)):
+        if 餘 and (not all(('分好的' in 性質(f) for f in 份))) and (撞 := next(((a, b) for i, a in enumerate(講) for b in 講[i + 1:] if b not in 從剩的 and (not _不會重疊(a, b))), None)):
             raise 分不清(f'{撞[0]} 和 {撞[1]} 可能重疊，沒說')
         if not 餘 and (not 除) and (not any(('就這幾份' in 性質(f) for f in 份))):
             部.append(開(f'{物}·別的', f'other {名}'))

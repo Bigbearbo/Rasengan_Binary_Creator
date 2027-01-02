@@ -126,9 +126,10 @@ def _每幾個配幾個(查) -> list:
     if len(每們) != 1 or 查.全部('沒讀'):
         return []
     底, = 每們
+    說其中 = any((數是(n, '每一個') and n['怎麼跟'] == '其中' for n in 查.數.get(底, [])))
     幾 = [n for n in 查.數.get(底, []) if n['位'] and (not 數是(n, '每一個')) and (not 數是(n, '一個'))]
     旁 = [n for n in 查.全部('數') if n['位'] and n['跟'] != 底 and (n['跟'] in 查.卡) and (not 數是(n, '一個'))]
-    if len(幾) > 1 or len(旁) != 1 or 查.型別(底) == '時間' or (查.型別(旁[0]['跟']) in ('時間', '錢')) or any((n['位'] and n['跟'] not in 查.卡 for n in 查.全部('數'))):
+    if 說其中 and 幾 or len(幾) > 1 or len(旁) != 1 or (查.型別(底) == '時間') or (查.型別(旁[0]['跟']) in ('時間', '錢')) or any((n['位'] and n['跟'] not in 查.卡 for n in 查.全部('數'))):
         return []
     甲, 乙 = (旁[0]['值'], 幾[0]['值'] if 幾 else '1')
     動 = [v for v in 查.動們 if v['情形'] in _算數的 and v['位'] and (旁[0]['跟'] in 查.誰(v['號'], '受') + 查.誰(v['號'], '主'))]

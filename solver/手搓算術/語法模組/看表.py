@@ -155,6 +155,8 @@ def _大類(字: str, 原: str, 主位: bool, 專名: bool) -> str:
     import 骨架
     if 字.split()[-1] in 補空格.配類表()['字補']:
         return '物品'
+    if re.fullmatch('(?:square|cubic) units?', 字):
+        return '單位'
     import 文法部件
     專名 = 專名 and (not (原.isascii() and 原.islower()))
     if not 專名 and (補 := 文法部件._平常是(字.split()[-1])) not in ('', '不明', '一群人'):
@@ -193,6 +195,10 @@ def _挑哪一段(字: str) -> bool:
     from 詞網帳 import wn
     return 字 == 'this' or '接著那段' in 字的用處(字) or any((t.name() == 'ordinal.a.02' for x in wn.synsets(字, 'a') for t in x.similar_tos()))
 
+def _說的是以前(字: str) -> bool:
+    from 基本.查 import 字的用處
+    return '以前的日子' in 字的用處(字)
+
 @lru_cache(None)
 def _是一場(字: str) -> bool:
     from 詞網帳 import wn
@@ -204,6 +210,8 @@ def _日字(x) -> set:
     if x.類 == '人':
         return set()
     if (日 := ({*字} & {*字表()['哪天的字']})):
+        if len(字) == 2 and 字[1] in 日 and (字[0] != 'this') and _挑哪一段(字[0]) and (not _說的是以前(字[0])):
+            return {x.字.lower()}
         return 日
     if not x.多 and len(字) == 2 and _挑哪一段(字[0]) and (x.類 == '時間' or (x.類 == '物品' and _是一場(字[1]))):
         return {x.字.lower()}

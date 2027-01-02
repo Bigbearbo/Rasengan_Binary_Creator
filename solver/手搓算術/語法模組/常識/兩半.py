@@ -41,6 +41,10 @@ def 換得過去的對() -> tuple:
 def 換得過去(甲: str, 乙: str) -> bool:
     return 乙.lower() in 另一半(甲) or any(({甲.lower(), 乙.lower()} == {*對} for 對 in 換得過去的對()))
 
+def 兩個裡另一個(字: str) -> set:
+    表 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['兩個裡']
+    return {'other'} | {y for 對 in 表 for x, y in (對, 對[::-1]) if x == 字.lower()}
+
 @lru_cache(1)
 def 平常是樣子的字() -> frozenset:
     占 = {w for 組 in _組們() for w in 組['甲'] + 組['乙']}

@@ -25,18 +25,16 @@ def 補(行們: list) -> list:
     帳, 源 = (指揮帳(行們), 源們(行們))
     表, 看 = ([換空格(g, 帳.填) for g in 帳.事實], 看來源(帳, 源))
     型 = lambda o: 帳.提過[o].類 if o in 帳.提過 else ''
-
-    def 平分的(g) -> tuple | None:
-        群, 錢, 多少 = (g[4], g[5], g[3]) if g[0] == '率' and any((格 == '依' and w.lower() in _均分的字() for 格, _, w in 看.文們(g))) else (g[3], g[5], g[6]) if g[0] == '移轉' and g[4] == '外' and (['性質', '均分'] in g) else ('', '', '')
-        return (群, 錢, 多少) if 型(群) == '人' and 型(錢) == '錢' and _數.fullmatch(str(多少)) else None
-    帳單 = [g for g in 表 if 平分的(g)]
+    帳單 = [g for g in 表 if g[0] == '率' and _數.fullmatch(str(g[3])) and (型(g[4]) == '人') and (型(g[5]) == '錢') and any((格 == '依' and w.lower() in _均分的字() for 格, _, w in 看.文們(g)))]
     if len(帳單) != 1:
         return []
     單 = 帳單[0]
-    群, 錢, 全 = 平分的(單)
+    全, 群, 錢 = 單[3:6]
     幾 = [g for g in 表 if g[0] == '量' and g[4] == 群]
-    另 = [g for g in 表 if g != 單 and (g[0] == '附加' and 型(g[3]) == '人' and (g[5] in ('差', '多成')) or (g[0] == '移轉' and g[4] == '外' and (型(g[3]) == '人') and (型(g[5]) == '錢') and (看.動詞(g) in 動作是('付錢'))))]
+    另 = [g for g in 表 if g[0] == '附加' and 型(g[3]) == '人' and (g[5] in ('差', '多成')) or (g[0] == '移轉' and g[4] == '外' and (型(g[3]) == '人') and (型(g[5]) == '錢') and (看.動詞(g) in 動作是('付錢')))]
     別的 = [g for g in 表 if g not in (單, *幾, *另)]
+    if len(幾) == len(另) == 1 and (not 別的) and (not _數.fullmatch(str(幾[0][5]))):
+        return [語.行('不懂', 我, '幾個人分，沒說', '')]
     if len(幾) != 1 or len(另) != 1 or 別的 or (not re.fullmatch('[1-9]\\d*', str(幾[0][5]))) or (not _數.fullmatch(str(另[0][6]))):
         return []
     多, 全, 人數 = (另[0], F(全), int(幾[0][5]))

@@ -23,7 +23,7 @@ class _句:
         樣 = {d['情形'] for d in 語.取欄(底, '動')}
         界 = {d['哪種'] for d in 語.取欄(底, '用處')}
         self.能, self.必, self.最多, self.最少 = ('能' in 樣, '必須' in 樣, '最多' in 界, '最少' in 界)
-        self.角 = [d['依據'] for d in 語.取欄(底, '角')]
+        self.角, self.除 = ([d['依據'] for d in 語.取欄(底, '角')], any((d['怎麼跟'] == '除了' for d in 語.取欄(底, '數'))))
         self.占比位 = {int(d['位']) for d in 語.取欄(底, '數') if d['位'] and d.get('乘') == '*'}
         self.數 = [k for k, p in enumerate(self.片) if p.種 == '數' and p.值 != 'x' and (p.值 != 0 or p.位 in self.占比位) and (p.字 not in ('what', 'how many', 'how much'))]
 
@@ -122,7 +122,7 @@ def 讀(句: str, 底: list) -> list:
         return []
     問 = 句.endswith('?')
     不行 = 數們[:1] == [0] and {'not', 'use'} <= 這.原
-    if 這.原 & 字表()['看不懂'] - ({'free'} if 'time' in 這.原 else {'not'} if 不行 else set()):
+    if 這.除 or 這.原 & 字表()['看不懂'] - ({'free'} if 'time' in 這.原 else {'not'} if 不行 else set()):
         return [] if 問 or not 數們 else [語.行('放量', '不明', 片[數們[0]].字, '', '', '', '', '')]
     if 問:
         return _讀問(這)

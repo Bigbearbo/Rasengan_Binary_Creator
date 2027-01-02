@@ -49,6 +49,7 @@
   "lend out": "失",
   "loan out": "失",
   "take out": "得",
+  "take down": "得",
   "check out": "得",
   "steal": "得",
   "unload": "失",
@@ -111,6 +112,9 @@
  "放在別處": [
   "leave",
   "forget"
+ ],
+ "接上車的動作": [
+  "pick up"
  ],
  "挑人不是多了人": [
   "pick",
@@ -371,6 +375,7 @@
    ],
    [
     "take out",
+    "take down",
     "remove"
    ]
   ],
@@ -666,6 +671,7 @@
   "borrow",
   "take",
   "take out",
+  "take down",
   "check out",
   "steal"
  ],

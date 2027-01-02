@@ -91,6 +91,29 @@ def 問有幾個(問句: str, 底: list, 說過的動詞: set, 說過的字: set
     if not (地 := [w for w in re.findall('[a-z]+', 尾.lower())[1:] if w not in ('the', 'a', 'an', 's')]) or not {*地} <= 說過的字:
         return ''
     return f"How many {m['物']} are there {尾}?"
+_還在 = ('stay', 'remain', 'keep')
+
+def 問還在那裡(問句: str, 底: list, 說過的動詞: set, 說過的字: set) -> str:
+    動們 = [d for d in 語.取欄(底, '動') if d['原形'] not in ('do', 'be')]
+    數, 詞 = (語.取欄(底, '數'), {d['號']: d for d in 語.取欄(底, '詞')})
+    if not 1 <= len(動們) <= 2 or len(數) != 1 or 數[0]['值'] != 'x' or (數[0]['跟'] not in 詞) or any((d['時態'] != '現在' and d['原形'] not in 說過的動詞 for d in 動們)):
+        return ''
+    物, 動 = (詞[數[0]['跟']], 動們[-1])
+    if not (m := re.match(f"How many (?P<物>(?:[a-z-]+ )*?{re.escape(物['原字'])}) (?P<是>are )?(?P<還>still )?", 問句)) or re.search('(?i)\\b(?:more|other|each|every|than|left)\\b', 問句):
+        return ''
+    留 = 動們[0]['原形'] in _還在 and (not m['是'])
+    尾 = 問句[int(動['位']) + len(動['原字']):].strip(' ?')
+    if 留 and len(動們) == 1 and (尾 == 'behind'):
+        return f"How many {m['物']} are left?"
+    今 = 尾.endswith(' now')
+    處 = [a for a in 語.取欄(底, '角') if a['號'] == 動['號'] and a['角色'] in ('處', '到', '對') and (a['誰'] in 詞)]
+    if not (留 or m['還'] or 今) or (動['原形'] not in 說過的動詞 and (not (留 and len(動們) == 1))) or len(處) != 1:
+        return ''
+    地 = 尾.removesuffix(' now')
+    介, _, 那 = 地.partition(' ')
+    if 介 not in ('in', 'on', 'at', 'to') or not 那 or (not {w for w in re.findall('[a-z]+', 那.lower())} - {'the', 'a', 'an', 's'} <= 說過的字):
+        return ''
+    return f"How many {m['物']} are there {('at' if 介 == 'to' else 介)} {那} now?"
 
 def 記一筆(句: str, 底: list, 說: str='') -> str:
     if 說 and 說 == 放在那(句, 底, ()):

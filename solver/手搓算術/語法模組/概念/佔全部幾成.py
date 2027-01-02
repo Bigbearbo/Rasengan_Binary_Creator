@@ -3,7 +3,7 @@ import re
 import 英文拆接
 import 詞形
 import 題文正規
-_問 = re.compile("(?i)^what (?:decimal )?(?P<種>fraction|part|percent|percentage) of (?P<冠>the |these |those |his |her |their |its |all the |all |(?:the )?[A-Z]?[a-z]+'s )?(?P<原>original |starting |initial )?(?P<物>[a-z-]+) (?P<後>[^?]+)\\?$")
+_問 = re.compile("(?i)^what (?:decimal )?(?P<種>fraction|part|percent|percentage) of (?P<冠>the |these |those |his |her |their |its |our |my |your |all the |all |(?:the )?[A-Z]?[a-z]+'s )?(?P<原>original |starting |initial )?(?P<物>[a-z-]+) (?P<後>[^?]+)\\?$")
 _不拆 = re.compile('(?i)\\b(?:remaining|rest|other|each|every|total|than|more|next|same|and|or)\\b')
 
 def _問的放最後(題: str) -> str:
@@ -27,6 +27,41 @@ def _裡面的(物: str, 冠: str, 身: str) -> tuple:
     if (m := re.search(f'(?i)\\b\\d[\\d.,]* (?P<單>[a-z]+) of {物}\\b', 身)):
         return (f"{m['單']} of {物}", 身)
     return ()
+_沒說哪群 = re.compile('(?i)^what (?P<種>percent|percentage) (?:now )?(?!of\\b|chance\\b)(?P<後>[a-z]+ [^?]+)\\?$')
+_機會 = re.compile('(?i)\\b(?:chance|probability|likely)\\b|\\bshare as an? percent|\\bpercent(?:age)? of (?:spins|draws|picks|tries)\\b')
+_抽到 = re.compile('(?i)\\b(?:of|that you|to) (?:choos|select|draw|pick|land|gett|pull|grab)[a-z]* (?:on |out )?(?:an? |the |one )?(?:single )?(?P<樣>[a-z]+)\\b')
+
+def _問到哪種(問: str, 份們: list) -> str:
+    from .群和份 import 看
+    from 整理_群和份 import 基本
+    字 = 看(基本(問), 0).全字() | {w.lower() for w in re.findall('[A-Za-z]+', 問)}
+    共 = set.intersection(*(set(d['樣'].split()) for d in 份們))
+    中 = [d for d in 份們 if {*d['樣'].split()} - 共 <= 字]
+    反 = bool(re.search("(?i)\\b(?:not|other than|except)\\b|n't\\b", 問))
+    留 = [d for d in 份們 if d not in 中]
+    樣 = lambda d: ' '.join((w.upper() if len(w) == 1 else w for w in d['樣'].split() if w not in 共))
+    if len(中) == 1:
+        return ('not ' if 反 else '') + 樣(中[0])
+    return f'not {樣(留[0])}' if len(留) == 1 and len(中) > 1 and (not 反) and (' or ' in 問) else ''
+
+def 補那群(題: str) -> str:
+    from . import 群和份
+    from 整理_群和份 import 基本
+    *身們, 問 = 題文正規.切句(題.strip()) or ['']
+    沒說, 機 = (_沒說哪群.match(問), _機會.search(問))
+    if not 身們 or not (沒說 or 機) or re.search('(?i)\\b(?:both|then|again|more|fewer|less)\\b', 問):
+        return 題
+    身, 詞 = (' '.join(身們), 'percentage' if re.search('(?i)percent', 問) else 'fraction')
+    讀到 = 群和份.讀全([基本(x) for x in 身們])
+    整, 份們 = (next((d['名'] for d in 群和份.語.取欄(讀到, '整')), ''), 群和份.語.取欄(讀到, '份'))
+    if 整 and 份們:
+        群們 = {w for w in re.findall('[a-z]+', 身) if w != 整 and 詞形.單(w) == 整}
+        後 = 沒說['後'] if 沒說 and (not 機) else f'are {種}' if (種 := _問到哪種(問, 份們)) else ''
+    elif (抽 := (機 and _抽到.search(問))):
+        群們, 後 = ({*re.findall(f"(?i)\\b(?:\\d+|[a-z]+) {抽['樣']} ([a-z]+s)\\b", 身)}, f"are {抽['樣']}")
+    else:
+        return 題
+    return f'{身} What {詞} of the {群們.pop()} {後}?' if len(群們) == 1 and 後 and (not re.search('(?i)\\b(?:or|other)\\b', 後)) else 題
 
 def _好幾個(物: str, 問: str) -> bool:
     import 接基本行

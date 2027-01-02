@@ -646,6 +646,7 @@ def _留在那(料, 動: str) -> bool:
     return 料.類.get(動) == '是' and 料.動[動]['原形'] == 'stay' and (not 料.誰(動, '樣'))
 
 def _幾個在做(寫, 號: str, 數) -> bool:
+    from . import 做到哪裡
     料 = 寫.料
     if 料.詞.get(號, {}).get('型別') not in ('人', '動物') or 數['怎麼跟'] != '幾個' or 查.數是(數, '一個') or any((號 in (p['物'], p['來'], p['去']) for p in 料.桌.取('進出'))):
         return False
@@ -668,7 +669,8 @@ def _幾個在做(寫, 號: str, 數) -> bool:
     if 比 and (len(比) != 1 or 數['值'] != 'x' or (比[0] not in 料.動 and (料.詞.get(比[0], {}).get('型別') != '時間' or 料.詞[比[0]]['原字'].lower() not in _哪天的字()))):
         return False
     玩的 = [x for x in 料.誰(做[0], '受') if x in 料.詞 and 料.詞[x]['型別'] not in ('人', '動物', '錢', '時間', '度量') and (not any((n['跟'] == x and (not ((去上 or 料.詞[x]['型別'] in ('地方', '一群人') or __import__('常識.集合', fromlist=['屬於']).屬於(料.詞[x]['原形'], 'event').get('值') == 1) and 查.數是(n, '一個'))) for n in 料.數))) and (not 料.誰(x, '屬')) and (not 料.誰(x, '內'))]
-    if len(料.誰(做[0], '受')) != len(玩的) or len(玩的) > 1 or (玩的 and (比 or (not 沒說幾個 and 料.類.get(做[0]) not in ('做', '用掉', '移動', None, '不明')))) or any((r['角色'] not in ('主', '時', '處', '共', '比', '受') and r['誰'] != 去玩 for r in 料.角 if r['號'] == 做[0])) or any((料.類.get(v) != '有' for v in 料.動 if v not in (*做, *比) and 號 not in 料.誰(v, '主'))):
+    到哪 = 做到哪裡.後面的(料, 做[0]) if len(做) == 1 and (not (玩的 or 去玩 or 比 or 去)) else None
+    if len(料.誰(做[0], '受')) != len(玩的) or len(玩的) > 1 or (玩的 and (比 or (not 沒說幾個 and 料.類.get(做[0]) not in ('做', '用掉', '移動', None, '不明')))) or any((r['角色'] not in ('主', '時', '處', '共', '比', '受', *(到哪[1] if 到哪 else ())) and r['誰'] != 去玩 for r in 料.角 if r['號'] == 做[0])) or any((料.類.get(v) != '有' for v in 料.動 if v not in (*做, *比) and 號 not in 料.誰(v, '主'))):
         return False
     from 常識 import 兩半
     from . import 做對幾個
@@ -684,8 +686,9 @@ def _幾個在做(寫, 號: str, 數) -> bool:
         寫.筆.寫('比做量', '外', v['原字'], '外', 單位, '差', 值, 角色='做', 性質={'事': 另} if 另 else '', 依=依 if 另 else (*依, 寫.物(比[0])))
         寫.用字([*查.用處的字('比多少'), 'than'], '跟誰比')
     else:
-        事 = 寫.筆.名(int(v['位']), 料.起迄(玩的[0] if 玩的 else 去玩)[1]) if 玩的 or 去玩 else 依[0]
+        事 = 寫.筆.名(int(v['位']), 到哪[0]) if 到哪 else 寫.筆.名(int(v['位']), 料.起迄(玩的[0] if 玩的 else 去玩)[1]) if 玩的 or 去玩 else 依[0]
         依 = (事, 人們)
+        依 = (*依, 又) if (又 := 做到哪裡.又來的(料, 號)) else 依
         寫.筆.寫('做量', '外', __import__('事實_做量').哪件事(事.字), 單位, 寫.數(數), 角色='做·合計' if 數['值'] == 'x' and any((料.誰(k, '共') for k in 料.動)) else '做', 依=依)
     寫.用過.add(int(數['位']))
     寫.說過的動 |= {k for k in 料.動 if 號 in 料.誰(k, '主')} | {*比} & {*料.動}
@@ -941,6 +944,8 @@ def _手上(寫, 號, 物, 數) -> None:
     if 類 == '是' and 色 == '受' and (料.動[動]['原形'] == 'weigh') and (料.詞.get(號, {}).get('型別') != '單位') and (秤的 := 料.誰(動, '主')) and (秤的[0] in 料.代 or 料.會做事(秤的[0])):
         類 = '做'
     主 = 料.誰(動, '主')
+    if len(主) > 1 and 寫.時話:
+        主 = [k for k in 主 if k not in 料.詞 or not any((p <= int(料.詞[k]['位']) < p + len(話) for p, 話 in 寫.時話))]
     if len(主) == 1 and 主[0] in 料.代 and (類 == '有') and 料.誰(動, '共') and (len((跟著 := [k for k in 料.誰(動, '帶') if k in 料.詞 and 料.詞[k]['型別'] == '人'])) == 1):
         主 = [*主, *跟著]
         寫.用字(('with',), '帶著')
@@ -1072,7 +1077,7 @@ def _賣的人(寫) -> None:
 def _有一些(寫) -> None:
     料 = 寫.料
     for 數 in 料.數:
-        if 數['值'] in _幾個沒說 and int(數['位']) not in 寫.用過 and (數['跟'] in 料.詞) and any((r['誰'] == 數['跟'] and r['角色'] == '受' and (料.類.get(r['號']) == '有' or _那裡有(料, 數['跟'])) for r in 料.角)):
+        if 數['值'] in _幾個沒說 and int(數['位']) not in 寫.用過 and (數['跟'] in 料.詞) and any((r['誰'] == 數['跟'] and r['角色'] == '受' and (料.類.get(r['號']) == '有' or _那裡有(料, 數['跟']) or (料.類.get(r['號']) == '做' and 料.誰(r['號'], '時'))) for r in 料.角)):
             _手上(寫, 數['跟'], 寫.物(數['跟']), 數)
 
 def _並排的一個(寫) -> None:
@@ -1434,6 +1439,8 @@ def _放進(寫, 底號, 物號) -> tuple:
             寫.用字((進[0]['依據'],), '進去')
             for w in (料.代[x] for k in 誰 for x in 料.誰(k, '屬') if x in 料.代):
                 寫.筆.用到('誰的', int(w['位']), int(w['位']) + len(w['原字']))
+            if 料.類.get(號) == '有':
+                return ('', 誰 if len(誰) == 1 else [])
             return (v['原形'] + ('·放進' if 物號 not in 料.誰(號, '受') else ''), 誰) if len(誰) == 1 else ('', [])
     return ('', [])
 
@@ -1632,6 +1639,10 @@ def _每份(寫, d) -> None:
         寫.用字(('remaining', 'leftover'), '剩下的那些')
         指 = 料.代.get(物號) or 料.詞[物號] if 總 is True else None
         寫.用過.add(int(指['位']) if 指 else 值.位)
+        if 帳單 and 付的 and (len(人們) == 1) and (人們[0] in 料.詞) and (幾 := 料.跟的數(人們[0])) and (not 帶的):
+            寫.筆.寫('量', 寫.筆.空('人'), 寫.物(人們[0]), 寫.數(幾), 角色='持有')
+            寫.筆.寫('率', 值, 寫.物(人們[0]), 物, 寫.筆.空('數'), 角色='每一個', 依=依)
+            return
         for k in 人們:
             if k in 料.詞 and (幾 := 料.跟的數(k)):
                 寫.筆.寫('量', 寫.筆.空('人'), 寫.物(k), 寫.數(幾), 角色='持有')
@@ -4039,6 +4050,12 @@ def 讀(句: str, 只開=None) -> list:
     if 行們 and (not 語.取欄(行們, '不懂')) and any((x.startswith('(') for x in 行們)) and (尾 := 開場到哪(句, 底)):
         行們 = [*行們, 語.行('用', '地方、時候', f'{句[:尾]}@0', '行成事實')]
     if (not 行們 or 語.取欄(行們, '不懂') or (any((x.startswith('(做率 ') for x in 行們)) and (not any((x.startswith('(做流 ') for x in 行們))))) and __import__('概念.行成事實_每次進出', fromlist=['讀']).讀((寫 := _寫(_料(句))), _誰或什麼, _讀一句):
+        return _旁的話(寫)
+    if (只開 is None or _整句要有的 <= {*只開}) and (not 行們 or 語.取欄(行們, '不懂')) and (' x ' in 句) and (那幾個 := __import__('概念.行成事實_問那幾個', fromlist=['讀']).讀(句, lambda 短: 讀(短, 只開))):
+        return 那幾個
+    if (只開 is None or _整句要有的 <= {*只開}) and 行們 and 語.取欄(行們, '不懂') and __import__('概念.行成事實_做完幾件', fromlist=['可能是']).可能是(句) and __import__('概念.行成事實_做完幾件', fromlist=['讀']).讀((寫 := _寫(_料(句)))):
+        return _旁的話(寫)
+    if (只開 is None or _整句要有的 <= {*只開}) and __import__('概念.行成事實_一群一起做', fromlist=['可能是']).可能是(句) and (not 行們 or 語.取欄(行們, '不懂') or any(('·事' in x and x.startswith('(源 ') for x in 行們)) or __import__('概念.行成事實_一群一起做', fromlist=['漏了什麼']).漏了什麼(句, 行們)) and __import__('概念.行成事實_一群一起做', fromlist=['讀']).讀((寫 := _寫(_料(句))), _誰或什麼):
         return _旁的話(寫)
     整份 = __import__('概念.行成事實_整份', fromlist=['記'])
     if (只開 is None or _整句要有的 <= {*只開}) and (not 行們 or 語.取欄(行們, '不懂') or (any((x.startswith('(取分 ') for x in 行們)) and (not 整份.是拿走(句)))) and 整份.記((寫 := _寫(_料(句)))):

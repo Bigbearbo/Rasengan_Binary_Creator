@@ -42,6 +42,7 @@ def _樣根(字: str) -> str:
     w = 字.lower()
     查 = 詞形.查動詞(w) or {}
     return 查['原形'] if 查.get('形') in ('分', '過') and (not 查.get('多義')) and (查['原形'] != w) and (w not in _剩) else _根(字)
+根, 通稱, 不算樣 = (_樣根, _通稱, _不算樣)
 
 @lru_cache(None)
 def _同源(a: str, b: str) -> bool:
@@ -457,16 +458,19 @@ def _讀(料們: list) -> list:
     if any((料.比多少() or 料.全部('角', 角色='倍') or 料.全部('數', 怎麼跟='倍') for 料 in 料們)):
         raise 不歸我('有比較或幾倍，歸比較')
     if (壞 := [d for d in 有 if d['情形'] in ('又', '比', '每', '約', '均', '要') and d['值'] != '1']):
+        if {d['情形'] for d in 壞} == {'每'} and any((數是(n, '每一個') and n['怎麼跟'] == '其中' for 料 in 料們 for n in 料.全部('數'))):
+            raise 不歸我('每一個裡面有幾個，歸每份')
         raise 不懂(f"{壞[0]['值']} {壞[0]['名']} 不是單純有幾個")
     群 = _整群(料們, 有, 份原)
     gk = int(群['句'])
     群料 = 料們[gk - 1]
     if any((_各做各的(群料, 料) for 料 in 料們[gk - 1:])):
         raise 不歸我('兩群各做各的，不是一群裡的一份')
-    if any((int(d['位']) + len(d['原字']) + 1 == int(群['數位'].split('@')[0]) for d in 群料.全部('用處', 哪種='其餘') if d['位'])):
+    群位 = int(群['數位'].split('@')[0]) if 群.get('數位') else 10 ** 6
+    if any((int(d['位']) + len(d['原字']) + 1 == 群位 for d in 群料.全部('用處', 哪種='其餘') if d['位'])):
         raise 不懂(f"{群['值']} 是剩下的那些，一共幾個要倒推")
     from 常識 import 結果
-    if any((結果.原字(d['原字']) in 結果.對錯字() and int(d['位']) > int(群['數位'].split('@')[0]) for d in [*群料.全部('字'), *[{'原字': m['修'], '位': m['位'] or 0} for m in 群料.全部('修')]])):
+    if any((結果.原字(d['原字']) in 結果.對錯字() and int(d['位']) > 群位 for d in [*群料.全部('字'), *[{'原字': m['修'], '位': m['位'] or 0} for m in 群料.全部('修')]])):
         raise 不歸我(f"{群['值']} {群['名']} 是做對（做錯）的那些，不是全部")
     主們 = lambda 料, h: [x for a in 料.事們(h) if 料.類.get(a) == '有' for x in 料.誰(a, '主') if x in 料.卡]
     if any((料.是代(x) for 料 in [群料] for x in 主們(群料, 群['號@']))) and any((料.型別(x) in ('容器', '地方', '家具') and any((料.名(x) == 前.名(h) and 前.飾(h) and 料.飾(x) and (前.飾(h) != 料.飾(x)) for 前 in 料們[:gk - 1] for h in 前.卡 if 前.型別(h) == 料.型別(x))) for 料, 份 in 份原 if 料.k > gk for n in 料.全部('數') if n['位'] == str(份[0]) for x in 主們(料, n['跟']))):
@@ -479,7 +483,7 @@ def _讀(料們: list) -> list:
         raise 不歸我('旁邊和裡面是兩個地方，歸持有')
     from . import 一進一出
     姿 = lambda 料, h: {v['原字'].lower() for v in 料.動們 if v['號'] in 料.事們(h) and 一進一出.待著的樣子(v['原字'])}
-    if (群姿 := 姿(群料, 群['號@'])) and any(((別姿 := 姿(料們[int(d['句']) - 1], d['號@'])) and (not 別姿 & 群姿) for d in 有 if d['句'] != 群['句'] and d['怎麼跟'] != '其中')):
+    if (群姿 := 姿(群料, 群['號@'])) and any(((別姿 := 姿(料們[int(d['句']) - 1], d['號@'])) and (not 別姿 & 群姿) for d in 有 if d['句'] != 群['句'] and d.get('怎麼跟') != '其中')):
         raise 不歸我('各待各的，不是一群裡的一份，歸份')
     這次 = 那次(群料, 群['號@'])
     if any((甲 == 乙 and 時甲 and 時乙 and (not 時甲 & 時乙) for 料, h in [*((料, x[2]) for 料, x in 份原 if _整數(x[1])), *((料們[int(d['句']) - 1], d['號@']) for d in 有 if d['名'] == 群['名'])] if 料 is not 群料 or h != 群['號@'] for 乙, 時乙 in 那次(料, h) for 甲, 時甲 in 這次)):
@@ -523,7 +527,7 @@ def _讀(料們: list) -> list:
             continue
         if 群['值'] == '':
             raise 不懂(f"全部幾個沒說，{d['值']} {d['名']} 是不是裡面的，看不出")
-        if 料 is 群料 and (排 := next((h for x in 料.全部('並列') if {群['號@'], d['號@']} <= set((h := x['號們'].split('、')))), None)) and (sum((int(x['值']) for x in 有 if x is not 群 and x['句'] == 群['句'] and (x['號@'] in 排))) != int(群['值'])):
+        if 料 is 群料 and (排 := next((h for x in 料.全部('並列') if {群['號@'], d['號@']} <= set((h := x['號們'].split('、')))), None)) and (sum((F(x['值']) for x in 有 if x is not 群 and x['句'] == 群['句'] and (x['號@'] in 排))) != F(群['值'])):
             raise 不歸我(f"{群['名']} 和 {d['名']} 是並排的兩群，歸總共")
         事 = 料.事們(d['號@'])
         前 = lambda a: int(料.卡[d['號@']]['位']) < next((int(v['位']) for v in 料.動們 if v['號'] == a))

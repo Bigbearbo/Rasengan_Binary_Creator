@@ -126,6 +126,8 @@ def _數一數(問: str) -> str:
         *前, 頭 = k['物'].split()
         物 = ' '.join([*前, 詞形通用.生(頭, 'n', '多')])
         return f"How many {物} are {(k['處'] or ' there').strip()}{('' if k['處'] else ' in all')}?"
+    if (k := re.fullmatch('(?:all )?the (?P<物>[a-z]+s) of (?P<群>(?:all )?(?:the |his |her )?(?:\\d+ |[a-z]+ )?[a-z]+s)', 餘)):
+        return f"How many {k['物']} do {k['群']} have?"
     if (k := re.fullmatch('(?:all )?(?:of )?(?:the|his|her|their) (?P<物>[a-z]+(?: [a-z]+)??)(?P<處> (?:in|on|at|left|remaining) ?.*)?', 餘)):
         if k['物'].startswith('possible '):
             return 問

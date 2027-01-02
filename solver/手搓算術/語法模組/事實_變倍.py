@@ -4,7 +4,7 @@ from 事實種類 import 一種, 分不清, 登記
 
 def 誰有(看, 物='', 誰='', 除='') -> list:
     換 = 看.帳.填.get
-    格們 = [(換(p, p), 換(o, o)) for g in 看.帳.事實 if g[0] in ('量', '移轉') and g[1] != 除 and ('x' not in g) for p, o in 看.帳格(g)]
+    格們 = [(換(p, p), 換(o, o)) for g in 看.帳.事實 if (g[0] in ('量', '移轉') or (g[0] == '裝載' and 看.角色(g) == '也許滿')) and g[1] != 除 and ('x' not in g) for p, o in 看.帳格(g) or [(g[3], g[4])]]
     return list(dict.fromkeys((x for x in 格們 if x[0] != '外' and x[1] in 看.提過 and (not 物 or x[1] == 物) and (not 誰 or x[0] == 誰))))
 
 @登記

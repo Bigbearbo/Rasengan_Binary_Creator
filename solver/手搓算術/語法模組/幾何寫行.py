@@ -573,6 +573,8 @@ def _折成形狀(句: str) -> list[str]:
     return _交代(筆)
 
 def 讀(句: str) -> list[str]:
+    if re.search('\\bsides? .*\\b(?:longer|shorter)\\b', 句) and (比 := 尺寸相比.讀(句)):
+        return 比
     if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句) or _稜架(句) or _折成形狀(句) or _挖掉(句) or _鋪滿(句) or _幾塊合問(句) or _邊變幾倍(句))):
         return 行們
     if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句) or _少圍的(句))):

@@ -116,6 +116,10 @@ def _問什麼(題: _題) -> str:
     原 = {詞形.動詞原形(w) or w for w in 字們} | {*字們}
     if {*字們} & {'before', 'without', 'excluding', 'each', 'per', 'average', 'percent', 'percentage', 'more', 'less', 'change', 'back'}:
         raise _不行('問的不是整筆帳')
+    from 概念.附加費 import 少付的名目
+    from 概念.價錢 import 向
+    if {*字們} & 少付的名目() or (re.match('(?i)by how (?:much|many)\\b', 題.問句) and any((向(w, True) for w in 原))):
+        raise _不行('問的是少付的那一筆，不是整筆帳')
     from 概念 import 漲跌
     哪 = 漲跌.問哪次(題.問句)
     if 哪 and 哪[1] in ('降', '升') and (not {*字們} & 名目們()):

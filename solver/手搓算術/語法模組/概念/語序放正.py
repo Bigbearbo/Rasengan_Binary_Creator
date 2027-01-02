@@ -144,6 +144,14 @@ def _子句(身: str) -> str:
     return 身
 
 def 補省的(句: str) -> str:
+    if (m := re.fullmatch("([A-Z][a-z]*(?: [a-z]+){0,2})'s ([a-z]+) is ([^,]+?) and its ([a-z]+) is ([^.]+?)\\.", 句)):
+        return f'{m[1]} has {m[2]} {m[3]} and {m[4]} {m[5]}.'
+    if (m := re.fullmatch('(?:Determine|Find|Calculate|Compute) the ([a-z]+) length in ([a-z]+)[?.]', 句)):
+        return f'What is its {m[1]} in {m[2]}?'
+    if re.search('\\bextends (?=\\S+ (?:[a-z]+ )?by )', 句):
+        句 = re.sub('\\bextends\\b', 'measures', 句, count=1)
+    if (m := re.fullmatch('((?:A|An|The) (?:[a-z]+ )?cube) has edges of ([^.]+?) each\\.', 句)):
+        return f'{m[1]} has edges of {m[2]}.'
     if (m := re.fullmatch('(?:What (?:is|was)|Find|Give|Calculate) (the total [a-z]+ing time) in ([a-z]+)[?.]', 句)):
         return f'How many {m[2]} is {m[1]}?'
     if (m := re.fullmatch('(?:What (?:is|was)|Find|Give|Calculate|Compute|Determine) the (?:accumulated|total|combined|overall|net) (?:travel|traveled|moving|driven|walked|flown|covered) distance in ([a-z]+)[?.]', 句)):
@@ -226,6 +234,8 @@ def 一群幾個人(句: str, 問: str='') -> str:
         return f'{頭[1]} {頭[2]} has {頭[4]} {頭[5]}. {_大(m[1])} of them {m[2]}.'
     if 頭 and _數(頭[4]) and (_動形(頭[6]) in ('三', '過')) and (_動類(頭[6]) != '平分') and (not 頭[7].endswith(' each')) and any(map(_數, 頭[7].split())) and re.search(f"\\bthe {頭['群']}\\b", 問) and (not re.search(f'\\b(?:each|every|per|one|member|person|people|{_一個(頭[5])}|{頭[5]}|of \\d+)\\b', 問)) and (not _同類人(頭[5], 頭[7])):
         return f'{頭[1]} {頭[2]} has {頭[4]} {頭[5]}. The {頭[2]} {頭[6]} {頭[7]}.'
+    if 頭 and _數(頭[4]) and 頭[5].endswith('s') and (_動形(頭[6]) in ('三', '過')) and re.search(' in \\w+ [a-z]+$', 頭[7]) and (not re.search('\\b(?:each|every|per)\\b', 頭[7])) and any(map(_數, 頭[7].split())) and re.search(f'\\b(?:{_一個(頭[5])}|{頭[5]})\\b', 問):
+        return f'{_大(頭[4])} {頭[5]} {詞形.動詞原形(頭[6]) or 頭[6]} {頭[7]}.'
     說東西 = lambda 中: 句.endswith(' each.') and (len(re.findall('\\d+(?:\\.\\d+)?', 中)) > 1 or bool(re.search('\\b(?:at|for) (?:\\$ ?)?\\d', 中)))
     if (m := re.fullmatch(f'(An?|The) ((?:[a-z]+ )?(?:{群})) of (\\w+) ([a-z]+) ([a-z]+) (.+) (?:each|(?:per|for each|for every) (?:person|member))\\.', 句)) and _數(m[3]) and (_動形(m[5]) in ('三', '過')) and any(map(_數, m[6].split())) and (not 說東西(m[6])):
         return f'{m[1]} {m[2]} has {m[3]} {m[4]}. Each {_一個(m[4])} {m[5]} {m[6]}.'
@@ -303,6 +313,14 @@ def 說有幾個(句: str) -> str:
         return f'A number {m[1]} by {m[2]} is {m[3]}.'
     if (m := re.fullmatch('There (are|were) (\\w+) ([a-z]+), each of which (?:has|had|holds|contains) (\\w+) ([a-z]+), and (\\w+) (?:of which|[a-z]+)(?:, which is given away, is no longer there| (?:are|were|is|was) (?:given away|removed|taken away|lost))\\.', 句)) and _數(m[2]) and _數(m[4]) and _數(m[6]):
         return f'There {m[1]} {m[2]} {m[3]}. Each {_一個(m[3])} has {m[4]} {m[5]}. {m[6]} {m[3]} are given away.'
+    if (m := re.fullmatch('((?:A|An|The) [a-z]+) ([a-z]+ing) (\\d+(?:\\.\\d+)?|\\w+) ([a-z]+) ([a-z]+ .+)\\.', 句)) and _數(m[3]) and ((__import__('事實_做量')._單位(m[4]) or [None])[0] == '時'):
+        import 詞形
+        if (原 := 詞形.動詞原形(m[2])) and (三 := (詞形.動詞變化(原) or {}).get('三')):
+            return f'{m[1]} {m[5]}. It {三} {m[3]} {m[4]}.'
+    if (m := re.fullmatch('((?:A|An|The) [a-z]+) ([^,]+), having ([a-z]+)(?: ([a-z]+ly))? for (\\d+(?:\\.\\d+)?|\\w+) ([a-z]+)\\.', 句)) and _數(m[5]) and ((__import__('事實_做量')._單位(m[6]) or [None])[0] == '時'):
+        import 詞形
+        if (原 := (詞形.動詞原形(m[3]) or m[3])) and (三 := (詞形.動詞變化(原) or {}).get('三')):
+            return f"{m[1]} {m[2]}. It {三}{(' ' + m[4] if m[4] else '')} for {m[5]} {m[6]}."
     return 句
 
 def 兩個裡比較的(句: str) -> str:
@@ -356,6 +374,8 @@ def 問句放正(問: str, 前們: list) -> str:
         if not m[4] or _幹(m[4]) == _幹(m[2]):
             return f"{m[1]} are done. How many {m[3]}{(f' of {m[4]}' if m[4] else '')} remain?"
     問 = re.sub('^What (?:was|is) (?:the|that) (?:original |initial |starting )?number(?: before (?:multiplication|division|multiplying|dividing))?\\?$', 'What is the number?', 問)
+    if (m := re.fullmatch('If (\\w+ [a-z]+) (?:are|were) (?:completed|finished|done), how many ([a-z]+(?: of [a-z]+)?) remain\\?', 問)):
+        return f'{m[1]} are done. How many {m[2]} remain?'
     if (m := re.fullmatch('Of ([a-z]+ing [^,]+), what is the (probability|chance)\\?', 問)):
         return f'What is the {m[2]} of {m[1]}?'
     if (m := re.fullmatch('After how many ([a-z]+s) will (?:it|he|she|they|the [a-z]+) (?:hold|have|contain|own|reach) (\\w+ [a-z]+)( left| remaining)?\\?', 問)):

@@ -207,6 +207,11 @@ def 寫成進出(料, 動: str, 字: str) -> bool:
         return any((r['號'] == 每['號'] and r['角色'] in ('到', '處') for r in 料.角))
     return next((查.得失(v) is not None for v in 查.動們 if v['號'] == 動), True)
 
+def _連前面那個字(行, 天):
+    前 = next((w for k, c in 行.卡.items() if c['位'] == 天.位 for w in 行.修們(k) if 比.哪一次(f'{w} {天.字}')), '')
+    起 = 天.位 - len(前) - 1
+    return 名字(起, f'{前} {天.字}') if 前 and 起 > 0 else 名字(天.位, 天.字)
+
 def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
     表, 動卡, 筆 = (比.字表(), 行.動[動], 寫.筆)
     if 動卡['原'] not in 表['超過'] and (裡 := 比.超過什麼(動卡['字'])):
@@ -327,7 +332,7 @@ def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
         筆.行們.append(語.行('用', '跟自己比', f'{x.乙.字}@{x.乙.位}', 我))
         天 = 後[0]
     if 自己 and x.用 == '有' and (x.型 in ('差', '倍', '多成', '少成')) and (x.乙 is None or 那天 is not None):
-        筆.寫('比較', 甲, 甲, 字(x.物) if x.物 is not None else 筆.空('東西'), x.型, 數(x.值), 角色=x.型, 性質={'哪天': 字(這天)}, 依=(字(那天),) if 那天 is not None else ())
+        筆.寫('比較', 甲, 甲, 字(x.物) if x.物 is not None else 筆.空('東西'), x.型, 數(x.值), 角色=x.型, 性質={'哪天': _連前面那個字(行, 這天)}, 依=(字(那天),) if 那天 is not None else ())
         if 那天 is None:
             筆.行們.append(語.行('用', '時候', f'{天.字}@{天.位}', 我))
         return _比的交代(行, 筆, 動, 用們, 位們, 界)

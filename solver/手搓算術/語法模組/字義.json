@@ -99,6 +99,14 @@
    "were missing"
   ],
   "以前": "\\b(?:yesterday|last (?:night|week|month|year|monday|tuesday|wednesday|thursday|friday))\\b",
+  "出席": [
+   "attend",
+   "attended",
+   "show up",
+   "showed up",
+   "turn up",
+   "turned up"
+  ],
   "沒來上課": [
    "absent",
    "out sick",
@@ -689,7 +697,8 @@
   "變成別的": {
    "egg": "hatch",
    "bud": "bloom",
-   "seed": "sprout"
+   "seed": "sprout",
+   "bulb": "bloom"
   },
   "不知幾個": [
    "they",

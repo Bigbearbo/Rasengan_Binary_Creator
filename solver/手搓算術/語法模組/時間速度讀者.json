@@ -159,7 +159,7 @@
   "rise",
   "fall"
  ],
- "可以不管": "\\b(?:the|a|an|at|for|in|and|but|also|then|next|after that|later|afterwards|again|another|more|total|of|rate|speed|pace|constant|steady|same|per|every|each|is|are|was|were|will|does|do|did|can|has been|have been|had been|to|there|now|today|yesterday|in total|in all|altogether|together|whole|entire|way|back|home|away|by|only|just|still|his|her|its|their|bike|car|bicycle|on|he|she|it|they|while|without stopping|out|including|takes?|took|spends?|spent|x)\\b",
+ "可以不管": "\\b(?:the|a|an|at|for|in|and|but|also|then|next|after that|later|afterwards|again|another|more|total|of|rate|speed|pace|constant|steady|same|per|every|each|is|are|was|were|will|does|do|did|can|has been|have been|had been|to|there|now|today|yesterday|in total|in all|altogether|together|whole|entire|way|back|home|away|by|only|just|still|his|her|its|their|bike|car|bicycle|on|he|she|it|they|while|without stopping|continuously|nonstop|out|including|takes?|took|spends?|spent|x)\\b",
  "不當主語": "over|before|after|during|together|first|second|third|next|last|but|and|entire|whole|other|others|on|in|at|to|for|from|by|with|when|while|if|as|since|until|that|this|these|those|which|who|what|one|two|three|four|five|six|seven|eight|nine|ten|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|both|all|some|most|every|each|there|[a-z]*day|today|tomorrow|morning|afternoon|evening|(?!meeting|building|painting|wedding|evening)[a-z]+ing|average|yesterday",
  "液進": [
   "supply",
@@ -173,7 +173,8 @@
   "exit"
  ],
  "在做工": [
-  "work"
+  "work",
+  "operate"
  ],
  "帶著東西的動作": {
   "開車": "開",

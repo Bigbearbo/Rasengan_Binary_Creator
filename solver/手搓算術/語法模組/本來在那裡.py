@@ -35,6 +35,10 @@ def _動詞的向(原: str) -> str:
         if 進 != 出:
             return '進' if 進 else '出'
     return ''
+進字 = frozenset(_進字)
+
+def 送進來(原: str) -> bool:
+    return _動詞的向(原) == '進'
 
 @lru_cache(None)
 def _人拿的() -> frozenset:
