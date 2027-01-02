@@ -288,7 +288,7 @@ def _solve_steps(text, version=FACT):
         return
     # 12-21 使用者 08:40「跑完題目，原本的跑題條那裡輸出整體成績，這樣我就不用往下拉」（規格：發布\Space頁面規格.md）
     if graded:
-        總, 細 = _score_line([_kind(a, g, 態) for c, a, g, v, 態 in results])
+        總, 細 = _score_line([_kind(a, g, 態) for c, a, g, v, 態 in results], [_is_sealed(it["題"]) for it in items])
         top = f"### ✅ Done / 跑完：{總}（total / 共 {n}）\n\n{細}"
     else:
         top = f"### ✅ Done / 跑完：answered / 答 **{main + note}** · refused / 拒 **{ref}**（total / 共 {n}；no gold / 沒給答案）"
@@ -348,17 +348,46 @@ def _kind(ans, gold, state=""):
     return "該拒卻答" if all(_may_refuse(x) for x in str(gold).split("&")) else "答錯"
 
 
-def _score_line(kinds):
-    """成績一行：先總數，再細分。"""
+_SEALED = {"prints": None}
+
+
+def _is_sealed(text):
+    """這一題是不是封存題：只比指紋（題文的雜湊），這裡沒有、也看不回原題。指紋檔不在 → 都不是。算法跟 專案/團隊系統/封存指紋.指 同一個。"""
+    import hashlib
+    import json
+    if _SEALED["prints"] is None:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sealed_prints.json"), encoding="utf-8") as f:
+                _SEALED["prints"] = frozenset(json.load(f)["prints"])
+        except (OSError, ValueError, KeyError):
+            _SEALED["prints"] = frozenset()
+    words = " ".join(re.findall(r"[a-z0-9\u4e00-\u9fff]+", str(text or "").lower()))
+    return hashlib.sha256(words.encode()).hexdigest()[:16] in _SEALED["prints"]
+
+
+def _sealed_lines(kinds, sealed):
+    """有封存題才多兩行：封存題、公開題各對幾成（使用者 01-02 15:35「有偵測到封存再額外多一個，分開成績」）。沒標答的題不算在內。"""
+    if not any(k and s for k, s in zip(kinds, sealed)):
+        return ""
+    return _part_lines((("Sealed / 封存題", [k for k, s in zip(kinds, sealed) if s]), ("Open / 公開題", [k for k, s in zip(kinds, sealed) if not s])))
+
+
+def _score_line(kinds, sealed=()):
+    """成績一行：先總數，再細分。sealed＝每一題是不是封存題，跟 kinds 一樣長。"""
     n = {k: sum(1 for x in kinds if x == k) for k in _KINDS}
     return (f"right / 對 **{n['答對'] + n['該拒而拒']}** · wrong / 錯 **{n['答錯'] + n['該拒卻答'] + n['誤拒']}** · could not answer / 不會 **{n['不會'] + n['該拒說不會']}**",
-            " · ".join(f"{_KINDS[k]} {v}" for k, v in n.items() if v or k not in ("誤拒", "該拒說不會")) + _odd_even(kinds))
+            " · ".join(f"{_KINDS[k]} {v}" for k, v in n.items() if v or k not in ("誤拒", "該拒說不會")) + _odd_even(kinds) + _sealed_lines(kinds, sealed))
 
 
 def _odd_even(kinds):
     """單數題、雙數題各對幾成（使用者 01-02 14:05「方便追蹤封存」）：照檔案裡第幾題算；沒標答的題不算在內，逾時、當掉的算不會。"""
+    return _part_lines((("Odd-numbered / 單數題", kinds[0::2]), ("Even-numbered / 雙數題", kinds[1::2])))
+
+
+def _part_lines(parts):
+    """[(哪一半, 每題算哪一種)…] → 一半一行：對幾題／共幾題和百分比、錯、不會。"""
     lines = []
-    for name, part in (("Odd-numbered / 單數題", kinds[0::2]), ("Even-numbered / 雙數題", kinds[1::2])):
+    for name, part in parts:
         part = [k for k in part if k]
         if not part:          # 這一半都沒標答：只寫另一半
             continue
@@ -722,7 +751,7 @@ def test_file(f, version=FACT):
              "答": "answered, no gold / 有答無標答", "例外": "engine exception / 例外"}
     md = (f"English / 英文 · {version} · code / 程式版本 `{commit}` · rules / 解題規則 `{prints[0]}` · wordings / 說法表 `{prints[1]}`\n\n**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k]) + note)
     if any(r["kind"] for r in rows):
-        md += "\n\n" + "  \n".join(_score_line([r["kind"] for r in rows]))
+        md += "\n\n" + "  \n".join(_score_line([r["kind"] for r in rows], [_is_sealed(t["文"]) for t in items]))
     if len(by_type) > 1:
         md += "\n\n**By type / 分類小計**  \n" + "  \n".join(
             f"{k or '(no type / 無類)'}: " + ", ".join(f"{names[x].split(' /')[0]} {c[x]}" for x in names if c[x])
